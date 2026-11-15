@@ -1,0 +1,26 @@
+# Local data, fitted meshes, and training outputs
+/data/
+/outputs/
+/model/*
+!/model/chair.json
+!/model/chair.obj
+
+# Local IDE and Python environment
+/.idea/
+/out/
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+
+# Local credentials and log files
+.env
+.env.*
+!.env.example
+*.log
+*.pem
+*.key
