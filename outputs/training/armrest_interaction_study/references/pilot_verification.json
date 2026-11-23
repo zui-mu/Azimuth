@@ -1,0 +1,100 @@
+{
+  "examples": 20,
+  "families": 2,
+  "supported_hands": 8,
+  "noncontact_hands": 32,
+  "detector_negative_controls": 12,
+  "complete_mesh_physics_pass": 20,
+  "max_furniture_sampled_penetration_mm": 0.0,
+  "max_ground_penetration_mm": 0.0,
+  "seat_gap_mm": [
+    0.24962425231933594,
+    1.9158720970153809
+  ],
+  "feet_gap_mm": [
+    0.14526844024659313,
+    1.7909526824951283
+  ],
+  "pairs": [
+    {
+      "family": "pilot_01",
+      "action": "neutral",
+      "palm_displacement_mm": {
+        "left": 0.0,
+        "right": 0.0
+      }
+    },
+    {
+      "family": "pilot_01",
+      "action": "left_rest",
+      "palm_displacement_mm": {
+        "left": 50.00695586204529,
+        "right": 0.06760656833648682
+      }
+    },
+    {
+      "family": "pilot_01",
+      "action": "right_rest",
+      "palm_displacement_mm": {
+        "left": 0.20366907119750977,
+        "right": 50.88783800601959
+      }
+    },
+    {
+      "family": "pilot_01",
+      "action": "left_reach",
+      "palm_displacement_mm": {
+        "left": 0.0,
+        "right": 0.0
+      }
+    },
+    {
+      "family": "pilot_01",
+      "action": "right_reach",
+      "palm_displacement_mm": {
+        "left": 0.0,
+        "right": 0.0
+      }
+    },
+    {
+      "family": "pilot_02",
+      "action": "neutral",
+      "palm_displacement_mm": {
+        "left": 0.0,
+        "right": 0.0
+      }
+    },
+    {
+      "family": "pilot_02",
+      "action": "left_rest",
+      "palm_displacement_mm": {
+        "left": 50.00807344913483,
+        "right": 0.07015466690063477
+      }
+    },
+    {
+      "family": "pilot_02",
+      "action": "right_rest",
+      "palm_displacement_mm": {
+        "left": 0.20617246627807617,
+        "right": 50.81672966480255
+      }
+    },
+    {
+      "family": "pilot_02",
+      "action": "left_reach",
+      "palm_displacement_mm": {
+        "left": 0.0,
+        "right": 0.0
+      }
+    },
+    {
+      "family": "pilot_02",
+      "action": "right_reach",
+      "palm_displacement_mm": {
+        "left": 0.0,
+        "right": 0.0
+      }
+    }
+  ]
+}

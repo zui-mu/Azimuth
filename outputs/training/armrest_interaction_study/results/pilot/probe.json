@@ -1,0 +1,90 @@
+{
+  "target": "pilot_01_high_right_rest",
+  "camera_ids": [
+    "multifurniture_train_02",
+    "multifurniture_train_04",
+    "multifurniture_train_06"
+  ],
+  "changed_camera": "multifurniture_train_06",
+  "results": {
+    "clean": {
+      "palms": {
+        "left": {
+          "region_gap_mm": {
+            "heel": -63.12848663330078,
+            "radial": -65.17833709716797,
+            "ulnar": -80.82203674316406
+          },
+          "regions_inside": 0,
+          "regions_near": 0,
+          "contact": false,
+          "palm_z_m": 0.19529037177562714,
+          "normal_down": 0.6721562147140503
+        },
+        "right": {
+          "region_gap_mm": {
+            "heel": 35.91170883178711,
+            "radial": 41.40549850463867,
+            "ulnar": 22.428394317626953
+          },
+          "regions_inside": 0,
+          "regions_near": 0,
+          "contact": false,
+          "palm_z_m": 0.2982485294342041,
+          "normal_down": 0.6011049747467041
+        }
+      },
+      "contact_ok": false,
+      "physical": false,
+      "contact_probability": [
+        0.17222760617733002,
+        0.17634283006191254
+      ],
+      "right_wrist_error_mm": 293.8030700683594,
+      "right_palm_vertical_error_mm": 19.198298454284668,
+      "ground_penetration_mm": 0.0
+    },
+    "wrong_auxiliary": {
+      "palms": {
+        "left": {
+          "region_gap_mm": {
+            "heel": -66.82744598388672,
+            "radial": -69.31828308105469,
+            "ulnar": -84.69927215576172
+          },
+          "regions_inside": 0,
+          "regions_near": 0,
+          "contact": false,
+          "palm_z_m": 0.19138498604297638,
+          "normal_down": 0.6736429929733276
+        },
+        "right": {
+          "region_gap_mm": {
+            "heel": 35.84501266479492,
+            "radial": 41.91118621826172,
+            "ulnar": 22.881179809570312
+          },
+          "regions_inside": 0,
+          "regions_near": 0,
+          "contact": false,
+          "palm_z_m": 0.2985457479953766,
+          "normal_down": 0.612006664276123
+        }
+      },
+      "contact_ok": false,
+      "physical": false,
+      "contact_probability": [
+        0.166860431432724,
+        0.16217102110385895
+      ],
+      "right_wrist_error_mm": 299.3410949707031,
+      "right_palm_vertical_error_mm": 19.495517015457153,
+      "ground_penetration_mm": 0.0
+    }
+  },
+  "wrong_minus_clean_right_wrist_xyz_mm": [
+    -8.814051628112793,
+    3.1863152980804443,
+    -0.4334747791290283
+  ]
+}
