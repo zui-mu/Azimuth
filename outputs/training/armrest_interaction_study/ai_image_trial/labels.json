@@ -1,0 +1,246 @@
+{
+  "description": "Manually located on final RGB before any predicted overlays, in pixels. Contact labels refer to the top of the corresponding armrest. Holdout labels for evaluation only.",
+  "cases": [
+    {
+      "id": "train_low",
+      "split": "train",
+      "furniture": "armchair_low",
+      "action": "right_rest",
+      "contact": {
+        "left": false,
+        "right": true
+      },
+      "points": {
+        "01_main": {
+          "right_shoulder": [
+            209,
+            139
+          ],
+          "right_elbow": [
+            189,
+            181
+          ],
+          "right_wrist": [
+            200,
+            193
+          ],
+          "left_shoulder": [
+            264,
+            140
+          ],
+          "left_elbow": [
+            275,
+            185
+          ],
+          "left_wrist": [
+            278,
+            207
+          ]
+        },
+        "02_aux": {
+          "right_shoulder": [
+            259,
+            134
+          ],
+          "right_elbow": [
+            249,
+            160
+          ],
+          "right_wrist": [
+            225,
+            172
+          ],
+          "left_shoulder": [
+            295,
+            140
+          ],
+          "left_elbow": [
+            293,
+            185
+          ],
+          "left_wrist": [
+            256,
+            204
+          ]
+        },
+        "03_aux": {
+          "right_shoulder": [
+            205,
+            140
+          ],
+          "right_elbow": [
+            189,
+            185
+          ],
+          "right_wrist": [
+            221,
+            196
+          ],
+          "left_wrist": [
+            278,
+            198
+          ]
+        }
+      }
+    },
+    {
+      "id": "train_reach",
+      "split": "train",
+      "furniture": "armchair_low",
+      "action": "left_reach",
+      "contact": {
+        "left": false,
+        "right": false
+      },
+      "points": {
+        "01_main": {
+          "right_shoulder": [
+            218,
+            142
+          ],
+          "right_elbow": [
+            216,
+            188
+          ],
+          "right_wrist": [
+            232,
+            212
+          ],
+          "left_shoulder": [
+            267,
+            139
+          ],
+          "left_elbow": [
+            305,
+            148
+          ],
+          "left_wrist": [
+            333,
+            148
+          ]
+        },
+        "02_aux": {
+          "left_shoulder": [
+            283,
+            139
+          ],
+          "left_elbow": [
+            245,
+            149
+          ],
+          "left_wrist": [
+            205,
+            145
+          ],
+          "right_elbow": [
+            247,
+            181
+          ],
+          "right_wrist": [
+            228,
+            201
+          ]
+        },
+        "03_aux": {
+          "right_shoulder": [
+            209,
+            147
+          ],
+          "right_elbow": [
+            226,
+            188
+          ],
+          "right_wrist": [
+            253,
+            204
+          ],
+          "left_elbow": [
+            276,
+            137
+          ],
+          "left_wrist": [
+            312,
+            131
+          ]
+        }
+      }
+    },
+    {
+      "id": "test_high",
+      "split": "holdout",
+      "furniture": "armchair_high",
+      "seated": true,
+      "action": "right_rest",
+      "contact": {
+        "left": false,
+        "right": true
+      },
+      "points": {
+        "01_main": {
+          "right_shoulder": [
+            207,
+            135
+          ],
+          "right_elbow": [
+            195,
+            178
+          ],
+          "right_wrist": [
+            209,
+            191
+          ],
+          "left_shoulder": [
+            257,
+            133
+          ],
+          "left_elbow": [
+            268,
+            176
+          ],
+          "left_wrist": [
+            276,
+            207
+          ]
+        },
+        "02_aux": {
+          "right_wrist": [
+            220,
+            171
+          ],
+          "left_shoulder": [
+            288,
+            136
+          ],
+          "left_elbow": [
+            282,
+            180
+          ],
+          "left_wrist": [
+            252,
+            203
+          ]
+        },
+        "03_aux": {
+          "right_shoulder": [
+            209,
+            142
+          ],
+          "right_elbow": [
+            200,
+            186
+          ],
+          "right_wrist": [
+            235,
+            192
+          ],
+          "left_wrist": [
+            266,
+            199
+          ]
+        }
+      },
+      "method": "Assistant visual annotation on the final 512x384 images, before observing any case predictions. Seated subject's own right palm is on the chair arm, left hand is on the thigh. Far proximal joints in lateral views were omitted where the torso hid their centres.",
+      "annotation_scope": "Visible surface cues provide approximate joint pixels and apparent contact intent. No 3-D human joint coordinates were measured."
+    }
+  ]
+}

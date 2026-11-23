@@ -1,0 +1,146 @@
+[
+  {
+    "case": "test_high",
+    "view": "01_main",
+    "original_size": [
+      1448,
+      1086
+    ],
+    "input_size": [
+      512,
+      384
+    ],
+    "resize": "whole frame, Lanczos; no crop or warp",
+    "original_sha256": "489add21fb0aa84fbd68ae98cf0b19a00200d890749b1eec6b0b0c30f1040f9c",
+    "network_input_sha256": "459622d86d3ee9ad81f825fed963d764f5112581b58fe1f611765920b258e9cc",
+    "empty_sha256": "5bc34db714eb3013e3649ecb4bcff14af8e088410b06a74fe9f2a5cc005aa4e5"
+  },
+  {
+    "case": "test_high",
+    "view": "02_aux",
+    "original_size": [
+      1448,
+      1086
+    ],
+    "input_size": [
+      512,
+      384
+    ],
+    "resize": "whole frame, Lanczos; no crop or warp",
+    "original_sha256": "be968809c1a780cf71e61562ebd64d6b94c81cecf133ebb46cf3d2d9f0cb0c76",
+    "network_input_sha256": "a55b81937a45568d4e7988a18562bb19d22260eda7a6664adbaf258cd239aac8",
+    "empty_sha256": "f4e7e69bdf507b8d6554881024774d0d800349e0a896ccf148331a65339385ab"
+  },
+  {
+    "case": "test_high",
+    "view": "03_aux",
+    "original_size": [
+      1448,
+      1086
+    ],
+    "input_size": [
+      512,
+      384
+    ],
+    "resize": "whole frame, Lanczos; no crop or warp",
+    "original_sha256": "b6b331fa221873cc52ca4462eb384dd80dd652dec9fcc3980dad773dcee8d12e",
+    "network_input_sha256": "30ef2867dd6dcd0dcf6cbe70982705b84d0da03a1a4ccbe543e12116ad6e8138",
+    "empty_sha256": "0c8e50c43d84525498f83c7889555bddd07a91954e6b251d6e3998dbe545e238"
+  },
+  {
+    "case": "train_low",
+    "view": "01_main",
+    "original_size": [
+      1448,
+      1086
+    ],
+    "input_size": [
+      512,
+      384
+    ],
+    "resize": "whole frame, Lanczos; no crop or warp",
+    "original_sha256": "673e0245bc3f34d6fb040dc3436fa7458ffbfe4eabc603c32bebbd838bddbb76",
+    "network_input_sha256": "7f1f5d67d89cc059629c2c13b4eb48f56ff040502efb50b82f9d38d13615dc8f",
+    "empty_sha256": "c689395b0a11d6a7eb3fb7e0a1021252eb04a0d545d24f5347696a18296f127c"
+  },
+  {
+    "case": "train_low",
+    "view": "02_aux",
+    "original_size": [
+      1448,
+      1086
+    ],
+    "input_size": [
+      512,
+      384
+    ],
+    "resize": "whole frame, Lanczos; no crop or warp",
+    "original_sha256": "313dcd5b974099ed155ffc5a419dfc1303761ff17e0a9e88522eb3a84c3c2273",
+    "network_input_sha256": "55b38afdcfa2727e34adb2b6b6a9f302a6fb11e933ad9201064822fde007ead1",
+    "empty_sha256": "8fed2138528efed74284661a1216978d68e8e680815c3ea2ccf57f03862f8e58"
+  },
+  {
+    "case": "train_low",
+    "view": "03_aux",
+    "original_size": [
+      1448,
+      1086
+    ],
+    "input_size": [
+      512,
+      384
+    ],
+    "resize": "whole frame, Lanczos; no crop or warp",
+    "original_sha256": "957fc156d3af21512cec8979f5796734bb841dc7eb33743c5a1af5af4980754c",
+    "network_input_sha256": "fee50e6846c9cd330069fbe44166d10f0631d664b500394ae2f276e28f96ed94",
+    "empty_sha256": "da467ab06cffac9e458d03b30370bf79ff2ef64a363f190343f81a8b168e80b2"
+  },
+  {
+    "case": "train_reach",
+    "view": "01_main",
+    "original_size": [
+      1448,
+      1086
+    ],
+    "input_size": [
+      512,
+      384
+    ],
+    "resize": "whole frame, Lanczos; no crop or warp",
+    "original_sha256": "e7523d1ad740a18e924d087afe33447c94e67a29d6704d131212a7415ae945f9",
+    "network_input_sha256": "a96c3405273a8e9a660359cfafc03933d8ca4594fa87e38506f207d0aab65fe8",
+    "empty_sha256": "c689395b0a11d6a7eb3fb7e0a1021252eb04a0d545d24f5347696a18296f127c"
+  },
+  {
+    "case": "train_reach",
+    "view": "02_aux",
+    "original_size": [
+      1448,
+      1086
+    ],
+    "input_size": [
+      512,
+      384
+    ],
+    "resize": "whole frame, Lanczos; no crop or warp",
+    "original_sha256": "28cd8d7ca5403560fb21449b3793b02d4b422dc9bd9e055275fc63e4a118df05",
+    "network_input_sha256": "2f0ffb3586879762e6c1ebc43903cc001fe8466b556acb0f74506207c4608ed5",
+    "empty_sha256": "8fed2138528efed74284661a1216978d68e8e680815c3ea2ccf57f03862f8e58"
+  },
+  {
+    "case": "train_reach",
+    "view": "03_aux",
+    "original_size": [
+      1448,
+      1086
+    ],
+    "input_size": [
+      512,
+      384
+    ],
+    "resize": "whole frame, Lanczos; no crop or warp",
+    "original_sha256": "9ee1805a6d6a2870eacc9ed738486ae5b0028e1cc27bb9fff882b4405d82dc68",
+    "network_input_sha256": "1b7deb50c1a3cc3e5c099ae9b562ac56acb31abe72d20f464477f45380d706ae",
+    "empty_sha256": "da467ab06cffac9e458d03b30370bf79ff2ef64a363f190343f81a8b168e80b2"
+  }
+]

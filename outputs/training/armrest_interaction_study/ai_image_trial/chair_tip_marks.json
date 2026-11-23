@@ -1,0 +1,18 @@
+{
+  "method": "Manual pixel estimates on the final 512x384 generated RGB photographs. Compare the centre of each clearly visible chair leg's floor end to the centre of the corresponding registered component's bottom face. Coordinates use sitter-relative front/rear and left/right. Occluded or ambiguous tips omitted. This measures apparent image disagreement, including depiction or viewpoint drift; it does not recalibrate any camera.",
+  "train_low": {
+    "01_main": {"RR": [209,296], "RF": [228,322], "LR": [267,288]},
+    "02_aux": {"RR": [268,267], "LF": [258,312], "LR": [308,291]},
+    "03_aux": {"RR": [191,299], "LR": [222,272], "RF": [255,313]}
+  },
+  "train_reach": {
+    "01_main": {"RR": [210,297], "RF": [227,322], "LR": [267,290]},
+    "02_aux": {"RR": [268,267], "LF": [258,313], "LR": [308,291]},
+    "03_aux": {"RR": [192,293], "LR": [222,266], "RF": [251,305]}
+  },
+  "test_high": {
+    "01_main": {"RR": [205,296], "RF": [233,322]},
+    "02_aux": {"RR": [254,269], "LF": [267,315], "LR": [304,289]},
+    "03_aux": {"RR": [194,307], "LR": [216,283], "RF": [261,315]}
+  }
+}
