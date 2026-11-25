@@ -1,0 +1,2329 @@
+{
+  "offsets": {
+    "world": {
+      "foot_m": [
+        [
+          -0.004481617366746869,
+          -0.0001790720564358116,
+          -0.037640787060346514
+        ],
+        [
+          -0.06363559078706017,
+          -0.07411817170740648,
+          -0.03978918033794092
+        ],
+        [
+          -0.0056041185521562425,
+          0.010403207100276814,
+          -0.03696933574223059
+        ],
+        [
+          -0.0013990667392914757,
+          -0.05225509635149794,
+          -0.039531300844507795
+        ]
+      ],
+      "hand_m": [
+        [
+          [
+            0.0013789308479220305,
+            -0.010071773754768152,
+            -0.007555417129369929
+          ],
+          [
+            0.006356097459671438,
+            -0.009925989441962352,
+            -0.022448386137982737
+          ],
+          [
+            0.0010897309646499757,
+            -0.005175008134944485,
+            -0.012514368507412117
+          ],
+          [
+            8.489547676704122e-05,
+            -0.007338111547708791,
+            -0.017259631400722814
+          ]
+        ],
+        [
+          [
+            0.0010512494314873007,
+            -0.006111248686649612,
+            -0.005625735686244723
+          ],
+          [
+            -0.012124387559270916,
+            -0.0003786704265002383,
+            -0.01988545530694558
+          ],
+          [
+            -0.009298630216948291,
+            -0.003949076750788453,
+            -0.011369996637719674
+          ],
+          [
+            -0.01060534419603727,
+            -0.0007788234513665074,
+            -0.015938252079342144
+          ]
+        ]
+      ],
+      "palm_normal": [
+        [
+          0.015288848508592218,
+          0.3390004952442675,
+          -0.0003468865338374556
+        ],
+        [
+          -0.054840224922560354,
+          0.23678397201798002,
+          0.09751453524689746
+        ]
+      ],
+      "pelvis_z_m": 0.016901503648119043
+    },
+    "local": {
+      "foot_m": [
+        [
+          -0.006087647475352471,
+          -0.0008701321047453919,
+          -0.037195475915991635
+        ],
+        [
+          -0.06000337394069227,
+          -0.07931810684698254,
+          -0.03562989089011848
+        ],
+        [
+          -0.00830323504013915,
+          0.010239077641787867,
+          -0.03653690912103533
+        ],
+        [
+          -0.006021467092465156,
+          -0.05340210126823436,
+          -0.03812546754446448
+        ]
+      ],
+      "hand_m": [
+        [
+          [
+            0.0045606773976236544,
+            -0.006379640328404984,
+            0.009165191987076885
+          ],
+          [
+            0.008627487741903823,
+            -0.002079277405407444,
+            0.025578969585620493
+          ],
+          [
+            0.006672591799778594,
+            -0.0006890568806643818,
+            0.012549634940126632
+          ],
+          [
+            0.01118258183244285,
+            -0.000827435080169425,
+            0.016677012867393683
+          ]
+        ],
+        [
+          [
+            -0.0048410005690806435,
+            -0.003903412075374884,
+            0.0024631266639526367
+          ],
+          [
+            -0.00403836841835539,
+            0.0011728303875531176,
+            0.02452560987518711
+          ],
+          [
+            -0.001956912445792041,
+            -0.0036738475193422685,
+            0.014922660232785122
+          ],
+          [
+            -0.003675124676965344,
+            7.425048220436998e-05,
+            0.019826404252801005
+          ]
+        ]
+      ],
+      "palm_normal": [
+        [
+          -0.098586485335013,
+          0.3209629891180808,
+          -0.06840401608694736
+        ],
+        [
+          0.18074224645100984,
+          0.20155283150167944,
+          -0.05550182200824091
+        ]
+      ],
+      "pelvis_z_m": 0.016901503648119043
+    }
+  },
+  "counts": {
+    "foot_m": [
+      531,
+      531,
+      531,
+      531
+    ],
+    "hand_m": [
+      [
+        531,
+        531,
+        531,
+        531
+      ],
+      [
+        531,
+        531,
+        531,
+        531
+      ]
+    ],
+    "palm_normal": [
+      531,
+      530
+    ],
+    "pelvis_z_m": 160
+  },
+  "n_train": 531,
+  "pelvis_fit_banks": [
+    "bench",
+    "bed"
+  ],
+  "seed": 37,
+  "train_receipts": [
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\bed_train_high_01_base__6203b9892d04.json",
+      "sha256": "814427f1b1dbfefffcdf8ace987ef52a4f0d4a741b2569aa7825cc7e577a8a87"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\bed_train_high_01_base__f9ea040c72be.json",
+      "sha256": "b519b94bfdede277f96590945453269301f0f294c423f4ff95b126d23af72888"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\bed_train_high_01_combined__24cfcb73cf51.json",
+      "sha256": "0d12241680ef39f9ec6a57a2731290a670f764dc04efa6ef46a74a42d2d25559"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\bed_train_high_01_combined__f2da98842ce5.json",
+      "sha256": "41ff34b0998dabb666c271df66fc8465ccd8f19c2d65309cc34cfbf85ead9b9b"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\bed_train_high_01_left__60059f5ec8f2.json",
+      "sha256": "08099f65f9d634372d150c1c12cf3177dbd3359d80984e0660c8d13fd3b31d17"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\bed_train_high_01_left__6ff03602b2a3.json",
+      "sha256": "a67d1839ed390067af12ba0c24103cdf1585043f6bae1132e5ed80013cdf0c7b"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\bed_train_high_01_reach__a1e2e6a7231f.json",
+      "sha256": "dce8171d70acf84380de6ee224c183e89470d12e12039645fef987f3f4171fad"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\bed_train_high_01_reach__a38806ba6c79.json",
+      "sha256": "3523731117411955d2325f2eae845deff5b8feb0f8d712fc5046d13b5bd782fc"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\bed_train_high_01_right__6cd375a4144a.json",
+      "sha256": "6a7f6e4a5a6868d2660c891fe104e6eb71f22cac3716c61851484428d59207bb"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\bed_train_high_01_right__71e24a25e353.json",
+      "sha256": "4299ed2ee49b52828c2a24cb708fd870a9670ecaef46eeebfb2cb73863f6d536"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\bed_train_high_02_base__7307c12c3b9e.json",
+      "sha256": "6ceaa36f0ecc05b7fb0a54260356cd7ea6dac0ff8636e859f7881753c64dc95f"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\bed_train_high_02_base__80d8fb37833b.json",
+      "sha256": "92794ee07ed6a656b1663d787ea36fdd427fda17797863404d90a32b34c68404"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\bed_train_high_02_combined__4eea8db75ac3.json",
+      "sha256": "6977b6f632a1e9e073d9a3c59af6a6bb2c6878b92fa4250e5fb57a7db693aa20"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\bed_train_high_02_combined__684ea86b3fdb.json",
+      "sha256": "b973acf7b1cab6b535c6dc93a8708661097cb974dfdd754b25c941427621ffbf"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\bed_train_high_02_left__7ee3e5a2bfcb.json",
+      "sha256": "472869b4279e089c3f02dfe00d7bbdf1c47c8c308a5b2dff133c47cef9f555f2"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\bed_train_high_02_left__b8384b178e41.json",
+      "sha256": "3723975ddb84c87e1b8472783f6525904eb70a233cd447b196f1dde5b0e9c5f3"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\bed_train_high_02_reach__129c118af072.json",
+      "sha256": "f5164b878db5993c973651e6fd23164484af6ff968cbe5f15fceb57c6cd56dc7"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\bed_train_high_02_reach__9fb9578a3a33.json",
+      "sha256": "f3bef9a4cf9eed17f99ab23c702249e4720656cd4c0834467f5a4797b61dc0d0"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\bed_train_high_02_right__55580662994f.json",
+      "sha256": "6b45c857151981bb5a922bd94826a2927b12289b7a80b30e13d39a5fe509b2c6"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\bed_train_high_02_right__83f1584a2b83.json",
+      "sha256": "3618942dd214ba7c6ff36794bde905cbff4136677efcc0c993dc90d11c43cbc2"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\bed_train_high_03_base__aa21f7a6a149.json",
+      "sha256": "a1518ee8bf0acabd44b73450e981b26fa40745b5f180f5e9135921c792c24635"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\bed_train_high_03_base__c5ef501cec10.json",
+      "sha256": "d30451721db56d746e0cba2190c27cca3405897776dd58beb87b77a108649cbb"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\bed_train_high_03_combined__4f195224f0fc.json",
+      "sha256": "09a36a0f4ee05b7c37b42c83a0c5079b173cee41ec8c4252af475ed45d92f655"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\bed_train_high_03_combined__924ad87da6f2.json",
+      "sha256": "097b393c16d5a78b37688ef442e651777b1e5bee0e30521e7abeb154a118ea95"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\bed_train_high_03_left__44614a290bdd.json",
+      "sha256": "7d63c23a11153c59e7eaf9fb631e20226e9d5c78b479bf20ba494e4da4fff2d3"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\bed_train_high_03_left__c154bea0677a.json",
+      "sha256": "99fdb95938b5c759b048bf34338d480931a7da9cd39ff290e05551712237f5bf"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\bed_train_high_03_reach__b2512f51c59c.json",
+      "sha256": "5a7f2c312ac8297333f682926e60ea516b7a5a5cb4e487a91730e34b4c7028e0"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\bed_train_high_03_reach__d63da12f4bb3.json",
+      "sha256": "ffcf143805e677de41af72f2394fb83120bd9e1a1bfb3a99c5a2fe5cbcb666d6"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\bed_train_high_03_right__cf61633a9862.json",
+      "sha256": "12238056df0d6895c6c7c29191184b436509914856031d7b0905be4cfe0f21ee"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\bed_train_high_03_right__f07a14607aed.json",
+      "sha256": "944e2216de3eec0720c957dbe121bbc2e7afe451ac25b8a0e80c5f5d13eff46e"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\bed_train_high_04_base__6f1151ed0466.json",
+      "sha256": "1daa1c8e3967f741125d7242e91ed09ad455f60886d1b17d9428f9413eb9ef69"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\bed_train_high_04_base__9a08b0dad6fa.json",
+      "sha256": "d2f078e3759f3e3e34831588002d0603466abd74a60aafdcc012d9ec4acac063"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\bed_train_high_04_combined__330f38f6bddb.json",
+      "sha256": "1be555b91c11620af29a9c35b98b1f77691909cf0f5dd26ec7f382f3cc3d4f05"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\bed_train_high_04_combined__8c0318e8fc9e.json",
+      "sha256": "2fa6c66694af0265ab8821e0a6f51a785a929b715b3513492881f57d5733f0cc"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\bed_train_high_04_left__4bb3a8f2855f.json",
+      "sha256": "aba714f9eb6a14b64e75ade9331623003524706e69a76bd331c3dc822e143b6b"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\bed_train_high_04_left__543c1b3b11af.json",
+      "sha256": "41bc205ac7bb111a1ff8e4d41fecace154fd10cd49790bfc9c6495357742ebc3"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\bed_train_high_04_reach__57e3e88dade2.json",
+      "sha256": "aa0c572f8c3ed99ebbc1664a75abc7801c288eff27857da70b3b614dbcae4bd5"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\bed_train_high_04_reach__806f3b8e92e2.json",
+      "sha256": "d2b830d8c91f7a860d23e9f6a9923df3e8812326226b6a0e4a8c52130efb12ed"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\bed_train_high_04_right__b97977b1d2d0.json",
+      "sha256": "9fe4a5608715b801f237f7648ae478171a528e50c3d627b8acf17253ec9f93a2"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\bed_train_high_04_right__cd7abd555f73.json",
+      "sha256": "f507b51ec3f0ca7c6aaddbb4f2bc6cbc93aba8d685b9acd4ebe41a90c5d48bc4"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\bed_train_low_01_base__61e185192bbc.json",
+      "sha256": "cf34783db33701ace1564cd37c3d4fef4c73d58152b0a2658b13eff783058954"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\bed_train_low_01_base__ff74b4e1fe61.json",
+      "sha256": "b56936afe9ba8239e24a14042ee3016e35a8df28884b1bab414d5bc96743fc65"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\bed_train_low_01_combined__55ace0ea0885.json",
+      "sha256": "458d7a84432a46b8d41ef27121a4b2845fbc2b9f9e3b3a385ec7f6870e90493f"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\bed_train_low_01_combined__ad3948b11ed0.json",
+      "sha256": "855bfc89343fc58e887480fd6b921a7a282ab680d5c106ce18da2276df3c1e28"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\bed_train_low_01_left__1db14f183591.json",
+      "sha256": "c6455f4f70bfd6ed7328e9a675d58e1a52297fb3177b837a581289ee15e2f614"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\bed_train_low_01_left__f288614c1786.json",
+      "sha256": "0e13430f3caf24e520cce0f2a1a9f4e85cbb499545d64969297836270094830b"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\bed_train_low_01_reach__4ad95107f507.json",
+      "sha256": "28f440919554a2a741d0d87256d9e391a24c3bdeb517e923f8ced856ef785aa3"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\bed_train_low_01_reach__acff4f6d2fec.json",
+      "sha256": "62a4a70a34c07b2fe6c7db607ceda70319a2d890ac140ac228738adff13423ab"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\bed_train_low_01_right__402f6cd639c2.json",
+      "sha256": "677c93511af87624f252d00f801031bdaf180e0c0538656d676a22c03870ed75"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\bed_train_low_01_right__b9338eb1f838.json",
+      "sha256": "9ed6038b73294f708a1f395d0315d0dc6e0360ea0d2f8b6a78f8e57df99ec748"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\bed_train_low_02_base__862acebfb713.json",
+      "sha256": "818c06ad2445e50db3db47acd566f3d8fd35eb03e8613485108dd951582515ed"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\bed_train_low_02_base__e81502e5a572.json",
+      "sha256": "216ed3642162ed4ff4ad48299f2cba3817a2c95438175a51cd81e5096c1d2640"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\bed_train_low_02_combined__38b56c40902b.json",
+      "sha256": "d2877944d864e45a12d64addbb77fb71ad38c00e6d59dc7f5dccd094c2320cb6"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\bed_train_low_02_combined__ec60e9ee3501.json",
+      "sha256": "b1f4d69429bc5c685e7a698659149891ecdfee9e8e8b49603c6532eb3332d6fa"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\bed_train_low_02_left__a79e45e803d9.json",
+      "sha256": "33dc8e0053c682cadec2f55baca72e8bcbe506e3dd06da832c22f5e74f63b60a"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\bed_train_low_02_left__b54cdc1ad1bf.json",
+      "sha256": "a408e2c1af68a9f8184c3be3cef9b209da4193376728a7975d5eca2a5041f70c"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\bed_train_low_02_reach__49d0cdfc2d75.json",
+      "sha256": "da82d2c97c7c342b07f435dfa56716600f9feeced9e1cba001b186dbb8b3acfb"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\bed_train_low_02_reach__a638b5b30dc1.json",
+      "sha256": "56d558cfc576c32a21fddb3d4c350787b7aec7e5620e18adb65b2369cbcdd88d"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\bed_train_low_02_right__32b001c0173d.json",
+      "sha256": "9579b5e3c2a233b5f78cd436376c6b0e062a9be8c92910de348fd70e0b5b9615"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\bed_train_low_02_right__77a3363fbfca.json",
+      "sha256": "b860ed018f646b855328469d9f5a9b9cf825893052bf8ef4d861ff25ea875490"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\bed_train_low_03_base__0dac3740176d.json",
+      "sha256": "957d6a318e1d0626aa5bcb8eb2cee960279dc29cfe8064d5b8dd189df9de9a3e"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\bed_train_low_03_base__9dea968045f9.json",
+      "sha256": "9c3829f01d94880e7bbf7872b608fcda01fb40e78449e2ac2f9bf82ac9db2fc7"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\bed_train_low_03_combined__a86537bc9975.json",
+      "sha256": "bf3d9c426b0b45a26e75ed4810a2851ac2629552974e3176ed225115a46b5181"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\bed_train_low_03_combined__d0b49cf800cf.json",
+      "sha256": "987cc24a45b54f65dd88ef680ffc03a6d57f99826a93c5dbc0c11a8fbaea249b"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\bed_train_low_03_left__323b3e34f90d.json",
+      "sha256": "9d9566d4f3ff1101206e982e3c94aaae50f37ae7b1551ff024267aa5b367b9b4"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\bed_train_low_03_left__dc2fe8e55a75.json",
+      "sha256": "3e4778ec606052a9f028cbf803ddcb575ebe667d107eb963adb19416bb49e0b9"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\bed_train_low_03_reach__10ae7532a36d.json",
+      "sha256": "e58c684ba24752e0c86801e030d839da1be2d1b162d01625e5be0cf200db0621"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\bed_train_low_03_reach__42124ce55026.json",
+      "sha256": "f2e0b01ab731565485161860808b588d120e32b07127fc9cea2905c6ed7cdddd"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\bed_train_low_03_right__1ed19b696d51.json",
+      "sha256": "4157076ca790a9265d0eed32b0daca2bfc7c7c284bf74abfdeb1a24940c1bd39"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\bed_train_low_03_right__bd5618a99700.json",
+      "sha256": "a6c84930aa9b753e10a452729685d71c971fe110fc7ddc27c3bba88cc402c117"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\bed_train_low_04_base__0d30f4c699e1.json",
+      "sha256": "c0a2b83f6069e1ae77b74e015912ddb7134669110de51a953ed79987680361f1"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\bed_train_low_04_base__71bf24ff2398.json",
+      "sha256": "3112aaea17452b9b7641db2ba297d95740909ba4df29654a9cbd4699093c074f"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\bed_train_low_04_combined__88fb3d3f837b.json",
+      "sha256": "2687cdb85e2d803cce3a9216dffab96eb5600c87b94516dcf524b47282e859b5"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\bed_train_low_04_combined__b31b53c6595b.json",
+      "sha256": "a4e0392e2ce7b218bb09182250aaeda710d5cbf4c19cc00d7b6440eeae4c38e1"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\bed_train_low_04_left__d745f976ce58.json",
+      "sha256": "258c5474a669579463da73ee3d1fb708185d10b4d903e7c1bf732d84bb838101"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\bed_train_low_04_left__d8bf3ec55e1f.json",
+      "sha256": "1ff31484aa019154d4963d925e0248722a69712bbfaa6e3b92c1861237965ed8"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\bed_train_low_04_reach__67370c839318.json",
+      "sha256": "56b1199fd1943efe949d5d9243f3ca1afcd5a126539e0421c0e3c4acb6ea96e9"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\bed_train_low_04_reach__f57b49850b47.json",
+      "sha256": "84060cab6f93c0c92d8e2c031dd0e0dc2b2f72cf0367c5d3ed22ace8fe0ff95e"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\bed_train_low_04_right__d8d92cb3f005.json",
+      "sha256": "14559d86bd77dd43b286992a32114bc58a6ae848733a46d91af034b4bc77bddc"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\bed_train_low_04_right__ed32afb27e32.json",
+      "sha256": "cd91d7def2e7e81f7009853a960e88d01f29158c1a3f86ca3a0d1b15cceb3255"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\bench_train_high_01_base__94377a607351.json",
+      "sha256": "2ae8215eb150c8a9697ebe7e058229ab6599dec28f7e01dd41b6507cbf7cc5d7"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\bench_train_high_01_base__af6b11ed7ccd.json",
+      "sha256": "4819d872a00d17188b8fcdac8fe48cd76c5c4b34f686cc3165b4cebf7f68dd6a"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\bench_train_high_01_combined__4a812be1a1af.json",
+      "sha256": "ccf6f4f909ccd6083b8df2d63cd96bb0ff99d94ae82e870d2df40555877a8198"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\bench_train_high_01_combined__d5396949c000.json",
+      "sha256": "144a6a6d8f6842842d2e1cbe3c641bbd8e1a037d8ca4944e3ee3fe99adb04c2a"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\bench_train_high_01_left__101207887163.json",
+      "sha256": "bd74615420336dd97f36588c8273970f36e07f68444392c1b753032d3b150206"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\bench_train_high_01_left__d2d1fd10fccb.json",
+      "sha256": "686e6c7b0913d23ed564a3e10fa41dbcb10d796faffd7477588e95665c7f0b72"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\bench_train_high_01_reach__a7498eb52810.json",
+      "sha256": "78688a216e09afdc95f5eb95359adf4b5db67d166a4d5245713d931a299d3e6f"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\bench_train_high_01_reach__df504ef50161.json",
+      "sha256": "aa504201596adac41ac4615a2fc0adfc2fc2a2409b2d287c1d49316893c6ca51"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\bench_train_high_01_right__26df8d25ce6d.json",
+      "sha256": "a7c12c8003730d25f0b0e93119e11e1aff238a472048a1d9f8424ee101bc82a1"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\bench_train_high_01_right__58dff2f86a65.json",
+      "sha256": "f29c09f43a854a316851e7a233bf2e8a6c97f0204eb0ec0d9573e068092f6169"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\bench_train_high_02_base__42338bed3389.json",
+      "sha256": "7c7d87acdf01a6a770d9c27b60f230ac72689297178360e074a221cbc1cc75e2"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\bench_train_high_02_base__b06beef89865.json",
+      "sha256": "faa9c1405febfeabf7abb4cd7723a6633421d8b9de2a70d1efd6193e09619a09"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\bench_train_high_02_combined__0b91bf75ddc3.json",
+      "sha256": "208561a05fea17f97b6897b53d68ba1027e8238109233b4f10bdbcca9af78fbf"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\bench_train_high_02_combined__ef4450cb0101.json",
+      "sha256": "2548fd4bfe614a32c38714a6638b9aafe44e4f4fbfd459a27ecc7627d1d9a193"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\bench_train_high_02_left__1998963b31a6.json",
+      "sha256": "5146bfae2d030374409bee1744c215275a5e98ebd28bce182728b70ad34de7ad"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\bench_train_high_02_left__94b52035e38f.json",
+      "sha256": "febb077f45e778c09a4883c1eec65cf26b858aa4c9d9794de151658edc33f9d9"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\bench_train_high_02_reach__4fc78f9f35ca.json",
+      "sha256": "2014de678acb0f448294385c9c33675330504e62059b285168b34d813dd33f18"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\bench_train_high_02_reach__5445adc8f76d.json",
+      "sha256": "d0898733ba1103e3d68866f022e1a6151315beaa759946e3a19dfe9dc587fb02"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\bench_train_high_02_right__423fb2b658b6.json",
+      "sha256": "34f15f38a617bd48b8922e3d1db43eaa9f1f318a469a40482bc0231b46a32bef"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\bench_train_high_02_right__5479dddd0ba9.json",
+      "sha256": "c9af86cb87c6a563de2986d82f86c7fdd451aefcb591f320be77b410f7fa6899"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\bench_train_high_03_base__91a3bc8a63a3.json",
+      "sha256": "63b4580eaa5dd05bf0dba3e806aa6e751bf43fa848049cbb1d4ecbccd648b92a"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\bench_train_high_03_base__f83797597da5.json",
+      "sha256": "9aea01ed98d8ca31406286e48ec899931a50760ff98508e23db5749a2b15e6de"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\bench_train_high_03_combined__69038ef42e99.json",
+      "sha256": "4163db4a6fc46ac3a0eb3ae2c45443016e7395d80187738d2685627f742a409e"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\bench_train_high_03_combined__d2220d5db6bd.json",
+      "sha256": "d37ce82d85f116a1b930282278cc78c843a7e56640cc1dddbb17cdeb1473e41a"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\bench_train_high_03_left__d38a52a1bcca.json",
+      "sha256": "a2c635e9d9f6e5268d10863800d0ef3d5d4d502753b56828ea5e1195924ef97e"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\bench_train_high_03_left__e39ceeb0b59f.json",
+      "sha256": "103976e855c082a28d9e09d140366523de0c6b333e8d345f33b7d8b0e598ca40"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\bench_train_high_03_reach__8e86dd39883b.json",
+      "sha256": "92b95c32a1f7282efb3b890f1a8b0f7549a66d77236f6991df06cdcd3f8fbecd"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\bench_train_high_03_reach__bcf5655143b9.json",
+      "sha256": "8d16c59d5a62b3de3f845547a20ee36bb86e2900a7fe5f96b09434377657bfa3"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\bench_train_high_03_right__2704ebc0f1cf.json",
+      "sha256": "daa81584df86f9b528444d7c80139f0204195db2d5b2846b455b1ccab8b5083d"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\bench_train_high_03_right__31a5e6a6ec3c.json",
+      "sha256": "dc7c2ff07442fc3731abc774c9763bcf299c182332fb66438acf2033465e1169"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\bench_train_high_04_base__397e75b2f9c0.json",
+      "sha256": "8c3466dab0f1ab0904b32b4e640adffa62d2d586294a861502649b04634d85e8"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\bench_train_high_04_base__a6c2d23986d0.json",
+      "sha256": "98040cafe340f87a3a56bc43165f07308203080bb4038e51ee8c3e72463881dd"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\bench_train_high_04_combined__3c1cfc609751.json",
+      "sha256": "baa516d5033c71632681ec37e8a2857f53959594a40bd0433c3a83fdb81c7e55"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\bench_train_high_04_combined__93408eca40d8.json",
+      "sha256": "ae3c7888af8335f4f11ff770d3a709c7da262592f132427e3b57e76a79836dab"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\bench_train_high_04_left__7b344f6eeb4d.json",
+      "sha256": "9242335821909f5470618802441f4f452b6df07e5e450d217a583ba467e4d720"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\bench_train_high_04_left__b0d983d70180.json",
+      "sha256": "f074f40ac30784f6f0dab05f2a619340200a6f27b36e5be9463785f0409289bd"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\bench_train_high_04_reach__40c34d84ea42.json",
+      "sha256": "ca755eb222e75408acc9d94e354f90b954a420eae202deff779871afa18b2a08"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\bench_train_high_04_reach__bcb9aa744cd6.json",
+      "sha256": "d058a16664cc93b70099a783dfe97b8519ac6ce9a13cd646438f14b5b21035ff"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\bench_train_high_04_right__99457439d1e6.json",
+      "sha256": "16ec96f7bb43c26377cd71ce1dc28478d052cbdab49af8896ea84a1267aa3ea9"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\bench_train_high_04_right__dfc2b6383cdf.json",
+      "sha256": "cf77720dc5b5500b11839f48b55eb025cf32022890e0c30fcb9bc25fa60db7ca"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\bench_train_low_01_base__483500cb4562.json",
+      "sha256": "3d3a3ddb5df477ee460df72507507fe994e921a3ef180a0e53bf4b619f201dc2"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\bench_train_low_01_base__823a6cda5c5a.json",
+      "sha256": "88924872ac020cbcc1273ae20455680536c66446fc7c1170865171b1665eb326"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\bench_train_low_01_combined__008d7c29f0ee.json",
+      "sha256": "b29b1cb7a84139cd7106f096b27e3fbf64e7b24a9311be8bc675d6355e50c501"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\bench_train_low_01_combined__f74ceb103647.json",
+      "sha256": "9144b508b313acbda123dbc25efc2a3f03f9d62df3fbddf126077764a8b75c51"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\bench_train_low_01_left__2a7c669825a5.json",
+      "sha256": "d63acb2db0c9189af4e8fd08e9b163d619649d25d6dfd3a9c2caddd8cb497f1a"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\bench_train_low_01_left__783a35684220.json",
+      "sha256": "49b91afa7b01358e44a205d34bf9e3e6ceb3e42812a7546d2f75043c4f6b2700"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\bench_train_low_01_reach__6b8def74a8f5.json",
+      "sha256": "a04d35c68f8211027b8053f5e03f62f4145353225b349b29fa8297f0ef88aa35"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\bench_train_low_01_reach__75e72a155301.json",
+      "sha256": "dcf823c36a24336fc2bc16bbdf7d709a9050887036a99320c6c50eb9975bed8f"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\bench_train_low_01_right__63d03b6941ee.json",
+      "sha256": "45452c5f597d4d337c3ec83dd5263c90a536f1b4af50d79e8ac237dc6de76677"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\bench_train_low_01_right__cb4d6dbcc880.json",
+      "sha256": "5a1d7ea36e5b56d946099a4dcb3c40d9c047b5f252c96f8bd9149f48ef47d4b3"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\bench_train_low_02_base__a7514819f7c4.json",
+      "sha256": "1fd01e8ce88212a4ff3e2396d324661ec08a7c813563a15ea18d9b826be29d24"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\bench_train_low_02_base__f19f689ff82e.json",
+      "sha256": "e7dfc072825df3e9406cdf08578ca94e4617bdc16b5f7795d5ae78bc94371867"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\bench_train_low_02_combined__70dd23c0e5c2.json",
+      "sha256": "b8b775737063d5e3d26a50a8f2342df1997304029f2d9e254f49ef2e375be7b8"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\bench_train_low_02_combined__e07c021c9131.json",
+      "sha256": "a096b742a64cfe3f7255ae1d0e872f85a1c5500332eb827afd382072c99e8557"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\bench_train_low_02_left__b7019dca7ff2.json",
+      "sha256": "f84214f69a195af1bf0018a54de60f770d901bc245ed1272bff069e4bcc1cc76"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\bench_train_low_02_left__e68fc0e477d5.json",
+      "sha256": "f72c0318f6bf7bf09104034b0164e2d1de82ac34546d9d81bea9a9008ef23f7a"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\bench_train_low_02_reach__9bd2b293b589.json",
+      "sha256": "b5dd5d45736781daa602ed3257c128374d6ccf718f28aa36bd3b1c11aec473fb"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\bench_train_low_02_reach__b7fd93220f68.json",
+      "sha256": "ef3c70138b7124b6ddca9cc3055b20c803f4c76d18c89c9cad615762f92b2167"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\bench_train_low_02_right__946f1c80e54b.json",
+      "sha256": "435bd34be21139dae6ec8bb124722fb6ff7132d260cf5dab7728cb92f155a517"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\bench_train_low_02_right__c3149edec5f5.json",
+      "sha256": "349fa97692219c4924a613c8412b243c427026043d2df8e3caa76dbe1b906def"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\bench_train_low_03_base__245875906bb2.json",
+      "sha256": "0e9d718b54e3459215ab22a8eae2554e46999af919fec4f64cfdb315a59112af"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\bench_train_low_03_base__6b424221bc4f.json",
+      "sha256": "ce1e14763e76079c66baf58cfaafbe64037a515c7397e0a061d4c5eab787c9ad"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\bench_train_low_03_combined__2a966ca17a0b.json",
+      "sha256": "92746dd1105ea1a639ae257eaa4b757814711e7ec2b2de9bb94dcdf149b822cc"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\bench_train_low_03_combined__b62d4a231309.json",
+      "sha256": "02ca8e1ac92d3fec585dd17c418750efc535aa022ded52d16d8bce85715a78de"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\bench_train_low_03_left__247ecae8e94f.json",
+      "sha256": "ed2434fa649f96ade812e49fe77c78f11da05c97625a1b53fab0150143b0221c"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\bench_train_low_03_left__8d24bc2fc9b6.json",
+      "sha256": "48f6f3c082a03947e961d013969aab2b207c8da626f689326bc1210a9cf2a56a"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\bench_train_low_03_reach__87b8b6d53f40.json",
+      "sha256": "62f3843090acbde46aa33481b4c60d2c30a3f17e8eb4abf0c5c3c5a2122f8f3b"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\bench_train_low_03_reach__8faddd8fe0de.json",
+      "sha256": "0917eb6f35e2b0ca39efc240e62137c6682f22e17a918bb7ce30a6be3cb1654c"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\bench_train_low_03_right__8adedcae59f3.json",
+      "sha256": "52b0de6bb360cb955a76de84b6e43fbbf73b02bac67896e817f08e81fc6d5ec1"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\bench_train_low_03_right__93bf95273bdb.json",
+      "sha256": "57cd41ff20a4b2ddb56ed36dce4f365d553bafa565bf93c089c6397542f2cc66"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\bench_train_low_04_base__031531f59623.json",
+      "sha256": "efbd4e92dd5122088b69e87e87bdc134aa24e54b75d3fe937e3ec1ca47ed55ad"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\bench_train_low_04_base__708f1a337e2f.json",
+      "sha256": "f90f01228288307de8816fcb74ea3d10615f60e637003f8d039f6c7d73bad10c"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\bench_train_low_04_combined__cd9c37334a8a.json",
+      "sha256": "a6a9e2ec7488982faec9bd024b14367d85508325bd8629c007345d39892379d9"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\bench_train_low_04_combined__f0c75581b4b1.json",
+      "sha256": "42b8ca3e5f7e28dc2e75e019104b275d2acae4121b57200a2d01bbb99a14e9b7"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\bench_train_low_04_left__07b19c2bb3f3.json",
+      "sha256": "6e03ac334a9610edf456c6c7d66bf8f448274e633021571188761f1e527713da"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\bench_train_low_04_left__84b1ee67d4e7.json",
+      "sha256": "c29f96a2dd58dfb6ec8259564defce01a1bb049126315abc4aff8cf3c3354561"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\bench_train_low_04_reach__11db25998080.json",
+      "sha256": "25e7b20c82b4f5324e09a80dbf74b7afa05ea0aca5d0cd23378cc6772fcb0914"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\bench_train_low_04_reach__a677f9996d16.json",
+      "sha256": "477557e57c5f66fdb149b849d47cccd20a4344a772977046c7cbf89092fb1995"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\bench_train_low_04_right__09de29195b73.json",
+      "sha256": "b595d10135a370aa78e158efc36713e862b4abbc5ce251b23319632ab5a7846e"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\bench_train_low_04_right__66ce69429717.json",
+      "sha256": "ab04ffad4f9bff88d775202d24e4e8b22ea49e089fca4436089553868c03e37a"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\paired_expanded_01_base__c10fc471b506.json",
+      "sha256": "928a331e56285d9bb291adf7a46e42fe5dcf63b959cd4cdd550ec16a67320128"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\paired_expanded_01_base__e2cabe301b72.json",
+      "sha256": "1d5576c36d2f95b4582124750a843c0632b700f90f14ea739cf75a9b9532c18d"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\paired_expanded_01_combined_opposite__6c5267b78a1e.json",
+      "sha256": "98279c51b9223dc44d35974f6dbb2737d46275864e6c8a47951370b2095b9c0e"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\paired_expanded_01_combined_opposite__d59146f60162.json",
+      "sha256": "c3ddb4768b9af19bfaa17b04486a95bed91171b7277d6e21886a7a05e4a81414"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\paired_expanded_01_combined_same__15dfe653b9e6.json",
+      "sha256": "c92f83d0711f86dc05f464e582ba456996da7169450ae55261870aba817bf819"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\paired_expanded_01_combined_same__7c112193d6e7.json",
+      "sha256": "e162d878645aa78be78886205c94337aaa9c6327193609067ecf58692fd322ea"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\paired_expanded_01_left__836906d3845c.json",
+      "sha256": "162b85b31b0cce5ded8dc9bb6cdb4ccfe1cdf65ee3ab74d8583d5e73b6782c2d"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\paired_expanded_01_left__a87bacaa00ef.json",
+      "sha256": "f27c5ea65b871004482c8b3dbf3167de09cbf7d033c8c6cc82ca99379f86011a"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\paired_expanded_01_reach__d7e5467f8020.json",
+      "sha256": "1f3dcf9f1f7b7b0822389cceceec4249bd3dfff333686f90e25cbd94730538aa"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\paired_expanded_01_reach__de7da23cb940.json",
+      "sha256": "4f9505408e7cc8814b467db8f64f6041500e9f551620da8e4a105fcf9739f95b"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\paired_expanded_01_right__0e7f834603c8.json",
+      "sha256": "50a9e0b5d6318f96a4b983a74a841d81a86f87790d050875185981770f8810b5"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\paired_expanded_01_right__83e4551011d9.json",
+      "sha256": "78ab65209342b597a65404301af183f4b5a84d684f4124ecdf82fc11b9988afc"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\paired_expanded_02_base__0d7d69e0ba02.json",
+      "sha256": "718f19e4734c96c62fdfc1b851cdd87a3426e4467a45e58ef4e2ed9b22fd83d6"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\paired_expanded_02_base__e6a08a2e81dd.json",
+      "sha256": "d2fe800c326ec862e76debaca957ae99974d9cf4d5a1e5989b0d6400b9ebddf5"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\paired_expanded_02_combined_opposite__ac0ad591cb72.json",
+      "sha256": "dc411fa21b2d8123229c008b1cab7035701e70061976dd720ce04f265005ce49"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\paired_expanded_02_combined_opposite__ac1074108e53.json",
+      "sha256": "cc44c89e0af7ea4c33770af16c0b2abacfb41c245ec7dd454a0e6c94768c38f5"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\paired_expanded_02_combined_same__25f94e459d7c.json",
+      "sha256": "c99c59639c37cd58be7677e86f9ad700400ba81f6201c39fe02913cf33f4f9fa"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\paired_expanded_02_combined_same__8eefda71f4bb.json",
+      "sha256": "94d38ab7e8c6303bf786cc0ebffb5a7534e6e8c602c8d3900bbfae70922f5c85"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\paired_expanded_02_left__65cda84e921f.json",
+      "sha256": "cd3692b326837cc0a77ce6cbf23c1d70a39c584d4225d6a996c380bf91d405f1"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\paired_expanded_02_left__dbff69a60096.json",
+      "sha256": "4d5488f01449c2720db634111850b585164c18dcf27defd63240e31e68a55fe3"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\paired_expanded_02_reach__353a1f288587.json",
+      "sha256": "95008e44ce02dceaceea8c613ab4cb56a88c20e2ddc441e9c2d9fa3de8d2d957"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\paired_expanded_02_reach__a46ff5f8ee71.json",
+      "sha256": "e3a3f122c2ef8b60d9d26c3524ebb47b2abe6d2025476a9f732bb10716e0a072"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\paired_expanded_02_right__0c32281548f0.json",
+      "sha256": "a410b4303baf39b91d59db9593d0527cd366ef6853ca6878fb0f1c4d603193bb"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\paired_expanded_02_right__31e0be1cca12.json",
+      "sha256": "beff528036c0798cd40bd3b876ef7ef107e497edc907b57ffae61ab189bb215c"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\paired_expanded_03_base__79b4429b8111.json",
+      "sha256": "b308232814686ef90353931d13fa747540e53722a337b97ce7664bd0f06899c3"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\paired_expanded_03_base__b110351a98c0.json",
+      "sha256": "4520e77741d3a33358b556112a9ddf9bd888bbc600c8969b9de62daaa68e7ffa"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\paired_expanded_03_combined_opposite__6849588f1f6f.json",
+      "sha256": "47ea51279efb2c06547d241305472c20d883a15830438622d81f147d4d7c955a"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\paired_expanded_03_combined_opposite__a70efca964ff.json",
+      "sha256": "80027b3b9e27f602a5e721ed15dc4f4114b3fbc536cbed91a964183973c1974b"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\paired_expanded_03_combined_same__436ca1535f00.json",
+      "sha256": "fb7bf720752a208f1b748f46448c548daea7c85583250aa55d7160b511d07454"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\paired_expanded_03_combined_same__981c57513688.json",
+      "sha256": "2ea71eabfcbcdcb406f7852d1432ad7ad234cf28256255aeca7ad15bc5bab910"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\paired_expanded_03_left__3b97be018aa1.json",
+      "sha256": "61abf5db0787c0c8eff2f763f958ebf6cd981a1ca2caa6f5fb81010cb85b33bb"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\paired_expanded_03_left__c5b240bf0663.json",
+      "sha256": "4172ef3dc847394bc50921a7a20452abe1996a652190c42fb47963e5b912eab2"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\paired_expanded_03_reach__72266ea4eeec.json",
+      "sha256": "fd5260f06a09c8f11983cea5d87848350ff63110a2fc84e5c85d2c1dbba80eec"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\paired_expanded_03_reach__b0f3f85fba72.json",
+      "sha256": "2753b811f6489f2a1c5d817edaaf53b06d148cd34aca5ab0a782be18f3ab7b3e"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\paired_expanded_03_right__304e8b460378.json",
+      "sha256": "4c3d003168a91f6381631bdb11b052e2a7bfa4b41023999327784f95c1fb832f"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\paired_expanded_03_right__f7a343e1dba5.json",
+      "sha256": "a68d185583c617913f5132547f3f32d380b1a1ce134e2c8711580ef2f95cffec"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\paired_expanded_04_base__33308224bded.json",
+      "sha256": "245a1decfc6cf303510b5b04c5c4ad56abad9e5eda227d1b9cb174b1f97eba4c"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\paired_expanded_04_base__4674ff5b0e52.json",
+      "sha256": "bc52d447e483b3c217e1fc13d3e64c283bc0e355f7020917695d92fbbc250c39"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\paired_expanded_04_combined_opposite__02376145470d.json",
+      "sha256": "126264365c544d5aa65ff8c3e55aaa74beff055a9eabca34e9cfda57c5c569d4"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\paired_expanded_04_combined_opposite__d08cc18eb253.json",
+      "sha256": "d8941f00a84a1dc405ed0ad886e180cfab49bcc7c84d1afa91c47b7596c420c6"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\paired_expanded_04_combined_same__213c4331918f.json",
+      "sha256": "8d12713d43fff193ab758be8622efa5294db984808b9daed6771e89ec3597f78"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\paired_expanded_04_combined_same__b20255ac9bda.json",
+      "sha256": "0a18606c0df67612b34d9a2a3051cda997f232369e3bfac207b4f6a7c86660a9"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\paired_expanded_04_left__48217e6c7c7a.json",
+      "sha256": "fb1291b5c273e97527373facf10f4ad58652183354e29460c6fa95a665c565c1"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\paired_expanded_04_left__67cfe4c5053e.json",
+      "sha256": "8a0f7e66ccd8f434b818f3859f48692a8f9910f93aab503d105c92b6b57bf35b"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\paired_expanded_04_reach__40ac8dc4c500.json",
+      "sha256": "9ffae3b4a326ca648708e2f265a3d4e2bbd774864620b19dee26b0e9cba1f71c"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\paired_expanded_04_reach__9a83832bf23c.json",
+      "sha256": "e26a7a183e9945a8c969ed07361216dd3f54d947a417bc5ccf752e9479d2ab5e"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\paired_expanded_04_right__6a4d9a4b030a.json",
+      "sha256": "cff4c525852ecf507ed9984f1a2340bbf4742ae5c76a55078dc17932770de319"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\paired_expanded_04_right__81fe0f7b36f6.json",
+      "sha256": "1b637bee4e3c90b27fb05406c3997cd86b549575e91515d3dfc5c7106aaae70f"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\paired_expanded_05_base__03f8273d3c1c.json",
+      "sha256": "631489a0134a315c9c82e3977460dd6b08d6c9eef1e3e247b541619cb9f1c6e2"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\paired_expanded_05_base__0ccee1572630.json",
+      "sha256": "e2fa54cd8351c8d6225ba693d95e69b973f244f2ef0453fe465ec030f20909c7"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\paired_expanded_05_combined_opposite__15b413847f4e.json",
+      "sha256": "04481ac1732d595b0e7b1569e9110b3bfe0b4ba1367f434431831456e8a9352a"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\paired_expanded_05_combined_opposite__ab2ee187a987.json",
+      "sha256": "704a558da56e66dcc474c9dafd54ae2ab812c10ff5f446d5d52c9e4177788eac"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\paired_expanded_05_combined_same__875dbf758912.json",
+      "sha256": "1b978d337520fccba535b3915f81fc3c3a682e4c524de53346e1cce356445da5"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\paired_expanded_05_combined_same__901217e1e52e.json",
+      "sha256": "00589c1f4fd8566c6f76e33a416fb27a306ac48554518defc20fc50ff781105f"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\paired_expanded_05_left__418c1cfc7742.json",
+      "sha256": "e5d223e838d06196581ccb0ce8cd9ba2ff6ae35ab914c3d32e0de759900fe108"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\paired_expanded_05_left__a6f0e99fc425.json",
+      "sha256": "108a3936ad24b9e340a0638e7bf9c9c28e5920dc33d1279e7e3972fd19e912bd"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\paired_expanded_05_reach__2b33d1f5d743.json",
+      "sha256": "99bb62c4795aa38a92e7a1f5ae0d185f08807d3de2743f20546002f53c747fa9"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\paired_expanded_05_reach__7644eb8da0aa.json",
+      "sha256": "abda9a0512988cd9cd812f22747cb37824c2ec71a0dba50309bdab119f650e8d"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\paired_expanded_05_right__b805d84bb3a4.json",
+      "sha256": "12cd712237ee1a7dd3949d8bfdebfd61a37198c75d902dff4cb386b910ed668b"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\paired_expanded_05_right__d3fba1b9837e.json",
+      "sha256": "f749206e81cd4b5f84d8a4993ebb730d29c8c5ec7f7bbfbe473e98696fdde6b1"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\paired_expanded_06_base__18ca2c03d95f.json",
+      "sha256": "865d9561e721463915c6b805ac97135f26dbb40e95166ff2530ab52511f5ecf9"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\paired_expanded_06_base__c806cbb0ce99.json",
+      "sha256": "4e778f11955d0a3ed7ece00de60628b5d43bd9bde6cbe829ac949ef775094e1c"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\paired_expanded_06_combined_opposite__1df41410473b.json",
+      "sha256": "7c4016be3a7a12cf9a66eada237570c5291482fbdb962e1706883e5ce9a1279e"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\paired_expanded_06_combined_opposite__a84927d4140f.json",
+      "sha256": "2edae46e1ed3c78b9602164812b8c610776a1013e03e0659c01712114fabf2f4"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\paired_expanded_06_combined_same__a81d2517939b.json",
+      "sha256": "132bfb50d61ad5dc1c102c61743a8a2cdb836cd3e8e170342853a37a849fc705"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\paired_expanded_06_combined_same__c78208445706.json",
+      "sha256": "10a4c15984d58fa5eba5a048d1052bdbc44723344b010081b4bdd5984ad75de5"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\paired_expanded_06_left__3bb505382f7d.json",
+      "sha256": "fd99769ba349d88357001e152724729e30ecd2c50bd70593a6fda27d7a43b2a6"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\paired_expanded_06_left__56e6fa4573fe.json",
+      "sha256": "22fb0cf76bd2f7a75a7d2ecb011e9346bf040d103500ba2a421ea6e014454d41"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\paired_expanded_06_reach__22f0275a274e.json",
+      "sha256": "b8e436b595e44243c6e92cffd18c88a1bae0f48710fa2f9bb7acc780bea2ba35"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\paired_expanded_06_reach__bfe6a5433eef.json",
+      "sha256": "039caad85ee5e9fa2e77502f2fe7450d16509710abd426b624036264af289224"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\paired_expanded_06_right__bcc99bc8b410.json",
+      "sha256": "1b16649e19f19e5298e6d95231b17ce2a35ba227885e9e9bf2bb9227b6fce851"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\paired_expanded_06_right__dd6dcfb593e3.json",
+      "sha256": "42a9c3338356e337a39dc4b0ebdba60095f14ff4cccad8aa692d2e4164e7cead"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\paired_expanded_07_base__0aeb8580d37a.json",
+      "sha256": "264d00d165ee14c27258e9b12cba931fcb9fc0ef2371e603f705da111b397e0e"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\paired_expanded_07_base__a4a2be001265.json",
+      "sha256": "8dd7b03499c0255e49d63fe775e557c7e5b1f21eb3f7ba8b27c0d11e31ded598"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\paired_expanded_07_combined_opposite__1dcbd7f19dfc.json",
+      "sha256": "de58749ca9edfdc56f699ec04c8f2872145a74c0ecacae4e64e8b0abf388ef12"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\paired_expanded_07_combined_opposite__c50e3ed40edc.json",
+      "sha256": "523449929df348dacd04c2f84161a1bd177a4605120ed8b967b38f1c98957e2a"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\paired_expanded_07_combined_same__7da8f0d7c755.json",
+      "sha256": "0c9b54a29564dc62521ae5cde8f86d7672c3a62056c785d440b0ad69a9f04d92"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\paired_expanded_07_combined_same__d091ac629948.json",
+      "sha256": "8aa2fee5ec14a80cd77c4d54f516757f7230b70836cb64df1e61a11346fbcd39"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\paired_expanded_07_left__6695498b97f6.json",
+      "sha256": "15518c11a448110fe24d6d15ca2b9bd2dd16fb21dd410720c9ca302d79f556b9"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\paired_expanded_07_left__9d38ce6b5133.json",
+      "sha256": "ad0905a33380c7fec0836a07c7b1a2cbac6ffdba9879f585974e60f14198334d"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\paired_expanded_07_reach__0d0a99e7b5ee.json",
+      "sha256": "628b48607e44852ef25d46cbc7e29310845a34418c2fab7b9fb5e88c9d62da08"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\paired_expanded_07_reach__b929afa9a26f.json",
+      "sha256": "4dfc3b6d8a0ca3b9dceed8bb6e955a03d29f90e5dff3ac1477a9d3310ddcbb70"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\paired_expanded_07_right__7f72959e4390.json",
+      "sha256": "0d025030f08a1555e4e36446153406fa5abd5cc310a36fec06ba8e68f5281142"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\paired_expanded_07_right__96c8ba109f00.json",
+      "sha256": "00f996f2ca92dd7a76bb61818aff1aa50d6877dc1a1b54e783b0c7eeb5b30e3a"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\paired_expanded_08_base__55ce52c1568f.json",
+      "sha256": "e1e376cbf219f0d8ca738b2abd56e0d2cf4927728822dd765a69625663703f9d"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\paired_expanded_08_base__66e784e4825a.json",
+      "sha256": "9c80abec5574358a6d14ce2cb9720ed8ccde021c5efcde4a20e435f2303b3de9"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\paired_expanded_08_combined_opposite__36fdb43f19d8.json",
+      "sha256": "a7aa95a1bd317d312687cbe22de20746a8f706964b0372a6f48c2c28ce0fb222"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\paired_expanded_08_combined_opposite__473721eb56e0.json",
+      "sha256": "cce592f9887b8deb7fcbba0d4262c97840a772359c0435dde62a8fdb7edcab6c"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\paired_expanded_08_combined_same__2cbca75faf4e.json",
+      "sha256": "59cd35c49038cf1bd255587930b6e55af9085cfa3e401a2b628df541d8386e43"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\paired_expanded_08_combined_same__587acea42f9c.json",
+      "sha256": "165e632c1ca344dd566d0274afb0404a27f968a8e6c8f580ff89f285c047cdab"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\paired_expanded_08_left__de86b8d0527f.json",
+      "sha256": "e925dd31d80e38fd3fa4bd84e6f37f4b3dbf806ef7dbdfd711c095f2c356634d"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\paired_expanded_08_left__e6910f3938fb.json",
+      "sha256": "25c689ef7ce6e6730e545e400909090e9cfc2531c6efbe7ae68e29196038e728"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\paired_expanded_08_reach__1f750fae4525.json",
+      "sha256": "5f6f754433479f82623567ef8e10f13c8a14ce2502d4630451398f39ac8f1e94"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\paired_expanded_08_reach__8828a135927b.json",
+      "sha256": "0d97ed57832efecd7a9eb6cdb37a453acac04c28d0cea416410b658a2b7d6010"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\paired_expanded_08_right__3ff3e5750103.json",
+      "sha256": "d61d36c9e34d654fbe2a00c62bbc91a2dde81ff3fcc4462f11cf1242ae2960d4"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\paired_expanded_08_right__e9d869d174a5.json",
+      "sha256": "c55613209a3d0ea5b0c93f9bf341d87730902f46a3143c1aac1d2d92f8009150"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\paired_expanded_09_base__95f00ed3f7f0.json",
+      "sha256": "4a68b60f473a5730890a5a37bede95f6b84e04c9d39da35789c9bce833015c49"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\paired_expanded_09_base__af5f2c9f479f.json",
+      "sha256": "64e6559641fdf8ec8b646a19d2f6b675dc33f3a348ec55f1b2504d1476de0ce7"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\paired_expanded_09_combined_opposite__5b961f91c8a9.json",
+      "sha256": "9a6fbe87515f8b84013b6c82872983e46448d722b7f688028d92d3baf6319cbc"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\paired_expanded_09_combined_opposite__f6b7967c8297.json",
+      "sha256": "9ecc34e6cb7c12e14e061a78162406a84e3e0a2ff2375c5c713097886c38967f"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\paired_expanded_09_combined_same__5bc060227c58.json",
+      "sha256": "c6fdf576a9a29df7b5e47dab70ae533c3aa8a4363bb9eb98ee149ed800d339f0"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\paired_expanded_09_combined_same__a865748a317f.json",
+      "sha256": "94353533f5c26879ba456e24a9552539267c35dc856981e8139cc82db3d46f9c"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\paired_expanded_09_left__6697c075e034.json",
+      "sha256": "3bccda524fd069df8637436a79235b0f36e512f98f782eae8d7074dbc7fa407b"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\paired_expanded_09_left__80372233f6c1.json",
+      "sha256": "b04297a3102bec3045881ac0b5ea5c5e6c12fed425eff0a3748c101bb16335ab"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\paired_expanded_09_reach__389248960059.json",
+      "sha256": "c86a5ef128be3565a25c0502454dfdc8bd0ebb3003876b483d34e1ee0b4d290d"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\paired_expanded_09_reach__673f5f06d177.json",
+      "sha256": "a50e97b4f28e19c1e8b83cebaeac14fea94d64a68997ed8e9798bb5a04b9cc61"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\paired_expanded_09_right__9f28ba3ea07f.json",
+      "sha256": "d08f352b3aa20246676f7cdf63c04aad738db4c908654b54ffde2676a0901b6d"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\paired_expanded_09_right__f263e643af11.json",
+      "sha256": "6491d0a62968c498a435dd79289b06823a6917e0753045bf93572b05ab248d14"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\paired_expanded_10_base__7424dc770bd1.json",
+      "sha256": "a42042a1b8f6832787a6352bdd5603d1914058a7b5f09e499eca7f81a1ca0445"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\paired_expanded_10_base__d932a62869d4.json",
+      "sha256": "29ec2d1c35796e6f76d9c8d881fa66a4873c67fd373f657a823b61617b672d73"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\paired_expanded_10_combined_opposite__1ef31ca9b46b.json",
+      "sha256": "58403c23d45f3f618a5c0143e6d74e46e64b37f3196e53276649bc2ea27bc087"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\paired_expanded_10_combined_opposite__a61b8e88c109.json",
+      "sha256": "782b73b432e7f4e03d36cfaf034798834e178d2f5673adc888c9305f13dced52"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\paired_expanded_10_combined_same__27c1d9587bd5.json",
+      "sha256": "c2621b3d69ad37211f1a6796a3e2735fc56ca37446e6761aba2e7513eaecdd60"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\paired_expanded_10_combined_same__a216dfb366c8.json",
+      "sha256": "8fb088dea920582c662b0ecb8a9d0849b534ddca635e8b35ba9c68bda3684ed3"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\paired_expanded_10_left__7deda8456446.json",
+      "sha256": "81d32e4d6c24f80e1b6864032c8302d1fa499b92ce4b262fd6954fbe392bb88b"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\paired_expanded_10_left__bd2c8373eba2.json",
+      "sha256": "bbb0fc2549259563331645bdfa441d69db197ce44d80fbb8100f618cad9eae89"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\paired_expanded_10_reach__1954f04ff559.json",
+      "sha256": "bf2171f51b7e04208b5ddec9d1de4c0881b14cbe7f358c539a94709ccda62d13"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\paired_expanded_10_reach__2c6fa4a037ef.json",
+      "sha256": "c8ff7aa72f6dd26eec5b5a84918d03b95e5a5aa886f5ad7848b2ef14a473758d"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\paired_expanded_10_right__8355d9afcfa3.json",
+      "sha256": "cb39fa5db143bb8d195844a054ce1214a6c257a600b58a7dbf6a027786d626fb"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\paired_expanded_10_right__f0449a7cb46a.json",
+      "sha256": "808856b32e2b70aeed7c2368dd6a4c7b35f8916e360d855b4354746fbce26248"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\paired_expanded_11_base__64e4a7c8eb3f.json",
+      "sha256": "8a05af87d2e5892d120d3c5af3ab413b2badc0334a50d3c71e646569c7d70882"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\paired_expanded_11_base__f3a47c14ea2d.json",
+      "sha256": "b4dbbf8223f2642f9a20432f3d955a11815af7276d35b6d8a71f57f392c19e8c"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\paired_expanded_11_combined_opposite__6c5ead198573.json",
+      "sha256": "b686811a49af25b73a71d56bb82937ff19a462e0fccba62256057208be3ea1e2"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\paired_expanded_11_combined_opposite__e76f86762b3d.json",
+      "sha256": "378f49efe3d85a90d0ffb8096ff493c517d104fce5cb20bf3da3c8a588e892ba"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\paired_expanded_11_combined_same__5c77d101960e.json",
+      "sha256": "31fb6d22f79aa8554db331d1c2af4496fad569592aa80bdade6d980f2a09be81"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\paired_expanded_11_combined_same__a3d7fdc7ccc3.json",
+      "sha256": "cb704c43dd3457bff5c11cb327f25c2c0b3a98f0b0f5e9a136c7fd3bbdcdbb84"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\paired_expanded_11_left__84076f666e15.json",
+      "sha256": "fcd59c345e8eaf58a8ee4cb993ee9ed8741a93cce2cd0ed05a165c820df7b7f6"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\paired_expanded_11_left__d2f542538b46.json",
+      "sha256": "7c9fe50614feae6b1cbc14290ccb72661e37d0f47df93ab220532b32253fe3d0"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\paired_expanded_11_reach__1fd153e74a7e.json",
+      "sha256": "6f3f547006f434108a35367a621c3b452c1ce651e6bc2883a781bba5c6d215cd"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\paired_expanded_11_reach__c9145ef078c8.json",
+      "sha256": "dd81b5ecffbdc20152412cf7d25d31f2d619ad7a12609fb0beb246682156477c"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\paired_expanded_11_right__2ba9ed305104.json",
+      "sha256": "377f896758a319ad8b47cf9dbdc5f390125d61cb633265626de05c8fe57c8fd9"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\paired_expanded_11_right__604010c66e6b.json",
+      "sha256": "94dc7fb8153fee60d0ef7893e665835085caec7cf6e2f679a6121d2f94f658eb"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\paired_expanded_12_base__0258a667fd75.json",
+      "sha256": "172b8e506371db96ef4a7ba66b012bc5c8b7f33a0033aec5c5b3bcf650ec85bd"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\paired_expanded_12_base__23245b120c67.json",
+      "sha256": "65bc6d47ef00881bf8087844bf7a4453bc39e9c3309c77e64f2f3ce02763299e"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\paired_expanded_12_combined_opposite__c2e285c6c7d1.json",
+      "sha256": "eeb2b90b87222e1f668c1c26a4956d7ae91a86d702502247523b6a198b08db3a"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\paired_expanded_12_combined_opposite__ec4e2dc99a8b.json",
+      "sha256": "a3ddbbc961241a8530597927c387985cde6de0a7c201f23b7168bbd44a8293d1"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\paired_expanded_12_combined_same__0379bfd9a7fc.json",
+      "sha256": "e336ebd231149de76f09b3ef38d28d102e80a8cefd5c73c9bf3f753a44fd105a"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\paired_expanded_12_combined_same__fa171b682e79.json",
+      "sha256": "6ca3511207417120bfe11b606c485f9630797a86ecf9014aa5e3e052c2c70bba"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\paired_expanded_12_left__10283bb17b9e.json",
+      "sha256": "103e5efbb46b39be5570da016bd0a5e6d29f3b42ae84a36a762d1526838a59e9"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\paired_expanded_12_left__2e4a0328d3ca.json",
+      "sha256": "5949be74f3ee5515b3de17a6674213eb50d313e132162832ef2560c5b25a068a"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\paired_expanded_12_reach__590fe9615efc.json",
+      "sha256": "33c851c4063a571f2df10814ba89a0353b0347c5de16a097a9a003a6558809d2"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\paired_expanded_12_reach__a9542f887c3a.json",
+      "sha256": "0d5000f4870b6cf4296712606b35ed78882b4f7ffdd1576840c2ac819c04eb10"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\paired_expanded_12_right__4e20836bb3f1.json",
+      "sha256": "051e5272300a9ee7cfddd4888cce1102e252e85683de7c90859aefb6f71dfe9d"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\paired_expanded_12_right__5aa54420cd43.json",
+      "sha256": "016d65639857d9a59834e17b820f6462c8de7c1a9ea7bacdaea2af7968044553"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\paired_expanded_13_base__a66e4b6e1c24.json",
+      "sha256": "887684dfbc245fa2646fb4a6707ff26557914788900374ab09820d9cf0260f43"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\paired_expanded_13_base__bc9272f3ed10.json",
+      "sha256": "edf0971faf0e0e299dc24c1f8da2c8c205dcbac26c8ec443a29b2fe443f38a5f"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\paired_expanded_13_combined_opposite__25eed0e4f370.json",
+      "sha256": "ec4e6cc72a1b6e50a18e86edfe147f45681fc125de70e949fddf1b7ae064d578"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\paired_expanded_13_combined_opposite__edbbd20f6536.json",
+      "sha256": "105a8af3d0538f2b2803ed42f187dc04b5fbe3331babace2a84e7ae0a9b51745"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\paired_expanded_13_combined_same__893aede61b88.json",
+      "sha256": "05141ebd54ca03aa763d6ea0ab00d74385795c3b559134fbfc1c3c0a58cbf404"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\paired_expanded_13_combined_same__f76f83518708.json",
+      "sha256": "5d0f614822ad45897074804129b7d8f6201ba19d058cddd79fcc15e373c3b610"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\paired_expanded_13_left__01996e2b08c0.json",
+      "sha256": "64912555af430e00c991168e29d1b1b110209b22c87ea0d8acde137ba06c7815"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\paired_expanded_13_left__d0d12bf04430.json",
+      "sha256": "a3d0366ce7de23fe1a19a2d47190188e26b575be6bac0c7ff24a2c1870ca31f0"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\paired_expanded_13_reach__af4d6b7ab7bd.json",
+      "sha256": "49f54aa992d2c5ce953f7f059c767f696510572a1c4fa411369734658f0be3b9"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\paired_expanded_13_reach__fd6d0c7bbf8c.json",
+      "sha256": "40d32ed63591210f38a3dfe48270fca9e469f458c1d53c199b3a60ae63b4f397"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\paired_expanded_13_right__3f9c64608b9e.json",
+      "sha256": "b4cf6350c1475de10e9d387be447daa8d7f32061a124c613598ac20709c39197"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\paired_expanded_13_right__b464d01cb9c6.json",
+      "sha256": "621ab66528a4f0501b0bdece7dc66a0f7e9c5e5e06cdd98de9567c9d612f1e77"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\paired_expanded_14_base__0f73f775dbb6.json",
+      "sha256": "c84cf4e4cce300015e15bf8e157aaa0bb4b3a3c9f3db614bd59b618f5002a538"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\paired_expanded_14_base__b0de1c8689e0.json",
+      "sha256": "57fec9cfffb7c14ae948bbe8d4238abc79cce03bf9fe3ef824de2138baacd37c"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\paired_expanded_14_combined_opposite__7defbd49ad8f.json",
+      "sha256": "b358b15de6d96439ebb389aace41e6b7dc6f00b0f233565f3ac580e332456855"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\paired_expanded_14_combined_opposite__c50346f3be3e.json",
+      "sha256": "ebec7966fc66fbf2c2fdae58e90aba695383bc495a75011e209a461b06195551"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\paired_expanded_14_combined_same__03121e215681.json",
+      "sha256": "a25b977e3f7c0209ded7b3e6e47ae0cba908a72fd7d53f66ba8918316527721a"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\paired_expanded_14_combined_same__6625b5270c1e.json",
+      "sha256": "a99a839cbf5259dd4d5bed4db7e03993c24b47fb8c756af88cca4270e860e980"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\paired_expanded_14_left__566e342b9bfc.json",
+      "sha256": "5917d6fa0c69ef0eb2eef238ad9f0d162216e332fcd66a0089e9b694521a94e3"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\paired_expanded_14_left__d275c4039095.json",
+      "sha256": "97596dfb5c14160e056d44e7d8af828ce9b21f5de3fa4c31cce055c33de94a2f"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\paired_expanded_14_reach__813e76d5e16c.json",
+      "sha256": "b00f17ee50ba659f6939a37eb087ee8b649a9fee87f038597d6b03e22fcff198"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\paired_expanded_14_reach__bc210e10fbd5.json",
+      "sha256": "62b0ea1a20e78ad4f53c4c08d892dac397410f00c42a1e3869a96fdb9c9f35f7"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\paired_expanded_14_right__2d3203b960cb.json",
+      "sha256": "f664d727fe30a05863f9fe95e0c8d65e2e89981dae18f899fd0f94981207a27c"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\paired_expanded_14_right__7a1e7624a13b.json",
+      "sha256": "73f39837df6d50a7cfa79700e45b9c2073d0f89eb8c856be424669098e3cc274"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\paired_expanded_15_base__680a69d375d3.json",
+      "sha256": "60aaf7bf13f125984ff8350ed65e17066a9c0221d38ccc7102770e5aeb6907ba"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\paired_expanded_15_base__db96c4591c28.json",
+      "sha256": "7f7b44a9108e245909593826ae5663215939c4de2580832e13b9976eaa158685"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\paired_expanded_15_combined_opposite__0342cc03fa28.json",
+      "sha256": "11977034d04ed3633470465a6b364eab1d999035b498e06e5d813fa811b0b2c1"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\paired_expanded_15_combined_opposite__9f6fb8c2bb36.json",
+      "sha256": "1b8707d9213b2a55589411874b30c6e9a364c78a443e2c0fe14afe4288350e28"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\paired_expanded_15_combined_same__2cefeafdb03e.json",
+      "sha256": "c1c4665932038c8288e8e567577275944ea4bc85a0bfa9458cfa635f1ce5e475"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\paired_expanded_15_combined_same__dd965c8d7ff7.json",
+      "sha256": "331a6e2bbdc7a282b9e0b515c944a4091b7de27fd685ed2c698d97002975d7ce"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\paired_expanded_15_left__51e2b0043060.json",
+      "sha256": "7b4938a58944935ed7d677a54c51d557b45bc8d57cf204218528a874c141a857"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\paired_expanded_15_left__f78a24214119.json",
+      "sha256": "297c4eb1d112bc7e90252228cad1630689cc416b1d480ce9b814f7cb13f75e20"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\paired_expanded_15_reach__01b0600ca45c.json",
+      "sha256": "525e95429c3f19f1b39fe87d809f7e515cb670d3c1ec94b743e3ad29b1b25080"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\paired_expanded_15_reach__20e521cbb9d5.json",
+      "sha256": "64e911c0cd349342cc14d733ded68b3ac37e21f8eecfa186caef29679892a059"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\paired_expanded_15_right__4d2874253ae9.json",
+      "sha256": "d633fd1e0e0029920c6fb7fdd001fc6f996724876e4c6897aa50c8f0ce89854d"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\paired_expanded_15_right__c1d42aae7737.json",
+      "sha256": "bb98f1c31500267a0e1fb96f7f3fb30f3842c5dc6e5e19e99b6fc7f86e1f28dd"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\paired_expanded_16_base__16b3142a8fbd.json",
+      "sha256": "0f3996ecd487f4b925e09e1b368a09213e47c625177fd41c19c9ddb15149b890"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\paired_expanded_16_base__203ffe95a9a2.json",
+      "sha256": "4531f21431bdfc61cd90bb026e0343b77e40c0167b23f8e2a27ed36f1a93c939"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\paired_expanded_16_combined_opposite__07d3d3069157.json",
+      "sha256": "edf060d35ad394711ec1cd8efbee7f6842bce100c78ab8a7e9e1b87169d8c1ec"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\paired_expanded_16_combined_opposite__4ca9d9864b6a.json",
+      "sha256": "4c9fd7f8ea13c49f8d9a7c32871938092230caee9290adedeac221d7f9cc5614"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\paired_expanded_16_combined_same__9d3b161aa808.json",
+      "sha256": "8972760787a76da8ff0bab71bf23f3bd79fda58385050fe895e6574bfd7d4d97"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\paired_expanded_16_combined_same__da2a5594bd7d.json",
+      "sha256": "dfc20e2d177be17b6088df734fbbb733b82bf8651e3b5861f17532a7ee86901a"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\paired_expanded_16_left__29c10272b051.json",
+      "sha256": "00ce99faa4392d07e3e5b9802af3e25fbf0216b689ba5e2187814fc7ae3e7f65"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\paired_expanded_16_left__5f9d2d33c4fb.json",
+      "sha256": "5c3ac241b9a7d99ff08412248e745b4500c019ea44eae8149e05f76bbb2ca7fe"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\paired_expanded_16_reach__43fe0a0a4b30.json",
+      "sha256": "c43683663529c4f99c5335ae4babed58026d5be3a850f3ffc61fccb95b55f61f"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\paired_expanded_16_reach__8773b3997777.json",
+      "sha256": "713970d114b8b652e75b0e30fc7afaa63050956b924ed229bf6c76ba6930568d"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\paired_expanded_16_right__9848b263ec86.json",
+      "sha256": "b85c380d5338922068b89cd5f6a947115e679a6bb3e2eb9925d7a41d80cfd15a"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\paired_expanded_16_right__f12d26d6a489.json",
+      "sha256": "e4c61fa90fe58a69d2396a73dbe0aeb0551cdaf2ac92b25d099901b96cce19e8"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\paired_expanded_17_base__413714fb80b4.json",
+      "sha256": "1d77e9206cd63ca474d6e5adec4da941a60e5ad265e1774d73d9e559fd9fb65b"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\paired_expanded_17_base__4253650ae3b0.json",
+      "sha256": "25ce9f046bdc05253fe0efe3f77d759dcf46babaf8509c02aa74977134d5b188"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\paired_expanded_17_combined_opposite__3da4e5e3f461.json",
+      "sha256": "59f63a42a3703d97de0e39ef4b35707302cbfdedd8dbf89691472661484b7c8b"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\paired_expanded_17_combined_opposite__d94358bfeba9.json",
+      "sha256": "664d2e07d7f17cca85eb2e1a98c486daee966868d8854d12b50ffdff9ac6a335"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\paired_expanded_17_combined_same__7e0ae31e69ee.json",
+      "sha256": "40785ea60f61114ac39ceeaa26d63d0463e0b306c8603cf9b045dffec0629f77"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\paired_expanded_17_combined_same__81783995707a.json",
+      "sha256": "c8983f86ddf0c4675a52e6ab507eb909614f3eeb76b795f9886cc2640ea75563"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\paired_expanded_17_left__411c4d49b004.json",
+      "sha256": "9b66fc605213fede7a8299e42f4c71a2da5fd01feed5abd441c7e120b4164bd7"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\paired_expanded_17_left__cf1dd355577e.json",
+      "sha256": "51877abac753bf354bf69ef950aa45d4665db6da96f96bd9102fa68ace10a414"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\paired_expanded_17_reach__26236c5a5251.json",
+      "sha256": "8c12ca248580a788a80874f591c28b5e3c30584987ebbdadb1cac5b27ea816a9"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\paired_expanded_17_reach__898c99cb4112.json",
+      "sha256": "e35ba0292f4809a52d47efc298a7ffa7e079dc924182d0df799b99de3c1c4160"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\paired_expanded_17_right__645fd724ec69.json",
+      "sha256": "3a3f3a970b64be0360f0077610e3d388ea5949b871e9c09a7ec60a1785bbe83f"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\paired_expanded_17_right__673c41988ea3.json",
+      "sha256": "3536c96033e01eee634683eff0eee22d7869f18a3ddd742318d29718fac2662c"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\paired_expanded_18_base__5be42ce53bc1.json",
+      "sha256": "be70fa0634b3fc4831ece3daa9411f68f7fac86e3ea7d163124c8529c10b9549"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\paired_expanded_18_base__aeaa9d6189b0.json",
+      "sha256": "2d0ef345a2fdaa7da965f3c4706c6ba5398dcb74a6a0b20310d86ef393fb970a"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\paired_expanded_18_combined_opposite__00f784b3cced.json",
+      "sha256": "660d529efd525a346681b5fb92b148a88d96be9b84a225362321e42894ef6ba4"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\paired_expanded_18_combined_opposite__41e36283ba18.json",
+      "sha256": "e8162c2cf7a34599e321031d52e242b4717b9327da28599d5807ee66bff27a1d"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\paired_expanded_18_combined_same__c4125504f87a.json",
+      "sha256": "233c6ac99032d1ccdd5aa1d1e42a72dda3b0dce9989a8d2e1a847bc452e66219"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\paired_expanded_18_combined_same__cc0b54cbe39a.json",
+      "sha256": "df900e1f0fa09e89b13eb7303b3f10fd42647deeda59a56607142d14ced417af"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\paired_expanded_18_left__52e4bb7ae60a.json",
+      "sha256": "48d0c08a141b0d4910175cb936d611218c6dc7802b7a1061ce4558906d36c44a"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\paired_expanded_18_left__5411b6fc653e.json",
+      "sha256": "1ab6f69cb71e547d38d4229f39427235b9d876a4512d26fdda09eb4a4589d6c7"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\paired_expanded_18_reach__2fa32a2da762.json",
+      "sha256": "f6cca23b5de60d01d2b9d09c6492a7adace363ec190493ab6987b73ead5185a4"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\paired_expanded_18_reach__6ec1f546b9c7.json",
+      "sha256": "1600a08517cd736d044350d20740dfb0acb90457148ae15844ea479a005981b8"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\paired_expanded_18_right__ad5a6b26579a.json",
+      "sha256": "4caacbee04b99f51db8371aa15b4cdc71957852193409b8ffde030014920fb17"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\paired_expanded_18_right__adcd01236e43.json",
+      "sha256": "bab32df54568cb662fc67731e49b4b49e01272e9249fea1e67fae61a2e13b8e8"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\pilot_01_high_left_reach__2c4eef976a80.json",
+      "sha256": "f3ac0c39d8d6ff4a1d2e578836e361d901d7945205c8a53a7fded8816d714830"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\pilot_01_high_left_rest__f9e2162fbe0b.json",
+      "sha256": "eea0ad9e676ff34e67222689e00ec763b59e18fe3f5c3a21c6d0be54302fa04a"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\pilot_01_high_neutral__73589ca64521.json",
+      "sha256": "b36afc70766ea41736e421bc18e479e074e80f14a9b9ee4bdf8ed2af8637952c"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\pilot_01_high_right_reach__cec72ae64779.json",
+      "sha256": "dded1dc39e22ddc24ead49112176a0ade2e7b9bd6a1bdda698c3283216f5768d"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\pilot_01_high_right_rest__d9421b091b8f.json",
+      "sha256": "6e2434c8e88a8491afb87164f5b030ced3ce5d20467cc79685bdcbba8ef03a48"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\pilot_01_low_left_reach__7f8a1cce5973.json",
+      "sha256": "f48be93240b2f1d0d7bcf065ae2898ff160ed27ba3a73b7647d86a9a9a8afb99"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\pilot_01_low_left_rest__db8b85d2365e.json",
+      "sha256": "74cbc1687d2c9c29b6fef4c0bc472d7b92b777e18282798e8df43b8c28815782"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\pilot_01_low_neutral__03112993db3f.json",
+      "sha256": "254233898501c112946bb05022ea3e0d3f71b932700cf6fcb585cc85521a0d98"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\pilot_01_low_right_reach__1d90072a4a3b.json",
+      "sha256": "da588e741a1269c1cae6679becf51c75ac05696e379c6da893cc7c1c24c78ee5"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\pilot_01_low_right_rest__2fca4ecf583d.json",
+      "sha256": "fb37a44379b5bbe3f44ba8eb15b39cdde2995731d5bdb59063b1b3c61d624d7a"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\pilot_02_high_left_reach__abae4235add5.json",
+      "sha256": "0a0e4ca2316a2fc1a2532d2e5208f0f5f248a67bb23952bd59c8be76277dd21b"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\pilot_02_high_left_rest__762b911d9a10.json",
+      "sha256": "878271fdb7413159cf9b899ab072dafbbaad99c5cb9a5a897a94df6f94e48ba0"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\pilot_02_high_neutral__9c3e2b9db1ae.json",
+      "sha256": "5b89e6bdd2af55e7f3d5d66da3e78e6173550de1165fb98db3d435fe52e9426d"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\pilot_02_high_right_reach__63fe71c2300f.json",
+      "sha256": "2edc72133f2eea01a39601057f7fa66284d04163c91ec0a01c028d7b9f33d115"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\pilot_02_high_right_rest__125a2bcb42ba.json",
+      "sha256": "2936eb95cf9dc786ae7b94dad131f1ceedc67920a51827eb75d5af18d19571b5"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\pilot_02_low_left_reach__3389e9542e9b.json",
+      "sha256": "827749572b8e6638bc117dc1da117b6f107590d3287cc0e421955e5e1ccb6c7f"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\pilot_02_low_left_rest__69d007c4bb1b.json",
+      "sha256": "7cd54af176a70e482d84cb27c0a55cf68ce08f56d72c7887e606e986bcf6bd35"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\pilot_02_low_neutral__e2d6878c37b3.json",
+      "sha256": "0dff2033dfcee074508b0f8f49856627756e92c658a863d9c9904cf62e35e2c0"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\pilot_02_low_right_reach__ca1fba13be01.json",
+      "sha256": "6df3177576fd56515a535bf25a9e9575d8ad217de1a1896dcec3141c4eebd907"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\pilot_02_low_right_rest__449f2243201b.json",
+      "sha256": "cb8394abc400021b2e355b9e36bbc1cd8755b6f278631bea115b7cb03b6a4486"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\range_train_01_hover_center_high__463661d3104c.json",
+      "sha256": "a73b149425b8761e3dcbc027064c841c45feb142230a0e211725c59afb5b9178"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\range_train_01_hover_center_low__7edaed295c95.json",
+      "sha256": "d7f4fe062f6c7b5ae978a07c316daf0136ccb74dabd80299fdc203511dd83a00"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\range_train_01_hover_outer_high__6f120b3c1a87.json",
+      "sha256": "5a5fc1dba28caed725bcf489366bae6eecf0ea63fe083321745c8409ac0f2e83"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\range_train_01_hover_outer_low__db27efbb0b4c.json",
+      "sha256": "57cd372efc156bd3e60fee2aa7e756fd11dae7ecea46489674a9d9655a187a81"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\range_train_01_lap__44bb06d5ccda.json",
+      "sha256": "c72988e0c6a7c6792fe0340b17c380483d4100465c915b6aa6bb5dfe1ca355c0"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\range_train_01_right_rest__232c5561eb5a.json",
+      "sha256": "1abaf5b022cf642354e0c0e44f68d875405d59f8fa8db5a68ffb5d4bd24f9ac2"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\range_train_02_hover_center_high__449c5886bd90.json",
+      "sha256": "18ba5726d53a4ffb146eb661ff93dc86250420f2d618969755b86075282ef87b"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\range_train_02_hover_center_low__945db927dbd0.json",
+      "sha256": "3eb88250c3ca0f7a0cdad7a7a4b114a6aab9b45fb0ad0868a3bbccbc5d7e69ea"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\range_train_02_hover_outer_high__2ca1143fc9cf.json",
+      "sha256": "55797cd4a4ffea8b9a1744e2dd515d11de2ef2f09f5839b82bd02e509ebef21f"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\range_train_02_hover_outer_low__dab9bc0bc07a.json",
+      "sha256": "6f9dabbfab7f55faf63d795dcdf28681987cfe7277c5898693291b7cbc839fe1"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\range_train_02_lap__0d5c5a04ec2b.json",
+      "sha256": "2e85b44620f083aeb533f43286b36d50e7b25f270bde4030c069a06b54fdb065"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\range_train_02_right_rest__0e6e5c281be7.json",
+      "sha256": "d3c6c3c8ca1bc617e41ffbabf1945b24f06520ef266ee6a2144fb63907ef2a0a"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\range_train_03_hover_center_high__64d59eb67d0e.json",
+      "sha256": "137172b6a29a76ea48c7b6576fb691fc44966c1f626d0682bd1448c4380d6c2d"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\range_train_03_hover_center_low__5b1349e7b110.json",
+      "sha256": "7288b543f7c9a9b366c274cf6ff4d79ff4fe2a03ad27be870ac33ce0c91aa41f"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\range_train_03_hover_outer_high__0833fc7a6020.json",
+      "sha256": "b496a82a38780f5eaf8942039b2f395649b61cb8e13f2463228375f0304cd8b8"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\range_train_03_hover_outer_low__884529a044f0.json",
+      "sha256": "c11bb1e4908fb2eeb665411e73fe5e0b78f376bb2ab1fb806ef6809b7f1f34c6"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\range_train_03_lap__5e3f0b47188f.json",
+      "sha256": "55224953b13f560380f224972aa19bc54264d78fd9b23e27cdc217470054909d"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\range_train_03_right_rest__f6301f5f5040.json",
+      "sha256": "67634e40174b200f7782d1736ba0d994e3bc629adc1636d8dd864ecd3775e0b6"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\range_train_04_hover_center_high__f823a31adc7c.json",
+      "sha256": "7cb678409dbce92a8d8467afffd7eb6afb31135c928e4e955d52183ad8fa62f5"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\range_train_04_hover_center_low__7a200bced5dd.json",
+      "sha256": "d8f43f63786213fdff357af9d59d86a2be6dc9282b4b612d0072db5b096d02db"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\range_train_04_hover_outer_high__bdfc3646d346.json",
+      "sha256": "351778b5a1e1173435877c9c435f87039544e38cc5726f298f46cf7b7236997f"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\range_train_04_hover_outer_low__c75676f35764.json",
+      "sha256": "81e66d95ce946fce9c91beeea54bceaf6133468e542f038a75a6f70e81a5e847"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\range_train_04_lap__49e8b6679919.json",
+      "sha256": "eac9a298045947838a005063a4950f679ea1be713b0a1ef1410f029ce8b8bca4"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\range_train_04_right_rest__5bd16529d256.json",
+      "sha256": "0e494e83b7c98301efe12eda990cd77632f324ab402e7e55a038c155928d3753"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\range_train_05_hover_center_high__a2f0008cd6f2.json",
+      "sha256": "925df4bd39e43283283f7ddc8e883f6d43e8cb1118e5dccbd1662c795e762b66"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\range_train_05_hover_center_low__818291acb4b8.json",
+      "sha256": "ae11be77d0b20100b7f831d923ecb6d35514e0fe2b92667b04fa5fe78d5012ad"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\range_train_05_hover_outer_high__c4ef0d2248e6.json",
+      "sha256": "3fdab1b0828e6d999242e74a7ea2cea95a0c19af4f0eef7d934c5b20337ec663"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\range_train_05_hover_outer_low__64750b560621.json",
+      "sha256": "ace372005b9e0ad53f1c73c8c4ea39f9c2e62a573368d2fa35d6e2cb50990c80"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\range_train_05_lap__16db46984a1a.json",
+      "sha256": "f5c1cbe253cb91160a4f0bbf95908f6f32b14ce4425462d2426a84838bf61414"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\range_train_05_right_rest__d5412094e0ae.json",
+      "sha256": "60f3c9a2b23c6740c8d0f476c5ced48aa2d2bcde8a58c9aca1984a7190dd8cdd"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\range_train_06_hover_center_high__969d5f8b3f42.json",
+      "sha256": "597a70e682dc782746ee6decc114cd47f0901dcceb91cf7a2448fab152e09d8d"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\range_train_06_hover_center_low__3bca43e07fd2.json",
+      "sha256": "bf785827c679e4518be75b105f1ee438b346f7aaebebc085a9d6c29da74bbf9e"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\range_train_06_hover_outer_high__9f2c1e2f17aa.json",
+      "sha256": "eae2ae907ca50e3ab3ef426f713b0d13cb73ccbecca34ae9465baa5e187c69a1"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\range_train_06_hover_outer_low__74eb8c4e38ab.json",
+      "sha256": "c2ba5b1987aa27d4935f6a7c51b859dd6e28f5ebaa47786d17b23ee9845b3948"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\range_train_06_lap__276a54093f2a.json",
+      "sha256": "1a95ef5a3adcfe5fa092c0c9612cc354e1ff053d95b3e5a9c829226c55ce3250"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\range_train_06_right_rest__4b0401efa8de.json",
+      "sha256": "744a28d4718d2ac39ea8a84c45945f80fba42b6d854308ef2d01ba8ebb09dd1c"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\range_train_07_hover_center_high__bf9ca97447e5.json",
+      "sha256": "7eb02ce29c45a89e0010638f54e16994779fc7c241da28926f872e655b540021"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\range_train_07_hover_center_low__97e2d7479f55.json",
+      "sha256": "ec9754856e3d95b052dcf43a22e6acd1c438d991dbe5329ced03f1aac04d2460"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\range_train_07_hover_outer_high__d4265ee35cc6.json",
+      "sha256": "67f1a11dad92964835ec771184923c78ca8b14fd3de99fa29e81ed06a61b6ab9"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\range_train_07_hover_outer_low__f9774b4d1100.json",
+      "sha256": "dae5997d81cb4046163bd35b8e7e66b1fd77c367a6968ffad8bbb0a902987e24"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\range_train_07_lap__4403a8eabd17.json",
+      "sha256": "c346c2b8d8cf67c8f94f8b491c6824dc2808f5e8778ba00afec219a5a72e5389"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\range_train_07_right_rest__990df776bcec.json",
+      "sha256": "a8b7b7cefdddad69c813535227a0c80cf3c0f64befecbea04c0a9dfda70a5316"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\range_train_08_hover_center_high__05a8c830a0f7.json",
+      "sha256": "331d3cfb0839955b0a49a45a142e757591f30b1c2bf94c4ff103523d4db2eec4"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\range_train_08_hover_center_low__f31434bca278.json",
+      "sha256": "70b5950b1922ba995e49a040e237e02a4d53c8109e4ada2f60819b70b249802b"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\range_train_08_hover_outer_high__a48b1793915b.json",
+      "sha256": "0215469c2060eb906f84cd50703a9b2dd12a783631f4020d614e6fbba88b84d7"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\range_train_08_hover_outer_low__3ed0a0c048fe.json",
+      "sha256": "29ee79a37ea9395c7068e0da692ecf368d199ce3ef563d6cffc6e04e3c1c5ba0"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\range_train_08_lap__b16ef7899713.json",
+      "sha256": "cae4e533a54ac7db7b73e429ae7877dad0b99f41373afbde41bb8108ca86ae8b"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\range_train_08_right_rest__4ad3c0d9247e.json",
+      "sha256": "ae2093ef8f1257ce0280f3483cdc046b6a454837d88bfd8a728458e7218f3790"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\range_train_09_hover_center_high__a864b1631d00.json",
+      "sha256": "047fe144a8a93de3cbbd5c7f864510f5bb868bf99073a8b313915bce5b080db8"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\range_train_09_hover_center_low__55b7ab4043e3.json",
+      "sha256": "e9e140035f8196769b2af44e35ee5c9443ebec3b186ae215f1633b516ad495cc"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\range_train_09_hover_inner_high__d69a31dad883.json",
+      "sha256": "419f179acf1ab5c91c4c50ff537a86e26b0112051fec18ff462d834646dc5b29"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\range_train_09_hover_inner_low__c3e81ea6ded4.json",
+      "sha256": "9bea7d039a364a97480adf4832645f6c92e22c9d8adfed7adc6800826be703b4"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\range_train_09_hover_outer_high__d210921e24a1.json",
+      "sha256": "81988a08ac38955928d2f990e03d988f829d9331c85da85fbb088c88c171f3cb"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\range_train_09_hover_outer_low__dfb4c3b40c98.json",
+      "sha256": "7bfd5d6b74ec25a5c2aa506dd6a6e35fcab829ccc15a1b8e046d1d10e414e6c9"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\range_train_09_lap__a0c15f25eac9.json",
+      "sha256": "a00dd3b5b7f550dcc9dff1ddefc3e8bb45a29a9c074976e3e560fa6868f9ff5c"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\range_train_09_right_rest__1a098b3fd6cc.json",
+      "sha256": "8e465a5c8c3da153a9fb2eeda9104594b750ddc5f635b6af2534e3f4f2bfaa77"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\range_train_10_hover_center_high__74c2ec69d477.json",
+      "sha256": "c0f273896bd44e5fceebfc4def32af3131162ab12036719ab1d836b2e4044a3e"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\range_train_10_hover_center_low__332edad67979.json",
+      "sha256": "1126a559a07208f8af62ca6bdca5b84d91acb60be75c033b02e06217e06016ee"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\range_train_10_hover_inner_high__9c4cead104ce.json",
+      "sha256": "43937d31d05b2ad9269026a09f022e24875d3dbf8b24e25b0362fa004832cbe5"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\range_train_10_hover_inner_low__9c485b35d500.json",
+      "sha256": "cbecead753d8953d35e6c4d041273fb5af12794159d994386313ffee40d2ff89"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\range_train_10_hover_outer_high__0612731cd545.json",
+      "sha256": "660a548524560e5b36bbee620e20a05d7abb00ba1c25e0b9df4b6531d19f168c"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\range_train_10_hover_outer_low__4d4c6ae8b2fe.json",
+      "sha256": "df50b164b09bc609b992f1338bc154e88be8d52a1e51ce3e50f1d2f5b8a2a22b"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\range_train_10_lap__19a524e3486a.json",
+      "sha256": "83381e3cb65454d53dcf68c651cb3fca2f2ce9f3df7371256c48eb40bc139aeb"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\range_train_10_right_rest__633b09cde284.json",
+      "sha256": "be63c402c2aa616889704319bfa883833a02e164d1e2d1e32f6ad1f423ffc309"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\range_train_11_hover_center_high__655844d19dd5.json",
+      "sha256": "d911355664998bf48ec0d7564b11c4af22a68080b539f92afa1cbd9f47cf3e6b"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\range_train_11_hover_center_low__b0b6286afd68.json",
+      "sha256": "fbe2196e2d7ff30959baa9a19a5e6fefe14cb61a7f222d861488169326309063"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\range_train_11_hover_outer_high__00af026ff58d.json",
+      "sha256": "3d7f9882e0200e8b6bf08ea60842826c028a4326ef768e6bc4e51d710f64747b"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\range_train_11_hover_outer_low__21de03b9cf97.json",
+      "sha256": "6deb163469d3144085e2dbf67433613f2d0ad459b9133faca82c5ec150bbddb8"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\range_train_11_lap__5a3efcd4e5db.json",
+      "sha256": "da16b89395f5b2f2f2172bac52c09dd9236208080f319babf11db633f9d98205"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\range_train_12_hover_center_high__1d96cc7782b6.json",
+      "sha256": "ddcc9a3562f19a8db44235a3a76241bd2816086781da84b32d99a20183c6386c"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\range_train_12_hover_center_low__06efc8c7751a.json",
+      "sha256": "ebf3d233921a0131704cd6247f28c028e31e5f8570de2ecf92551ec97615ad49"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\range_train_12_hover_outer_high__984cf0cdfe75.json",
+      "sha256": "e4f4acf0b593f5ee3ed1e7805a80715cfeb3093720dcc820a5f74d79347e8355"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\range_train_12_hover_outer_low__fe051493d3cb.json",
+      "sha256": "86c844b7c1b57ce44100cdf214da737b73e6e5bc1b21925c49194068deb8cd03"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\range_train_12_lap__1e0b125da1d5.json",
+      "sha256": "b69c557ceaab45874e9518a071009631a71036d8adc5644a8a69948b0fb6c130"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\range_train_12_right_rest__eee2d4ffa1c3.json",
+      "sha256": "7cae9a2796dec6b6635c609426f3f89864a7f29641afdfb04a52bc21721c2b6b"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\range_train_13_hover_center_high__0771f8ed4844.json",
+      "sha256": "ede0fdc19f086abfe047be6082d24d4a8669db0632b8122214df0e7b4857c075"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\range_train_13_hover_center_low__b5493779d681.json",
+      "sha256": "d540a5d33be51a0563b2fe1a5f8fe2f1a5f38d9354f91c33ea11fb9275599f72"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\range_train_13_hover_outer_high__9a9e7c81d08c.json",
+      "sha256": "e15750105409e00fe4e4054d2766540e50ce7b9d42edf77e391e691e4a26e85f"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\range_train_13_hover_outer_low__a01678d09960.json",
+      "sha256": "f847c9baa33187706e01a73a2ad456a8c9d1fbb27b6f025e62b9d9d175b4cfca"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\range_train_13_lap__f240545e786d.json",
+      "sha256": "7fd47b93e8c497ae65a5453571ed2692ed2d8f63acdd42dca7bcf72458b8c358"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\range_train_13_right_rest__35ee6b429871.json",
+      "sha256": "53ba80255f4893d02cd22935af4ee4f0d6618f822c1e5e2ab5f14cd95f65658c"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\range_train_14_hover_center_high__2d0333b4c776.json",
+      "sha256": "0c17e8111f512187ad62b2c07a83b5725a9e2508d36efade1fc931e85730236f"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\range_train_14_hover_center_low__1deb9df5ca02.json",
+      "sha256": "f7ff9a7aef91e54814c3829922ca55194289ef5bd1d94fff46bd41d2b45dc0f8"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\range_train_14_hover_outer_high__731762a213bb.json",
+      "sha256": "7d900486a7dc29708e0166d416c8b37eb8a5f5a13482effabd2455d7d06ea0cd"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\range_train_14_hover_outer_low__f9da92ec39ae.json",
+      "sha256": "c352505653832fff336c5c8c484aed57b66e6db89caa6d154cd67a6f978aad27"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\range_train_14_lap__ac4d37c47e11.json",
+      "sha256": "22b05f398a5192264bb6a52395615c172de977170822f69ab3d410fe53113a5c"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\range_train_14_right_rest__84269b98d0d8.json",
+      "sha256": "f6770ed659b4262904bb1429478fea20ff373631ea2070adace7286a7f65ed81"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\surface_family_01_low_lap__c6e8cfdff615.json",
+      "sha256": "d77064969d4fbf27d829945465fe2c0121b99c85afb16fc7cab9955406dc7862"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\surface_family_01_low_near_miss__aa86c7ca79ca.json",
+      "sha256": "2732894a84a746ccb3fb8e62ea6742b6ef6a22f48ba8c250ad2be97d54c0572d"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\surface_family_01_low_right_rest__c600b31e79fe.json",
+      "sha256": "334ec7065ffba52e707737204cbc8e3d12f1731fcbdfd8b38d5c5c527d00ea15"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\surface_family_02_high_lap__93b7588eb9fb.json",
+      "sha256": "28ebbc1fc83d14203519901bd125e8b30e5225ea54f9af01f529b94afa54870e"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\surface_family_02_high_near_miss__261df79dfe02.json",
+      "sha256": "815d843ca7a31a5d2d2cc078dce579994b9b8c636d289021b7ec655e4b8c1f26"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\surface_family_02_high_right_rest__b4e6822f370d.json",
+      "sha256": "2c81724c2a7e2c2364b8c480157a62561d77d8e2265d952ede4e0d78d43b5f24"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\surface_family_03_low_lap__78e4eec262ef.json",
+      "sha256": "5d99a4d3a4506d8e73c39b3c4adc8157db1a5ae8bd09e6faf561a144bd5cf834"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\surface_family_03_low_near_miss__8531a9f26bb7.json",
+      "sha256": "c676156f1e74f7867bb2e848bbf76e76166941eb7ee1e026fdd4c0cbabcb5c03"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\surface_family_03_low_right_rest__32b3533647fa.json",
+      "sha256": "4c112cd36879b72f72fb9c412fca2a116ea36aff245ad891d91526da32b0d209"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\surface_family_04_high_lap__5af7c8d69801.json",
+      "sha256": "27206bd8c954611a4cd26b54fd8f7ebcead62eca3b41098c106be456247ea053"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\surface_family_04_high_near_miss__ade6cc86b232.json",
+      "sha256": "0c8e2a7c595e74f860d1b3ed9f312a8e5fbe243b6230ba05390b0d3b5e8612fb"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\surface_family_04_high_right_rest__68d0392e874f.json",
+      "sha256": "f8dfd6e8cca4e98396c330e608b63bccb9255038768084685f0d6f1c3b5c74f2"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\surface_family_05_low_lap__aa297f381a77.json",
+      "sha256": "9203fcd297ab229ca81a3981c36c0a451b02379309af9e0b109d3224097a45d6"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\surface_family_05_low_near_miss__fd7e7fcc0ff7.json",
+      "sha256": "7197270108c122a1c51455bb1c04e348d656f5ead3e2fd4cf01cd0aaad1c3f97"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\surface_family_05_low_right_rest__2a8761d3d8cb.json",
+      "sha256": "861da7c083926ceeff82066774a18cda442d0367058e2f0e9ca117d24fa1979f"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\surface_family_06_high_lap__1d18e24b210f.json",
+      "sha256": "07bf64d23595c7eab451999b21b5f34b10e5131054e3430873bff6e79200e165"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\surface_family_06_high_near_miss__90ab80516f7f.json",
+      "sha256": "9cfca643d1cf1d6ee526fd027a75b7ab057c4055bd20f5faaa3ffa4556ad93f3"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\surface_family_06_high_right_rest__cd83c616ff3d.json",
+      "sha256": "930ec82b82993fe84a87d07448c9ab8577e84884dedef2e551a9bb08edb7282c"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\surface_family_07_low_lap__5fec037ca385.json",
+      "sha256": "f5f1683144a4d56d79e1753efae10cfdf69478ecb712f3feacae6af9d00bec73"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\surface_family_07_low_near_miss__24625860511b.json",
+      "sha256": "99f6793d9891b5bf10b000d3460deca80fbcf8edf1f83f93cd79a52efc964208"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\surface_family_07_low_right_rest__15f6a38942f9.json",
+      "sha256": "f0fc00fcd02ca3898a966cd7164365099f4052d302dcc440c011c7bf16122c30"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\surface_family_08_high_lap__7cfe1e237d1d.json",
+      "sha256": "b1460ef14dca205354b290be96897dfa3a6ab37de00ffc2caf2e68ba71b36574"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\surface_family_08_high_near_miss__25b2489323ce.json",
+      "sha256": "e7df95502a7dbddbf9167d50775dea19b8727f8253c6a8c33578aacf2ea02cdd"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\surface_family_08_high_right_rest__3dd04b3ba164.json",
+      "sha256": "e536974f4e3771be05eec6f62933d08d47fd72d52f669ebc08658b26173dfb73"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\surface_family_09_low_lap__4c06ef07eaf0.json",
+      "sha256": "f5d2fc1958e3a131cea9550fe487cb9dab0b11dd8b084e600691738d6731d20f"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\surface_family_09_low_near_miss__f6aa2cdaa16a.json",
+      "sha256": "730578b49b7118837407e4742a46d0f1d438c1674722e0f1e878fc86e9785127"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\surface_family_09_low_right_rest__fedaf19ad7fa.json",
+      "sha256": "093f08b7f636e7e39db78f05dfa8c040975f01683854f21b4dd67330f1469313"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\surface_family_10_high_lap__41ccc9db9798.json",
+      "sha256": "00453a0e3fc5fba8e9a099fbbdedc29ff47d3956da57b27b3a3cbbab04a67cda"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\surface_family_10_high_near_miss__feb2f5ae209d.json",
+      "sha256": "372ff482d6b2fe9d9a488285e9078a851ab2779a18ae0e16c66710a94a912e73"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\surface_family_10_high_right_rest__beae2b60d154.json",
+      "sha256": "a73483996e92095012cab071f67c2c9cfb4809762b68e375c11635fa333cd242"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\surface_family_11_low_lap__6979ba5bc084.json",
+      "sha256": "412a0fd7a11e9ac0b44d97b94e1a5bb6ca90fbd8e38f6d801e4ff1d462ba2ddb"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\surface_family_11_low_near_miss__8f4967fbdaaa.json",
+      "sha256": "f8af2b7d2afc4d4b4c48870764a7861b8df28c26a4e09eb76a5d70379f9c2dcb"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\surface_family_11_low_right_rest__f8b1b65b2db6.json",
+      "sha256": "984dfd356e77a8238e0f4d797907d6be7434d2bb1bc19bcaabe802ec64b9a945"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\surface_family_12_high_lap__90f065187c2e.json",
+      "sha256": "0d393a657057b01833face844089dae70599413e7219e9cd51865c6c2d353e3f"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\surface_family_12_high_near_miss__ef3392646b77.json",
+      "sha256": "417283034773efeca7102d50dee772a5bc14e6882298a90a797243ba76546b24"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\surface_family_12_high_right_rest__104c10455b13.json",
+      "sha256": "07af8be45694a854df8a61b469b844f396ab6333296cb8613784766a9d50096e"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\surface_family_13_low_lap__86a53f3cd3c7.json",
+      "sha256": "f61f69100caab178eba90eebbd98da9d3a905d5b34b8ae6488b887133987b314"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\surface_family_13_low_near_miss__3942b9c74756.json",
+      "sha256": "b08a7475f42908ae4c97c85540e1ee95f2b8ec0562dcdc573924d63d4284e46a"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\surface_family_13_low_right_rest__ed370748d8a7.json",
+      "sha256": "92a487460b4c79fbcf255ba4dd4ab284ba56a3b12ad6fc5337282c042b0dad8d"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\surface_family_14_high_lap__ef43f0a46b2a.json",
+      "sha256": "2360f11fa7554ce7308678ad338a88ded97facb8e3687108e3f3ac7258305fc5"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\surface_family_14_high_near_miss__420780977ed8.json",
+      "sha256": "0d24dc11501852b3ae2f975e3149adf9c51fe4969fa66d9d443cf3ead32ab9a2"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\surface_family_14_high_right_rest__1aa07d7e0bc8.json",
+      "sha256": "94562084d39c22c465d4efbab5c933215499ed1b68d3a44dd57bcff559292470"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\surface_family_15_low_lap__bed867e020a4.json",
+      "sha256": "c7112ded3b01127c74fc9d58dcfc4786d2e61bf719904c4859c2ca20bca3f955"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\surface_family_15_low_near_miss__1e73504b312f.json",
+      "sha256": "693d70580193cf5ac575a02865153a487742337f4e487604a4f5be8575650efb"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\surface_family_15_low_right_rest__907926de3b98.json",
+      "sha256": "1f3ceddcecddef08520daa9eeeb5697c83451e55b59c213b77775390dd591797"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\surface_family_16_high_lap__c20515b31a34.json",
+      "sha256": "b8809e7bbabff9dced39b90cdfc88674f09fc6c3b63b0106f80264d524235cfc"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\surface_family_16_high_near_miss__bd75ebd69732.json",
+      "sha256": "56583b1b2ff34a6fa0f6a4c0c518d4b8c3431dd8c295af7c01c33911de83be8f"
+    },
+    {
+      "path": "E:\\Coding\\personal\\Azimuth\\outputs\\training\\agent_runs\\azimuth-stage1-geometric-20261124T085008-0600\\data\\train\\surface_family_16_high_right_rest__be82d93bae63.json",
+      "sha256": "834e547b06f5fa13a52314782d9b6abbff465f5b6e7922632fa0519d28f7dc9b"
+    }
+  ]
+}
