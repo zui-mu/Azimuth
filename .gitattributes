@@ -1,0 +1,2 @@
+# Unified v1 checks exact SHA-256 bytes, including source, documentation and weights.
+research/unified_v1/** -text

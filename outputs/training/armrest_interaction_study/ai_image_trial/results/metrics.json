@@ -1,0 +1,829 @@
+{
+  "seed": 343711,
+  "steps": 40,
+  "weights_sha256": "e706f4ab63591773eacd48fed7f46b984a65e95670eae4fa488a3951d375d843",
+  "parent_sha256": "dc980b1f444134f653abe9a2a1c8eb7c3e54af2b93516826d05c200c05d93653",
+  "labels_sha256": "110b6def80369a7fb5b5cea78b8523e1e2c135b3f2dea87c64875639752f980f",
+  "losses": [
+    {
+      "step": 1,
+      "loss": 13.321354866027832,
+      "ai": 13.264427185058594,
+      "synthetic": 0.1897578090429306
+    },
+    {
+      "step": 10,
+      "loss": 4.8894195556640625,
+      "ai": 4.277209758758545,
+      "synthetic": 2.0406992435455322
+    },
+    {
+      "step": 20,
+      "loss": 3.5688867568969727,
+      "ai": 3.28459095954895,
+      "synthetic": 0.9476526975631714
+    },
+    {
+      "step": 30,
+      "loss": 2.384209394454956,
+      "ai": 2.1469688415527344,
+      "synthetic": 0.7908017635345459
+    },
+    {
+      "step": 40,
+      "loss": 1.4956061840057373,
+      "ai": 0.9885441064834595,
+      "synthetic": 1.6902066469192505
+    }
+  ],
+  "before": {
+    "train_low": {
+      "id": "train_low",
+      "split": "train",
+      "action": "right_rest",
+      "landmarks": 16,
+      "views_annotated": 3,
+      "limb_directions": 10,
+      "by_camera": {
+        "01_main": {
+          "labeled_points": 6,
+          "mean_px": 41.88608582814535
+        },
+        "02_aux": {
+          "labeled_points": 6,
+          "mean_px": 24.088567574818928
+        },
+        "03_aux": {
+          "labeled_points": 4,
+          "mean_px": 65.26773238182068
+        }
+      },
+      "annotated_mean_px": 41.05742812156677,
+      "median_limb_angle_deg": 28.983270506729234,
+      "action_ok": false,
+      "contacts_observed": {
+        "left": false,
+        "right": true
+      },
+      "contacts_predicted": [
+        0.07042549550533295,
+        0.031272802501916885
+      ],
+      "palms": {
+        "left": {
+          "region_gap_mm": {
+            "heel": -69.37742614746094,
+            "radial": -76.74334716796875,
+            "ulnar": -82.70779418945312
+          },
+          "regions_inside": 0,
+          "regions_near": 0,
+          "contact": false,
+          "palm_z_m": 0.13872380554676056,
+          "normal_down": 0.8894886374473572
+        },
+        "right": {
+          "region_gap_mm": {
+            "heel": 309.5089416503906,
+            "radial": 335.7898254394531,
+            "ulnar": 318.599609375
+          },
+          "regions_inside": 0,
+          "regions_near": 0,
+          "contact": false,
+          "palm_z_m": 0.536299467086792,
+          "normal_down": 0.6334490180015564
+        }
+      },
+      "contact_ok": false,
+      "seat_gap_mm": 0.05125999450683594,
+      "seat_ok": true,
+      "collision_ok": false,
+      "combined": false,
+      "image_sha256": [
+        "7f1f5d67d89cc059629c2c13b4eb48f56ff040502efb50b82f9d38d13615dc8f",
+        "55b38afdcfa2727e34adb2b6b6a9f302a6fb11e933ad9201064822fde007ead1",
+        "fee50e6846c9cd330069fbe44166d10f0631d664b500394ae2f276e28f96ed94"
+      ],
+      "postprocessing": false,
+      "geometry": {
+        "triangle_inset_tolerance_mm": 0.1,
+        "intersecting_triangles_by_component": {
+          "seat": 0,
+          "backrest": 0,
+          "leg_left_front": 0,
+          "leg_left_rear": 0,
+          "back_post_left": 0,
+          "rail_left": 0,
+          "leg_right_front": 0,
+          "leg_right_rear": 0,
+          "back_post_right": 0,
+          "rail_right": 0,
+          "rail_front": 0,
+          "rail_rear": 0,
+          "armrest_left": 15,
+          "left_rear_armrest_post": 0,
+          "left_front_armrest_post": 0,
+          "armrest_right": 0,
+          "right_rear_armrest_post": 0,
+          "right_front_armrest_post": 0
+        },
+        "components_enclosed_by_human_mesh": [],
+        "sampled_penetration_mm_by_component": {
+          "seat": 0.0,
+          "backrest": 0.0,
+          "leg_left_front": 0.0,
+          "leg_left_rear": 0.0,
+          "back_post_left": 0.0,
+          "rail_left": 0.0,
+          "leg_right_front": 0.0,
+          "leg_right_rear": 0.0,
+          "back_post_right": 0.0,
+          "rail_right": 0.0,
+          "rail_front": 0.0,
+          "rail_rear": 0.0,
+          "armrest_left": 5.220797061920177,
+          "left_rear_armrest_post": 0.0,
+          "left_front_armrest_post": 0.0,
+          "armrest_right": 0.0,
+          "right_rear_armrest_post": 0.0,
+          "right_front_armrest_post": 0.0
+        },
+        "maximum_sampled_penetration_mm": 5.220797061920177,
+        "seat_gap_mm": {
+          "left": 4.736065864562988,
+          "right": 0.05125999450683594
+        },
+        "feet_gap_mm": {
+          "left": {
+            "heel": 58.363509178161635,
+            "forefoot": 57.65290260314943
+          },
+          "right": {
+            "heel": 39.35898542404176,
+            "forefoot": 40.60335159301759
+          }
+        },
+        "floor_minimum_gap_mm": 39.35898542404176,
+        "ground_penetration_mm": 0.0
+      }
+    },
+    "train_reach": {
+      "id": "train_reach",
+      "split": "train",
+      "action": "left_reach",
+      "landmarks": 16,
+      "views_annotated": 3,
+      "limb_directions": 10,
+      "by_camera": {
+        "01_main": {
+          "labeled_points": 6,
+          "mean_px": 29.633822917938232
+        },
+        "02_aux": {
+          "labeled_points": 5,
+          "mean_px": 41.46903285980225
+        },
+        "03_aux": {
+          "labeled_points": 5,
+          "mean_px": 42.94165458679199
+        }
+      },
+      "annotated_mean_px": 37.49102342128754,
+      "median_limb_angle_deg": 40.31562406072321,
+      "action_ok": false,
+      "contacts_observed": {
+        "left": false,
+        "right": false
+      },
+      "contacts_predicted": [
+        0.036324549466371536,
+        0.024269118905067444
+      ],
+      "palms": {
+        "left": {
+          "region_gap_mm": {
+            "heel": 39.86540603637695,
+            "radial": 39.092002868652344,
+            "ulnar": 38.592010498046875
+          },
+          "regions_inside": 0,
+          "regions_near": 0,
+          "contact": false,
+          "palm_z_m": 0.2541831433773041,
+          "normal_down": 0.9990886449813843
+        },
+        "right": {
+          "region_gap_mm": {
+            "heel": 153.4264373779297,
+            "radial": 172.42005920410156,
+            "ulnar": 157.95960998535156
+          },
+          "regions_inside": 0,
+          "regions_near": 0,
+          "contact": false,
+          "palm_z_m": 0.3762687146663666,
+          "normal_down": 0.8058794140815735
+        }
+      },
+      "contact_ok": true,
+      "seat_gap_mm": 0.4474520683288574,
+      "seat_ok": true,
+      "collision_ok": true,
+      "combined": false,
+      "image_sha256": [
+        "a96c3405273a8e9a660359cfafc03933d8ca4594fa87e38506f207d0aab65fe8",
+        "2f0ffb3586879762e6c1ebc43903cc001fe8466b556acb0f74506207c4608ed5",
+        "1b7deb50c1a3cc3e5c099ae9b562ac56acb31abe72d20f464477f45380d706ae"
+      ],
+      "postprocessing": false,
+      "geometry": {
+        "triangle_inset_tolerance_mm": 0.1,
+        "intersecting_triangles_by_component": {
+          "seat": 0,
+          "backrest": 0,
+          "leg_left_front": 0,
+          "leg_left_rear": 0,
+          "back_post_left": 0,
+          "rail_left": 0,
+          "leg_right_front": 0,
+          "leg_right_rear": 0,
+          "back_post_right": 0,
+          "rail_right": 0,
+          "rail_front": 0,
+          "rail_rear": 0,
+          "armrest_left": 0,
+          "left_rear_armrest_post": 0,
+          "left_front_armrest_post": 0,
+          "armrest_right": 0,
+          "right_rear_armrest_post": 0,
+          "right_front_armrest_post": 0
+        },
+        "components_enclosed_by_human_mesh": [],
+        "sampled_penetration_mm_by_component": {
+          "seat": 0.0,
+          "backrest": 0.0,
+          "leg_left_front": 0.0,
+          "leg_left_rear": 0.0,
+          "back_post_left": 0.0,
+          "rail_left": 0.0,
+          "leg_right_front": 0.0,
+          "leg_right_rear": 0.0,
+          "back_post_right": 0.0,
+          "rail_right": 0.0,
+          "rail_front": 0.0,
+          "rail_rear": 0.0,
+          "armrest_left": 0.0,
+          "left_rear_armrest_post": 0.0,
+          "left_front_armrest_post": 0.0,
+          "armrest_right": 0.0,
+          "right_rear_armrest_post": 0.0,
+          "right_front_armrest_post": 0.0
+        },
+        "maximum_sampled_penetration_mm": 0.0,
+        "seat_gap_mm": {
+          "left": 4.854857921600342,
+          "right": 0.4474520683288574
+        },
+        "feet_gap_mm": {
+          "left": {
+            "heel": 58.91300439834596,
+            "forefoot": 55.955600738525405
+          },
+          "right": {
+            "heel": 39.01280164718629,
+            "forefoot": 40.91299772262575
+          }
+        },
+        "floor_minimum_gap_mm": 39.01280164718629,
+        "ground_penetration_mm": 0.0
+      }
+    },
+    "test_high": {
+      "id": "test_high",
+      "split": "holdout",
+      "action": "right_rest",
+      "landmarks": 14,
+      "views_annotated": 3,
+      "limb_directions": 8,
+      "by_camera": {
+        "01_main": {
+          "labeled_points": 6,
+          "mean_px": 35.53143914540609
+        },
+        "02_aux": {
+          "labeled_points": 4,
+          "mean_px": 21.023194313049316
+        },
+        "03_aux": {
+          "labeled_points": 4,
+          "mean_px": 59.40879011154175
+        }
+      },
+      "annotated_mean_px": 38.208326612200054,
+      "median_limb_angle_deg": 22.33655391725233,
+      "action_ok": false,
+      "contacts_observed": {
+        "left": false,
+        "right": true
+      },
+      "contacts_predicted": [
+        0.04391174390912056,
+        0.022892894223332405
+      ],
+      "palms": {
+        "left": {
+          "region_gap_mm": {
+            "heel": -140.80242919921875,
+            "radial": -151.61785888671875,
+            "ulnar": -154.20118713378906
+          },
+          "regions_inside": 0,
+          "regions_near": 0,
+          "contact": false,
+          "palm_z_m": 0.1161261573433876,
+          "normal_down": 0.901552677154541
+        },
+        "right": {
+          "region_gap_mm": {
+            "heel": 177.1142120361328,
+            "radial": 199.91258239746094,
+            "ulnar": 184.33514404296875
+          },
+          "regions_inside": 0,
+          "regions_near": 0,
+          "contact": false,
+          "palm_z_m": 0.4521206319332123,
+          "normal_down": 0.7332395315170288
+        }
+      },
+      "contact_ok": false,
+      "seat_gap_mm": 2.125680446624756,
+      "seat_ok": true,
+      "collision_ok": false,
+      "combined": false,
+      "image_sha256": [
+        "459622d86d3ee9ad81f825fed963d764f5112581b58fe1f611765920b258e9cc",
+        "a55b81937a45568d4e7988a18562bb19d22260eda7a6664adbaf258cd239aac8",
+        "30ef2867dd6dcd0dcf6cbe70982705b84d0da03a1a4ccbe543e12116ad6e8138"
+      ],
+      "postprocessing": false,
+      "geometry": {
+        "triangle_inset_tolerance_mm": 0.1,
+        "intersecting_triangles_by_component": {
+          "seat": 0,
+          "backrest": 0,
+          "leg_left_front": 0,
+          "leg_left_rear": 0,
+          "back_post_left": 0,
+          "rail_left": 0,
+          "leg_right_front": 0,
+          "leg_right_rear": 0,
+          "back_post_right": 0,
+          "rail_right": 0,
+          "rail_front": 0,
+          "rail_rear": 0,
+          "armrest_left": 32,
+          "left_rear_armrest_post": 0,
+          "left_front_armrest_post": 18,
+          "armrest_right": 0,
+          "right_rear_armrest_post": 0,
+          "right_front_armrest_post": 0
+        },
+        "components_enclosed_by_human_mesh": [],
+        "sampled_penetration_mm_by_component": {
+          "seat": 0.0,
+          "backrest": 0.0,
+          "leg_left_front": 0.0,
+          "leg_left_rear": 0.0,
+          "back_post_left": 0.0,
+          "rail_left": 0.0,
+          "leg_right_front": 0.0,
+          "leg_right_rear": 0.0,
+          "back_post_right": 0.0,
+          "rail_right": 0.0,
+          "rail_front": 0.0,
+          "rail_rear": 0.0,
+          "armrest_left": 11.956852316856379,
+          "left_rear_armrest_post": 0.0,
+          "left_front_armrest_post": 10.461070736249315,
+          "armrest_right": 0.0,
+          "right_rear_armrest_post": 0.0,
+          "right_front_armrest_post": 0.0
+        },
+        "maximum_sampled_penetration_mm": 11.956852316856379,
+        "seat_gap_mm": {
+          "left": 5.699098110198975,
+          "right": 2.125680446624756
+        },
+        "feet_gap_mm": {
+          "left": {
+            "heel": 61.03111505508424,
+            "forefoot": 60.04549264907838
+          },
+          "right": {
+            "heel": 44.75505352020265,
+            "forefoot": 46.20541334152223
+          }
+        },
+        "floor_minimum_gap_mm": 44.75505352020265,
+        "ground_penetration_mm": 0.0
+      }
+    }
+  },
+  "after": {
+    "train_low": {
+      "id": "train_low",
+      "split": "train",
+      "action": "right_rest",
+      "landmarks": 16,
+      "views_annotated": 3,
+      "limb_directions": 10,
+      "by_camera": {
+        "01_main": {
+          "labeled_points": 6,
+          "mean_px": 22.27645492553711
+        },
+        "02_aux": {
+          "labeled_points": 6,
+          "mean_px": 13.751484076182047
+        },
+        "03_aux": {
+          "labeled_points": 4,
+          "mean_px": 23.294957160949707
+        }
+      },
+      "annotated_mean_px": 19.33421641588211,
+      "median_limb_angle_deg": 10.45503552252553,
+      "action_ok": true,
+      "contacts_observed": {
+        "left": false,
+        "right": true
+      },
+      "contacts_predicted": [
+        0.07515229284763336,
+        0.06591420620679855
+      ],
+      "palms": {
+        "left": {
+          "region_gap_mm": {
+            "heel": 0.4507899284362793,
+            "radial": -6.888240814208984,
+            "ulnar": -13.274520874023438
+          },
+          "regions_inside": 0,
+          "regions_near": 0,
+          "contact": false,
+          "palm_z_m": 0.20842933654785156,
+          "normal_down": 0.8784627914428711
+        },
+        "right": {
+          "region_gap_mm": {
+            "heel": -2.772346019744873,
+            "radial": -15.270084381103516,
+            "ulnar": -6.84906530380249
+          },
+          "regions_inside": 0,
+          "regions_near": 0,
+          "contact": false,
+          "palm_z_m": 0.2067028284072876,
+          "normal_down": 0.9265900254249573
+        }
+      },
+      "contact_ok": false,
+      "seat_gap_mm": 5.276978015899658,
+      "seat_ok": false,
+      "collision_ok": false,
+      "combined": false,
+      "image_sha256": [
+        "7f1f5d67d89cc059629c2c13b4eb48f56ff040502efb50b82f9d38d13615dc8f",
+        "55b38afdcfa2727e34adb2b6b6a9f302a6fb11e933ad9201064822fde007ead1",
+        "fee50e6846c9cd330069fbe44166d10f0631d664b500394ae2f276e28f96ed94"
+      ],
+      "postprocessing": false,
+      "geometry": {
+        "triangle_inset_tolerance_mm": 0.1,
+        "intersecting_triangles_by_component": {
+          "seat": 0,
+          "backrest": 73,
+          "leg_left_front": 0,
+          "leg_left_rear": 0,
+          "back_post_left": 0,
+          "rail_left": 0,
+          "leg_right_front": 0,
+          "leg_right_rear": 0,
+          "back_post_right": 0,
+          "rail_right": 0,
+          "rail_front": 0,
+          "rail_rear": 0,
+          "armrest_left": 0,
+          "left_rear_armrest_post": 0,
+          "left_front_armrest_post": 0,
+          "armrest_right": 19,
+          "right_rear_armrest_post": 0,
+          "right_front_armrest_post": 0
+        },
+        "components_enclosed_by_human_mesh": [],
+        "sampled_penetration_mm_by_component": {
+          "seat": 0.0,
+          "backrest": 12.884804308414473,
+          "leg_left_front": 0.0,
+          "leg_left_rear": 0.0,
+          "back_post_left": 0.0,
+          "rail_left": 0.0,
+          "leg_right_front": 0.0,
+          "leg_right_rear": 0.0,
+          "back_post_right": 0.0,
+          "rail_right": 0.0,
+          "rail_front": 0.0,
+          "rail_rear": 0.0,
+          "armrest_left": 0.0,
+          "left_rear_armrest_post": 0.0,
+          "left_front_armrest_post": 0.0,
+          "armrest_right": 10.450736522674559,
+          "right_rear_armrest_post": 0.0,
+          "right_front_armrest_post": 0.0
+        },
+        "maximum_sampled_penetration_mm": 12.884804308414473,
+        "seat_gap_mm": {
+          "left": 5.276978015899658,
+          "right": 11.751055717468262
+        },
+        "feet_gap_mm": {
+          "left": {
+            "heel": 59.836876392364516,
+            "forefoot": 58.328461647033706
+          },
+          "right": {
+            "heel": 66.61750078201295,
+            "forefoot": 64.163875579834
+          }
+        },
+        "floor_minimum_gap_mm": 58.328461647033706,
+        "ground_penetration_mm": 0.0
+      }
+    },
+    "train_reach": {
+      "id": "train_reach",
+      "split": "train",
+      "action": "left_reach",
+      "landmarks": 16,
+      "views_annotated": 3,
+      "limb_directions": 10,
+      "by_camera": {
+        "01_main": {
+          "labeled_points": 6,
+          "mean_px": 17.869929711023968
+        },
+        "02_aux": {
+          "labeled_points": 5,
+          "mean_px": 21.48425712585449
+        },
+        "03_aux": {
+          "labeled_points": 5,
+          "mean_px": 18.582807350158692
+        }
+      },
+      "annotated_mean_px": 19.222181290388107,
+      "median_limb_angle_deg": 19.899455576688133,
+      "action_ok": true,
+      "contacts_observed": {
+        "left": false,
+        "right": false
+      },
+      "contacts_predicted": [
+        0.03659726679325104,
+        0.04822894558310509
+      ],
+      "palms": {
+        "left": {
+          "region_gap_mm": {
+            "heel": 219.49789428710938,
+            "radial": 220.82540893554688,
+            "ulnar": 220.66238403320312
+          },
+          "regions_inside": 0,
+          "regions_near": 0,
+          "contact": false,
+          "palm_z_m": 0.43532857298851013,
+          "normal_down": 0.99920654296875
+        },
+        "right": {
+          "region_gap_mm": {
+            "heel": -39.557918548583984,
+            "radial": -53.157657623291016,
+            "ulnar": -48.18597412109375
+          },
+          "regions_inside": 2,
+          "regions_near": 0,
+          "contact": false,
+          "palm_z_m": 0.16803282499313354,
+          "normal_down": 0.9160045981407166
+        }
+      },
+      "contact_ok": true,
+      "seat_gap_mm": 4.403531551361084,
+      "seat_ok": true,
+      "collision_ok": false,
+      "combined": false,
+      "image_sha256": [
+        "a96c3405273a8e9a660359cfafc03933d8ca4594fa87e38506f207d0aab65fe8",
+        "2f0ffb3586879762e6c1ebc43903cc001fe8466b556acb0f74506207c4608ed5",
+        "1b7deb50c1a3cc3e5c099ae9b562ac56acb31abe72d20f464477f45380d706ae"
+      ],
+      "postprocessing": false,
+      "geometry": {
+        "triangle_inset_tolerance_mm": 0.1,
+        "intersecting_triangles_by_component": {
+          "seat": 0,
+          "backrest": 66,
+          "leg_left_front": 0,
+          "leg_left_rear": 0,
+          "back_post_left": 0,
+          "rail_left": 0,
+          "leg_right_front": 0,
+          "leg_right_rear": 0,
+          "back_post_right": 0,
+          "rail_right": 0,
+          "rail_front": 0,
+          "rail_rear": 0,
+          "armrest_left": 0,
+          "left_rear_armrest_post": 0,
+          "left_front_armrest_post": 0,
+          "armrest_right": 54,
+          "right_rear_armrest_post": 0,
+          "right_front_armrest_post": 78
+        },
+        "components_enclosed_by_human_mesh": [],
+        "sampled_penetration_mm_by_component": {
+          "seat": 0.0,
+          "backrest": 12.896871328353862,
+          "leg_left_front": 0.0,
+          "leg_left_rear": 0.0,
+          "back_post_left": 0.0,
+          "rail_left": 0.0,
+          "leg_right_front": 0.0,
+          "leg_right_rear": 0.0,
+          "back_post_right": 0.0,
+          "rail_right": 0.0,
+          "rail_front": 0.0,
+          "rail_rear": 0.0,
+          "armrest_left": 0.0,
+          "left_rear_armrest_post": 0.0,
+          "left_front_armrest_post": 0.0,
+          "armrest_right": 11.920359134674083,
+          "right_rear_armrest_post": 0.0,
+          "right_front_armrest_post": 11.961292862892153
+        },
+        "maximum_sampled_penetration_mm": 12.896871328353862,
+        "seat_gap_mm": {
+          "left": 4.403531551361084,
+          "right": 9.61393117904663
+        },
+        "feet_gap_mm": {
+          "left": {
+            "heel": 59.02011394500734,
+            "forefoot": 56.585741043090835
+          },
+          "right": {
+            "heel": 62.067639827728286,
+            "forefoot": 60.842049121856704
+          }
+        },
+        "floor_minimum_gap_mm": 56.585741043090835,
+        "ground_penetration_mm": 0.0
+      }
+    },
+    "test_high": {
+      "id": "test_high",
+      "split": "holdout",
+      "action": "right_rest",
+      "landmarks": 14,
+      "views_annotated": 3,
+      "limb_directions": 8,
+      "by_camera": {
+        "01_main": {
+          "labeled_points": 6,
+          "mean_px": 20.57210413614909
+        },
+        "02_aux": {
+          "labeled_points": 4,
+          "mean_px": 11.305595397949219
+        },
+        "03_aux": {
+          "labeled_points": 4,
+          "mean_px": 22.12434434890747
+        }
+      },
+      "annotated_mean_px": 18.368027414594376,
+      "median_limb_angle_deg": 10.96977765926726,
+      "action_ok": true,
+      "contacts_observed": {
+        "left": false,
+        "right": true
+      },
+      "contacts_predicted": [
+        0.04633039981126785,
+        0.05066146329045296
+      ],
+      "palms": {
+        "left": {
+          "region_gap_mm": {
+            "heel": -49.49481964111328,
+            "radial": -61.054141998291016,
+            "ulnar": -62.28469467163086
+          },
+          "regions_inside": 0,
+          "regions_near": 0,
+          "contact": false,
+          "palm_z_m": 0.2073887586593628,
+          "normal_down": 0.9073370695114136
+        },
+        "right": {
+          "region_gap_mm": {
+            "heel": -90.10580444335938,
+            "radial": -107.24347686767578,
+            "ulnar": -95.66571044921875
+          },
+          "regions_inside": 2,
+          "regions_near": 0,
+          "contact": false,
+          "palm_z_m": 0.16732831299304962,
+          "normal_down": 0.8565207123756409
+        }
+      },
+      "contact_ok": false,
+      "seat_gap_mm": 6.151080131530762,
+      "seat_ok": false,
+      "collision_ok": false,
+      "combined": false,
+      "image_sha256": [
+        "459622d86d3ee9ad81f825fed963d764f5112581b58fe1f611765920b258e9cc",
+        "a55b81937a45568d4e7988a18562bb19d22260eda7a6664adbaf258cd239aac8",
+        "30ef2867dd6dcd0dcf6cbe70982705b84d0da03a1a4ccbe543e12116ad6e8138"
+      ],
+      "postprocessing": false,
+      "geometry": {
+        "triangle_inset_tolerance_mm": 0.1,
+        "intersecting_triangles_by_component": {
+          "seat": 0,
+          "backrest": 89,
+          "leg_left_front": 0,
+          "leg_left_rear": 0,
+          "back_post_left": 0,
+          "rail_left": 0,
+          "leg_right_front": 0,
+          "leg_right_rear": 0,
+          "back_post_right": 0,
+          "rail_right": 0,
+          "rail_front": 0,
+          "rail_rear": 0,
+          "armrest_left": 0,
+          "left_rear_armrest_post": 0,
+          "left_front_armrest_post": 0,
+          "armrest_right": 37,
+          "right_rear_armrest_post": 0,
+          "right_front_armrest_post": 0
+        },
+        "components_enclosed_by_human_mesh": [],
+        "sampled_penetration_mm_by_component": {
+          "seat": 0.0,
+          "backrest": 12.902990738550793,
+          "leg_left_front": 0.0,
+          "leg_left_rear": 0.0,
+          "back_post_left": 0.0,
+          "rail_left": 0.0,
+          "leg_right_front": 0.0,
+          "leg_right_rear": 0.0,
+          "back_post_right": 0.0,
+          "rail_right": 0.0,
+          "rail_front": 0.0,
+          "rail_rear": 0.0,
+          "armrest_left": 0.0,
+          "left_rear_armrest_post": 0.0,
+          "left_front_armrest_post": 0.0,
+          "armrest_right": 11.3411214351654,
+          "right_rear_armrest_post": 0.0,
+          "right_front_armrest_post": 0.0
+        },
+        "maximum_sampled_penetration_mm": 12.902990738550793,
+        "seat_gap_mm": {
+          "left": 6.151080131530762,
+          "right": 13.774991035461426
+        },
+        "feet_gap_mm": {
+          "left": {
+            "heel": 62.1267080307007,
+            "forefoot": 61.11587285995485
+          },
+          "right": {
+            "heel": 73.41499328613283,
+            "forefoot": 71.08469009399415
+          }
+        },
+        "floor_minimum_gap_mm": 61.11587285995485,
+        "ground_penetration_mm": 0.0
+      }
+    }
+  }
+}

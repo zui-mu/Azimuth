@@ -1,0 +1,146 @@
+{
+  "examples": [
+    {
+      "id": "pilot_01_low_neutral",
+      "family": "pilot_01",
+      "action": "neutral",
+      "furniture": "armchair_low",
+      "pose_file": "references/cases/pilot_01_low_neutral/reference/pose.npz"
+    },
+    {
+      "id": "pilot_01_low_left_rest",
+      "family": "pilot_01",
+      "action": "left_rest",
+      "furniture": "armchair_low",
+      "pose_file": "references/cases/pilot_01_low_left_rest/reference/pose.npz"
+    },
+    {
+      "id": "pilot_01_low_right_rest",
+      "family": "pilot_01",
+      "action": "right_rest",
+      "furniture": "armchair_low",
+      "pose_file": "references/cases/pilot_01_low_right_rest/reference/pose.npz"
+    },
+    {
+      "id": "pilot_01_low_left_reach",
+      "family": "pilot_01",
+      "action": "left_reach",
+      "furniture": "armchair_low",
+      "pose_file": "references/cases/pilot_01_low_left_reach/reference/pose.npz"
+    },
+    {
+      "id": "pilot_01_low_right_reach",
+      "family": "pilot_01",
+      "action": "right_reach",
+      "furniture": "armchair_low",
+      "pose_file": "references/cases/pilot_01_low_right_reach/reference/pose.npz"
+    },
+    {
+      "id": "pilot_01_high_neutral",
+      "family": "pilot_01",
+      "action": "neutral",
+      "furniture": "armchair_high",
+      "pose_file": "references/cases/pilot_01_high_neutral/reference/pose.npz"
+    },
+    {
+      "id": "pilot_01_high_left_rest",
+      "family": "pilot_01",
+      "action": "left_rest",
+      "furniture": "armchair_high",
+      "pose_file": "references/cases/pilot_01_high_left_rest/reference/pose.npz"
+    },
+    {
+      "id": "pilot_01_high_right_rest",
+      "family": "pilot_01",
+      "action": "right_rest",
+      "furniture": "armchair_high",
+      "pose_file": "references/cases/pilot_01_high_right_rest/reference/pose.npz"
+    },
+    {
+      "id": "pilot_01_high_left_reach",
+      "family": "pilot_01",
+      "action": "left_reach",
+      "furniture": "armchair_high",
+      "pose_file": "references/cases/pilot_01_high_left_reach/reference/pose.npz"
+    },
+    {
+      "id": "pilot_01_high_right_reach",
+      "family": "pilot_01",
+      "action": "right_reach",
+      "furniture": "armchair_high",
+      "pose_file": "references/cases/pilot_01_high_right_reach/reference/pose.npz"
+    },
+    {
+      "id": "pilot_02_low_neutral",
+      "family": "pilot_02",
+      "action": "neutral",
+      "furniture": "armchair_low",
+      "pose_file": "references/cases/pilot_02_low_neutral/reference/pose.npz"
+    },
+    {
+      "id": "pilot_02_low_left_rest",
+      "family": "pilot_02",
+      "action": "left_rest",
+      "furniture": "armchair_low",
+      "pose_file": "references/cases/pilot_02_low_left_rest/reference/pose.npz"
+    },
+    {
+      "id": "pilot_02_low_right_rest",
+      "family": "pilot_02",
+      "action": "right_rest",
+      "furniture": "armchair_low",
+      "pose_file": "references/cases/pilot_02_low_right_rest/reference/pose.npz"
+    },
+    {
+      "id": "pilot_02_low_left_reach",
+      "family": "pilot_02",
+      "action": "left_reach",
+      "furniture": "armchair_low",
+      "pose_file": "references/cases/pilot_02_low_left_reach/reference/pose.npz"
+    },
+    {
+      "id": "pilot_02_low_right_reach",
+      "family": "pilot_02",
+      "action": "right_reach",
+      "furniture": "armchair_low",
+      "pose_file": "references/cases/pilot_02_low_right_reach/reference/pose.npz"
+    },
+    {
+      "id": "pilot_02_high_neutral",
+      "family": "pilot_02",
+      "action": "neutral",
+      "furniture": "armchair_high",
+      "pose_file": "references/cases/pilot_02_high_neutral/reference/pose.npz"
+    },
+    {
+      "id": "pilot_02_high_left_rest",
+      "family": "pilot_02",
+      "action": "left_rest",
+      "furniture": "armchair_high",
+      "pose_file": "references/cases/pilot_02_high_left_rest/reference/pose.npz"
+    },
+    {
+      "id": "pilot_02_high_right_rest",
+      "family": "pilot_02",
+      "action": "right_rest",
+      "furniture": "armchair_high",
+      "pose_file": "references/cases/pilot_02_high_right_rest/reference/pose.npz"
+    },
+    {
+      "id": "pilot_02_high_left_reach",
+      "family": "pilot_02",
+      "action": "left_reach",
+      "furniture": "armchair_high",
+      "pose_file": "references/cases/pilot_02_high_left_reach/reference/pose.npz"
+    },
+    {
+      "id": "pilot_02_high_right_reach",
+      "family": "pilot_02",
+      "action": "right_reach",
+      "furniture": "armchair_high",
+      "pose_file": "references/cases/pilot_02_high_right_reach/reference/pose.npz"
+    }
+  ],
+  "units": "m",
+  "source": "engineered Blender-compatible SMPL-X poses"
+}

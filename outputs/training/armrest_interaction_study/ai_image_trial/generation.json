@@ -1,0 +1,103 @@
+{
+  "generator": "Codex built-in image_gen",
+  "attempts": 9,
+  "selection": "First output for all nine requested views; two independently generated training anchors, one independent holdout anchor. Auxiliary edits reference only their own group's primary output.",
+  "jobs": [
+    {
+      "case": "train_low",
+      "view": "01_main",
+      "original": "originals/train_low/01_main.png",
+      "source_file": "exec-8a79dd0a-44d9-47b3-ba82-290a2f3d8871.png",
+      "image_references": [
+        "empty/train_low/views/images/01_main.png"
+      ],
+      "prompt": "Edit the supplied 4:3 full-frame calibrated empty-chair photograph. Insert a realistically proportioned fully clothed adult sitting ON this exact chair. One adult man with short dark hair wearing a teal short-sleeved tee, gray trousers, plain flat shoes. Seated upright facing forward, feet relaxed flat on floor. His OWN RIGHT elbow bent and RIGHT palm actually resting palm-down near the middle of HIS RIGHT armrest (camera sees it towards the left half of the picture). His LEFT hand rests naturally on his own left thigh. The person's hip width fits the chair; head and feet visible with unchanged scene margins. This is a scientific camera-matching experiment: keep the camera/focal length, crop, horizon, lighting, shadows and chair geometry fixed. The visible chair legs, corners and floor must stay at the exact same normalized pixel positions even after adding the person. Person naturally occludes parts of chair. Do not zoom the chair to fill the image. Return a single 4:3 photograph, no text, no guides, no border."
+    },
+    {
+      "case": "train_reach",
+      "view": "01_main",
+      "original": "originals/train_reach/01_main.png",
+      "source_file": "exec-be6f1cbb-3c10-4a58-95ae-777ce9aa4dd3.png",
+      "image_references": [
+        "empty/train_low/views/images/01_main.png"
+      ],
+      "prompt": "Edit the supplied 4:3 full-frame calibrated empty-chair photograph. Insert a realistically proportioned fully clothed adult sitting ON this exact chair. One adult man with short dark hair wearing a teal short-sleeved tee, gray trousers, plain flat shoes. Seated upright. His OWN LEFT arm reaches straight FORWARD away from chest at mid-chest height into the open space ahead of the chair, elbow softly extended, fingers open. His RIGHT hand rests on his own right thigh. Both hands are clearly away from the chair armrests. Both feet on floor. The person's hip width fits the chair; head and feet visible with unchanged scene margins. This is a scientific camera-matching experiment: keep the camera/focal length, crop, horizon, lighting, shadows and chair geometry fixed. The visible chair legs, corners and floor must stay at the exact same normalized pixel positions even after adding the person. Person naturally occludes parts of chair. Do not zoom the chair to fill the image. Return a single 4:3 photograph, no text, no guides, no border."
+    },
+    {
+      "case": "test_high",
+      "view": "01_main",
+      "original": "originals/test_high/01_main.png",
+      "source_file": "exec-e3283f22-4ce8-4b56-bc08-0b47d4ed759f.png",
+      "image_references": [
+        "empty/test_high/views/images/01_main.png"
+      ],
+      "prompt": "Edit the supplied 4:3 full-frame calibrated empty-chair photograph. Insert a realistically proportioned fully clothed adult sitting ON this exact chair. One adult woman with short dark-brown hair, a rust-orange short-sleeved T-shirt, dark blue trousers, simple pale flat shoes. Seated upright with slight lean toward her own right. Her RIGHT palm faces down and makes contact with the TOP of the chair's right armrest (on the viewer's left in this main view); her LEFT hand rests on her left thigh. Both feet are flat on the ground. The person's hip width fits the chair; head and feet visible with unchanged scene margins. This is a scientific camera-matching experiment: keep the camera/focal length, crop, horizon, lighting, shadows and chair geometry fixed. The visible chair legs, corners and floor must stay at the exact same normalized pixel positions even after adding the person. Person naturally occludes parts of chair. Do not zoom the chair to fill the image. Return a single 4:3 photograph, no text, no guides, no border."
+    },
+    {
+      "case": "train_low",
+      "view": "02_aux",
+      "original": "originals/train_low/02_aux.png",
+      "source_file": "exec-f8def1cb-8aa8-4f31-8d8e-819be1d2bf92.png",
+      "image_references": [
+        "empty/train_low/views/images/02_aux.png",
+        "originals/train_low/01_main.png"
+      ],
+      "prompt": "Image 1 is the EMPTY CHAIR edit target: preserve its exact calibrated 4:3 frame and every visible furniture leg, seat, armrest, floor, scale, silhouette and horizon. Image 2 is a reference for identity, outfit, action and lighting ONLY. Paint the person from image 2 into image 1 as photographed from the DIFFERENT camera of image 1. The camera sees mostly the person's own LEFT side and the chair points toward the LEFT side of the frame. Place their hips on the specific pictured seat aligned with its back and sides; rotate the whole person in perspective with the target chair. Express the same instant and action. One adult man with short dark hair wearing a teal short-sleeved tee, gray trousers, plain flat shoes. Seated upright facing forward, feet relaxed flat on floor. His OWN RIGHT elbow bent and RIGHT palm actually resting palm-down near the middle of HIS RIGHT armrest. His LEFT hand rests naturally on his own left thigh. Keep body scale anatomically appropriate to this chair and include head and feet. Preserve the precise near/far occlusion in this side angle. No mirroring the physical action; do not copy the main camera, do not zoom, crop or recenter; do not redraw the furniture from the angle of image 2. Single 4:3 photograph with unchanged empty margins, no text and no collage."
+    },
+    {
+      "case": "train_low",
+      "view": "03_aux",
+      "original": "originals/train_low/03_aux.png",
+      "source_file": "exec-a2110dc9-d656-4525-afb0-fb26de5386d4.png",
+      "image_references": [
+        "empty/train_low/views/images/03_aux.png",
+        "originals/train_low/01_main.png"
+      ],
+      "prompt": "Image 1 is the EMPTY CHAIR edit target: preserve its exact calibrated 4:3 frame and every visible furniture leg, seat, armrest, floor, scale, silhouette and horizon. Image 2 is a reference for identity, outfit, action and lighting ONLY. Paint the person from image 2 into image 1 as photographed from the DIFFERENT camera of image 1. The camera sees mostly the person's own RIGHT side, almost in profile, and the front of the chair points toward the RIGHT side of the frame. Place their hips on the specific pictured seat aligned with its back and sides; rotate the whole person in perspective with the target chair. Express the same instant and action. One adult man with short dark hair wearing a teal short-sleeved tee, gray trousers, plain flat shoes. Seated upright facing forward, feet relaxed flat on floor. His OWN RIGHT elbow bent and RIGHT palm actually resting palm-down near the middle of HIS RIGHT armrest. His LEFT hand rests naturally on his own left thigh. Keep body scale anatomically appropriate to this chair and include head and feet. Preserve the precise near/far occlusion in this side angle. No mirroring the physical action; do not copy the main camera, do not zoom, crop or recenter; do not redraw the furniture from the angle of image 2. Single 4:3 photograph with unchanged empty margins, no text and no collage."
+    },
+    {
+      "case": "train_reach",
+      "view": "02_aux",
+      "original": "originals/train_reach/02_aux.png",
+      "source_file": "exec-bd220156-6cd8-4ada-b777-f22b211fa477.png",
+      "image_references": [
+        "empty/train_reach/views/images/02_aux.png",
+        "originals/train_reach/01_main.png"
+      ],
+      "prompt": "Image 1 is the EMPTY CHAIR edit target: preserve its exact calibrated 4:3 frame and every visible furniture leg, seat, armrest, floor, scale, silhouette and horizon. Image 2 is a reference for identity, outfit, action and lighting ONLY. Paint the person from image 2 into image 1 as photographed from the DIFFERENT camera of image 1. The camera sees mostly the person's own LEFT side and the chair points toward the LEFT side of the frame. Place their hips on the specific pictured seat aligned with its back and sides; rotate the whole person in perspective with the target chair. Express the same instant and action. One adult man with short dark hair wearing a teal short-sleeved tee, gray trousers, plain flat shoes. Seated upright. His OWN LEFT arm reaches straight FORWARD away from chest at mid-chest height into the open space ahead of the chair, elbow softly extended, fingers open. His RIGHT hand rests on his own right thigh. Both hands are clearly away from the chair armrests. Both feet on floor. Keep body scale anatomically appropriate to this chair and include head and feet. Preserve the precise near/far occlusion in this side angle. No mirroring the physical action; do not copy the main camera, do not zoom, crop or recenter; do not redraw the furniture from the angle of image 2. Single 4:3 photograph with unchanged empty margins, no text and no collage."
+    },
+    {
+      "case": "train_reach",
+      "view": "03_aux",
+      "original": "originals/train_reach/03_aux.png",
+      "source_file": "exec-eb9c89ad-d7d2-4851-bd3f-def5ef2ea95b.png",
+      "image_references": [
+        "empty/train_reach/views/images/03_aux.png",
+        "originals/train_reach/01_main.png"
+      ],
+      "prompt": "Image 1 is the EMPTY CHAIR edit target: preserve its exact calibrated 4:3 frame and every visible furniture leg, seat, armrest, floor, scale, silhouette and horizon. Image 2 is a reference for identity, outfit, action and lighting ONLY. Paint the person from image 2 into image 1 as photographed from the DIFFERENT camera of image 1. The camera sees mostly the person's own RIGHT side, almost in profile, and the front of the chair points toward the RIGHT side of the frame. Place their hips on the specific pictured seat aligned with its back and sides; rotate the whole person in perspective with the target chair. Express the same instant and action. One adult man with short dark hair wearing a teal short-sleeved tee, gray trousers, plain flat shoes. Seated upright. His OWN LEFT arm reaches straight FORWARD away from chest at mid-chest height into the open space ahead of the chair, elbow softly extended, fingers open. His RIGHT hand rests on his own right thigh. Both hands are clearly away from the chair armrests. Both feet on floor. Keep body scale anatomically appropriate to this chair and include head and feet. Preserve the precise near/far occlusion in this side angle. No mirroring the physical action; do not copy the main camera, do not zoom, crop or recenter; do not redraw the furniture from the angle of image 2. Single 4:3 photograph with unchanged empty margins, no text and no collage."
+    },
+    {
+      "case": "test_high",
+      "view": "02_aux",
+      "original": "originals/test_high/02_aux.png",
+      "source_file": "exec-78115176-3d36-4a75-8c72-f2c69527829f.png",
+      "image_references": [
+        "empty/test_high/views/images/02_aux.png",
+        "originals/test_high/01_main.png"
+      ],
+      "prompt": "Image 1 is the EMPTY CHAIR edit target: preserve its exact calibrated 4:3 frame and every visible furniture leg, seat, armrest, floor, scale, silhouette and horizon. Image 2 is a reference for identity, outfit, action and lighting ONLY. Paint the person from image 2 into image 1 as photographed from the DIFFERENT camera of image 1. The camera sees mostly the person's own LEFT side and the chair points toward the LEFT side of the frame. Place their hips on the specific pictured seat aligned with its back and sides; rotate the whole person in perspective with the target chair. Express the same instant and action. One adult woman with short dark-brown hair, a rust-orange short-sleeved T-shirt, dark blue trousers, simple pale flat shoes. Seated upright with slight lean toward her own right. Her RIGHT palm faces down and makes contact with the TOP of the chair's right armrest; her LEFT hand rests on her left thigh. Both feet are flat on the ground. Keep body scale anatomically appropriate to this chair and include head and feet. Preserve the precise near/far occlusion in this side angle. No mirroring the physical action; do not copy the main camera, do not zoom, crop or recenter; do not redraw the furniture from the angle of image 2. Single 4:3 photograph with unchanged empty margins, no text and no collage."
+    },
+    {
+      "case": "test_high",
+      "view": "03_aux",
+      "original": "originals/test_high/03_aux.png",
+      "source_file": "exec-1ec4b8ad-c270-4bd4-aa40-8f32aa4034c1.png",
+      "image_references": [
+        "empty/test_high/views/images/03_aux.png",
+        "originals/test_high/01_main.png"
+      ],
+      "prompt": "Image 1 is the EMPTY CHAIR edit target: preserve its exact calibrated 4:3 frame and every visible furniture leg, seat, armrest, floor, scale, silhouette and horizon. Image 2 is a reference for identity, outfit, action and lighting ONLY. Paint the person from image 2 into image 1 as photographed from the DIFFERENT camera of image 1. The camera sees mostly the person's own RIGHT side, almost in profile, and the front of the chair points toward the RIGHT side of the frame. Place their hips on the specific pictured seat aligned with its back and sides; rotate the whole person in perspective with the target chair. Express the same instant and action. One adult woman with short dark-brown hair, a rust-orange short-sleeved T-shirt, dark blue trousers, simple pale flat shoes. Seated upright with slight lean toward her own right. Her RIGHT palm faces down and makes contact with the TOP of the chair's right armrest; her LEFT hand rests on her left thigh. Both feet are flat on the ground. Keep body scale anatomically appropriate to this chair and include head and feet. Preserve the precise near/far occlusion in this side angle. No mirroring the physical action; do not copy the main camera, do not zoom, crop or recenter; do not redraw the furniture from the angle of image 2. Single 4:3 photograph with unchanged empty margins, no text and no collage."
+    }
+  ]
+}

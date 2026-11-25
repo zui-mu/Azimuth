@@ -1,0 +1,7 @@
+/assets/*.onnx
+/assets/*.pt
+!/assets/regress900.pt
+!/assets/gate_240.pt
+!/assets/decoder_30.pt
+!/assets/local.pt
+__pycache__/

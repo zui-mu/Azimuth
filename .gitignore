@@ -4,9 +4,17 @@
 /model/*
 !/model/chair.json
 !/model/chair.obj
+!/model/SPEC.md
+/model/smplx/
+
+# Large model and local scene binaries. Unified v1 lists four exceptions locally.
+*.onnx
+*.pt
+*.blend*
 
 # Local IDE and Python environment
 /.idea/
+/.thinkrail/
 /out/
 .venv/
 venv/
@@ -16,6 +24,8 @@ __pycache__/
 .mypy_cache/
 .ruff_cache/
 .ipynb_checkpoints/
+.DS_Store
+Thumbs.db
 
 # Local credentials and log files
 .env

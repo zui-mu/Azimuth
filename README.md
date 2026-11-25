@@ -10,6 +10,8 @@
 
 下一阶段检验在 AI 绘制人物的多张家具图中，模型能否保持手侧和动作，同时让手掌落在真实扶手表面。方案包含改变动作、升高扶手和单视角画错三种对照。[扶手交互训练计划](outputs/training/armrest_interaction_study/plan.md)
 
+扶手训练分支的首轮小试包含 20 个姿势与家具组合、120 张标定合成图。训练机位的五类动作匹配从原 C 的 4/20 提高到 20/20，换三台相机后为 8/20。两组三图各有 8 个需要搭扶手的案例，通过掌面接触的均为 0。该权重作为诊断实验保存在本地。[首轮结果与复现方式](outputs/training/armrest_interaction_study/train_pilot_report.md)
+
 ## 仓库与本地资源
 
 仓库保存源码、测试和椅子几何。复跑依赖本地的 `data/`、`model/` 中的场景与模型资产，以及部分实验的已有检查点。请按原目录放置这些资源，SMPL-X 模型需要从官方渠道按其许可单独获取。训练检查点和评估结果写入 `outputs/`。仅克隆仓库可以查看和开发源码，完整复跑及依赖数据的测试需要先准备原实验资源。
@@ -29,10 +31,10 @@
 
 ## 复跑
 
-在本项目根目录打开 PowerShell。以下例子使用本机的 Blender 路径，图像重渲染到新试次目录。已有图像时，可直接运行第二段中的核对命令，将 `synth_001_replay` 换为 `synth_001`。
+在本项目根目录打开 PowerShell。以下例子使用 PATH 中的 Blender。也可在本机设置 `AZIMUTH_BLENDER` 指定解释器。图像重渲染到新试次目录。已有图像时，可直接运行第二段中的核对命令，将 `synth_001_replay` 换为 `synth_001`。
 
 ```powershell
-& 'E:\Applications\Model\blender\blender.exe' -b --factory-startup .\model\seated.blend `
+& $(if ($env:AZIMUTH_BLENDER) { $env:AZIMUTH_BLENDER } else { 'blender' }) -b --factory-startup .\model\seated.blend `
     -t 8 --python-exit-code 1 -P .\code\blender\render_case.py -- `
     --output .\data\cases\synth_001_replay
 ```
@@ -71,7 +73,7 @@ python -m azimuth reconstruct-joints --case ..\data\cases\synth_001 --model ..\m
 
 ```powershell
 $project = (Get-Location).Path
-$blender = 'E:\Applications\Model\blender\blender.exe'
+$blender = $(if ($env:AZIMUTH_BLENDER) { $env:AZIMUTH_BLENDER } else { 'blender' })
 Set-Location .\code
 foreach ($mode in @('image_only', 'collision', 'contact')) {
     $out = Join-Path $project "outputs\synth_001_replay\$mode"
@@ -137,7 +139,7 @@ python -m azimuth.training.compare --cases ..\data\cases --training-data ..\data
 
 ```powershell
 python -m azimuth.pilot_poses --model-dir ..\model --output ..\data\training\pilot_geometry_replay
-& 'E:\Applications\Model\blender\blender.exe' -b --factory-startup ..\model\seated.blend -t 8 --python-exit-code 1 -P .\blender\render_pilot.py -- --geometry ..\data\training\pilot_geometry_replay --output ..\data\pilot_renders_replay
+& $(if ($env:AZIMUTH_BLENDER) { $env:AZIMUTH_BLENDER } else { 'blender' }) -b --factory-startup ..\model\seated.blend -t 8 --python-exit-code 1 -P .\blender\render_pilot.py -- --geometry ..\data\training\pilot_geometry_replay --output ..\data\pilot_renders_replay
 ```
 
 
@@ -161,7 +163,7 @@ head_turn_001 从 pilot_006 派生，只改变颈部与头部，单独列为压�
 
 ```powershell
 $project = (Get-Location).Path
-$blender = 'E:\Applications\Model\blender\blender.exe'
+$blender = $(if ($env:AZIMUTH_BLENDER) { $env:AZIMUTH_BLENDER } else { 'blender' })
 & $blender -b --factory-startup .\model\seated.blend -t 8 --python-exit-code 1 -P .\code\blender\render_masks.py -- --project $project --output .\data\evidence_replay --cases synth_001 pilot_002 pilot_006 head_turn_001
 Set-Location .\code
 python -m azimuth.pose_evidence --project .. --masks ..\data\evidence --output ..\outputs\pose_evidence_replay --cases synth_001 pilot_002 pilot_006 head_turn_001
@@ -268,7 +270,7 @@ python -m azimuth.training.train_views --project .. --dataset ..\data\training\m
 ```powershell
 $project = (Get-Location).Path
 $dataset = Join-Path $project 'data\training\multiview_poses_v1_replay'
-& 'E:\Applications\Model\blender\blender.exe' -b --factory-startup .\model\seated.blend `
+& $(if ($env:AZIMUTH_BLENDER) { $env:AZIMUTH_BLENDER } else { 'blender' }) -b --factory-startup .\model\seated.blend `
     -t 6 --python-exit-code 1 -P .\code\blender\render_pose_expansion.py -- `
     --project $project --geometry .\data\training\expanded_pose_geometry `
     --base-dataset .\data\training\multiview_v2 --output $dataset --new-image-limit 6000
@@ -536,3 +538,27 @@ python -m azimuth.training.refinement_study @common --role regression
 四组各400步续训检验座面、肢体损失，最终保留原权重。在24个独立姿势的48次重建中，精修后48次通过碰撞、45次同时通过座面接触。[座面续训报告](outputs/training/seated_pose_continuation/report.md)
 
 后续新增108个训练姿势、24个开发姿势和36个独立验收姿势。旧数据对照和扩充组各训练600步；加入新动作的模型通过预设验收，作为三图入口的推荐权重。独立验收全身关节误差为32.63 mm，旧数据对照为35.00 mm。适用范围为已知硬椅、固定中性体型和标定合成图。[组合动作扩充报告](outputs/training/combined_motion_study/report.md)
+
+## 里程碑研究入口
+
+[根 SPEC](SPEC.md) · [架构与决策录](architecture.md) · [Unified v1](research/unified_v1/README.md) · [Geometry Refiner v2](research/geometry_refiner/README.md)
+
+本里程碑封装已验证等价的三图研究底座和确定性 CAD 精修。项目默认仍是 `expanded`。历史归档联合通过从 138/176 到 168/176，36 组已评估基础留出从 21/36 到 28/36，历史 AI 从 0/3 到 1/3。新家具和新 AI 三图独立盲测仍待研究放行。
+
+选择已配置 PyTorch 2.15 CPU、NumPy 2.3.5、Pillow 13.0.0、OpenCV 5.0.0 的 Azimuth Python 3.12 环境。可在本机设置 `AZIMUTH_PYTHON` 为解释器绝对路径，`AZIMUTH_DEPS` 为该环境外已有的第三方依赖目录。安装在解释器环境内的依赖无需设置额外目录。以下 PowerShell 命令从仓库根目录执行。
+
+```powershell
+$root = (Get-Location).Path
+$python = if ($env:AZIMUTH_PYTHON) { $env:AZIMUTH_PYTHON } else { 'python' }
+$env:PYTHONPATH = (@("$root/code", $env:AZIMUTH_DEPS) | Where-Object { $_ }) -join [IO.Path]::PathSeparator
+& $python -B code/verify_specs.py
+Push-Location research
+try {
+    & $python -B -m unified_v1 --verify-only
+    & $python -B -m geometry_refiner --help
+} finally {
+    Pop-Location
+}
+```
+
+仓库只跟踪四份已列入清单的项目自训轻权重，合计约 5.51 MiB。推理所需的第三方 ONNX 与获许可的中性 SMPL-X 从已有本地资产同步，再校验清单。每次里程碑验收保存命令、输入和权重哈希、逐例成绩与同视角复查图。

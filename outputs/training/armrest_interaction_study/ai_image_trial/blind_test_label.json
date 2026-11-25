@@ -1,0 +1,24 @@
+{
+  "id": "test_high",
+  "split": "holdout",
+  "furniture": "armchair_high",
+  "seated": true,
+  "action": "right_rest",
+  "contact": {"left": false, "right": true},
+  "points": {
+    "01_main": {
+      "right_shoulder": [207,135], "right_elbow": [195,178], "right_wrist": [209,191],
+      "left_shoulder": [257,133], "left_elbow": [268,176], "left_wrist": [276,207]
+    },
+    "02_aux": {
+      "right_wrist": [220,171],
+      "left_shoulder": [288,136], "left_elbow": [282,180], "left_wrist": [252,203]
+    },
+    "03_aux": {
+      "right_shoulder": [209,142], "right_elbow": [200,186], "right_wrist": [235,192],
+      "left_wrist": [266,199]
+    }
+  },
+  "method": "Assistant visual annotation on the final 512x384 images, before observing any case predictions. Seated subject's own right palm is on the chair arm, left hand is on the thigh. Far proximal joints in lateral views were omitted where the torso hid their centres.",
+  "annotation_scope": "Visible surface cues provide approximate joint pixels and apparent contact intent. No 3-D human joint coordinates were measured."
+}

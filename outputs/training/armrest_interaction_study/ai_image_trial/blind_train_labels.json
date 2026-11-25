@@ -1,0 +1,169 @@
+{
+  "annotation": "Visual estimates of the shoulder, elbow and wrist joint centres on 512 x 384 generated RGB, before viewing model predictions. Left/right are anatomical. Unclear points omitted. No 3D labels.",
+  "cases": [
+    {
+      "id": "train_low",
+      "split": "train",
+      "furniture": "armchair_low",
+      "action": "right_rest",
+      "contact": {
+        "left": false,
+        "right": true
+      },
+      "points": {
+        "01_main": {
+          "right_shoulder": [
+            209,
+            139
+          ],
+          "right_elbow": [
+            189,
+            181
+          ],
+          "right_wrist": [
+            200,
+            193
+          ],
+          "left_shoulder": [
+            264,
+            140
+          ],
+          "left_elbow": [
+            275,
+            185
+          ],
+          "left_wrist": [
+            278,
+            207
+          ]
+        },
+        "02_aux": {
+          "right_shoulder": [
+            259,
+            134
+          ],
+          "right_elbow": [
+            249,
+            160
+          ],
+          "right_wrist": [
+            225,
+            172
+          ],
+          "left_shoulder": [
+            295,
+            140
+          ],
+          "left_elbow": [
+            293,
+            185
+          ],
+          "left_wrist": [
+            256,
+            204
+          ]
+        },
+        "03_aux": {
+          "right_shoulder": [
+            205,
+            140
+          ],
+          "right_elbow": [
+            189,
+            185
+          ],
+          "right_wrist": [
+            221,
+            196
+          ],
+          "left_wrist": [
+            278,
+            198
+          ]
+        }
+      }
+    },
+    {
+      "id": "train_reach",
+      "split": "train",
+      "furniture": "armchair_low",
+      "action": "left_reach",
+      "contact": {
+        "left": false,
+        "right": false
+      },
+      "points": {
+        "01_main": {
+          "right_shoulder": [
+            218,
+            142
+          ],
+          "right_elbow": [
+            216,
+            188
+          ],
+          "right_wrist": [
+            232,
+            212
+          ],
+          "left_shoulder": [
+            267,
+            139
+          ],
+          "left_elbow": [
+            305,
+            148
+          ],
+          "left_wrist": [
+            333,
+            148
+          ]
+        },
+        "02_aux": {
+          "left_shoulder": [
+            283,
+            139
+          ],
+          "left_elbow": [
+            245,
+            149
+          ],
+          "left_wrist": [
+            205,
+            145
+          ],
+          "right_elbow": [
+            247,
+            181
+          ],
+          "right_wrist": [
+            228,
+            201
+          ]
+        },
+        "03_aux": {
+          "right_shoulder": [
+            209,
+            147
+          ],
+          "right_elbow": [
+            226,
+            188
+          ],
+          "right_wrist": [
+            253,
+            204
+          ],
+          "left_elbow": [
+            276,
+            137
+          ],
+          "left_wrist": [
+            312,
+            131
+          ]
+        }
+      }
+    }
+  ]
+}
