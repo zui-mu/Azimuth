@@ -1,0 +1,143 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:azimuth:interaction-sketch:1",
+  "title": "Azimuth interaction sketch",
+  "description": "Raw image observations or exact furniture-frame CAD bindings. Each hypothesis is a mutually exclusive interpretation.",
+  "type": "object",
+  "properties": {
+    "record_kind": {"enum": ["image_observation", "cad_bound"]}
+  },
+  "required": ["record_kind"],
+  "if": {"properties": {"record_kind": {"const": "image_observation"}}},
+  "then": {"$ref": "#/$defs/image_observation"},
+  "else": {"$ref": "#/$defs/cad_bound"},
+  "$defs": {
+    "id": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]*(?![\\s\\S])"},
+    "version": {"type": "integer", "const": 1},
+    "body_part": {
+      "enum": [
+        "left_palm", "right_palm", "left_sole", "right_sole", "pelvis",
+        "left_knee", "right_knee", "left_elbow", "right_elbow", "back"
+      ]
+    },
+    "confidence": {"type": "number", "minimum": 0, "maximum": 1},
+    "view": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "view_id": {"$ref": "#/$defs/id"},
+        "image_size": {
+          "description": "Image width and height in pixels.",
+          "type": "array", "minItems": 2, "maxItems": 2,
+          "items": {"type": "integer", "minimum": 1}
+        },
+        "axes": {"const": "x_right_y_down"}
+      },
+      "required": ["view_id", "image_size", "axes"]
+    },
+    "observed_contact": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "body_parts": {
+          "type": "array", "minItems": 1, "uniqueItems": true,
+          "items": {"$ref": "#/$defs/body_part"}
+        },
+        "surface_candidates": {
+          "description": "Semantic surface cues. An empty list records no known candidate.",
+          "type": "array", "uniqueItems": true,
+          "items": {"$ref": "#/$defs/id"}
+        },
+        "role": {"enum": ["touch", "support", "clearance", "unknown"]},
+        "visibility": {"enum": ["visible", "ambiguous", "occluded"]},
+        "view_id": {"$ref": "#/$defs/id"},
+        "confidence": {"$ref": "#/$defs/confidence"}
+      },
+      "required": ["body_parts", "surface_candidates", "role", "visibility", "view_id"]
+    },
+    "pose_observation": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "view_id": {"$ref": "#/$defs/id"},
+        "segment": {"$ref": "#/$defs/id"},
+        "direction_xy": {
+          "description": "Unit direction in the referenced image axes.",
+          "type": "array", "minItems": 2, "maxItems": 2,
+          "items": {"type": "number"}
+        },
+        "visibility": {"enum": ["visible", "ambiguous"]},
+        "confidence": {"$ref": "#/$defs/confidence"}
+      },
+      "required": ["view_id", "segment", "direction_xy", "visibility"]
+    },
+    "bound_contact": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "region_id": {"$ref": "#/$defs/id"},
+        "body_part": {"$ref": "#/$defs/body_part"},
+        "role": {"enum": ["touch", "support", "clearance"]},
+        "strength": {"enum": ["required", "preferred", "forbidden"]},
+        "target_xyz_m": {
+          "description": "Optional point on the named CAD region, in furniture-frame meters.",
+          "type": "array", "minItems": 3, "maxItems": 3,
+          "items": {"type": "number"}
+        }
+      },
+      "required": ["region_id", "body_part", "role", "strength"]
+    },
+    "observed_hypothesis": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "contacts": {"type": "array", "items": {"$ref": "#/$defs/observed_contact"}},
+        "pose_observations": {"type": "array", "items": {"$ref": "#/$defs/pose_observation"}}
+      },
+      "required": ["id", "contacts"]
+    },
+    "bound_hypothesis": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "contacts": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/bound_contact"}}
+      },
+      "required": ["id", "contacts"]
+    },
+    "image_observation": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {"$ref": "#/$defs/version"},
+        "record_kind": {"const": "image_observation"},
+        "interaction_id": {"$ref": "#/$defs/id"},
+        "source": {"enum": ["image", "proposal", "fixture"]},
+        "views": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/view"}},
+        "hypotheses": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/observed_hypothesis"}}
+      },
+      "required": ["schema_version", "record_kind", "interaction_id", "source", "views", "hypotheses"]
+    },
+    "cad_bound": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {"$ref": "#/$defs/version"},
+        "record_kind": {"const": "cad_bound"},
+        "interaction_id": {"$ref": "#/$defs/id"},
+        "source": {"enum": ["cad_mapper", "fixture"]},
+        "frame": {"const": "furniture"},
+        "units": {"const": "m"},
+        "asset_sha256": {
+          "description": "SHA-256 of the original CAD mesh bytes.",
+          "type": "string", "pattern": "^[0-9a-f]{64}(?![\\s\\S])"
+        },
+        "hypotheses": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/bound_hypothesis"}}
+      },
+      "required": [
+        "schema_version", "record_kind", "interaction_id", "source", "frame", "units", "asset_sha256", "hypotheses"
+      ]
+    }
+  }
+}

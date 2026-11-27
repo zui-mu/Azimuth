@@ -1,0 +1,60 @@
+{
+  "schema_version": 1,
+  "interaction_id": "table_support_01",
+  "record_kind": "cad_bound",
+  "source": "fixture",
+  "frame": "furniture",
+  "units": "m",
+  "asset_sha256": "1d858f88164c3b96c617043b0530e1737740bda0d0901cac180ecdbec0d81902",
+  "hypotheses": [
+    {
+      "id": "two_palms",
+      "contacts": [
+        {
+          "region_id": "flat_top",
+          "body_part": "left_palm",
+          "role": "support",
+          "strength": "required",
+          "target_xyz_m": [
+            0.248,
+            0.085,
+            0.75
+          ]
+        },
+        {
+          "region_id": "flat_top",
+          "body_part": "right_palm",
+          "role": "support",
+          "strength": "required",
+          "target_xyz_m": [
+            0.248,
+            -0.085,
+            0.75
+          ]
+        },
+        {
+          "region_id": "ground_plane",
+          "body_part": "left_sole",
+          "role": "support",
+          "strength": "required",
+          "target_xyz_m": [
+            0.53,
+            0.11,
+            0.0
+          ]
+        },
+        {
+          "region_id": "ground_plane",
+          "body_part": "right_sole",
+          "role": "support",
+          "strength": "required",
+          "target_xyz_m": [
+            0.53,
+            -0.11,
+            0.0
+          ]
+        }
+      ]
+    }
+  ]
+}

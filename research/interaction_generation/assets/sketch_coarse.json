@@ -1,0 +1,71 @@
+{
+  "schema_version": 1,
+  "interaction_id": "table_support_01",
+  "record_kind": "image_observation",
+  "source": "fixture",
+  "views": [
+    {
+      "view_id": "view_01",
+      "image_size": [
+        512,
+        384
+      ],
+      "axes": "x_right_y_down"
+    }
+  ],
+  "hypotheses": [
+    {
+      "id": "two_palms",
+      "contacts": [
+        {
+          "body_parts": [
+            "left_palm"
+          ],
+          "surface_candidates": [
+            "tabletop"
+          ],
+          "role": "support",
+          "visibility": "visible",
+          "view_id": "view_01",
+          "confidence": 0.78
+        },
+        {
+          "body_parts": [
+            "right_palm"
+          ],
+          "surface_candidates": [
+            "tabletop"
+          ],
+          "role": "support",
+          "visibility": "visible",
+          "view_id": "view_01",
+          "confidence": 0.82
+        },
+        {
+          "body_parts": [
+            "left_sole",
+            "right_sole"
+          ],
+          "surface_candidates": [
+            "floor"
+          ],
+          "role": "support",
+          "visibility": "visible",
+          "view_id": "view_01",
+          "confidence": 0.91
+        }
+      ],
+      "pose_observations": [
+        {
+          "view_id": "view_01",
+          "segment": "torso",
+          "direction_xy": [
+            -0.6,
+            -0.8
+          ],
+          "visibility": "visible"
+        }
+      ]
+    }
+  ]
+}

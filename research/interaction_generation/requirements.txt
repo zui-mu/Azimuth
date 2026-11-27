@@ -1,0 +1,4 @@
+libigl==2.6.3
+Rtree==1.4.1
+scipy==1.16.3
+jsonschema==4.26.0

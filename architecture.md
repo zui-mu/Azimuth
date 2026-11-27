@@ -16,9 +16,10 @@
 | [Blender](code/blender/SPEC.md) | code | 通过 JSON 与 NPZ 与重建交换数据 |
 | [测试](code/tests/SPEC.md) | code | 验证声明接口、已知微型样本和冻结不变量 |
 | [model](model/SPEC.md) | Azimuth | CAD 与许可资产，经文件契约流入两套运行时 |
-| [research](research/SPEC.md) | Azimuth | 目前保留两个独立研究入口 |
+| [research](research/SPEC.md) | Azimuth | 冻结推理、精修和家具交互各自有独立入口 |
 | [Unified v1](research/unified_v1/SPEC.md) | research | 冻结三图模型与自包含读图、校准、网格输出 |
 | [Geometry Refiner](research/geometry_refiner/SPEC.md) | research | 从 Unified v1 的公开接口和核心 CAD 几何得到可选修整结果 |
+| [家具条件全身交互](research/interaction_generation/SPEC.md) | research | 通过核心人体接口、显式原 CAD 和进程内空间索引独立验收静态交互 |
 
 ```mermaid
 flowchart LR
@@ -97,6 +98,10 @@ Unified v1 以冻结 `decoder_30` 打包，275 例封装与前向等价。直接
 原有裸缓存依赖调用方自行匹配案例，形状相同的错配可能悄然改变动作。需用原图重新生成带身份的缓存。
 精修交付独立的姿态、平移、网格和关节副本。决策 JSON 保留来源、坐标、阶段和 NPZ 哈希。
 入口校验与结果拷贝按原合法输入逐例验收，模型、搜索与物理评分沿用冻结版本。
+
+### ADR 11 家具条件摆姿与三图重建分支独立
+
+家具条件全身交互在 `research/interaction-generation` 上从 `fd32eb4` 进入夹具与验收开发。应用层传入目标体型与接触约束，并独立读取明确的原 CAD。单图草图保留二维语义、候选和缺失信息。CAD 绑定只在有实际区域时给出公制落点。原网格 BVH 在 Python 主进程内缓存。试步精确检查与全身求解在获得节点 A 核验后按用户授权启动。冻结 P3 和阶段 2 留在原研究分支作为对照。
 
 ## 证据和下一阶段
 
