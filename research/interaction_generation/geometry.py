@@ -214,13 +214,25 @@ def check_meshes(vertices, faces, cad: OriginalMesh, *, body_opening_edges=None)
                 containment_uses_separated_body_cap=not body_closed and containment is not None)
 
 
-def self_crossings(vertices, faces):
+def self_crossings(vertices, faces, *, bulk=False):
     """Check nonadjacent original body triangles using a native 3D AABB index."""
     v, f = _mesh_arrays(vertices, faces)
     triangles = v[f]
     bounds = _triangle_bounds(triangles)
     broadphase = _spatial_index(bounds)
     pairs = []
+    if bulk:
+        for begin in range(0,len(bounds),512):
+            block = bounds[begin:begin+512]
+            right, lengths = broadphase.intersection_v(block[:,:3],block[:,3:])
+            left = np.repeat(np.arange(begin,begin+len(block)),lengths.astype(np.int64,copy=False))
+            distinct = left<right
+            left,right = left[distinct],right[distinct]
+            separate = ~(f[left,:,None]==f[right,None,:]).any(axis=(1,2))
+            for i,j in zip(left[separate],right[separate],strict=True):
+                if _triangle_relation(triangles[i],triangles[j])[0]:
+                    pairs.append([int(i),int(j)])
+        return dict(status="fail" if pairs else "pass", count=len(pairs), pairs=sorted(pairs))
     for i, row in enumerate(bounds):
         possible = np.fromiter((j for j in broadphase.intersection(row) if i < j), dtype=np.int64)
         if not len(possible):

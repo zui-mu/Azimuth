@@ -15,6 +15,7 @@ import torch
 from .acceptance import StaticVerifier, support_equilibrium
 from .body import ShapeBodyModel, load_shape_pose, save_shape_pose
 from .geometry import OriginalMesh
+from .pose_priors import shoulder_metrics
 from .sketch import load_sketch
 from .solver import SolverConfig, solve
 
@@ -158,9 +159,10 @@ def features_for_pose(body,q,t,report,criteria=None):
     palms = {c["body_part"]:np.mean(c["points_m"],axis=0).tolist() for c in table if c["points_m"]}
     floor = [c for c in report["contacts"] if c["body_part"].endswith("_sole")]
     soles = {c["body_part"]:np.mean(c["points_m"],axis=0).tolist() for c in floor if c["points_m"]}
-    result = dict(torso_forward_lean_deg=lean, elbow_flex_deg=flex, elbow_flex_difference_deg=abs(flex[0]-flex[1]),
+    result = dict(torso_forward_lean_deg=lean, elbow_flex_difference_deg=abs(flex[0]-flex[1]),
                   upper_arm_from_down_deg=arm,palm_centers_m=palms,sole_centers_m=soles,
                   root_furniture_m=j[0].tolist(),failed=[])
+    result.update(shoulder_metrics(j[None])[0])
     if lean<criteria.get("min_torso_lean_deg",-180):
         result["failed"].append("insufficient_torso_forward_lean")
     if result["elbow_flex_difference_deg"]<criteria.get("min_elbow_flex_difference_deg",0):
@@ -201,11 +203,13 @@ def _payload(body,result,directory,ident):
         save_shape_pose(directory/pose,diagnostic.q,diagnostic.t,body.betas.numpy())
         value["diagnostic_pose"] = pose
         value["diagnostic_independent"] = diagnostic.report
-        value["diagnostic_features"] = diagnostic.features
+        value["diagnostic_features"] = diagnostic.features or features_for_pose(
+            body,diagnostic.q,diagnostic.t,diagnostic.report)[1]
     return value
 
 
-def run(root,base,model,lockpath,directory,*,group):
+def run(root,base,model,lockpath,directory,*,group,joint_folds=False,case_ids=None,fast_acceptance=False,
+        intrinsic_toes=False):
     lock = _read(lockpath)
     _same_input_files(lock,root,base,model)
     directory.mkdir(parents=True,exist_ok=False)
@@ -215,10 +219,14 @@ def run(root,base,model,lockpath,directory,*,group):
     _write(directory/"execution.json",dict(
         frozen_receipt_sha256=_sha(lockpath),smplx_sha256=lock["smplx_sha256"],
         source=source_lock,python=sys.version,
-        python_executable=sys.executable,phase=group,training_runs=0))
+        python_executable=sys.executable,phase=group,training_runs=0,joint_folds=joint_folds,
+        case_selection=case_ids,fast_acceptance=fast_acceptance,intrinsic_toes=intrinsic_toes))
     body_seconds = perf_counter()
     models = {name:ShapeBodyModel(model,beta) for name,beta in SHAPES.items()}
     verifiers = {name:StaticVerifier(body) for name,body in models.items()}
+    study_verifiers = ({
+        name:StaticVerifier(body,allow_joint_folds=joint_folds,allow_intrinsic_toes=intrinsic_toes)
+        for name,body in models.items()} if joint_folds or intrinsic_toes else verifiers)
     baseline_init = perf_counter()-body_seconds
     rows, comparisons, regressions = [], [], []
     cad_cache = {}
@@ -257,15 +265,17 @@ def run(root,base,model,lockpath,directory,*,group):
                 continue
             if group=="multi" and (case["family"]!="bench" or case["group"]!="base"):
                 continue
+            if case_ids and case["id"] not in case_ids:
+                continue
             shape, ident = case["shape"],case["id"]
             asset = case["asset"]
             if asset not in cad_cache:
                 cad_cache[asset] = OriginalMesh(*read_triangular_obj(root/asset),case["regions"])
             cad = cad_cache[asset]
-            body,verifier = models[shape],verifiers[shape]
+            body,verifier = models[shape],study_verifiers[shape]
             sketch = load_sketch(root/case["sketch"])
             wanted = 2 if group=="multi" or case.get("multi_solution",False) else 1
-            config = SolverConfig(MAX_STARTS,MAX_ITERS,wanted)
+            config = SolverConfig(MAX_STARTS,MAX_ITERS,wanted,fast_acceptance=fast_acceptance)
             kwargs = dict(config=config,extra_accept=lambda q,t,r:features_for_pose(body,q,t,r,case.get("criteria")))
             result = solve(body,verifier,cad,sketch,case["semantic_regions"],case["view_axes"],**kwargs)
             data = dict(id=ident,family=case["family"],group=case["group"],shape=shape,asset=asset,
@@ -307,9 +317,14 @@ def main():
     parser.add_argument("--output",type=Path)
     parser.add_argument("--group",choices=["all","regression","weak","base","variant","multi"],default="all")
     parser.add_argument("--algorithm",type=Path,help="Optional preregistered source manifest for formal replay")
+    parser.add_argument("--joint-folds",action="store_true",help="Enable recorded shallow-body-fold policy for weak trials")
+    parser.add_argument("--fast-acceptance",action="store_true",help="Defer exact self-intersection for irrevocably rejected starts")
+    parser.add_argument("--intrinsic-toes",action="store_true",help="Enable calibrated template-specific toe adjudication")
+    parser.add_argument("--read-only-root",type=Path,action="append",default=[])
+    parser.add_argument("--case",action="append",help="Development case selection only")
     args = parser.parse_args()
     torch.set_num_threads(1)
-    _protect_paths(args.node_a.resolve().parents[1],args.fixtures)
+    _protect_paths(args.node_a.resolve().parents[1],args.fixtures,*args.read_only_root)
     if args.mode=="lock":
         _write(args.lock,lock_inputs(args.fixtures,args.node_a,args.smplx))
     else:
@@ -321,7 +336,14 @@ def main():
             if _sha(args.lock)!=manifest["fixture_lock_sha256"] or any(
                     _sha(_inside(location,name))!=sha for name,sha in manifest["source_sha256"].items()):
                 raise ValueError("Formal algorithm or fixture hashes differ from preregistration.")
-        run(args.fixtures,args.node_a,args.smplx,args.lock,args.output,group=args.group)
+            policies = manifest.get("allowed_self_policies",[[manifest.get("joint_folds",False),
+                                                               manifest.get("intrinsic_toes",False)]])
+            if (args.case or [args.joint_folds,args.intrinsic_toes] not in policies or
+                    manifest.get("fast_acceptance",False)!=args.fast_acceptance):
+                raise ValueError("Formal ablation and fold-policy options differ from preregistration.")
+        run(args.fixtures,args.node_a,args.smplx,args.lock,args.output,group=args.group,
+            joint_folds=args.joint_folds,case_ids=args.case,fast_acceptance=args.fast_acceptance,
+            intrinsic_toes=args.intrinsic_toes)
 
 
 if __name__=="__main__":

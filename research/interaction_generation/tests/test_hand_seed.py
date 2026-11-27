@@ -9,7 +9,7 @@ import torch
 
 from interaction_generation.body import ShapeBodyModel
 from interaction_generation.geometry import OriginalMesh
-from interaction_generation.hand_seed import dress_hands, solve_two_bone
+from interaction_generation.hand_seed import dress_hands, elbow_direction_receipt, solve_two_bone
 
 
 class TwoBoneTests(unittest.TestCase):
@@ -97,6 +97,45 @@ class HandSeedTests(unittest.TestCase):
         lower = j[[20, 21]] - j[[18, 19]]
         cosine = (upper * lower).sum(1) / (upper.norm(dim=1) * lower.norm(dim=1))
         self.assertLess(float(cosine[0]), float(cosine[1]) - .02)
+
+    def test_support_keeps_wrists_near_tracks_and_elbows_down_in_turned_torso_frame(self):
+        q = np.zeros((55, 3), dtype=np.float32)
+        yaw = np.deg2rad(11.)
+        q[0, 1] = yaw
+        t = np.array([0., 1.30, -.02], dtype=np.float32)
+        contacts = [{"body_part": f"{side}_palm", "role": "support", "surface": "reachable"}
+                    for side in ("left", "right")]
+        result = dress_hands(self.model, surface(), contacts, (), q, t)
+        with torch.inference_mode():
+            _, joints = self.model(torch.from_numpy(result), torch.from_numpy(t), mesh=False)
+        joints = joints.numpy()
+        forward = np.array([-np.sin(yaw), np.cos(yaw), 0.])
+        right = np.array([np.cos(yaw), np.sin(yaw), 0.])
+        upper = joints[18:20] - joints[16:18]
+        wrist_offset = joints[20:22] - joints[16:18]
+        np.testing.assert_array_less(np.abs(wrist_offset @ right), np.full(2, .13))
+        np.testing.assert_array_less(np.abs(upper @ right) / np.linalg.norm(upper, axis=1), np.full(2, .55))
+        np.testing.assert_array_less(upper @ forward, wrist_offset @ forward - .04)
+        np.testing.assert_array_less(upper[:, 2], np.full(2, -.06))
+        for side in elbow_direction_receipt(self.model, result, t).values():
+            self.assertGreater(side["swivel_backward"], .25)
+            self.assertGreater(side["swivel_down"], .05)
+            self.assertGreaterEqual(side["elbow_flex_deg"], 15. - .001)
+            self.assertLessEqual(side["elbow_flex_deg"], 110. + .001)
+
+    def test_paired_image_forearms_can_reverse_flexion_bias(self):
+        q = np.zeros((55, 3), dtype=np.float32)
+        q[[3, 6], 0] = np.deg2rad([9., 8.])
+        t = np.array([0., 1.30, -.01], dtype=np.float32)
+        contacts = [{"body_part": f"{side}_palm", "role": "support", "surface": "reachable"}
+                    for side in ("left", "right")]
+        observations = [
+            {"segment": "left_forearm", "view_id": "side", "direction_xy": [0., 1.], "visibility": "visible"},
+            {"segment": "right_forearm", "view_id": "side", "direction_xy": [1., 0.], "visibility": "visible"},
+        ]
+        result = dress_hands(self.model, surface(), contacts, observations, q, t)
+        direction = elbow_direction_receipt(self.model, result, t)
+        self.assertLess(direction["left"]["elbow_flex_deg"], direction["right"]["elbow_flex_deg"])
 
     def test_observations_need_axes_and_mapped_forearm_changes_seed(self):
         q = np.zeros((55, 3), dtype=np.float32)

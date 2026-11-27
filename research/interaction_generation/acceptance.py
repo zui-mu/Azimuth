@@ -154,6 +154,8 @@ def support_equilibrium(com, points, normals, *, friction=FRICTION, groups=None,
 class StaticVerifier:
     """Own an independent body decode and immutable, same-shape resting references."""
     body: object
+    allow_joint_folds: bool = False
+    allow_intrinsic_toes: bool = False
 
     def __post_init__(self):
         with torch.inference_mode():
@@ -166,6 +168,8 @@ class StaticVerifier:
         _, self.face_components = igl.facet_components(faces)
         self.intrinsic_patch_pairs = set()
         self.eyeball_interfaces = set()
+        self.fold_classifier = None
+        self.toe_classifier = None
         if (len(weights), len(faces)) != (10475, 20908):
             return
         # The official mesh already crosses in eyeglobes, inner mouth and the touching toe skin.
@@ -189,21 +193,15 @@ class StaticVerifier:
                                         if face_labels[i] == face_labels[j]}
             self.intrinsic_patch_pairs.update(
                 (min(i,j),max(i,j)) for i in neighborhoods[a] for j in neighborhoods[b] if i != j)
+        if self.allow_joint_folds:
+            from .fold_diagnostics import FoldClassifier
+            self.fold_classifier = FoldClassifier(self.body)
+        if self.allow_intrinsic_toes:
+            from .toe_intrinsic import ToeIntrinsicClassifier
+            self.toe_classifier = ToeIntrinsicClassifier(self.body)
 
-    def evaluate(self, q, t, cad: OriginalMesh, contacts):
-        timings = {}
-        start = perf_counter()
-        quality = joint_prior(q)
-        with torch.inference_mode():
-            mesh, joints = self.body(torch.tensor(q, dtype=torch.float32), torch.tensor(t, dtype=torch.float32))
-        vertices, joints = mesh.numpy(), joints.numpy()
-        timings["decode_s"] = perf_counter() - start
-
-        start = perf_counter()
-        foreign = check_meshes(vertices, self.body.faces, cad, body_opening_edges=SMPLX_MOUTH_BOUNDARY_EDGES)
-        timings["cad_s"] = perf_counter() - start
-        start = perf_counter()
-        crossed = self_crossings(vertices, self.body.faces)
+    def _self_intersection(self, vertices, q, t, *, exhaustive):
+        crossed = self_crossings(vertices, self.body.faces, bulk=not exhaustive)
         original = set(map(tuple, crossed["pairs"]))
         migrated = (original - self.baseline_pairs) & self.intrinsic_patch_pairs
         unclassified = original - self.baseline_pairs - migrated
@@ -212,20 +210,57 @@ class StaticVerifier:
         eye_interface = {(a,b) for a,b in unclassified
                          if (tuple(sorted(self.face_labels[[a,b]])),
                              tuple(sorted(self.face_components[[a,b]]))) in self.eyeball_interfaces}
-        new = unclassified - eye_interface
+        newly_seen = unclassified - eye_interface
+        fold_audit = (self.fold_classifier.classify(vertices, sorted(newly_seen), exhaustive=exhaustive)
+                      if self.fold_classifier is not None else
+                      dict(fold_pairs=[],blocking_pairs=sorted(map(list,newly_seen)),records=[]))
+        toe_audit = (self.toe_classifier.classify(vertices,q,t,fold_audit["blocking_pairs"])
+                     if self.toe_classifier is not None else
+                     dict(intrinsic_pairs=[],blocking_pairs=fold_audit["blocking_pairs"],records=[]))
+        new = {tuple(pair) for pair in toe_audit["blocking_pairs"]}
+        folds = {tuple(pair) for pair in fold_audit["fold_pairs"]}
+        toes = {tuple(pair) for pair in toe_audit["intrinsic_pairs"]}
+        if (new & folds) or (new & toes) or (folds & toes) or (new | folds | toes) != newly_seen:
+            raise RuntimeError("Fold classification must preserve a disjoint accounting of all original pairs.")
         retained = original & self.baseline_pairs
-        self_intersection = dict(status="fail" if new else "pass",
+        return dict(status="fail" if new else "pass",
             raw_status=crossed["status"], raw_pairs=crossed["count"], resting_pairs=len(self.baseline_pairs),
             retained_resting_pairs=len(retained), migrated_intrinsic_pair_count=len(migrated),
             eyeball_shell_pair_count=len(eye_interface),
+            new_before_joint_fold_pairs=len(newly_seen),
+            adjacent_joint_fold_count=len(folds),adjacent_joint_fold_pairs=sorted(map(list,folds)),
+            intrinsic_toe_pair_count=len(toes),intrinsic_toe_pairs=sorted(map(list,toes)),
+            toe_calibration_hash=self.toe_classifier.template_sha256 if self.toe_classifier is not None else None,
+            intrinsic_toe_audit=[r for r in toe_audit["records"] if "original_vertex_ids" in r],
+            blocking_before_toe_exception=len(new)+len(toes),
+            cross_label_blocking_count=int(sum(self.face_labels[a]!=self.face_labels[b] for a,b in new)),
+            same_label_blocking_count=int(sum(self.face_labels[a]==self.face_labels[b] for a,b in new)),
+            joint_fold_policy="diagnosed_local" if self.fold_classifier is not None else "strict_baseline",
+            joint_fold_audit=fold_audit["records"],
             new_pair_count=len(new), new_pairs=sorted(map(list, new)),
             new_label_pairs=[list(map(int, sorted(self.face_labels[list(pair)]))) for pair in sorted(new)],
             resting_pairs_present=sorted(map(list, retained)), migrated_intrinsic_pairs=sorted(map(list, migrated)),
             eyeball_shell_pairs=sorted(map(list, eye_interface)))
+
+    def evaluate(self, q, t, cad: OriginalMesh, contacts, *, repair_witnesses=None):
+        """Evaluate a pose, preserving optional retry witnesses on hard failures.
+
+        None performs a complete audit. Boolean values select search screening
+        and indicate whether any recovery budget remains.
+        """
+        timings = {}
+        start = perf_counter()
+        quality = joint_prior(q)
+        with torch.inference_mode():
+            mesh, joints = self.body(torch.tensor(q, dtype=torch.float32), torch.tensor(t, dtype=torch.float32))
+        vertices, joints = mesh.numpy(), joints.numpy()
         min_ground = float(vertices[:, 2].min() - GROUND_HEIGHT_M)
-        geometry = _combine_status([foreign["status"], self_intersection["status"],
-                                    "fail" if min_ground < -SURFACE_EPS_M else "pass"])
-        timings["self_cross_s"] = perf_counter() - start
+        ground_status = "fail" if min_ground < -SURFACE_EPS_M else "pass"
+        timings["decode_s"] = perf_counter() - start
+
+        start = perf_counter()
+        foreign = check_meshes(vertices, self.body.faces, cad, body_opening_edges=SMPLX_MOUTH_BOUNDARY_EDGES)
+        timings["cad_s"] = perf_counter() - start
 
         start = perf_counter()
         rows = [contact_measurement(vertices, cad, edge) for edge in contacts]
@@ -244,6 +279,21 @@ class StaticVerifier:
         support["missing_support_groups"] = missing
         support["estimated_com_m"] = com.tolist()
         timings["contact_support_s"] = perf_counter() - start
+
+        self_start = perf_counter()
+        hard_statuses = [foreign["status"], ground_status, contact_status, support["status"], quality["status"]]
+        can_use_witnesses = bool(repair_witnesses and contact_status=="pass" and quality["status"]=="pass")
+        if repair_witnesses is not None and "fail" in hard_statuses and not can_use_witnesses:
+            self_intersection = dict(status="not_checked", new_pair_count=None, adjacent_joint_fold_count=None,
+                                     cross_label_blocking_count=None, same_label_blocking_count=None,
+                                     intrinsic_toe_pair_count=None, new_pairs=[], adjacent_joint_fold_pairs=[])
+            timings["self_cross_s"] = 0.
+        else:
+            self_intersection = self._self_intersection(vertices, q, t, exhaustive=repair_witnesses is None)
+            timings["self_cross_s"] = perf_counter() - self_start
+        self_status = self_intersection["status"]
+        geometry = _combine_status([foreign["status"], ground_status,
+                                    "uncertain" if self_status=="not_checked" else self_status])
         checks = dict(geometry=geometry, contacts=contact_status, support=support["status"],
                       naturalness=quality["status"])
         return dict(status=_combine_status(list(checks.values())), checks=checks, cad=foreign,

@@ -47,6 +47,8 @@ class SeedTests(unittest.TestCase):
             cls.samples[f"{side}_palm"] = palm[np.argsort(chair[palm, 2])[:10]].tolist()
         pelvis = np.flatnonzero(weights[:, 0] > .6)
         cls.samples["pelvis"] = pelvis[np.argsort(chair[pelvis, 2])[:10]].tolist()
+        trunk = np.flatnonzero(weights[:, [6, 9, 12, 13, 14]].sum(axis=1) > .6)
+        cls.samples["back"] = trunk[np.argsort(chair[trunk, 1])[:20]].tolist()
 
     def contact(self, part, surface, role="support"):
         return {"body_part": part, "surface": surface, "role": role, "samples": self.samples[part]}
@@ -129,3 +131,73 @@ class SeedTests(unittest.TestCase):
         self.assertEqual(len(starts), 8)
         _, joints = self.observe(starts[0], "left_sole")
         self.assertGreater(float(joints[0, 2]), .72)
+
+    def test_reachable_palm_support_keeps_soft_knees_and_hinges_forward(self):
+        cad = rectangle((-.38, .38), (.18, .68), 1.02)
+        contacts = self.feet() + [self.contact(f"{side}_palm", "top") for side in ("left", "right")]
+        direction = [{"segment": "torso", "direction_xy": [.36, -.933], "visibility": "visible"}]
+        seed, = initial_poses(self.body, cad, contacts, direction, max_starts=1)
+        knees = np.rad2deg(seed[0][[4, 5]])
+        np.testing.assert_array_equal(knees[:, 1:], np.zeros((2, 2)))
+        self.assertTrue(((10 <= knees[:, 0]) & (knees[:, 0] <= 30)).all(), knees)
+        self.assertGreater(float(seed[0][0, 0]), np.deg2rad(10.))
+        for side in ("left", "right"):
+            palm, joints = self.observe(seed, f"{side}_palm")
+            self.assertLess(float(np.median(cad.nearest(palm, "top").distance_m)), .025)
+        for hip, knee, ankle, sign in ((1, 4, 7, -1), (2, 5, 8, 1)):
+            ratio = (joints[knee, 2] - joints[hip, 2]) / (joints[ankle, 2] - joints[hip, 2])
+            neutral_x = joints[hip, 0] + ratio * (joints[ankle, 0] - joints[hip, 0])
+            self.assertGreater(sign * (joints[knee, 0] - neutral_x), -.012)
+        torso = joints[12] - joints[0]
+        self.assertGreater(float(torso[1] / np.linalg.norm(torso)), .29)
+
+    def test_unilateral_palm_keeps_torso_sagittal(self):
+        cad = rectangle((-.33, -.15), (.18, .38), 1.01)
+        contacts = self.feet() + [self.contact("left_palm", "top")]
+        seed, = initial_poses(self.body, cad, contacts, [], max_starts=1)
+        palm, joints = self.observe(seed, "left_palm")
+        self.assertLess(float(np.median(cad.nearest(palm, "top").distance_m)), .025)
+        torso = joints[12] - joints[0]
+        self.assertLess(abs(float(torso[0] / np.linalg.norm(torso))), .06)
+        self.assertLess(abs(float(joints[17, 1] - joints[16, 1])), .035)
+
+    def test_high_support_allows_elbow_room_without_deepening_knees(self):
+        cad = rectangle((-.38, .38), (.18, .68), 1.10)
+        contacts = self.feet() + [self.contact(f"{side}_palm", "top") for side in ("left", "right")]
+        direction = [{"segment": "torso", "direction_xy": [.36, -.933], "visibility": "visible"}]
+        seeds = initial_poses(self.body, cad, contacts, direction, max_starts=3)
+        extensions = []
+        for seed in seeds:
+            paired = []
+            for side, (shoulder, elbow, wrist) in zip(("left", "right"), ((16, 18, 20), (17, 19, 21)), strict=True):
+                palm, joints = self.observe(seed, f"{side}_palm")
+                self.assertLess(float(np.median(cad.nearest(palm, "top").distance_m)), .025)
+                chain = np.linalg.norm(joints[elbow] - joints[shoulder]) + np.linalg.norm(joints[wrist] - joints[elbow])
+                paired.append(np.linalg.norm(joints[wrist] - joints[shoulder]) / chain)
+                self.assertGreater(joints[wrist, 1], joints[elbow, 1])
+            self.assertLessEqual(float(np.rad2deg(seed[0][[4, 5], 0]).max()), 30.)
+            extensions.append(min(paired))
+        self.assertGreater(extensions[0], .67)
+        self.assertGreater(max(extensions[1:]), .71)
+
+    def test_seated_lumbar_bend_is_distributed(self):
+        cad = rectangle((-.35, .35), (-.20, .21), .48)
+        contacts = self.feet() + [self.contact("pelvis", "top")]
+        seed, = initial_poses(self.body, cad, contacts, [], max_starts=1)
+        flex = np.abs(seed[0][[3, 6, 9], 0])
+        self.assertGreater(float(flex.sum()), 0.)
+        self.assertLess(float(flex.max() / flex.sum()), .46)
+
+    def test_back_patch_above_reach_does_not_push_the_pelvis_off_target(self):
+        cad = rectangle((-.35, .35), (-.20, .21), .48)
+        back = [[-.34, -.28, 1.8], [-.34, -.28, 1.9], [.34, -.28, 1.9], [.34, -.28, 1.8]]
+        combined = OriginalMesh(np.vstack((cad.vertices, back)), np.vstack((cad.faces, [[4, 5, 6], [4, 6, 7]])),
+                                {"top": [0, 1], "back": [2, 3]})
+        contacts = self.feet() + [self.contact("pelvis", "top")]
+        alone, = initial_poses(self.body, combined, contacts, [], max_starts=1)
+        with_back, = initial_poses(self.body, combined, contacts + [self.contact("back", "back")], [], max_starts=1)
+        _, base_joints = self.observe(alone, "pelvis")
+        pelvis, joints = self.observe(with_back, "pelvis")
+        self.assertLess(float(np.linalg.norm(joints[0, :2] - base_joints[0, :2])), .025)
+        hits = combined.nearest(pelvis, "top")
+        self.assertLess(float(np.max(np.linalg.norm((pelvis - hits.closest_m)[:, :2], axis=1))), .012)

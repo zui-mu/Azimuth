@@ -130,6 +130,47 @@ def _hint(observations, segment, default):
     return float(np.average(values, weights=weights)) if values else default
 
 
+def _palm_stand_off(points, offsets, rest, leg_length, tilt, depth_variant):
+    """Add space for the elbows when a high contact allows a longer reach."""
+    hinge = Rotation.from_rotvec(-np.deg2rad(.76 * max(26., tilt)) * _LATERAL)
+    hip_z = np.mean([hinge.apply(rest[hip] - rest[0])[2] for hip, _, _, _ in _LEGS])
+    sole_z = np.mean([offsets[f"{side}_sole"][2] for side in _SIDES])
+    root_z = .982 * leg_length - hip_z - sole_z + _SEED_GAP_M
+    depth = []
+    for side, (shoulder, elbow, wrist) in zip(_SIDES, _ARMS, strict=True):
+        part = f"{side}_palm"
+        if part not in points:
+            continue
+        shoulder_offset = hinge.apply(rest[shoulder] - rest[0])
+        arm_length = np.linalg.norm(rest[elbow] - rest[shoulder]) + np.linalg.norm(rest[wrist] - rest[elbow])
+        palm_length = np.linalg.norm(offsets[part])
+        vertical = root_z + shoulder_offset[2] - points[part][2] - .25 * palm_length
+        preferred = .80 * arm_length
+        if abs(vertical) < preferred:
+            reach_forward = np.sqrt(preferred ** 2 - vertical ** 2)
+            depth.append(shoulder_offset[1] + .9 * palm_length + reach_forward)
+    extra = np.mean(depth) - .40 * leg_length if depth else 0.
+    maximum = .05 + min(.05, 1.05 * abs(depth_variant))
+    return float(np.clip(extra, .05, maximum)) if extra > .015 else 0.
+
+
+def _seated_back_tilt(cad, back_region, regions, pelvis, low_back, normal, tilt, variant):
+    """Use the upper edge of a short back surface to seed a distributed recline."""
+    if abs(normal[2]) > .45:
+        return tilt
+    low, high = _region_bounds(cad, back_region, regions)
+    reach_z = pelvis[2] + low_back[2]
+    if high[2] >= reach_z - .025:
+        return tilt
+    radius = np.linalg.norm(low_back[1:])
+    target_z = high[2] - min(.016, .12 * (high[2] - low[2])) - pelvis[2]
+    if radius <= 1e-8 or abs(target_z) >= radius:
+        return tilt
+    pitch = np.degrees(np.arctan2(low_back[1], low_back[2]) + np.arccos(target_z / radius))
+    weight = .89 + .025 * abs(variant[3])
+    return float(np.clip(-pitch * weight, -47., tilt))
+
+
 def _anchors(cad, active, regions, rest, offsets, variant, observations):
     dx, dy, stance, lean_shift, height_shift = variant
     points, normals = {}, {}
@@ -165,6 +206,9 @@ def _anchors(cad, active, regions, rest, offsets, variant, observations):
     palm_on_ground = any(part.endswith("_palm") and row["surface"] == "ground" for part, row in active.items())
     seated = "pelvis" in points
     elevated_stance = len(foot_points) == 2 and min(point[2] for point in foot_points) > .025
+    standing_palms = (not seated and "back" not in points and not foot_points and not palm_on_ground
+                      and any(active[part]["role"] == "support" and normals[part][2] > .6
+                              for part in points if part.endswith("_palm")))
     default_tilt = 31. if palm_points else 39. if palm_on_ground else 33. if elevated_stance else 7.
     tilt = _hint(observations, "torso", default_tilt)
     if palm_points:
@@ -176,9 +220,18 @@ def _anchors(cad, active, regions, rest, offsets, variant, observations):
         tilt = np.clip(tilt + lean_shift, 0., max_tilt)
     if seated:
         root = points["pelvis"] + _SEED_GAP_M * normals["pelvis"] - offsets["pelvis"]
+        if "back" in points:
+            tilt = _seated_back_tilt(cad, active["back"]["surface"], regions, root, offsets["back_lower"],
+                                     normals["back"], tilt, variant)
     elif palm_points:
         aim = np.mean(palm_points, axis=0)
-        root = np.r_[aim[0] + .3 * dx, aim[1] - .40 * leg_length + .35 * dy, 0.]
+        stand_off = 0.
+        if standing_palms:
+            aim[0] = np.mean([points[f"{side}_palm"][0] - (rest[shoulder, 0] - rest[0, 0])
+                             for side, (shoulder, _, _) in zip(_SIDES, _ARMS, strict=True)
+                             if f"{side}_palm" in points])
+            stand_off = _palm_stand_off(points, offsets, rest, leg_length, tilt, dy)
+        root = np.r_[aim[0] + .3 * dx, aim[1] - .40 * leg_length - stand_off + .35 * dy, 0.]
     elif "back" in points:
         root = points["back"] + _SEED_GAP_M * normals["back"] - offsets["back"]
     elif foot_points:
@@ -200,6 +253,10 @@ def _anchors(cad, active, regions, rest, offsets, variant, observations):
             if seated:
                 width = np.clip(.165 * stance, .150, .189)
                 depth = np.clip(.17 + .40 * dy, .15, .22) * leg_length
+                offset_xy = offsets[part][:2]
+            elif standing_palms:
+                width = np.clip(.145 * stance, .125, .172)
+                depth = .04 * leg_length
                 offset_xy = offsets[part][:2]
             else:
                 width = max(.115, abs(rest[_LEGS[side_index][0], 0] - rest[0, 0]) + .045) * stance
@@ -225,7 +282,7 @@ def _anchors(cad, active, regions, rest, offsets, variant, observations):
         else:
             fraction = .91 - .19 * min(thigh / 90., 1.)
         root[2] = np.mean([p[2] for p in ankle_guess]) + fraction * leg_length + height_shift
-    return root, points, normals, tilt, elevated_stance
+    return root, points, normals, tilt, elevated_stance, standing_palms
 
 
 def _reachable_root(root, targets, rest, elevated_stance):
@@ -252,16 +309,69 @@ def _reachable_root(root, targets, rest, elevated_stance):
     return result
 
 
-def _pose(rest, parents, root, feet, hands, tilt, seated, variant, observations, chair_axes):
-    rotations = np.repeat(_EYE[None], len(rest), axis=0)
-    pelvis_pitch = float(np.clip(14. - .48 * variant[3], 8., 20.)) if seated else 0.
+def _trunk_rotations(count, tilt, pelvis_pitch, shares=(.52, .31, .17)):
+    rotations = np.repeat(_EYE[None], count, axis=0)
     rotations[0] = Rotation.from_rotvec(np.deg2rad(pelvis_pitch) * _LATERAL).as_matrix()
-    for spine, share in ((3, .52), (6, .31), (9, .17)):
+    for spine, share in zip((3, 6, 9), shares, strict=True):
         rotations[spine] = Rotation.from_rotvec(-np.deg2rad((tilt + pelvis_pitch) * share) * _LATERAL).as_matrix()
+    return rotations
+
+
+def _standing_root(root, rest, parents, feet, hands, preferred_tilt, variant):
+    """Find a common leg and arm reach interval for a sagittal hinge."""
+    preferred_flex = np.clip(19. - 90. * variant[4], 14., 26.)
+    pitches = np.unique(np.clip(max(26., preferred_tilt) + 8. * np.arange(6), 26., 66.))
+    best = None
+    for tilt in pitches:
+        pelvis_pitch = -min(.76 * tilt, 49.)
+        rotations = _trunk_rotations(len(rest), tilt, pelvis_pitch)
+        _, relative = _fk(rest, parents, rotations, np.zeros(3))
+        desired_z, bottoms, tops = [], [], []
+        for (hip, knee, ankle, _), foot in zip(_LEGS, feet, strict=True):
+            thigh, shin = rest[knee] - rest[hip], rest[ankle] - rest[knee]
+            horizontal = foot[:2] - relative[hip, :2] - root[:2]
+            for flex, heights in ((28., bottoms), (12., tops), (preferred_flex, desired_z)):
+                folded = thigh + Rotation.from_rotvec(-np.deg2rad(flex) * _LATERAL).apply(shin)
+                heights.append(foot[2] - relative[hip, 2] + np.sqrt(max(0., folded @ folded - horizontal @ horizontal)))
+
+        bottom, top = max(bottoms), min(tops)
+        height = np.clip(np.mean(desired_z), min(bottom, top), top)
+        arm_bottom, arm_top = -np.inf, np.inf
+        arm_targets = []
+        for side, (shoulder, elbow, wrist) in zip(_SIDES, _ARMS, strict=True):
+            if side not in hands:
+                continue
+            target, _ = hands[side]
+            reach = .987 * (np.linalg.norm(rest[elbow] - rest[shoulder]) + np.linalg.norm(rest[wrist] - rest[elbow]))
+            displacement = target - relative[shoulder] - np.r_[root[:2], 0.]
+            arm_targets.append((displacement, reach))
+            horizontal = displacement[:2]
+            vertical = np.sqrt(max(0., reach*reach - horizontal @ horizontal))
+            center = displacement[2]
+            arm_bottom, arm_top = max(arm_bottom, center - vertical), min(arm_top, center + vertical)
+        if arm_bottom <= arm_top:
+            height = np.clip(height, arm_bottom, arm_top)
+        reach_error = max(0., *(np.linalg.norm(delta - height * _UP) - reach for delta, reach in arm_targets))
+        leg_error = max(0., bottom - height, height - top)
+        rank = (reach_error, leg_error, abs(tilt - preferred_tilt))
+        if best is None or rank < best[0]:
+            best = (rank, height, tilt, pelvis_pitch)
+    _, height, tilt, pitch = best
+    return np.r_[root[:2], height], tilt, pitch
+
+
+def _pose(rest, parents, root, feet, hands, tilt, seated, variant, observations, chair_axes, standing_pitch=0.):
+    pelvis_pitch = float(np.clip(14. - .72 * variant[3], 8., 22.)) if seated else standing_pitch
+    if seated:
+        spans = np.linalg.norm(np.diff(rest[[3, 6, 9, 12]], axis=0), axis=1)
+        shares = .5 * spans / spans.sum() + .5 / 3
+        rotations = _trunk_rotations(len(rest), tilt, pelvis_pitch, shares)
+    else:
+        rotations = _trunk_rotations(len(rest), tilt, pelvis_pitch)
     for i, (hip, knee, ankle, _) in enumerate(_LEGS):
         origin = root + rotations[0] @ (rest[hip] - rest[0])
         side = -1. if i == 0 else 1.
-        outward = np.clip(.27 + 1.35 * abs(variant[1]), .27, .39)
+        outward = .24 + .65 * abs(variant[1]) if standing_pitch else np.clip(.27 + 1.35 * abs(variant[1]), .27, .39)
         pole = _FORWARD + side * outward * _LATERAL
         hip_frame, knee_frame = _leg_frames(origin, feet[i], pole, rest[knee] - rest[hip], rest[ankle] - rest[knee])
         splay = np.deg2rad(5. + 48. * abs(variant[1]))
@@ -302,6 +412,56 @@ def _samples(body, pose, indices):
     return vertices.detach().cpu().numpy(), joints.detach().cpu().numpy()
 
 
+def _finite_gap(cad, region, points):
+    hit = cad.nearest(points, region)
+    vector = points - hit.closest_m
+    signed = np.einsum("ij,ij->i", vector, hit.normal)
+    edge = np.linalg.norm(vector - signed[:, None] * hit.normal, axis=1)
+    return signed, edge, hit.normal
+
+
+def _pelvis_shift(cad, seat, anchor, normal, pelvis, guard, back, regions):
+    """Rank a few root translations by support footprint and original-face clearance."""
+    center = np.median(pelvis, axis=0)
+    base = np.clip(anchor + _SEED_GAP_M * normal - center, [-.09, -.12, -.10], [.09, .12, .10])
+    low, high = _region_bounds(cad, seat, regions)
+    seat_depth = high[1] - low[1]
+    step = min(.045, .15 * seat_depth)
+    back_moves = []
+    test_back = False
+    if back is not None:
+        name, points = back
+        gap, edge, normals = _finite_gap(cad, name, points + base)
+        if np.hypot(gap, edge).min() < .12:
+            step = min(.077, .22 * seat_depth)
+        eligible = (edge <= .014) & (np.abs(normals[:, 2]) <= .45)
+        if np.count_nonzero(eligible) >= min(3, len(points)):
+            direction = np.median(normals[eligible], axis=0)
+            direction[2] = 0.
+            limit = min(.085, .24 * seat_depth)
+            shift = np.clip(_SEED_GAP_M - np.median(gap[eligible]), -limit, limit) * direction
+            back_moves.extend((base + .5 * shift, base + shift))
+            test_back = True
+    moves = [base, base + step * _FORWARD, base - step * _FORWARD, *back_moves]
+
+    def measure(move):
+        signed, edge, _ = _finite_gap(cad, seat, pelvis + move)
+        cost = 2. * max(0., float(edge.max()) - .002)
+        cost += float(np.mean(np.abs(signed - _SEED_GAP_M)))
+        if cad.closed:
+            clearance, _, _ = _finite_gap(cad, None, guard + move)
+            depth = np.maximum(-clearance - .001, 0.)
+            cost += 2.5 * float(depth.max()) + 4. * float(depth.mean())
+        if test_back:
+            name, points = back
+            hit = cad.nearest(points + move, name)
+            cost += .45 * float(np.sort(hit.distance_m)[:min(3, len(points))].mean())
+        outside = max(0., float(edge.max()) - .014)
+        return outside, cost + .025 * np.linalg.norm(move - base)
+
+    return min(moves, key=measure)
+
+
 def initial_poses(body, cad, contacts, observations, *, max_starts):
     """Return bounded deterministic SMPL-X native seeds using only the supplied body and CAD.
 
@@ -336,6 +496,15 @@ def initial_poses(body, cad, contacts, observations, *, max_starts):
     rest = body.rest_joints.detach().cpu().numpy().astype(float) @ axes.T
     template = body.template.detach().cpu().numpy()
     parts = {name: np.asarray(row["samples"], dtype=int) for name, row in active.items()}
+    if "pelvis" in active and active["pelvis"]["surface"] != "ground":
+        labels = body.weights.detach().cpu().numpy().argmax(axis=1)
+        guards = [parts["pelvis"]]
+        for label in (0, 1, 2, 3):
+            ids = np.flatnonzero(labels == label)
+            if len(ids):
+                ordered = ids[np.argsort(template[ids] @ axes[1], kind="stable")]
+                guards.append(ordered[np.linspace(0, len(ordered) - 1, min(16, len(ordered)), dtype=int)])
+        parts["seat_guard"] = np.unique(np.concatenate(guards))
     for side, (_, _, ankle, toe) in zip(_SIDES, _LEGS, strict=True):
         part = f"{side}_sole"
         if part not in parts:
@@ -357,13 +526,18 @@ def initial_poses(body, cad, contacts, observations, *, max_starts):
             offsets[part] = np.median(template[parts[part]] @ axes.T, axis=0) - rest[joint]
         elif part.endswith("_sole"):
             offsets[part] = .075 * _FORWARD - .072 * _UP
+    if "back" in parts:
+        rest_back = template[parts["back"]] @ axes.T
+        near = rest_back[np.argsort(rest_back[:, 2], kind="stable")[:max(3, len(rest_back) // 4)]]
+        offsets["back_lower"] = np.median(near, axis=0) - rest[0]
 
     output = []
     observations = tuple(observations)
     for variant in _VARIANTS[:max_starts]:
-        root, anchors, normals, tilt, elevated_stance = _anchors(
+        root, anchors, normals, preferred_tilt, elevated_stance, standing_palms = _anchors(
             cad, active, regions, rest, offsets, variant, observations
         )
+        tilt, pitch = preferred_tilt, 0.
         foot_points = []
         for side in _SIDES:
             part = f"{side}_sole"
@@ -382,16 +556,19 @@ def initial_poses(body, cad, contacts, observations, *, max_starts):
                 frame = _between(rest_offset, hand_offset)
                 hands[side] = (anchors[part] + _SEED_GAP_M * normal - frame @ offsets[part], frame)
         seated = "pelvis" in anchors
-        if not seated:
+        if standing_palms and not lift:
+            root, tilt, pitch = _standing_root(root, rest, body.parents, feet, hands, preferred_tilt, variant)
+        elif not seated:
             root = _reachable_root(root, feet, rest, elevated_stance)
-        pose = _pose(rest, body.parents, root, feet, hands, tilt, seated, variant, observations, axes)
+        pose = _pose(rest, body.parents, root, feet, hands, tilt, seated, variant, observations, axes, pitch)
         if len(sample_ids):
             vertices, joints = _samples(body, pose, sample_ids)
             centers = {name: np.median(vertices[indices], axis=0) for name, indices in selections.items()}
             if seated:
-                delta = anchors["pelvis"] + _SEED_GAP_M * normals["pelvis"] - centers["pelvis"]
-                root += np.clip(delta, [-.09, -.12, -.10], [.09, .12, .10])
-            if "back" in anchors:
+                back = ((active["back"]["surface"], vertices[selections["back"]]) if "back" in anchors else None)
+                root += _pelvis_shift(cad, active["pelvis"]["surface"], anchors["pelvis"], normals["pelvis"],
+                                      vertices[selections["pelvis"]], vertices[selections["seat_guard"]], back, regions)
+            elif "back" in anchors:
                 normal_xy = normals["back"].copy()
                 normal_xy[2] = 0.
                 delta = (anchors["back"] + _SEED_GAP_M * normals["back"] - centers["back"]) @ normal_xy
@@ -407,16 +584,19 @@ def initial_poses(body, cad, contacts, observations, *, max_starts):
                 if side in hands:
                     target = anchors[palm] + _SEED_GAP_M * normals[palm]
                     hands[side] = (target - (centers[palm] - joints[_ARMS[i][2]]), hands[side][1])
-            if not seated:
+            if standing_palms and not lift:
+                root, tilt, pitch = _standing_root(root, rest, body.parents, feet, hands, preferred_tilt, variant)
+            elif not seated:
                 root = _reachable_root(root, feet, rest, elevated_stance)
-            pose = _pose(rest, body.parents, root, feet, hands, tilt, seated, variant, observations, axes)
+            pose = _pose(rest, body.parents, root, feet, hands, tilt, seated, variant, observations, axes, pitch)
             if seated and normals["pelvis"][2] > .65:
                 # Recomputed hip flexion can raise the posterior patch after the first correction.
                 vertices, _ = _samples(body, pose, parts["pelvis"])
                 normal = normals["pelvis"]
-                gap = float(((vertices - anchors["pelvis"]) @ normal).min())
-                if gap > _SEED_GAP_M:
-                    root -= min(gap - _SEED_GAP_M, .028) * normal
+                gaps, edge, _ = _finite_gap(cad, active["pelvis"]["surface"], vertices)
+                if np.all(edge < .012):
+                    trim = np.clip(_SEED_GAP_M - float(gaps.min()), -.028, .022)
+                    root += trim * normal
                     pose = _pose(rest, body.parents, root, feet, hands, tilt, seated, variant, observations, axes)
         output.append(pose)
     return output

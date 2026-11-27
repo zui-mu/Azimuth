@@ -4,6 +4,8 @@ from time import perf_counter
 import numpy as np
 from scipy.spatial.transform import Rotation
 
+from .pose_priors import arm_vectors, body_axes, supportive_posture_residual, unit
+
 
 PALM_SITES = {
     "left_palm": (4869, 4734, 4868, 4629, 4689, 4661, 4620, 4664, 4666, 5394, 5391, 4692),
@@ -26,10 +28,6 @@ CAPSULES = (
 )
 PAIR_IDS = np.array([(0,2),(0,3),(1,2),(1,3),(0,4),(0,5),(1,4),(1,5),(2,3),(2,5),(3,4),(4,5),
                      (2,7),(3,6),(4,6),(4,7),(5,6),(5,7),(6,7),(6,9),(7,8),(8,9)])
-
-
-def unit(x):
-    return x / np.maximum(np.linalg.norm(x, axis=-1, keepdims=True), 1e-10)
 
 
 def segment_distance(a, b, c, d):
@@ -148,29 +146,53 @@ class SparseSkin:
 
 def natural_residual(q,joints,active):
     """Quiet shoulders and relaxed free arms, expressed in the posed body frame."""
-    z = unit(joints[:,12]-joints[:,0])
-    x = unit(joints[:,17]-joints[:,16])
-    y = unit(np.cross(z,x))
+    x,y,z = body_axes(joints)
     values = []
     for side,name in enumerate(("left_palm","right_palm")):
         sign = (-1,1)[side]
-        u = unit(joints[:,18+side]-joints[:,16+side])
-        f = unit(joints[:,20+side]-joints[:,18+side])
+        upper,lower = arm_vectors(joints,side)
+        u,f = unit(upper),unit(lower)
         spread = np.sum(u*x,axis=-1)*sign
         elevation = np.sum(u*z,axis=-1)
-        back = np.sum(u*y,axis=-1)
-        if name not in active:
-            preferred_upper = unit(-z+.82*sign*x+.13*y)
-            preferred_lower = unit(-z+.36*sign*x+.63*y)
-            values.extend(((u-preferred_upper)*.05,(f-preferred_lower)*.035))
-            values.append(np.maximum(.45-spread,0)[:,None]*.13)
+        bend = np.arccos(np.clip(np.sum(u*f,axis=1),-1.,1.))
+        positions = joints[:,16+side,None]+upper[:,None]*np.array([.28,.47,.65])[None,:,None]
+        offset = positions-joints[:,12,None]
+        widths = np.linalg.norm(joints[:,17]-joints[:,16],axis=1)
+        lateral = np.einsum("bnj,bj->bn",offset,x)
+        anterior = np.einsum("bnj,bj->bn",offset,y)
+        around_ribs = np.sqrt(lateral**2+(1.42*anterior)**2+1.e-12)
+        free = name not in active and name.replace("palm","elbow") not in active
+        values.append(np.maximum(.63*widths[:,None]-around_ribs,0)*(.7 if free else 2.15))
+        if free:
+            # Side-specific coefficients measured with the relaxed SMPL-X reference.
+            upper_out,upper_ahead,upper_down = ((.50,-.15,.85),(.66,-.07,.75))[side]
+            fore_out,fore_ahead,fore_down = ((.44,.15,.88),(.59,.25,.77))[side]
+            preferred_upper = unit(-upper_down*z+upper_out*sign*x+upper_ahead*y)
+            preferred_lower = unit(-fore_down*z+fore_out*sign*x+fore_ahead*y)
+            collar = np.deg2rad([0.,sign*3.,sign*2.])
+            values.extend(((u-preferred_upper)*.050,(f-preferred_lower)*.047,
+                           np.maximum(np.deg2rad(15.)-bend,0)[:,None]*.087,
+                           np.maximum(bend-np.deg2rad(22.),0)[:,None]*.070,
+                           q[:,20+side]*.033,
+                           np.maximum(u[:,2]+np.cos(np.deg2rad(55.)),0)[:,None]*.14,
+                           (q[:,13+side]-collar)*.042))
         else:
-            bend = np.rad2deg(np.arccos(np.clip(np.sum(u*f,axis=1),-1.,1.)))
-            values.extend((np.maximum(spread-.70,0)[:,None]*.050,
-                           np.maximum(elevation-.15,0)[:,None]*.05,
-                           np.maximum(-back-.40,0)[:,None]*.04,
-                           np.maximum(bend-113,0)[:,None]*.0030))
-        values.append(q[:,13+side]*.028)
+            axis = unit(upper+lower)
+            direction = -.43*y-z+.32*sign*x
+            pole = unit(direction-np.sum(direction*axis,axis=1,keepdims=True)*axis)
+            elbow_radial = upper-np.sum(upper*axis,axis=1,keepdims=True)*axis
+            alignment = np.sum(unit(elbow_radial)*pole,axis=1)
+            outboard = np.sum(upper*x,axis=1)*sign
+            upper_forward = np.sum(upper*y,axis=1)
+            forearm_forward = np.sum(lower*y,axis=1)
+            values.extend((np.maximum(outboard-.106,0)[:,None]*.43,
+                           np.maximum(spread-.49,0)[:,None]*.102,
+                           np.maximum(elevation+.21,0)[:,None]*.12,
+                           np.maximum(.060-upper_forward,0)[:,None]*.61,
+                           np.maximum(.052-forearm_forward,0)[:,None]*.53,
+                           np.maximum(.17-alignment,0)[:,None]*.067,
+                           np.maximum(bend-np.deg2rad(105.),0)[:,None]*.164))
+            values.append(q[:,13+side]*.067)
     return np.concatenate(values,axis=1)
 
 
@@ -182,6 +204,8 @@ class LocalModel:
         self.cad,self.q,self.t,self.ledger = cad,q.copy(),t.copy(),ledger
         self.contact = contacts
         self.active = {c["body_part"] for c in contacts if c["role"] in {"touch","support"}}
+        self.palms_standing = {"left_palm","right_palm","left_sole","right_sole"} <= self.active and all(
+            c["surface"]=="ground" for c in contacts if c["body_part"].endswith("_sole"))
         self.raised_soles = sum(c["body_part"].endswith("_sole") and c["surface"]!="ground"
                                and c["role"]=="support" for c in contacts)==2
         self.observations,self.axes = observations,view_axes
@@ -197,14 +221,14 @@ class LocalModel:
         self.triangles = np.searchsorted(ids,involved)
         self.skin = SparseSkin(body,ids)
         self.rotation_ids = np.array(
-            [(i,j) for i in (0,1,2,3,4,5,6,7,8,9,10,11,16,17,18,19,20,21)
+            [(i,j) for i in (0,1,2,3,4,5,6,7,8,9,10,11,13,14,16,17,18,19,20,21)
              for j in ((0,) if i in (4,5) else (0,1,2))]+([(22,0),(22,1)] if polish else []),dtype=int)
         if translation_only:
             self.rotation_ids = self.rotation_ids[:0]
         self.lower_count = len(self.rotation_ids)
         self.free_rotations = np.isin(self.rotation_ids[:,0],
             [joint for side,name in enumerate(("left_palm","right_palm")) if name not in self.active
-             for joint in (16+side,18+side,20+side)])
+             for joint in (13+side,16+side,18+side,20+side)])
         self.dim = self.lower_count+3
         self.cap = np.array(CAPSULES)
         self.last_proxy = None
@@ -302,6 +326,8 @@ class LocalModel:
             direction = unit(j[:,12]-j[:,0])
             lean_floor = .29 if any(o["segment"]=="torso" for o in self.observations) else .13
             values.append(np.minimum(direction[:,1:2]-lean_floor,0)*.14)
+        if self.palms_standing:
+            values.append(supportive_posture_residual(q,j))
         regularizer = np.full(self.lower_count,.036 if self.incumbent else .014)
         regularizer[np.all(self.rotation_ids==[0,1],axis=1)] = .065
         if not self.incumbent:

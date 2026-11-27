@@ -69,3 +69,4 @@ class GeometryTests(unittest.TestCase):
         faces = [[0,1,2], [1,3,2], [4,5,6]]
         result = self_crossings(vertices, faces)
         self.assertEqual(result["pairs"], [[0,2]])
+        self.assertEqual(self_crossings(vertices, faces, bulk=True), result)

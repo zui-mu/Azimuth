@@ -8,6 +8,9 @@ from scipy.spatial.transform import Rotation
 
 from .sketch import validate_sketch
 from .solver_core import LocalModel, sample_atlas
+from .pose_priors import relaxed_arm_pose
+from .seat_reanchor import can_reanchor_left_sole, reanchor_left_sole
+from .seated_wrist import free_seated_sides, refine_seated_wrists
 
 
 @dataclass(frozen=True)
@@ -15,6 +18,7 @@ class SolverConfig:
     max_starts: int = 8
     max_iterations: int = 28
     max_solutions: int = 1
+    fast_acceptance: bool = False
 
     def __post_init__(self):
         if not 1 <= self.max_starts <= 8 or not 1 <= self.max_iterations or not 1 <= self.max_solutions <= 2:
@@ -72,9 +76,10 @@ def geometric_distinct(q1,t1,q2,t2):
 
 def _ledger():
     timing = ("analytic_ik_s","sparse_skin_s","bvh_s","self_proxy_s","gauss_newton_s","normal_equations_s",
-              "full_decode_s","full_cad_s","full_self_s","full_support_s","elapsed_s")
+              "full_decode_s","full_cad_s","full_self_s","full_support_s","elapsed_s","wrist_refine_s")
     counts = ("bvh_points","sparse_batches","sparse_evaluations","self_proxy_evaluations","iterations",
-              "trial_steps","accepted_steps","backtracks","rollbacks","full_checks","full_checks_in_inner_loop")
+              "trial_steps","accepted_steps","backtracks","rollbacks","full_checks","full_checks_in_inner_loop",
+              "self_scan_skipped","wrist_full_checks")
     return {**dict.fromkeys(timing,0.),**dict.fromkeys(counts,0)}
 
 
@@ -145,9 +150,11 @@ def _refine(local,config):
     return q.astype(np.float32),t.astype(np.float32),score,initial_cost,trace
 
 
-def _exact(verifier,cad,contacts,q,t,ledger):
+def _exact(verifier,cad,contacts,q,t,ledger,*,repair_witnesses=None):
     ledger["full_checks"] += 1
-    report = verifier.evaluate(q,t,cad,contacts)
+    report = (verifier.evaluate(q,t,cad,contacts) if repair_witnesses is None else
+              verifier.evaluate(q,t,cad,contacts,repair_witnesses=repair_witnesses))
+    ledger["self_scan_skipped"] += report["self_intersection"]["status"]=="not_checked"
     for measured,label in {"decode_s":"full_decode_s","cad_s":"full_cad_s",
                            "self_cross_s":"full_self_s","contact_support_s":"full_support_s"}.items():
         ledger[label] += report["timing_s"][measured]
@@ -178,18 +185,17 @@ def _cad_witness_vertices(body,report,limit=118):
     return owned
 
 
-def _free_limb_seed(q,contacts,variant):
+def _free_limb_seed(q,contacts,variant,hand_mean=None):
     """Use the same comfortable rest family for any unsupported arm."""
     q = q.copy()
     constrained = {c["body_part"].split("_")[0] for c in contacts
                    if c["role"] in {"touch","support"} and c["body_part"].endswith(("_palm","_elbow"))}
-    styles = ((39,31),(36,34),(42,33),(38,42),(45,37),(35,29),(41,25),(37,39))
-    down,flex = styles[variant%len(styles)]
-    for i,(side,sign) in enumerate((("left",-1),("right",1))):
+    seated = any(c["body_part"]=="pelvis" for c in contacts)
+    elevated_support = sum(c["body_part"].endswith("_sole") and c["surface"]!="ground"
+                           and c["role"]=="support" for c in contacts)==2
+    for i,side in enumerate(("left","right")):
         if side not in constrained:
-            q[16+i] = np.deg2rad([0.,sign*15,sign*down])
-            q[18+i] = np.deg2rad([0.,sign*flex,0.])
-            q[20+i] = 0
+            relaxed_arm_pose(q,i,variant,hand_mean,seated,elevated_support)
     q[22,0] = np.deg2rad((2,2,3,1,0,4,2,1)[variant%8])
     if variant:
         # Small anatomically coupled foot variations preserve a flat initial sole aim.
@@ -212,10 +218,13 @@ def solve(body,verifier,cad,sketch,semantic_regions,view_axes,*,config=SolverCon
     atlas = sample_atlas(body)
     diagnostics, excluded, solutions = [], [], []
     best_failure = None
+    failure_contacts = None
     incumbent = None
     seed_list = []
     exposed = np.empty(0,dtype=int)
     warm = {}
+    floor_restarts = {}
+    floor_tried = set()
     native_count = {}
     warm_used = 0
     view_axes = np.asarray(view_axes,dtype=float)
@@ -257,13 +266,18 @@ def solve(body,verifier,cad,sketch,semantic_regions,view_axes,*,config=SolverCon
         for name,contacts,obs,seeds in seed_list:
             variant = native_count.get(name,0)
             use_warm = name in warm and warm_used<3
-            if ((variant >= len(seeds) and not use_warm) or starts_used >= config.max_starts or
+            has_floor_retry = name in floor_restarts
+            if ((variant >= len(seeds) and not use_warm and not has_floor_retry) or starts_used >= config.max_starts or
                     len(solutions)>=config.max_solutions):
                 continue
             starts_used += 1
             ident = f"{name}/{starts_used-1}"
-            previous = warm.pop(name) if use_warm else None
-            if previous is not None:
+            floor_retry = floor_restarts.pop(name,None)
+            previous = warm.pop(name) if use_warm and floor_retry is None else None
+            if floor_retry is not None:
+                q,t,score,shift = floor_retry
+                triangular,depth = [],0
+            elif previous is not None:
                 warm_used += 1
                 q,t,prior_report,depth,triangular = previous
                 if len(triangular)>32:
@@ -273,10 +287,11 @@ def solve(body,verifier,cad,sketch,semantic_regions,view_axes,*,config=SolverCon
                 q,t = seeds[variant]
                 native_count[name] = variant+1
                 triangular,depth = [],0
-            if starting_pose is None and previous is None:
+            if starting_pose is None and previous is None and floor_retry is None:
                 tick = perf_counter()
-                q = dress_hands(body,cad,contacts,obs,q,t,variant=variant)
-                q = _free_limb_seed(q,contacts,variant)
+                q = dress_hands(body,cad,contacts,{"pose_observations":obs,"view_axes":view_axes},
+                                q,t,variant=variant)
+                q = _free_limb_seed(q,contacts,variant,body.hand_mean.numpy())
                 terrain_turn = sum(c["body_part"].endswith("_sole") and c["surface"]!="ground"
                                    for c in contacts)==2 and variant>0
                 answer_turn = solutions and config.max_solutions>1 and not any(
@@ -285,43 +300,91 @@ def solve(body,verifier,cad,sketch,semantic_regions,view_axes,*,config=SolverCon
                     turn = Rotation.from_rotvec([0.,np.deg2rad(25 if variant%2 else -25),0.])
                     q[0] = (turn*Rotation.from_rotvec(q[0])).as_rotvec()
                 ledger["analytic_ik_s"] += perf_counter()-tick
-            active_atlas = {**atlas,"collision":np.unique(np.r_[atlas["collision"],exposed])}
-            local = LocalModel(body,cad,active_atlas,contacts,obs,view_axes,q,t,ledger,incumbent is not None,
-                               translation_only=starting_pose is not None and incumbent is None,
-                               polish=previous is not None,triangle_pairs=triangular)
-            check_counter = ledger["full_checks"]
-            rq,rt,score,initial_cost,steps = _refine(local,config)
-            ledger["full_checks_in_inner_loop"] += ledger["full_checks"]-check_counter
-            report = _exact(verifier,cad,contacts,rq,rt,ledger)
+            if floor_retry is None:
+                active_atlas = {**atlas,"collision":np.unique(np.r_[atlas["collision"],exposed])}
+                local = LocalModel(body,cad,active_atlas,contacts,obs,view_axes,q,t,ledger,incumbent is not None,
+                                   translation_only=starting_pose is not None and incumbent is None,
+                                   polish=previous is not None,triangle_pairs=triangular)
+                check_counter = ledger["full_checks"]
+                rq,rt,score,initial_cost,steps = _refine(local,config)
+                ledger["full_checks_in_inner_loop"] += ledger["full_checks"]-check_counter
+                standing_palms = local.palms_standing
+                start_mode = "sparse_restart" if previous is not None else "analytic"
+            else:
+                rq,rt,initial_cost,steps = q,t,score,[{"seated_sole_forward_m":shift}]
+                standing_palms = False
+                start_mode = "analytical_floor_reanchor"
+            recovery_budget = starts_used<config.max_starts and warm_used<3 and depth<3
+            report = _exact(verifier,cad,contacts,rq,rt,ledger,
+                            repair_witnesses=recovery_budget if config.fast_acceptance else None)
             passed = report["status"] == "pass"
             features = {}
             if passed and extra_accept is not None:
                 passed,features = extra_accept(rq,rt,report)
-            candidate = Candidate(rq,rt,report,ident,score,features)
             distinct = all(geometric_distinct(rq,rt,s.q,s.t) for s in solutions)
+            if passed and distinct and starting_pose is None and free_seated_sides(contacts,cad.regions):
+                tick = perf_counter()
+                trial,trial_report,wrist,checks = refine_seated_wrists(body,verifier,cad,rq,rt,contacts,report)
+                ledger["wrist_full_checks"] += checks
+                if wrist is not None:
+                    if wrist["adopted"]:
+                        admissible,trial_features = extra_accept(trial,rt,trial_report) if extra_accept else (True,{})
+                        if admissible and all(geometric_distinct(trial,rt,s.q,s.t) for s in solutions):
+                            rq,report,features = trial,trial_report,trial_features
+                        else:
+                            wrist = dict(adopted=False,before=wrist["before"],after=wrist["before"])
+                    features["seated_free_wrist"] = wrist
+                ledger["wrist_refine_s"] += perf_counter()-tick
+            candidate = Candidate(rq,rt,report,ident,score,features)
             diagnostics.append(dict(id=ident,status="accepted" if passed and distinct else
                                     "duplicate" if passed else "exact_rejected",
                                     initial_cost=initial_cost,final_cost=score,trajectory=steps,
                                     reasons=_exact_reason(report)+features.get("failed",[]),checks=report["checks"],
                                     final_cad_faces=report["cad"]["surface_pair_count"],
+                                    self_scan_status=report["self_intersection"]["status"],
                                     final_self_pairs=report["self_intersection"]["new_pair_count"],
+                                    final_joint_fold_pairs=report["self_intersection"]["adjacent_joint_fold_count"],
+                                    final_intrinsic_toe_pairs=report["self_intersection"]["intrinsic_toe_pair_count"],
+                                    final_cross_label_pairs=report["self_intersection"]["cross_label_blocking_count"],
+                                    final_same_label_blocking_pairs=report["self_intersection"]["same_label_blocking_count"],
                                     previous_cad_witness_samples=len(exposed),sparse_self_witness_pairs=len(triangular),
-                                    start_mode="sparse_restart" if previous is not None else "analytic"))
+                                    start_mode=start_mode))
             exposed = _cad_witness_vertices(body,report)
             if passed and distinct:
                 solutions.append(candidate)
             elif not passed and (best_failure is None or score<best_failure.cost):
                 best_failure = candidate
-            if (not passed and depth<3 and
+                failure_contacts = contacts
+            self_report = report["self_intersection"]
+            skin_witnesses = self_report["new_pairs"]
+            if standing_palms:
+                skin_witnesses = sorted(skin_witnesses+self_report["adjacent_joint_fold_pairs"])
+            restart_limit = 3 if standing_palms or len(skin_witnesses)<=4 else 1
+            if (not passed and starting_pose is None and starts_used<config.max_starts and
+                    name not in floor_tried and can_reanchor_left_sole(report,contacts)):
+                floor_tried.add(name)
+                tick = perf_counter()
+                moved = reanchor_left_sole(body,rq,rt,cad,contacts,report)
+                ledger["analytic_ik_s"] += perf_counter()-tick
+                if moved is not None:
+                    floor_restarts[name] = (moved[0],rt,score,moved[1])
+            if (not passed and self_report["status"]!="not_checked" and depth<restart_limit and
                     report["checks"]["contacts"]=="pass" and report["checks"]["naturalness"]=="pass" and
-                    report["self_intersection"]["new_pair_count"]<=48 and
-                    (report["self_intersection"]["new_pair_count"] or len(exposed))):
-                union = list(dict.fromkeys(tuple(item) for item in
-                            report["self_intersection"]["new_pairs"]+triangular))
+                    len(skin_witnesses)<=170 and
+                    (report["cad"]["surface_pair_count"]<=32 or
+                     not skin_witnesses) and
+                    (skin_witnesses or len(exposed))):
+                union = list(dict.fromkeys(tuple(item) for item in skin_witnesses+triangular))
                 warm[name] = (rq,rt,report,depth+1,[list(item) for item in union])
     if not solutions and incumbent is not None:
         solutions.append(incumbent)
         ledger["rollbacks"] += 1
+    if best_failure is not None and best_failure.report["self_intersection"]["status"]=="not_checked":
+        tick = perf_counter()
+        best_failure.report = verifier.evaluate(best_failure.q,best_failure.t,cad,failure_contacts)
+        ledger["diagnostic_recheck_s"] = perf_counter()-tick
+    else:
+        ledger["diagnostic_recheck_s"] = 0.
     status = "pass" if solutions else "budget_exhausted" if starts_used else "condition_excluded"
     ledger["elapsed_s"] = perf_counter()-started
     return dict(status=status,solutions=solutions,diagnostic=best_failure,logs=diagnostics,
