@@ -7,15 +7,10 @@ from ._core.mesh_training import _BodySubset as BodySubset
 from ._core.mirror_decoder import _pair_xy as pair_xy
 from ._core.pose_net import pack_pose
 from ._core.rail_box import box_sdf
+from .cad_contract import validate_cad
+from .evidence_contract import evidence_fingerprint, load_evidence_cache, save_evidence_cache, validate_evidence
 from .manifest import verify_manifest
 from .runtime import UnifiedV1
-
-
-def load_evidence_cache(path, key=None):
-    """Read an existing v1 cue cache in the same format as its command line."""
-    from .__main__ import load_cache
-
-    return load_cache(path, key)
 
 
 __all__ = [
@@ -24,9 +19,13 @@ __all__ = [
     "axis_angle_to_matrix",
     "box_sdf",
     "contact_geometry_inputs",
+    "evidence_fingerprint",
     "load_evidence_cache",
     "pack_pose",
     "pair_xy",
+    "save_evidence_cache",
     "seat_gap",
+    "validate_cad",
+    "validate_evidence",
     "verify_manifest",
 ]

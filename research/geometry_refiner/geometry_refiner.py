@@ -6,7 +6,7 @@ from time import perf_counter
 import torch
 
 from azimuth.collision import TRIANGLE_TOLERANCE_M, assess_mesh
-from unified_v1 import axis_angle_to_matrix, contact_geometry_inputs, pack_pose
+from unified_v1 import axis_angle_to_matrix, contact_geometry_inputs, pack_pose, validate_cad
 
 
 LOWER_JOINTS = {1, 2, 4, 5, 7, 8, 10, 11}
@@ -24,6 +24,13 @@ class Limits:
 
 SMALL = Limits(15., 15., 2.)
 LARGE = Limits(55., 125., 100.)
+
+
+def _copy_prediction(result):
+    # Return normal tensors with storage independent of the v1 result.
+    with torch.inference_mode(False):
+        return {**result, **{name: result[name].clone()
+                            for name in ('pose', 'translation', 'packed', 'vertices', 'joints')}}
 
 
 def joint_changes_deg(before, after):
@@ -188,6 +195,7 @@ class GeometryRefiner:
         from .lower_refiner import refine_lower, recheck_lower
         from .upper_refiner import refine_upper, upper_quality
 
+        validate_cad(asset)
         start = perf_counter()
         stage_ms = {'lower_search': 0., 'upper_search': 0., 'exact_review': 0.,
                     'seed_preparation': 0.}
@@ -218,7 +226,7 @@ class GeometryRefiner:
                      'upper_seed': None, 'stage_times_ms': {**stage_ms,'total':elapsed},
                      'elapsed_ms': elapsed,'limits':limits.__dict__.copy(),
                      'root_candidate_z_mm': root_step,'final_sole_recheck':None}
-            return {**result,'refiner_trace':trace}
+            return _copy_prediction({**result, 'refiner_trace': trace})
         abstentions = []
         if use_upper and not large and 0 in route:
             gate = result['trace']['gate']['sides']
@@ -335,5 +343,5 @@ class GeometryRefiner:
                  'upper_seed': chosen_seed, 'stage_times_ms': {**stage_ms, 'total': elapsed_ms},
                  'root_candidate_z_mm': root_step, 'final_sole_recheck': tail,
                  'elapsed_ms': elapsed_ms, 'limits': limits.__dict__.copy()}
-        return {**result, **chosen, 'packed': pack_pose(chosen['pose'], chosen['translation']),
-                'refiner_trace': trace}
+        return _copy_prediction({**result, **chosen, 'packed': pack_pose(chosen['pose'], chosen['translation']),
+                                 'refiner_trace': trace})

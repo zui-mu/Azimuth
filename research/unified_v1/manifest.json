@@ -26,13 +26,13 @@
     },
     {
       "path": "__init__.py",
-      "bytes": 869,
-      "sha256": "cdb8c4792a6d934cd0cf633ac0d8bea0f0eff83a0216aaa87fe53fb019348746"
+      "bytes": 927,
+      "sha256": "c84c3a5773cb01c2e16f79dea834880ee26d535e3cb6f28236e25033c8e2d4d0"
     },
     {
       "path": "__main__.py",
-      "bytes": 3305,
-      "sha256": "db40a49ec813edf9705a5574e1abc048745b792d38bc21e86de643f995447913"
+      "bytes": 3442,
+      "sha256": "e06d8c3e3114c89a2ccad8644981216d381bee4a4fb2b42c4ef955c4e12d3685"
     },
     {
       "path": "_core/__init__.py",
@@ -61,8 +61,8 @@
     },
     {
       "path": "_core/case.py",
-      "bytes": 2627,
-      "sha256": "0ae46ace251248a9a67507e66eaae5e82d4715c7d2725c98373d17146e913d27",
+      "bytes": 3224,
+      "sha256": "2dbea5c79ead47c949243f7bb19b97e955d746c50aa5ee0783cde947904d7c4c",
       "source_provenance": {
         "path": "code/azimuth/case.py",
         "bytes": 8641,
@@ -81,8 +81,8 @@
     },
     {
       "path": "_core/contact_data.py",
-      "bytes": 4703,
-      "sha256": "1c3de1e9adfc04220cce41be13b7a9dd8debb5758327d2f290f7b2fab1c2f4f1",
+      "bytes": 6154,
+      "sha256": "2ead0e7a0e01381a5e88f814f74a705e7ce0731de71cfb93a5224f17d5e6d1d2",
       "source_provenance": {
         "path": "outputs/training/agent_runs/azimuth-unified-contact-20261124T220408-0600/contact_data.py",
         "bytes": 29841,
@@ -331,8 +331,8 @@
     },
     {
       "path": "_core/unified_study.py",
-      "bytes": 699,
-      "sha256": "b2e310ccf0dee597086bfac257f4af2d8f28cddfec5662f66bd4283f0f09f8fe",
+      "bytes": 795,
+      "sha256": "6808b8a4924a01aa6fe9c07952cbae5977180f70f969d557d84e684d67fc1752",
       "source_provenance": {
         "path": "code/azimuth/training/unified_study.py",
         "bytes": 34570,
@@ -476,8 +476,8 @@
     },
     {
       "path": "frontend.py",
-      "bytes": 3411,
-      "sha256": "fe9f9ea0c524ea785e6de7de53e98b6827d4e97bc9ab575904d55387ebe61954"
+      "bytes": 3826,
+      "sha256": "ee3db50fbc97b7fc1b4ac954522bbe2752de9dbe9011fd531ea611b920d754d6"
     },
     {
       "path": "manifest.py",
@@ -486,13 +486,23 @@
     },
     {
       "path": "README.md",
-      "bytes": 2487,
-      "sha256": "a374156aaf83906a439638cf6cbe715a3e17b16dbe660fea34d6381dec30fea1"
+      "bytes": 2590,
+      "sha256": "c528e6a5cdbb64a8651e818fb8765c35312c6f94223d8b9928537622c9e0d140"
+    },
+    {
+      "path": "cad_contract.py",
+      "bytes": 4173,
+      "sha256": "e03d57db07458c57753fdbf0546d8ef0d64ef639109364575275a3cf936f52d3"
+    },
+    {
+      "path": "evidence_contract.py",
+      "bytes": 8876,
+      "sha256": "54a4547d64328b9d6952cc2e95921623668ccf797e901b5a7e00a4056eb58849"
     },
     {
       "path": "runtime.py",
-      "bytes": 8818,
-      "sha256": "dbe3967b19f7ab55adb626da117df1b891530538ebdd26864a2584aedf877fa0"
+      "bytes": 9711,
+      "sha256": "881902fc195a534b18f0aca4eedc790aa8435af989cacf7cb0f5f91aca8d44d8"
     }
   ],
   "external_neutral_template": {

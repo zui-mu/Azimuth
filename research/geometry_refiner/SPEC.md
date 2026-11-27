@@ -26,12 +26,13 @@ owns: [research/geometry_refiner]
 - [父规范](../SPEC.md) 拥有与 Unified v1 的依赖。完整碰撞依赖 [核心几何入口](../../code/azimuth/SPEC.md)。
 - 候选试算只使用 CAD、原姿态、冻结观测及几何，评分标注和参考网格在分区评分侧。
 - 发布包中的接触几何是有来源哈希的包内实现。历史运行文件仅用于证据回放。
-- 精修不会修改 Unified v1 输出对象或权重。走过的搜索分支、通过条件及回退结果随 trace 保存。
+- 精修的五个公开数值结果拥有各自存储。裸输出的 `raw/trace/evidence` 保留 v1 阶段语义。走过的搜索分支、通过条件及回退结果随精修 trace 保存。
 
 ## 数据契约与不变量（Data Contract & Invariants）
 
 - 输出沿用 `pose`、`translation`、`packed`、`vertices`、`joints` 的语义及模板拓扑，
   并附 `refiner_trace`。姿态与平移为 SMPL-X 原生，度量与网格使用家具系的米，报告用毫米和度。
+- CLI trace 的 `receipt` 记录推理来源、线索身份、资产版本、坐标、NPZ 前缀阶段以及整个 NPZ 的 SHA-256。
 - 固定体型 `beta=0`、比例 1.0、根部 XY、头与躯干及 30 个手指旋转。冻结判为悬空手的手臂保持原关节。
 - 足部按足跟、前掌区分支撑与抬脚。普通修整保护抬脚和脚的 XY，复合穿入的根 Z 校正限 2 mm。
 - 原合成评分的支撑脚双站间隙为 −0.1 至 8 mm，抬脚最低站至少 15 mm；原座面间隙为 −0.1 至 5 mm。

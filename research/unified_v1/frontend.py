@@ -1,20 +1,26 @@
 """Read registered RGB images through the frozen whole-body observation chain."""
 
+from io import BytesIO
+
 import cv2
 import numpy as np
 from PIL import Image
 import torch
 
-from ._core.contact_data import bank_for, decode_records, read, registration, tensor_evidence
+from ._core.contact_data import read, tensor_evidence
 from ._core.dwpose import DWPose
 from ._core.frontend_quality import POINT_INDICES, POINT_NAMES, quality_of
 from ._core.keypoint_observation import observation
 from ._core.local_calibration import predict_rows
 from ._core.triangulation import group, local_cameras
+from .evidence_contract import verify_frontend_assets
 
 
 class Frontend:
     def __init__(self, assets, threshold):
+        verify_frontend_assets(assets)
+        if threshold != read(assets / "config.json")["keypoint_confidence_min"]:
+            raise ValueError("Expected the frozen Unified v1 frontend confidence cutoff")
         self.threshold = threshold
         cv2.setNumThreads(2)
         self.detector = DWPose(assets)
@@ -23,8 +29,9 @@ class Frontend:
             assets / "local.pt", map_location="cpu", weights_only=True,
         )
 
-    def _observe(self, views, camera):
-        with Image.open(views / camera["image"]) as image:
+    def _observe(self, views, camera, *, image_bytes=None):
+        source = views / camera["image"] if image_bytes is None else BytesIO(image_bytes)
+        with Image.open(source) as image:
             if image.size != (camera["width"], camera["height"]):
                 raise ValueError(f"Native RGB and camera dimensions disagree at {camera['id']}")
             rgb = np.asarray(image.convert("RGB"))
@@ -40,19 +47,20 @@ class Frontend:
         }
         return dict(camera_id=camera["id"], points=points)
 
-    def read(self, views, furniture, asset, camera_ids):
-        ids, raw = decode_records(views, camera_ids)
-        world = registration(views, asset)
+    def read(self, triplet):
+        views, raw, world = triplet.views, triplet.records, triplet.world
         cameras = local_cameras(raw, {"world_from_furniture": world.tolist()})
-        observations = [self._observe(views, camera) for camera in cameras]
+        observations = [self._observe(views, camera, image_bytes=data)
+                        for camera, data in zip(cameras, triplet.rgb_bytes, strict=True)]
         fused = group(cameras, observations, POINT_NAMES)
         camera_centers = {}
         for camera in raw:
             rotation, translation = np.asarray(camera["R"], dtype=float), np.asarray(camera["t"], dtype=float)
             center_world = -rotation.T @ translation
             camera_centers[camera["id"]] = world[:3, :3].T @ (center_world - world[:3, 3])
+        asset = triplet.asset
         row = dict(
-            id=views.name, anchor=str(views), camera_ids=list(ids), bank=bank_for(furniture),
+            id=views.name, anchor=str(views), camera_ids=list(triplet.camera_ids), bank=triplet.bank,
             camera_centers_furniture_m=camera_centers, point_names=list(POINT_NAMES),
             points_m=[xyz if valid else [0., 0., 0.] for xyz, valid in zip(fused["xyz_m"], fused["valid"], strict=True)],
             quality=[quality_of(fused["points"][name], observations, name) for name in POINT_NAMES],

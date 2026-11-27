@@ -3,12 +3,11 @@
 from collections import OrderedDict
 import json
 from pathlib import Path
-from types import SimpleNamespace
 
 import torch
 
 from ._core.body import BodyModel, axis_angle_to_matrix
-from ._core.contact_data import load_inputs, read
+from ._core.contact_data import load_inputs, read, read_triplet
 from ._core.contact_model import contact_geometry_inputs
 from ._core.forward_rail import ForwardRailTargets, configure_rail_mesh
 from ._core.geometry_pilot import parameters
@@ -19,6 +18,8 @@ from ._core.pose_net import pack_pose
 from ._core.rail_box import RailBoxSDF
 from ._core.upper_model import UpperPose
 from ._core.upper_surface import UpperSurfaceContact
+from .cad_contract import validate_cad
+from .evidence_contract import CACHE_VERSION, BoundEvidence, evidence_digest, input_identity, validate_evidence
 
 PACKAGE = Path(__file__).resolve().parent
 ASSETS = PACKAGE / "assets"
@@ -109,6 +110,8 @@ class UnifiedV1(torch.nn.Module):
             raise ValueError("Expected three valid float32 normalized camera rows of length 16")
         if images.device.type != "cpu" or cameras.device.type != "cpu":
             raise ValueError("Unified v1 accepts CPU tensors")
+        validate_cad(asset)
+        validate_evidence(evidence)
         boxes, mask, supports = contact_geometry_inputs(asset, 1, images.device)
         raw, diagnostic = self.regress(
             images[None].float() / 127.5 - 1., cameras[None], boxes, mask, supports,
@@ -153,18 +156,32 @@ class UnifiedV1(torch.nn.Module):
         return self(images, cameras, asset, evidence)
 
     def predict(self, views, furniture, *, camera_ids=None, evidence=None):
-        """Read a registered image folder and CAD. Compute fresh DWPose cues if absent."""
-        views, furniture = Path(views), Path(furniture)
-        asset = read(furniture)
-        images, cameras = load_inputs(SimpleNamespace(views=views, camera_ids=camera_ids), asset)
+        """Read registered RGB and CAD, using fresh cues or a matching bound cache."""
+        if evidence is not None and not isinstance(evidence, BoundEvidence):
+            raise ValueError("File prediction requires evidence from load_evidence_cache. "
+                             "Omit evidence to recalculate from RGB.")
+        triplet = read_triplet(views, furniture, camera_ids)
+        identity = input_identity(triplet)
+        if evidence is not None:
+            evidence.check(identity["fingerprint"])
+        images, cameras = load_inputs(triplet)
         frontend_trace = None
-        if evidence is None:
+        cached = evidence is not None
+        if not cached:
             from .frontend import Frontend
 
             if self.frontend is None:
                 self.frontend = Frontend(ASSETS, self.config["keypoint_confidence_min"])
-            evidence, frontend_trace = self.frontend.read(views, furniture, asset, camera_ids)
-        result = self.predict_tensors(images, cameras, asset, evidence)
+            evidence, frontend_trace = self.frontend.read(triplet)
+        result = self.predict_tensors(images, cameras, triplet.asset, evidence)
         result["evidence"] = evidence
+        result["input_identity"] = identity
+        result["evidence_identity"] = dict(
+            kind="cache" if cached else "fresh",
+            source_fingerprint=identity["fingerprint"],
+            cache_key=evidence.cache_key if cached else None,
+            schema_version=CACHE_VERSION,
+            payload_sha256=evidence.payload_sha256 if cached else evidence_digest(evidence),
+        )
         result["trace"]["frontend"] = frontend_trace
         return result

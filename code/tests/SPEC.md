@@ -13,12 +13,12 @@ owns: [code/tests]
 
 ## 对外公开入口（Public Surface）
 
-- 在仓库根目录配置 `code` 至 Python 模块搜索路径，运行 `python -m pytest code/tests`。
+- 在仓库根目录将 `code` 和 `research` 加入 Python 模块搜索路径，运行 `python -m unittest discover -s code/tests`。
 - 修改特定功能时可指定对应测试文件。规范图检查见 [code](../SPEC.md)。
 
 ## 依赖与越界禁令（Allowed Dependencies & Forbidden Reaches）
 
-- 依赖 pytest、受测模块公开入口与必要的构造样本。
+- 依赖标准库 `unittest`、受测模块入口与必要的构造样本。
 - 使用独立临时输出。通过已声明依赖调用研究包时载入其公共入口。
 - 已授权的资产核验执行只读读入。受保护实验分区与真实部署发布路径由其各自运行协议管理。
 
