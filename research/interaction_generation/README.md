@@ -55,3 +55,15 @@ $runDir = 'outputs/local_audit/<新的节点 B 目录>'
 接触或净空必须明确标出作用面。观察端也可提交定性的 `limb_semantics`。例如 `{"view_id":"side","segment":"right_palm","attribute":"usage","state":"free","visibility":"visible"}` 会与同一手掌扶桌或搭扶手的接触声明分路。屈曲和抬降语义用 `flexion`、`elevation`。遮挡或未知的接触不会添加求解约束。不同图像的方向各自保留，冲突判定使用接触和显式定性语义。
 
 兼容分支可直接传入 `solve`。用 `SolverConfig(retreat_image_directions=True)` 开启逐视角针孔残差，`view_cameras` 提供完整的 `view_id → {K,R,t}` 映射，`view_axes` 为草图第一个视角的 `R[:2]`。未标定的输入可先单独完成语义路由。
+
+## 自动家具表面解析
+
+输入为可信米制的三角网格。默认 +Z 向上、+Y 向前，可传入 `--up` 与 `--forward`。地面默认为最低顶点沿朝上方向的坐标。对于悬空独立台板或已标定场景，显式传入 `--ground-m`。
+
+```powershell
+& $py -B -m interaction_generation.surface_parser furniture.obj --ground-m 0 --output '<新审计目录>/surfaces.json'
+```
+
+也可传入含 `vertices` 与 `faces` 数组的 NPZ。人体尺寸可用 `--stature-m`、`--hip-width-m`、`--palm-width-m`、`--reach-m` 指定。输出 `patches` 保留源三角面编号、边界边、逐面法向和采样净空，`regions` 与 `semantic_regions` 提供求解器映射。`floor` 映射到解析地面 `ground`。可用 `bind_surface_regions(vertices, faces, parsed)` 取得现有 `solve` 接收的 CAD 与语义区域映射。Node B 接口要求已注册的 +Z／+Y 坐标及地面 `z=0`。
+
+闭合拓扑、几何诊断和初步功能语义是不同层次。遇到开边、非流形、相交或嵌套壳体时，解析器保留几何诊断并禁止绑定。语义来自人体尺寸、表面朝向、有效接触面积和采样净空，实际可达与承重仍由冻结求解器和验收器分别核查。
