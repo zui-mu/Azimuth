@@ -25,6 +25,14 @@ class SolverContracts(unittest.TestCase):
         with self.assertRaises(ValueError):
             SolverConfig(max_starts=9)
 
+    def test_body_surface_requires_opt_in_and_nonbearing_palm(self):
+        edge = dict(body_parts=["left_palm"],surface_candidates=["right_thigh"],role="touch",visibility="visible")
+        self.assertFalse(resolve_observation([edge],{},set())[0])
+        self.assertEqual(resolve_observation([edge],{},set(),allow_thigh_touch=True),
+                         ([[("left_palm","right_thigh","touch")]],[]))
+        for illegal in (dict(edge,role="support"),dict(edge,body_parts=["left_sole"])):
+            self.assertFalse(resolve_observation([illegal],{},set(),allow_thigh_touch=True)[0])
+
     def test_distinctness_does_not_use_action_name(self):
         q = np.zeros((55,3))
         t = np.zeros(3)

@@ -43,3 +43,15 @@ $runDir = 'outputs/local_audit/<新的节点 B 目录>'
 局部折痕分类只处理已验证的同侧肩部蒙皮过渡区。逐面对报告原始面和顶点编号、静息边路径及有限三角面的法向偏移。节点 B 收口另有 `--intrinsic-toes`，只适用于 SHA 校验一致且经单膝修正消融确认的近邻趾面对。超限趾面、左右脚相交、深部躯干相交及未经确认的对继续阻断。原 CAD 的精确碰撞与接触门槛保持封存口径。
 
 收口基准使用同一源码锁分别跑严格口径、肩折痕口径、肩折痕与远端趾面口径。三者可使用 `--fast-acceptance`，在已确定失败且不进入稀疏重试的起点上记录自交未检查。原三角面求交、接受候选的完整检查及节点 A 保真口径持续独立。
+
+## 多视角观察路由
+
+为同一 `interaction_id` 提供每个视角各一份 `image_observation` JSON，`view_id` 必须唯一。输出目录会新建，包含标准草图 `observation.json` 及列出冲突、输入假设和分支来源的 `routing.json`。
+
+```powershell
+& $py -B -m interaction_generation.multiview --input front.json side.json rear.json --out '<新审计目录>/route'
+```
+
+接触或净空必须明确标出作用面。观察端也可提交定性的 `limb_semantics`。例如 `{"view_id":"side","segment":"right_palm","attribute":"usage","state":"free","visibility":"visible"}` 会与同一手掌扶桌或搭扶手的接触声明分路。屈曲和抬降语义用 `flexion`、`elevation`。遮挡或未知的接触不会添加求解约束。不同图像的方向各自保留，冲突判定使用接触和显式定性语义。
+
+兼容分支可直接传入 `solve`。用 `SolverConfig(retreat_image_directions=True)` 开启逐视角针孔残差，`view_cameras` 提供完整的 `view_id → {K,R,t}` 映射，`view_axes` 为草图第一个视角的 `R[:2]`。未标定的输入可先单独完成语义路由。

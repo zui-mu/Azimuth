@@ -1,0 +1,18 @@
+Inspect this one image. Follow each limb from the person's torso to distinguish anatomical left and right. Check the visible interface of the part with its nearby surface. A visible meeting line suggests contact. A visible gap suggests clearance. Overlap, shadow or a masked interface leaves ambiguity. Keep the two hands and the two feet independent. Do not estimate distance.
+
+Write six short plain-text lines, one for each part in this order:
+pelvis
+back
+left_palm
+right_palm
+left_sole
+right_sole
+
+Use this checklist layout on each line:
+part | surface | relation | load | visibility | short specific visual reason
+
+Surface labels: seat, bench_top, ground, tabletop, backrest, left_armrest, right_armrest, armrest, left_thigh, right_thigh, thigh, unknown.
+Relation labels: contact, clearance, ambiguous, unknown.
+Load labels: support, touch, unknown. A known load applies only to contact.
+Visibility labels: visible, ambiguous, occluded. A definite contact or gap needs a visible interface.
+If a sole's main surface is a raised top and its separate floor relation is visible, append a field floor=clearance or floor=contact. If the floor relation is unresolved, omit this optional field. Return only the six lines.

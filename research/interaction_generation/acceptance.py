@@ -1,5 +1,5 @@
 """Independent static acceptance of a posed SMPL-X and a contact graph."""
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from time import perf_counter
 
 import numpy as np
@@ -156,6 +156,8 @@ class StaticVerifier:
     body: object
     allow_joint_folds: bool = False
     allow_intrinsic_toes: bool = False
+    allow_thigh_contacts: bool = False
+    thigh_atlas: object = field(init=False, default=None, repr=False)
 
     def __post_init__(self):
         with torch.inference_mode():
@@ -170,6 +172,9 @@ class StaticVerifier:
         self.eyeball_interfaces = set()
         self.fold_classifier = None
         self.toe_classifier = None
+        if self.allow_thigh_contacts:
+            from .thigh_contact import ThighAtlas
+            self.thigh_atlas = ThighAtlas(self.body)
         if (len(weights), len(faces)) != (10475, 20908):
             return
         # The official mesh already crosses in eyeglobes, inner mouth and the touching toe skin.
@@ -200,7 +205,7 @@ class StaticVerifier:
             from .toe_intrinsic import ToeIntrinsicClassifier
             self.toe_classifier = ToeIntrinsicClassifier(self.body)
 
-    def _self_intersection(self, vertices, q, t, *, exhaustive):
+    def _self_intersection(self, vertices, q, t, *, exhaustive, thigh_rows=()):
         crossed = self_crossings(vertices, self.body.faces, bulk=not exhaustive)
         original = set(map(tuple, crossed["pairs"]))
         migrated = (original - self.baseline_pairs) & self.intrinsic_patch_pairs
@@ -217,13 +222,18 @@ class StaticVerifier:
         toe_audit = (self.toe_classifier.classify(vertices,q,t,fold_audit["blocking_pairs"])
                      if self.toe_classifier is not None else
                      dict(intrinsic_pairs=[],blocking_pairs=fold_audit["blocking_pairs"],records=[]))
-        new = {tuple(pair) for pair in toe_audit["blocking_pairs"]}
+        thigh_audit = (self.thigh_atlas.classify(vertices, toe_audit["blocking_pairs"], thigh_rows)
+                       if self.thigh_atlas is not None and thigh_rows else
+                       dict(touch_pairs=[], blocking_pairs=toe_audit["blocking_pairs"], records=[]))
+        new = {tuple(pair) for pair in thigh_audit["blocking_pairs"]}
         folds = {tuple(pair) for pair in fold_audit["fold_pairs"]}
         toes = {tuple(pair) for pair in toe_audit["intrinsic_pairs"]}
-        if (new & folds) or (new & toes) or (folds & toes) or (new | folds | toes) != newly_seen:
-            raise RuntimeError("Fold classification must preserve a disjoint accounting of all original pairs.")
+        thigh = {tuple(pair) for pair in thigh_audit["touch_pairs"]}
+        groups = (new, folds, toes, thigh)
+        if set.union(*groups) != newly_seen or sum(map(len, groups)) != len(newly_seen):
+            raise RuntimeError("Self-contact classification must keep a disjoint exact pair ledger.")
         retained = original & self.baseline_pairs
-        return dict(status="fail" if new else "pass",
+        result = dict(status="fail" if new else "pass",
             raw_status=crossed["status"], raw_pairs=crossed["count"], resting_pairs=len(self.baseline_pairs),
             retained_resting_pairs=len(retained), migrated_intrinsic_pair_count=len(migrated),
             eyeball_shell_pair_count=len(eye_interface),
@@ -232,7 +242,7 @@ class StaticVerifier:
             intrinsic_toe_pair_count=len(toes),intrinsic_toe_pairs=sorted(map(list,toes)),
             toe_calibration_hash=self.toe_classifier.template_sha256 if self.toe_classifier is not None else None,
             intrinsic_toe_audit=[r for r in toe_audit["records"] if "original_vertex_ids" in r],
-            blocking_before_toe_exception=len(new)+len(toes),
+            blocking_before_toe_exception=len(new)+len(toes)+len(thigh),
             cross_label_blocking_count=int(sum(self.face_labels[a]!=self.face_labels[b] for a,b in new)),
             same_label_blocking_count=int(sum(self.face_labels[a]==self.face_labels[b] for a,b in new)),
             joint_fold_policy="diagnosed_local" if self.fold_classifier is not None else "strict_baseline",
@@ -241,6 +251,12 @@ class StaticVerifier:
             new_label_pairs=[list(map(int, sorted(self.face_labels[list(pair)]))) for pair in sorted(new)],
             resting_pairs_present=sorted(map(list, retained)), migrated_intrinsic_pairs=sorted(map(list, migrated)),
             eyeball_shell_pairs=sorted(map(list, eye_interface)))
+        if self.thigh_atlas is not None:
+            result.update(thigh_touch_pair_count=len(thigh),
+                          thigh_touch_pairs=sorted(map(list, thigh)),
+                          thigh_touch_audit=thigh_audit["records"],
+                          blocking_before_thigh_touch=len(new)+len(thigh))
+        return result
 
     def evaluate(self, q, t, cad: OriginalMesh, contacts, *, repair_witnesses=None):
         """Evaluate a pose, preserving optional retry witnesses on hard failures.
@@ -263,7 +279,15 @@ class StaticVerifier:
         timings["cad_s"] = perf_counter() - start
 
         start = perf_counter()
-        rows = [contact_measurement(vertices, cad, edge) for edge in contacts]
+        thigh_rows = []
+        rows = []
+        for edge in contacts:
+            if self.thigh_atlas is not None and edge["surface"] in ("left_thigh", "right_thigh"):
+                row = self.thigh_atlas.measure_contact(vertices, edge)
+                thigh_rows.append(row)
+            else:
+                row = contact_measurement(vertices, cad, edge)
+            rows.append(row)
         contact_status = _combine_status([r["status"] for r in rows]) if rows else "uncertain"
         com = estimated_com(joints)
         supports = [r for r in rows if r["role"] == "support" and r["status"] == "pass"]
@@ -289,8 +313,22 @@ class StaticVerifier:
                                      intrinsic_toe_pair_count=None, new_pairs=[], adjacent_joint_fold_pairs=[])
             timings["self_cross_s"] = 0.
         else:
-            self_intersection = self._self_intersection(vertices, q, t, exhaustive=repair_witnesses is None)
+            self_intersection = self._self_intersection(vertices, q, t,
+                                                       exhaustive=repair_witnesses is None,
+                                                       thigh_rows=thigh_rows)
             timings["self_cross_s"] = perf_counter() - self_start
+            if thigh_rows:
+                proven = {}
+                for pair in self_intersection["thigh_touch_audit"]:
+                    if pair["classification"] == "thigh_touch":
+                        key = (pair["body_part"], pair["surface"])
+                        proven[key] = proven.get(key, 0) + 1
+                for row in thigh_rows:
+                    count = proven.get((row["body_part"], row["surface"]), 0)
+                    row["crossing_witness_count"] = count
+                    if row["requires_crossing_witness"]:
+                        row["status"] = "pass" if count else "fail"
+                contact_status = _combine_status([r["status"] for r in rows])
         self_status = self_intersection["status"]
         geometry = _combine_status([foreign["status"], ground_status,
                                     "uncertain" if self_status=="not_checked" else self_status])

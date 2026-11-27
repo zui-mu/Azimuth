@@ -4,7 +4,8 @@ from time import perf_counter
 import numpy as np
 from scipy.spatial.transform import Rotation
 
-from .pose_priors import arm_vectors, body_axes, supportive_posture_residual, unit
+from .pose_priors import arm_vectors, body_axes, seated_recline_residual, supportive_posture_residual, unit
+from .thigh_contact import THIGH_SURFACES
 
 
 PALM_SITES = {
@@ -200,7 +201,8 @@ class LocalModel:
     """Own sparse points and BVH correspondences for the trust-region inner loop."""
 
     def __init__(self,body,cad,atlas,contacts,observations,view_axes,q,t,ledger,refine_incumbent=False,
-                 translation_only=False,polish=False,triangle_pairs=None):
+                 translation_only=False,polish=False,triangle_pairs=None,direction_weight=None,pinhole=None,
+                 thigh_atlas=None):
         self.cad,self.q,self.t,self.ledger = cad,q.copy(),t.copy(),ledger
         self.contact = contacts
         self.active = {c["body_part"] for c in contacts if c["role"] in {"touch","support"}}
@@ -209,16 +211,25 @@ class LocalModel:
         self.raised_soles = sum(c["body_part"].endswith("_sole") and c["surface"]!="ground"
                                and c["role"]=="support" for c in contacts)==2
         self.observations,self.axes = observations,view_axes
+        self.direction_weight = direction_weight
+        self.pinhole = pinhole
+        self.thigh_atlas = thigh_atlas
         self.incumbent = refine_incumbent
         self.polish = polish
         sparse = [_spread(np.asarray(c["samples"]), 32) for c in contacts]
         collision_ids = np.asarray(atlas["collision"])
         pairs = np.asarray(triangle_pairs or [],dtype=int).reshape(-1,2)
         involved = body.faces[pairs]
-        ids = np.unique(np.concatenate([collision_ids,*sparse,involved.ravel()]))
+        thigh_faces = {part: thigh_atlas.face_ids(part) for part in
+                       {c["surface"] for c in contacts} & THIGH_SURFACES} if thigh_atlas is not None else {}
+        thigh_triangles = {part:body.faces[faces] for part,faces in thigh_faces.items()}
+        ids = np.unique(np.concatenate([collision_ids,*sparse,involved.ravel(),
+                                        *(triangles.ravel() for triangles in thigh_triangles.values())]))
         self.layout = [np.searchsorted(ids,part) for part in sparse]
         self.collision = np.searchsorted(ids,collision_ids)
         self.triangles = np.searchsorted(ids,involved)
+        self.thigh_faces = thigh_faces
+        self.thigh_triangles = {part:np.searchsorted(ids,triangles) for part,triangles in thigh_triangles.items()}
         self.skin = SparseSkin(body,ids)
         self.rotation_ids = np.array(
             [(i,j) for i in (0,1,2,3,4,5,6,7,8,9,10,11,13,14,16,17,18,19,20,21)
@@ -254,15 +265,23 @@ class LocalModel:
         entries = []
         for edge,ids in zip(self.contact,self.layout,strict=True):
             p = vertices[ids]
-            if edge["surface"] == "ground":
+            surface = edge["surface"]
+            attached = None
+            if surface == "ground":
                 closest = p.copy()
                 closest[:,2] = 0
                 normal = np.broadcast_to([0.,0.,1.],p.shape)
+            elif surface in self.thigh_triangles:
+                triangles = self.thigh_triangles[surface]
+                query = self.thigh_atlas.nearest_triangles(surface,vertices[triangles],p)
+                closest,normal = query.closest_m,query.normal
+                face_slots = np.searchsorted(self.thigh_faces[surface],query.face_id)
+                attached = (triangles[face_slots],query.barycentric)
             else:
-                query = self.cad.nearest(p,edge["surface"])
+                query = self.cad.nearest(p,surface)
                 closest,normal = query.closest_m,query.normal
                 self.ledger["bvh_points"] += len(p)
-            entries.append((closest,normal))
+            entries.append((closest,normal,attached))
         points = vertices[self.collision]
         scene = self.cad.nearest(points)
         self.ledger["bvh_points"] += len(points)
@@ -276,8 +295,13 @@ class LocalModel:
         n = len(x)
         values = []
         measures = []
-        for edge,ids,(targets,norm) in zip(self.contact,self.layout,entries,strict=True):
+        for edge,ids,(targets,norm,attached) in zip(self.contact,self.layout,entries,strict=True):
             p = v[:,ids]
+            if attached is not None:
+                corners,barycentric = attached
+                triangles = v[:,corners]
+                targets = np.einsum("bpvc,pv->bpc",triangles,barycentric)
+                norm = unit(np.cross(triangles[:,:,1]-triangles[:,:,0],triangles[:,:,2]-triangles[:,:,0]))
             diff = p-targets
             gap = (diff*norm).sum(axis=-1)
             tangent = diff-gap[...,None]*norm
@@ -287,7 +311,7 @@ class LocalModel:
                 values.append((np.maximum(.014-distance,0)*2.).reshape(n,-1))
                 continue
             attr = np.argsort(np.linalg.norm(diff[0],axis=1))[:max(3,int(np.ceil(len(ids)*.36)))]
-            normal_error = gap[:,attr]-.0042
+            normal_error = gap[:,attr]-(.0022 if attached is not None else .0042)
             values.extend((normal_error*2.0,tangent[:,attr,:].reshape(n,-1)*.65))
             values.append(np.minimum(gap-.0017,0)*3.2)
             measures.append(np.mean(np.abs(normal_error),axis=1))
@@ -309,6 +333,8 @@ class LocalModel:
         self.ledger["self_proxy_s"] += perf_counter()-start
         self.ledger["self_proxy_evaluations"] += n
         values.append(natural_residual(q,j,self.active))
+        if self.direction_weight is not None and "pelvis" in self.active and "back" not in self.active:
+            values.append(seated_recline_residual(j))
         lateral = unit(j[:,2]-j[:,1])
         knee_separation = np.sum((j[:,5]-j[:,4])*lateral,axis=-1)
         values.append(np.maximum(.183-knee_separation,0)[:,None]*1.6)
@@ -316,11 +342,23 @@ class LocalModel:
         if self.raised_soles and "pelvis" not in self.active:
             values.append(np.maximum(q[:,[4,5],0]-1.32,0)*.145)
             values.append(np.maximum(.80-q[:,[4,5],0],0)*.040)
+        projected_views = ({view_id:self.pinhole[view_id].project(j)
+                            for view_id in {obs["view_id"] for obs in self.observations}}
+                           if self.pinhole is not None else {})
         for obs in self.observations:
             if obs["segment"] in PATCH_LINKS:
                 a,b = PATCH_LINKS[obs["segment"]]
-                project = unit((j[:,b]-j[:,a]) @ self.axes.T)
+                if self.pinhole is None:
+                    project = unit((j[:,b]-j[:,a]) @ self.axes.T)
+                else:
+                    view = obs["view_id"]
+                    pixels,visible = projected_views[view]
+                    project = self.pinhole[view].directions(pixels,visible,a,b)
                 confidence = obs.get("confidence",.75)
+                if self.direction_weight is not None:
+                    confidence *= self.direction_weight
+                    if obs["visibility"] == "ambiguous":
+                        confidence *= .35
                 values.append((project-obs["direction_xy"])*.078*confidence)
         if "left_palm" in self.active and "right_palm" in self.active:
             direction = unit(j[:,12]-j[:,0])

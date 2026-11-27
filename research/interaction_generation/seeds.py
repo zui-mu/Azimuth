@@ -171,7 +171,7 @@ def _seated_back_tilt(cad, back_region, regions, pelvis, low_back, normal, tilt,
     return float(np.clip(-pitch * weight, -47., tilt))
 
 
-def _anchors(cad, active, regions, rest, offsets, variant, observations):
+def _anchors(cad, active, regions, rest, offsets, variant, observations, seat_clearance=False):
     dx, dy, stance, lean_shift, height_shift = variant
     points, normals = {}, {}
     for part, contact in active.items():
@@ -182,6 +182,9 @@ def _anchors(cad, active, regions, rest, offsets, variant, observations):
         probe = (low + high) / 2
         span = high - low
         probe[:2] += np.clip([dx, dy], -.33 * span[:2], .33 * span[:2])
+        if seat_clearance and part=="pelvis" and "back" not in active:
+            # Leave room behind the pelvis for the original chair back.
+            probe[1] = min(probe[1]+.16*span[1], high[1]-.20*span[1])
         if part.endswith(("_sole", "_palm")):
             left = part.startswith("left")
             other = f"{'right' if left else 'left'}_{part.split('_')[1]}"
@@ -254,6 +257,8 @@ def _anchors(cad, active, regions, rest, offsets, variant, observations):
                 width = np.clip(.165 * stance, .150, .189)
                 depth = np.clip(.17 + .40 * dy, .15, .22) * leg_length
                 offset_xy = offsets[part][:2]
+                if seat_clearance:
+                    width = np.clip(.125*stance,.108,.155)
             elif standing_palms:
                 width = np.clip(.145 * stance, .125, .172)
                 depth = .04 * leg_length
@@ -264,6 +269,9 @@ def _anchors(cad, active, regions, rest, offsets, variant, observations):
                 offset_xy = [0., 0.]
             probe = root + [direction * width, depth + direction * .66 * dy, 0.]
             probe[:2] += offset_xy
+            if seated and seat_clearance:
+                seat_end = _region_bounds(cad,active["pelvis"]["surface"],regions)[1][1]
+                probe[1] = max(probe[1],seat_end+.095+.25*dy)
             points[part], normals[part] = _surface(cad, "ground", probe)
         palm = f"{side}_palm"
         if palm in active and palm not in points:
@@ -462,7 +470,7 @@ def _pelvis_shift(cad, seat, anchor, normal, pelvis, guard, back, regions):
     return min(moves, key=measure)
 
 
-def initial_poses(body, cad, contacts, observations, *, max_starts):
+def initial_poses(body, cad, contacts, observations, *, max_starts, seat_clearance=False):
     """Return bounded deterministic SMPL-X native seeds using only the supplied body and CAD.
 
     Positive support and touch rows define candidate surface aims. The analytical
@@ -535,7 +543,7 @@ def initial_poses(body, cad, contacts, observations, *, max_starts):
     observations = tuple(observations)
     for variant in _VARIANTS[:max_starts]:
         root, anchors, normals, preferred_tilt, elevated_stance, standing_palms = _anchors(
-            cad, active, regions, rest, offsets, variant, observations
+            cad, active, regions, rest, offsets, variant, observations, seat_clearance
         )
         tilt, pitch = preferred_tilt, 0.
         foot_points = []

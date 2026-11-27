@@ -62,7 +62,7 @@ def _validate_observations(record: Record) -> None:
     views = _unique_ids(record["views"], "view_id", "view ID")
     for hypothesis in record["hypotheses"]:
         poses = hypothesis.get("pose_observations", ())
-        for observation in (*hypothesis["contacts"], *poses):
+        for observation in (*hypothesis["contacts"], *poses, *hypothesis.get("limb_semantics", ())):
             if observation["view_id"] not in views:
                 raise SketchValidationError(f"Unknown view ID {observation['view_id']!r}")
             if "confidence" in observation:

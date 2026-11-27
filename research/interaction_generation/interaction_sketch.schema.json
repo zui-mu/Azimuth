@@ -71,6 +71,26 @@
       },
       "required": ["view_id", "segment", "direction_xy", "visibility"]
     },
+    "limb_semantic": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "view_id": {"$ref": "#/$defs/id"},
+        "segment": {"$ref": "#/$defs/id"},
+        "attribute": {"enum": ["flexion", "elevation", "usage"]},
+        "state": {"enum": ["bent", "straight", "raised", "lowered", "free", "contacting", "unknown"]},
+        "visibility": {"enum": ["visible", "ambiguous", "occluded"]}
+      },
+      "required": ["view_id", "segment", "attribute", "state", "visibility"],
+      "allOf": [
+        {"if": {"properties": {"attribute": {"const": "flexion"}}},
+         "then": {"properties": {"state": {"enum": ["bent", "straight", "unknown"]}}}},
+        {"if": {"properties": {"attribute": {"const": "elevation"}}},
+         "then": {"properties": {"state": {"enum": ["raised", "lowered", "unknown"]}}}},
+        {"if": {"properties": {"attribute": {"const": "usage"}}},
+         "then": {"properties": {"state": {"enum": ["free", "contacting", "unknown"]}}}}
+      ]
+    },
     "bound_contact": {
       "type": "object",
       "additionalProperties": false,
@@ -93,7 +113,8 @@
       "properties": {
         "id": {"$ref": "#/$defs/id"},
         "contacts": {"type": "array", "items": {"$ref": "#/$defs/observed_contact"}},
-        "pose_observations": {"type": "array", "items": {"$ref": "#/$defs/pose_observation"}}
+        "pose_observations": {"type": "array", "items": {"$ref": "#/$defs/pose_observation"}},
+        "limb_semantics": {"type": "array", "items": {"$ref": "#/$defs/limb_semantic"}}
       },
       "required": ["id", "contacts"]
     },

@@ -21,6 +21,15 @@ def arm_vectors(joints,side):
     return upper,lower
 
 
+def seated_recline_residual(joints):
+    """Discourage extreme unsupported recline in the pelvis heading."""
+    hips = joints[:,2]-joints[:,1]
+    forward = unit(np.column_stack((-hips[:,1],hips[:,0],np.zeros(len(joints)))))
+    torso = unit(joints[:,12]-joints[:,0])
+    sagittal = np.sum(torso*forward,axis=1)
+    return (.85*np.maximum(-sagittal-np.sin(np.deg2rad(12.)),0))[:,None]
+
+
 _FREE_ARM_VARIANTS = (
     # Total lowering, forward swing, collar contribution, humeral axial roll, in degrees.
     (43., 4., 1., 5.), (43., 8., 1., 0.), (43., 8., 3., 0.), (41., 4., 1., 0.),
