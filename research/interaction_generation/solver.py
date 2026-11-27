@@ -1,0 +1,328 @@
+"""Bounded multi-start contact solving with independent full-mesh acceptance."""
+from dataclasses import dataclass, field
+from itertools import product
+from time import perf_counter
+
+import numpy as np
+from scipy.spatial.transform import Rotation
+
+from .sketch import validate_sketch
+from .solver_core import LocalModel, sample_atlas
+
+
+@dataclass(frozen=True)
+class SolverConfig:
+    max_starts: int = 8
+    max_iterations: int = 28
+    max_solutions: int = 1
+
+    def __post_init__(self):
+        if not 1 <= self.max_starts <= 8 or not 1 <= self.max_iterations or not 1 <= self.max_solutions <= 2:
+            raise ValueError("Expected 1–8 starts, positive iterations and 1–2 solutions.")
+
+
+@dataclass
+class Candidate:
+    q: np.ndarray
+    t: np.ndarray
+    report: dict
+    start: str
+    cost: float
+    features: dict = field(default_factory=dict)
+
+
+def resolve_observation(rows, semantic_regions, available):
+    """Resolve semantic region candidates and side ambiguity without metric observations."""
+    branches = []
+    for row in rows:
+        if row["role"] == "unknown":
+            continue
+        names = list(dict.fromkeys(
+            target for cue in row["surface_candidates"] for target in semantic_regions.get(cue,[cue])
+            if target in available or target == "ground"))
+        if not names:
+            if row["visibility"] != "visible":
+                continue
+            return [],[f"unbound_finite_surface:{','.join(row['surface_candidates'])}"]
+        parts = row["body_parts"]
+        if row["visibility"] != "ambiguous" and len(parts)>1 and len(names)==1:
+            branches.append([[(part,names[0],row["role"]) for part in parts]])
+        else:
+            branches.append([[(part,name,row["role"])] for part,name in product(parts,names)])
+    if not branches:
+        return [],["no_resolved_constraints"]
+    options = []
+    for selection in product(*branches):
+        option = list(dict.fromkeys(c for group in selection for c in group))
+        if any(role in {"touch","support"} for _,_,role in option):
+            options.append(option)
+        if len(options)==8:
+            break
+    return options,([] if options else ["no_resolved_positive_contact"])
+
+
+def geometric_distinct(q1,t1,q2,t2):
+    ids = [0,1,2,4,5,6,16,17,18,19,20,21]
+    rotations = Rotation.from_rotvec(q1[ids]).inv()*Rotation.from_rotvec(q2[ids])
+    degrees = np.rad2deg(rotations.magnitude())
+    native_horizontal_m = np.linalg.norm((t1-t2)[[0,2]])
+    return bool(degrees[0] >= 21 or np.count_nonzero(degrees[1:] >= 22) >= 2 or
+                (native_horizontal_m >= .14 and np.count_nonzero(degrees[1:] >= 12) >= 2))
+
+
+def _ledger():
+    timing = ("analytic_ik_s","sparse_skin_s","bvh_s","self_proxy_s","gauss_newton_s","normal_equations_s",
+              "full_decode_s","full_cad_s","full_self_s","full_support_s","elapsed_s")
+    counts = ("bvh_points","sparse_batches","sparse_evaluations","self_proxy_evaluations","iterations",
+              "trial_steps","accepted_steps","backtracks","rollbacks","full_checks","full_checks_in_inner_loop")
+    return {**dict.fromkeys(timing,0.),**dict.fromkeys(counts,0)}
+
+
+def _norm(r):
+    return float(r@r)
+
+
+def _refine(local,config):
+    trace = []
+    x = np.zeros(local.dim)
+    started = perf_counter()
+    damping = .006
+    eps = .00015
+    trust = np.r_[np.full(local.lower_count,.15),np.full(3,.025)]
+    bound = np.r_[np.full(local.lower_count,.82),np.full(3,.19)]
+    if local.incumbent:
+        bound *= .55
+    else:
+        bound[:local.lower_count][local.free_rotations] = .09
+    if local.polish:
+        bound = np.minimum(bound,np.r_[np.full(local.lower_count,.18),np.full(3,.025)])
+    stagnant = 0
+    decoded = local.decode(x[None,:])
+    state = local.correspondence(decoded[2][0])
+    r = local.residual(x[None,:],state,decoded)[0]
+    score = _norm(r)
+    initial_cost = score
+    for index in range(config.max_iterations):
+        local.ledger["iterations"] += 1
+        probes = np.vstack((x,x+np.eye(local.dim)*eps))
+        residuals = local.residual(probes,state)
+        linear_started = perf_counter()
+        jacobian = (residuals[1:]-residuals[0]).T/eps
+        gradient = jacobian.T@r
+        matrix = jacobian.T@jacobian
+        delta = np.linalg.solve(matrix+damping*np.eye(local.dim),-gradient)
+        local.ledger["normal_equations_s"] += perf_counter()-linear_started
+        step = delta*min(1.0,1.0/max(1e-10,float(np.max(np.abs(delta)/trust))))
+        if np.linalg.norm(step) < 2e-5:
+            trace.append(dict(iteration=index,cost=score,terminal="small_step"))
+            break
+        accepted = False
+        for scale in (1.,.5,.25,.125):
+            local.ledger["trial_steps"] += 1
+            trial = np.clip(x+step*scale,-bound,bound)
+            trial_decode = local.decode(trial[None,:])
+            trial_state = local.correspondence(trial_decode[2][0])
+            trial_r = local.residual(trial[None,:],trial_state,trial_decode)[0]
+            trial_score = _norm(trial_r)
+            if np.isfinite(trial_score) and trial_score < score - 1e-9:
+                decrease = score-trial_score
+                x,r,score,state,decoded = trial,trial_r,trial_score,trial_state,trial_decode
+                damping = max(damping*.70,.00005)
+                stagnant = stagnant+1 if decrease<2e-7 else 0
+                local.ledger["accepted_steps"] += 1
+                trace.append(dict(iteration=index,cost=score,step_scale=scale,damping=damping))
+                accepted = True
+                break
+            local.ledger["backtracks"] += 1
+        if not accepted:
+            damping *= 4.
+            stagnant += 1
+            trace.append(dict(iteration=index,cost=score,step_scale=0.,damping=damping))
+        if stagnant >= 3:
+            break
+    local.ledger["gauss_newton_s"] += perf_counter()-started
+    q,t = decoded[0][0],decoded[1][0]
+    return q.astype(np.float32),t.astype(np.float32),score,initial_cost,trace
+
+
+def _exact(verifier,cad,contacts,q,t,ledger):
+    ledger["full_checks"] += 1
+    report = verifier.evaluate(q,t,cad,contacts)
+    for measured,label in {"decode_s":"full_decode_s","cad_s":"full_cad_s",
+                           "self_cross_s":"full_self_s","contact_support_s":"full_support_s"}.items():
+        ledger[label] += report["timing_s"][measured]
+    return report
+
+
+def _exact_reason(report):
+    outcome = []
+    if report["cad"]["status"] != "pass":
+        outcome.append("original_cad_interference")
+    if report["self_intersection"]["new_pair_count"]:
+        outcome.append("new_body_self_intersection")
+    if report["ground_min_mm"] < -.0001:
+        outcome.append("ground_penetration")
+    outcome.extend("missing_contact:"+c["body_part"] for c in report["contacts"] if c["status"] != "pass")
+    if report["support"]["status"] != "pass":
+        outcome.append("support_equilibrium")
+    outcome.extend(report["naturalness"]["violations"])
+    return outcome
+
+
+def _cad_witness_vertices(body,report,limit=118):
+    receipt = report["cad"]
+    index = np.array([pair[0] for pair in receipt["surface_pairs"]],dtype=int)
+    owned = np.unique(np.r_[receipt["inside_body_ids"],body.faces[index].ravel()]).astype(int)
+    if len(owned)>limit:
+        owned = owned[np.linspace(0,len(owned)-1,limit).astype(int)]
+    return owned
+
+
+def _free_limb_seed(q,contacts,variant):
+    """Use the same comfortable rest family for any unsupported arm."""
+    q = q.copy()
+    constrained = {c["body_part"].split("_")[0] for c in contacts
+                   if c["role"] in {"touch","support"} and c["body_part"].endswith(("_palm","_elbow"))}
+    styles = ((39,31),(36,34),(42,33),(38,42),(45,37),(35,29),(41,25),(37,39))
+    down,flex = styles[variant%len(styles)]
+    for i,(side,sign) in enumerate((("left",-1),("right",1))):
+        if side not in constrained:
+            q[16+i] = np.deg2rad([0.,sign*15,sign*down])
+            q[18+i] = np.deg2rad([0.,sign*flex,0.])
+            q[20+i] = 0
+    q[22,0] = np.deg2rad((2,2,3,1,0,4,2,1)[variant%8])
+    if variant:
+        # Small anatomically coupled foot variations preserve a flat initial sole aim.
+        # They change both the ankle/forefoot skin deformation and the open-stance options.
+        angle = np.deg2rad((0,5,-5,3,-3,7,-7,2)[variant%8])
+        q[[7,8],0] += [angle,-angle*.75]
+        q[[10,11],0] -= [angle,-angle*.75]
+    return q
+
+
+def solve(body,verifier,cad,sketch,semantic_regions,view_axes,*,config=SolverConfig(),
+          starting_pose=None,known_contacts=None,certified_initial=None,extra_accept=None):
+    """Solve from observations or refine one supplied initial pose.
+
+    The exact verifier is only used for a starting-pose baseline and converged
+    candidates. Weak-sketch paths never receive a witness pose.
+    """
+    started = perf_counter()
+    ledger = _ledger()
+    atlas = sample_atlas(body)
+    diagnostics, excluded, solutions = [], [], []
+    best_failure = None
+    incumbent = None
+    seed_list = []
+    exposed = np.empty(0,dtype=int)
+    warm = {}
+    native_count = {}
+    warm_used = 0
+    view_axes = np.asarray(view_axes,dtype=float)
+    if view_axes.shape != (2,3) or not np.allclose(view_axes@view_axes.T,np.eye(2),atol=1e-6):
+        raise ValueError("Expected two orthonormal image-space furniture axes.")
+    if starting_pose is not None:
+        if not known_contacts:
+            raise ValueError("Explicit refinement requires the declared contact constraints.")
+        q,t = starting_pose
+        if certified_initial is None:
+            certified_initial = _exact(verifier,cad,known_contacts,q,t,ledger)
+        if certified_initial["status"] == "pass":
+            incumbent = Candidate(q.copy(),t.copy(),certified_initial,"verified_initial",np.inf)
+        count = config.max_starts if incumbent is None else 1
+        seed_list.append(("provided",known_contacts,[],[(q,t)]*count))
+    else:
+        from .seeds import initial_poses
+        from .hand_seed import dress_hands
+        sketch = validate_sketch(sketch)
+        if sketch["record_kind"] != "image_observation":
+            raise ValueError("Expected observations at the single-image weak sketch level.")
+        started_ik = perf_counter()
+        for h in sketch["hypotheses"]:
+            options,reasons = resolve_observation(h["contacts"],semantic_regions,set(cad.regions))
+            excluded.extend({"hypothesis":h["id"],"reason":r} for r in reasons)
+            obs = h.get("pose_observations",[])
+            for i,option in enumerate(options):
+                contacts = [dict(body_part=part,surface=surface,role=role,samples=atlas[part].tolist())
+                            for part,surface,role in option]
+                seeds = initial_poses(body,cad,contacts,obs,max_starts=config.max_starts)
+                if not seeds:
+                    excluded.append(dict(hypothesis=h["id"],reason="no_supported_initialization"))
+                    continue
+                seed_list.append((f"{h['id']}:{i}",contacts,obs,seeds))
+        ledger["analytic_ik_s"] += perf_counter()-started_ik
+
+    starts_used = 0
+    for _ in range(config.max_starts):
+        for name,contacts,obs,seeds in seed_list:
+            variant = native_count.get(name,0)
+            use_warm = name in warm and warm_used<3
+            if ((variant >= len(seeds) and not use_warm) or starts_used >= config.max_starts or
+                    len(solutions)>=config.max_solutions):
+                continue
+            starts_used += 1
+            ident = f"{name}/{starts_used-1}"
+            previous = warm.pop(name) if use_warm else None
+            if previous is not None:
+                warm_used += 1
+                q,t,prior_report,depth,triangular = previous
+                if len(triangular)>32:
+                    triangular = [triangular[i] for i in np.linspace(0,len(triangular)-1,32).astype(int)]
+                exposed = _cad_witness_vertices(body,prior_report)
+            else:
+                q,t = seeds[variant]
+                native_count[name] = variant+1
+                triangular,depth = [],0
+            if starting_pose is None and previous is None:
+                tick = perf_counter()
+                q = dress_hands(body,cad,contacts,obs,q,t,variant=variant)
+                q = _free_limb_seed(q,contacts,variant)
+                terrain_turn = sum(c["body_part"].endswith("_sole") and c["surface"]!="ground"
+                                   for c in contacts)==2 and variant>0
+                answer_turn = solutions and config.max_solutions>1 and not any(
+                    c["body_part"].endswith("_palm") for c in contacts)
+                if terrain_turn or answer_turn:
+                    turn = Rotation.from_rotvec([0.,np.deg2rad(25 if variant%2 else -25),0.])
+                    q[0] = (turn*Rotation.from_rotvec(q[0])).as_rotvec()
+                ledger["analytic_ik_s"] += perf_counter()-tick
+            active_atlas = {**atlas,"collision":np.unique(np.r_[atlas["collision"],exposed])}
+            local = LocalModel(body,cad,active_atlas,contacts,obs,view_axes,q,t,ledger,incumbent is not None,
+                               translation_only=starting_pose is not None and incumbent is None,
+                               polish=previous is not None,triangle_pairs=triangular)
+            check_counter = ledger["full_checks"]
+            rq,rt,score,initial_cost,steps = _refine(local,config)
+            ledger["full_checks_in_inner_loop"] += ledger["full_checks"]-check_counter
+            report = _exact(verifier,cad,contacts,rq,rt,ledger)
+            passed = report["status"] == "pass"
+            features = {}
+            if passed and extra_accept is not None:
+                passed,features = extra_accept(rq,rt,report)
+            candidate = Candidate(rq,rt,report,ident,score,features)
+            distinct = all(geometric_distinct(rq,rt,s.q,s.t) for s in solutions)
+            diagnostics.append(dict(id=ident,status="accepted" if passed and distinct else
+                                    "duplicate" if passed else "exact_rejected",
+                                    initial_cost=initial_cost,final_cost=score,trajectory=steps,
+                                    reasons=_exact_reason(report)+features.get("failed",[]),checks=report["checks"],
+                                    final_cad_faces=report["cad"]["surface_pair_count"],
+                                    final_self_pairs=report["self_intersection"]["new_pair_count"],
+                                    previous_cad_witness_samples=len(exposed),sparse_self_witness_pairs=len(triangular),
+                                    start_mode="sparse_restart" if previous is not None else "analytic"))
+            exposed = _cad_witness_vertices(body,report)
+            if passed and distinct:
+                solutions.append(candidate)
+            elif not passed and (best_failure is None or score<best_failure.cost):
+                best_failure = candidate
+            if (not passed and depth<3 and
+                    report["checks"]["contacts"]=="pass" and report["checks"]["naturalness"]=="pass" and
+                    report["self_intersection"]["new_pair_count"]<=48 and
+                    (report["self_intersection"]["new_pair_count"] or len(exposed))):
+                union = list(dict.fromkeys(tuple(item) for item in
+                            report["self_intersection"]["new_pairs"]+triangular))
+                warm[name] = (rq,rt,report,depth+1,[list(item) for item in union])
+    if not solutions and incumbent is not None:
+        solutions.append(incumbent)
+        ledger["rollbacks"] += 1
+    status = "pass" if solutions else "budget_exhausted" if starts_used else "condition_excluded"
+    ledger["elapsed_s"] = perf_counter()-started
+    return dict(status=status,solutions=solutions,diagnostic=best_failure,logs=diagnostics,
+                excluded=excluded,starts_used=starts_used,timing=ledger)

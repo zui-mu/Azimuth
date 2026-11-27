@@ -99,7 +99,7 @@ def estimated_com(joints):
                for a, b, mass, alpha in segments) / total
 
 
-def support_equilibrium(com, points, normals, *, friction=FRICTION, groups=None):
+def support_equilibrium(com, points, normals, *, friction=FRICTION, groups=None, minimum_loads=None):
     """Fixed-furniture force and moment feasibility with a conservative linear friction cone."""
     points = np.asarray(points, dtype=float).reshape(-1, 3)
     normals = np.asarray(normals, dtype=float).reshape(-1, 3)
@@ -130,9 +130,14 @@ def support_equilibrium(com, points, normals, *, friction=FRICTION, groups=None)
         point_groups = np.asarray(groups)
         group_rows = np.repeat(np.asarray([point_groups == group for group in group_names]), 4, axis=1)
     group_floor = .01
+    requested = minimum_loads or {}
+    if set(requested) - set(group_names) or any(not np.isfinite(v) or not 0 <= v <= 1
+                                                for v in requested.values()):
+        raise ValueError("Minimum loads must refer to declared support groups and be fractions of weight.")
+    minima = [max(group_floor,requested.get(group,group_floor)) for group in group_names]
     fit = linprog(np.ones(matrix.shape[1]), A_eq=matrix, b_eq=gravity,
                   A_ub=-group_rows.astype(float) if group_rows is not None else None,
-                  b_ub=np.full(len(group_names), -group_floor) if group_names else None,
+                  b_ub=-np.asarray(minima) if group_names else None,
                   bounds=(0, None), method="highs")
     status = "pass" if fit.success else "fail" if fit.status == 2 else "uncertain"
     residual = float(np.max(np.abs(matrix @ fit.x - gravity))) if fit.success else None
@@ -141,6 +146,7 @@ def support_equilibrium(com, points, normals, *, friction=FRICTION, groups=None)
     return dict(status=status, reason=fit.message, max_wrench_residual=residual,
                 friction=friction, point_count=len(points),
                 minimum_normal_load_fraction=group_floor if group_names else None,
+                requested_normal_load_fractions=dict(zip(group_names,minima,strict=True)) if requested else {},
                 normal_load_fractions=loads)
 
 

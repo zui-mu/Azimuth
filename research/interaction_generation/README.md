@@ -21,3 +21,19 @@ $env:AZIMUTH_SMPLX_PATH = '<本机绝对路径>/SMPLX_NEUTRAL.npz'
 自然度首轮检查膝过伸、极端屈膝、头颈和腕部轴向旋转。它给出可解释的姿态反例读数。自然度与人体静力模型的总体有效性仍需后续验证。
 
 [草图契约](interaction_sketch.schema.json) · [几何接口](geometry.py) · [独立验收](acceptance.py)
+
+## 弱草图与冻结变体
+
+从仓库根运行。节点 A 审计目录和许可人体模板使用绝对路径。为节点 B 使用新的输出目录。原 CAD、弱草图、目标体型和单例起点预算以锁文件为准。
+
+```powershell
+$nodeA = '<节点 A 的 node-a-locked 目录>'
+$runDir = 'outputs/local_audit/<新的节点 B 目录>'
+& $py -B -m interaction_generation.fixture_bank --base-dir $nodeA --output "$runDir/fixtures"
+& $py -B -m interaction_generation.node_b lock --fixtures "$runDir/fixtures" --node-a $nodeA --smplx $env:AZIMUTH_SMPLX_PATH --lock "$runDir/locked-inputs.json"
+& $py -B -m interaction_generation.node_b run --fixtures "$runDir/fixtures" --node-a $nodeA --smplx $env:AZIMUTH_SMPLX_PATH --lock "$runDir/locked-inputs.json" --output "$runDir/replay" --group all
+```
+
+求解入口接受许可模板与形体、原 CAD、单图观测、语义区域映射和视图二维轴。解析 IK 为有界阻尼 Gauss–Newton 提供起点。自由上肢下垂、肩肘舒适区以及二维肢段线索属于软目标。迭代中的 BVH 与肢段代理使用稀疏蒙皮。独立验收在起点结束时检查完整网格。合格初姿可以在候选退化时原样回退。结果记录起点数、候选拒绝原因、最终通过、原始网格和分阶段耗时。
+
+表征能力、节点 A 硬约束保持和未见变体是不同实验。撑桌变体另外核查前倾、左右肘差和给定双掌最低承重后的力矩可行性。后者为估计静力分配。多视角视觉复核覆盖自由手臂、躯干、接触和家具腿。
