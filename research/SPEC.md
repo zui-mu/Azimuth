@@ -16,7 +16,7 @@ owns: [research/SPEC.md]
 
 - [Unified v1](unified_v1/SPEC.md) 从标定 RGB、CAD 与三图证据直接生成姿态和网格。
 - [Geometry Refiner v2](geometry_refiner/SPEC.md) 独立接受冻结输出并做受限 CAD 修整。
-- [家具条件全身交互](interaction_generation/SPEC.md) 独立处理固定体型、原家具有限区域解析、图像草图、静态交互批量生成及原网格验收。
+- [家具条件全身交互](interaction_generation/SPEC.md) 独立处理固定体型、原家具有限区域解析、图像草图、静态交互批量生成、分层坐姿研究及原网格验收。
 
 ## 依赖与越界禁令（Allowed Dependencies & Forbidden Reaches）
 

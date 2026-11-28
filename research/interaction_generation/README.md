@@ -94,3 +94,9 @@ $runDir = 'outputs/local_audit/<新的节点 B 目录>'
 ```
 
 接入图像服务时，生成图与相机标定需要一起交给读图和草图路由。提示词里的接触关系是生成条件，回收结果依然要经独立读图、求解和原网格验收。正式第三组可将外部请求耗时另列，再用相同的本地发布口径比较。
+
+## 坐姿托底与网页读图回放
+
+研究入口 `interaction_generation.seated_bridge.solve` 接受与原求解器相同的参数。骨盆支撑在有限座面且双脚支撑于地面时，先在原网格上验收承重姿势。轻触和自由腕使用锁定根平移、骨盆和腿的第二阶段。输出 `upper_logs` 记录不同上身初姿及验收。第二阶段失败时，`partial_intent` 保留合格支撑姿势供诊断，`solutions` 为空。非坐姿沿用原入口。
+
+本机手工包保存八张图、冻结 Prompt 与答案模板。填完后执行包内 `Run-WebVLM.cmd`，也可通过 `python -B -m interaction_generation.web_vlm --package <手工包目录> --responses <八条回答JSON>` 启动。确定性解析与 33 条参考关系打分和 16 格 A/H、A/A 求解均离线执行。网页回复原样保留，参考标签独立进入打分路径。
