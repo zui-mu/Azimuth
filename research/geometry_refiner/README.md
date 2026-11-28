@@ -29,4 +29,4 @@ before = model.predict(views, furniture_path)
 after = GeometryRefiner(model).refine(before, furniture_asset, before['evidence'])
 ```
 
-`furniture_path` 指向 CAD JSON，`furniture_asset` 是同一文件解码得到的对象。完整评分使用项目现有协议独立执行。已审阅集成绩及后续验证范围见[架构和决策](../../architecture.md)。
+`furniture_path` 指向 CAD JSON，`furniture_asset` 是同一文件解码得到的对象。完整评分使用项目现有协议独立执行。已审阅集成绩及当时的验证范围见[历史实验记录](../../docs/ARCHITECTURE_HISTORY.md)。

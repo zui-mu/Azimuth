@@ -32,4 +32,4 @@ owns: [code/blender]
 ## 关键取舍与已知边界（Decisions & Known Limits）
 
 - Blender 生成的参考网格适合做已知真值的对照。历史 AI 图使用有标定的图像和几何证据评价。
-- 配准坐标和碰撞盒的含义见 [模型规范](../../model/SPEC.md)，全局图像和评分边界见 [架构](../../architecture.md)。
+- 配准坐标和碰撞盒的含义见 [模型规范](../../model/SPEC.md)，全局图像和评分边界见 [架构](../../ARCHITECTURE.md)。

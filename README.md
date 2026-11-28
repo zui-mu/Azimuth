@@ -1,14 +1,14 @@
 # Azimuth
 
-单人、单把已知硬椅、静态坐姿的多视角重建课设。
+Azimuth 从三张标定参考图获得可编辑的静态 SMPL-X 交互。当前开发主线以三视角 AI 图恢复粗姿，将最低限度的接触证据交给节点 B 和原 CAD 完成精修。完整编排和鲁棒性验证见[主线架构](ARCHITECTURE.md)与[研发路线](docs/ROADMAP.md)。当前发布入口为历史冻结的 `expanded`。
 
 目前从同一动作的三张标定 RGB 图预测全身 SMPL-X 姿态，用几何精修检查座面、椅子和地面。组合动作扩充版在36个留出姿势、两种外观上将组合动作关节误差从42.24降至39.54 mm，72次精修结果均通过碰撞检查，68次同时通过座面接触检查。每脚抬起判定约66%，仍需改善。[最新实验报告](outputs/training/combined_motion_study/report.md) · [三图推理入口](outputs/training/combined_motion_study/predict.py)
 
-## 三图直接预测的研究进度
+## 三图直接预测的历史研究记录
 
 研究分支使用三张标定图和公制家具，一次预测 69 个 SMPL-X 参数。原 C 组在长凳和床沿的 24 个留出姿势、两种外观上有 19/48 组同时通过动作、碰撞和座面检查。局部家具几何和多机位抽样经过了独立对照；最新多机位试验在换家具、动作和机位后有 5/48 条记录联合通过，分母是 16 个姿势和三个训练种子，输入使用 Blender 提供的支撑状态与脚高。[三图直接预测](outputs/training/direct_pose_geometry_study/report.md) · [局部家具与接触](outputs/training/local_contact_study/report.md) · [机位组合实验](outputs/training/multiview_triplet_study/report.md)
 
-下一阶段检验在 AI 绘制人物的多张家具图中，模型能否保持手侧和动作，同时让手掌落在真实扶手表面。方案包含改变动作、升高扶手和单视角画错三种对照。[扶手交互训练计划](outputs/training/armrest_interaction_study/plan.md)
+当时的扶手研究计划检验 AI 多视角图中能否保持手侧和动作，并让手掌落在真实扶手表面。方案包含改变动作、升高扶手和单视角画错三种对照。[扶手交互训练计划](outputs/training/armrest_interaction_study/plan.md)
 
 扶手训练分支的首轮小试包含 20 个姿势与家具组合、120 张标定合成图。训练机位的五类动作匹配从原 C 的 4/20 提高到 20/20，换三台相机后为 8/20。两组三图各有 8 个需要搭扶手的案例，通过掌面接触的均为 0。该权重作为诊断实验保存在本地。[首轮结果与复现方式](outputs/training/armrest_interaction_study/train_pilot_report.md)
 
@@ -541,7 +541,7 @@ python -m azimuth.training.refinement_study @common --role regression
 
 ## 里程碑研究入口
 
-[根 SPEC](SPEC.md) · [架构与决策录](architecture.md) · [Unified v1](research/unified_v1/README.md) · [Geometry Refiner v2](research/geometry_refiner/README.md)
+[根 SPEC](SPEC.md) · [架构与决策录](ARCHITECTURE.md) · [Unified v1](research/unified_v1/README.md) · [Geometry Refiner v2](research/geometry_refiner/README.md)
 
 本里程碑封装已验证等价的三图研究底座和确定性 CAD 精修。项目默认仍是 `expanded`。历史归档联合通过从 138/176 到 168/176，36 组已评估基础留出从 21/36 到 28/36，历史 AI 从 0/3 到 1/3。新家具和新 AI 三图独立盲测仍待研究放行。
 

@@ -98,7 +98,9 @@ def main():
             raise ValueError(f"{path}: parent SPEC must be in an ancestor directory")
         if parent_path not in links[key] or path not in links[parent]:
             raise ValueError(f"{path}: missing reciprocal link with {parent_path}")
-    for path in ("AGENTS.md", "architecture.md", "research/unified_v1/README.md",
+    for path in ("AGENTS.md", "ARCHITECTURE.md", "docs/ARCHITECTURE_HISTORY.md",
+                 "docs/BRANCHING_AND_WORKFLOW.md", "docs/EVALUATION_SPEC.md", "docs/ROADMAP.md",
+                 "docs/adr/ADR-001-mv-recon-plus-node-b-mainline.md", "research/unified_v1/README.md",
                  "research/geometry_refiner/README.md"):
         local_links(Path(path), files)
     print(f"SPEC_GRAPH_OK {len(specs)} nodes")

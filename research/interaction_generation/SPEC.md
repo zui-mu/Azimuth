@@ -11,6 +11,7 @@ owns: [research/interaction_generation]
 
 本包提供家具条件下固定体型的静态交互求解和独立几何验收。当前支持可信轴向的封闭刚体家具、显式地面和已标识的有限表面。
 研究层约束沿用[上级规范](../SPEC.md)。
+节点 A/B、针孔与路由、表面解析、分层坐姿及原 CAD 验收为 [主线复用组件](../../ARCHITECTURE.md)。原研究批量提议和文字 B 组以 `archive/task4-explorations` 保留为对照。
 
 ## 对外公开入口（Public Surface）
 

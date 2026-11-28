@@ -1,4 +1,6 @@
-# Azimuth 架构与决策
+# Azimuth 历史架构与实验记录
+
+本页保存截至 `archive/task4-explorations@1dd5a8d` 的原架构记录。历史 ADR 编号、冻结成绩与当时放行门槛供复跑和追溯。现行方向和新工作门槛分别见[主线架构](../ARCHITECTURE.md)与[研发路线](ROADMAP.md)。
 
 ## 模块和依赖
 
@@ -9,17 +11,17 @@
 
 | 模块 | 上级 | 职责和允许流向 |
 | --- | --- | --- |
-| [Azimuth](SPEC.md) | — | 公开状态、资产和跨顶层依赖 |
-| [code](code/SPEC.md) | Azimuth | Python 与 Blender 工具、训练、测试和规范校验 |
-| [核心重建](code/azimuth/SPEC.md) | code | 读取标定输入，输出姿态、网格与几何评价 |
-| [训练](code/azimuth/training/SPEC.md) | 核心重建 | 依赖基础人体、几何与相机契约 |
-| [Blender](code/blender/SPEC.md) | code | 通过 JSON 与 NPZ 与重建交换数据 |
-| [测试](code/tests/SPEC.md) | code | 验证声明接口、已知微型样本和冻结不变量 |
-| [model](model/SPEC.md) | Azimuth | CAD 与许可资产，经文件契约流入两套运行时 |
-| [research](research/SPEC.md) | Azimuth | 冻结推理、精修和家具交互各自有独立入口 |
-| [Unified v1](research/unified_v1/SPEC.md) | research | 冻结三图模型与自包含读图、校准、网格输出 |
-| [Geometry Refiner](research/geometry_refiner/SPEC.md) | research | 从 Unified v1 的公开接口和核心 CAD 几何得到可选修整结果 |
-| [家具条件全身交互](research/interaction_generation/SPEC.md) | research | 通过核心人体接口、显式原 CAD 和进程内空间索引独立验收静态交互 |
+| [Azimuth](../SPEC.md) | — | 公开状态、资产和跨顶层依赖 |
+| [code](../code/SPEC.md) | Azimuth | Python 与 Blender 工具、训练、测试和规范校验 |
+| [核心重建](../code/azimuth/SPEC.md) | code | 读取标定输入，输出姿态、网格与几何评价 |
+| [训练](../code/azimuth/training/SPEC.md) | 核心重建 | 依赖基础人体、几何与相机契约 |
+| [Blender](../code/blender/SPEC.md) | code | 通过 JSON 与 NPZ 与重建交换数据 |
+| [测试](../code/tests/SPEC.md) | code | 验证声明接口、已知微型样本和冻结不变量 |
+| [model](../model/SPEC.md) | Azimuth | CAD 与许可资产，经文件契约流入两套运行时 |
+| [research](../research/SPEC.md) | Azimuth | 冻结推理、精修和家具交互各自有独立入口 |
+| [Unified v1](../research/unified_v1/SPEC.md) | research | 冻结三图模型与自包含读图、校准、网格输出 |
+| [Geometry Refiner](../research/geometry_refiner/SPEC.md) | research | 从 Unified v1 的公开接口和核心 CAD 几何得到可选修整结果 |
+| [家具条件全身交互](../research/interaction_generation/SPEC.md) | research | 通过核心人体接口、显式原 CAD 和进程内空间索引独立验收静态交互 |
 
 ```mermaid
 flowchart LR
@@ -35,7 +37,7 @@ flowchart LR
 
 `data/` 是本地数据与分区证据；`outputs/` 是运行、权重、网格和日志。已跟踪的旧实验脚本保留原位。
 正式 `expanded` 路线仍使用既有选择文件和本地权重，属于兼容技术债。新研究入口已将运行逻辑从历史路径移出。
-旧报告及其专用评分可以作为复验证据。API 与输出目录的断开由 [根规范](SPEC.md) 管理。
+旧报告及其专用评分可以作为复验证据。API 与输出目录的断开由 [根规范](../SPEC.md) 管理。
 
 ## 编号决策
 
@@ -155,4 +157,4 @@ AI 放腿恢复 2/4。下一轮四只手都要进入同一诊断；以下是 v2 
 下一分支对照三图顺序、家具坐标变换、缓存绑定与前后两段网格字段，冻结契约后压测相机、观测与位姿的小幅扰动。
 AI 家具自动配准应先核验 CAD 地面及上半部可见锚点，分别记录外参残差和人体多视角不一致。
 达到全部门槛后，先为独立验证自动生成预注册清单，冻结动作家族、家具、视角、输入哈希、评分和预算。
-新家具、空场景渲染和新 AI 图的执行按 [工作规范](AGENTS.md) 与当轮授权启动，预注册清单单独记录。
+新家具、空场景渲染和新 AI 图的执行按 [工作规范](../AGENTS.md) 与当轮授权启动，预注册清单单独记录。
