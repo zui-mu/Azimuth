@@ -67,3 +67,30 @@ $runDir = 'outputs/local_audit/<新的节点 B 目录>'
 也可传入含 `vertices` 与 `faces` 数组的 NPZ。人体尺寸可用 `--stature-m`、`--hip-width-m`、`--palm-width-m`、`--reach-m` 指定。输出 `patches` 保留源三角面编号、边界边、逐面法向和采样净空，`regions` 与 `semantic_regions` 提供求解器映射。`floor` 映射到解析地面 `ground`。可用 `bind_surface_regions(vertices, faces, parsed)` 取得现有 `solve` 接收的 CAD 与语义区域映射。Node B 接口要求已注册的 +Z／+Y 坐标及地面 `z=0`。
 
 闭合拓扑、几何诊断和初步功能语义是不同层次。遇到开边、非流形、相交或嵌套壳体时，解析器保留几何诊断并禁止绑定。语义来自人体尺寸、表面朝向、有效接触面积和采样净空，实际可达与承重仍由冻结求解器和验收器分别核查。
+
+## 单家具离线生成
+
+使用家具坐标系的原 CAD 与获许可的目标 SMPL-X，执行相同起点预算的两种提议。批量入口先生成 `run_input.json`、`surfaces.json` 和 `proposals.json`，逐起点追加 `attempts.jsonl`。每件合格姿势先完成独立原网格复验，写好姿态 NPZ 后追加到 `accepted.jsonl`，末尾生成含去重解释的 `summary.json`。每组使用新的输出目录。
+
+```powershell
+& $py -B -m interaction_generation.batch_generate --mesh '<原 CAD OBJ 或 NPZ>' --smplx $env:AZIMUTH_SMPLX_PATH --method structured --budget 96 --seed 1103 --output '<新审计目录>/structured'
+```
+
+随机基线使用 `--method random`，由最简接触图得到粗初姿并按种子扰动关节和根平移，交给 Node B 的显式初姿入口。该入口对未通过的初姿使用平移求精。结构化组使用弱草图入口，每份草图可分配至多六个起点并保留冻结求解器的重试。两组共用完整验收、总起点账本、去重和时钟。起点通过率反映这两条工作流的合成效果。
+
+图像组使用 `--method image --proposal-manifest <JSON>`。导入文件是提议列表或含 `proposals` 的对象，每条提供唯一 `id`、`category`、含单个解歧后接触假设的 `sketch` 和正交 `view_axes`。标定多视角可另外提供 `view_cameras`。每个互斥解释单独入列，声明的动作类别须与接触拓扑相符。应用层可从已收到的图像或读图结果生成此文件，批量入口使用同一计时、验收和去重。
+
+结构化组先发出接触组合与姿态原型，再按固定序列逐项变化朝向、躯干或单侧前臂的软目标。只提交约束不同的提议。图像组每条提议也仅调度一次，草图数量不足时按实际消耗的起点报告。
+
+淘汰漏斗按首项确定阻断原因计数，逐起点仍记录全部已检查的原因。合格候选数在跨提议去重前统计。前 3 项延迟同时记录可发布合格结果和首次出现的姿态簇，计时从读入资产之前开始。原 CAD 条件渲染、提示词文件和可视审阅图有独立计时。
+
+## 原 CAD 生图条件与提示词
+
+条件图保留原家具像素、标定针孔相机、米制相机 Z 深度、前景掩膜与外轮廓。自动机位可按已通过的批量姿势预留人物画幅，图中只渲染家具。提示词引用同一几何哈希、证书和已验收的固定支撑，每条记录只改变一项软特征。
+
+```powershell
+& $py -B -m interaction_generation.batch_conditions render --mesh '<原 CAD>' --frame-batch '<structured 输出目录>' --depth-png --output '<新条件目录>'
+& $py -B -m interaction_generation.batch_conditions prompts --batch '<structured 输出目录>' --conditions '<新条件目录>/conditions.json' --output '<新提示词文件>.json'
+```
+
+接入图像服务时，生成图与相机标定需要一起交给读图和草图路由。提示词里的接触关系是生成条件，回收结果依然要经独立读图、求解和原网格验收。正式第三组可将外部请求耗时另列，再用相同的本地发布口径比较。
