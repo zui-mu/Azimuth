@@ -11,6 +11,7 @@
 | 相机重配准研究 | `feat/camera-cad-registration`，基于 `51cf139` | [P1 图像–CAD 配准](research/interaction_generation/P1_CAMERA_REGISTRATION.md) 在融合前用可见家具轮廓修正针孔相机，或保留原相机。通过 EXP2 合成像素证据与 P0.5 核对局部效果 |
 | 主线里程碑 | `milestone/p1-camreg-and-p05@6993b48` | P0.5 和 P1 已快进研发主线。正式发布沿用 `expanded` |
 | 粗姿交付研究 | `feat/crack-coarse-delivery-gap` | [P1.5 失败修复入口](research/interaction_generation/P15_COARSE_DELIVERY.md) 先保留通过的 P0.5，然后尝试去扭转与脱穿重启、接触图托底或外侧掌靶 IK。独立验证区分保形与回退 |
+| 粗姿交付稳定性 | `mainline/mv-recon-refiner` | [粗姿入口](research/interaction_generation/P15_COARSE_DELIVERY.md) 包含机器精度轴角归零和由精确证书触发的有界下颌微开 |
 | 归档研究 | `archive/task4-explorations`，`research/interaction-generation` 的收尾提交 | 随机及结构化提议、批量对照、B 组文字提议手工包保留原位置和复跑能力 |
 
 [架构决策](docs/adr/ADR-001-mv-recon-plus-node-b-mainline.md) · [独立验收](docs/EVALUATION_SPEC.md) · [研发路线](docs/ROADMAP.md) · [分支与门禁](docs/BRANCHING_AND_WORKFLOW.md) · [旧架构与实验证据](docs/ARCHITECTURE_HISTORY.md)

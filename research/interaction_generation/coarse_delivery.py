@@ -1,5 +1,6 @@
-"""Failure-only P1.5 delivery refinement with the frozen P0.5 incumbent."""
+"""P1.5 delivery refinement with explicit direct and fallback policies."""
 
+from dataclasses import replace
 from time import perf_counter
 
 import numpy as np
@@ -9,6 +10,11 @@ from . import robust_refiner
 from .coarse_recovery import constrained_restart, contact_graph_reseed
 from .coarse_terminal_lift import lift
 from .solver_core import sample_atlas
+
+
+PRESERVE = "preserve"
+ALLOW_FALLBACK = "allow_fallback"
+PRESERVE_MAX_DEG = 25.
 
 
 def _angular_delta(a, b):
@@ -76,21 +82,43 @@ def _recover_upper(body, verifier, cad, graph, base, cw, trace):
     return None
 
 
-def refine(body, verifier, cad, q, t, contacts, *, shared_graph_fallback=None):
-    """Try P0.5 first. Exact successful incumbent outputs are retained verbatim."""
+def refine(body, verifier, cad, q, t, contacts, *, mode=ALLOW_FALLBACK, shared_graph_fallback=None):
+    """Refine a coarse pose through stable ingress and certified jaw cleanup."""
+    from .stable_refiner import refine as stable_refine
+
+    return stable_refine(body, verifier, cad, q, t, contacts, mode=mode,
+                         shared_graph_fallback=shared_graph_fallback)
+
+
+def _refine_once(body, verifier, cad, q, t, contacts, *, mode, shared_graph_fallback):
+    """Run one P1.5 solve with the selected direct or fallback policy."""
+    if mode not in (PRESERVE, ALLOW_FALLBACK):
+        raise ValueError(f"Unknown delivery mode: {mode!r}")
     start = perf_counter()
     q, t = np.asarray(q, dtype=np.float32), np.asarray(t, dtype=np.float32)
-    baseline = robust_refiner.refine(body, verifier, cad, q.copy(), t.copy(), contacts)
+    config = robust_refiner.RefinementConfig()
+    if mode == PRESERVE:
+        config = replace(config, seat_fallback_starts=0)
+    baseline = robust_refiner.refine(body, verifier, cad, q.copy(), t.copy(), contacts, config=config)
     if any("samples" not in edge for edge in contacts):
         atlas = sample_atlas(body)
         contacts = [{**edge, "samples": edge["samples"] if "samples" in edge else atlas[edge["body_part"]].tolist()}
                     for edge in contacts]
     result = recover(body, verifier, cad, q, t, contacts, baseline,
-                     shared_graph_fallback=shared_graph_fallback)
-    return result | {"wall_s": perf_counter() - start}
+                     mode=mode, shared_graph_fallback=shared_graph_fallback)
+    route = (result["foundation"] or {}).get("route")
+    fallback = (route in {"contact_seeded_fallback", "contact_graph_reseed"} or
+                result["upper_init"] == "analytic_fallback")
+    physical = result["status"] == "pass"
+    maximum = float(_angular_delta(q, result["q"])[1:].max())
+    direct = physical and not fallback and maximum <= PRESERVE_MAX_DEG
+    return result | dict(wall_s=perf_counter() - start, delivery_mode=mode,
+                         physical_passed=physical, delivered=direct if mode == PRESERVE else physical,
+                         preserving_direct=direct, fallback_used=fallback, max_nonroot_delta_deg=maximum)
 
 
-def recover(body, verifier, cad, q, t, contacts, baseline, *, shared_graph_fallback=None):
+def recover(body, verifier, cad, q, t, contacts, baseline, *, mode=ALLOW_FALLBACK,
+            shared_graph_fallback=None):
     """Use the already audited P0.5 result as an incumbent for one case."""
     if baseline["status"] == "pass" or not cad.closed:
         return baseline | {"p15_route": "p05_incumbent", "p15_trace": []}
@@ -105,7 +133,7 @@ def recover(body, verifier, cad, q, t, contacts, baseline, *, shared_graph_fallb
         found, details = constrained_restart(body, verifier, cad, bearing, q, t, incumbent)
         trace.extend(details)
         route = "coarse_multistart"
-        if found is None:
+        if found is None and mode == ALLOW_FALLBACK:
             make = lambda: contact_graph_reseed(body, verifier, cad, bearing)
             found, details = (make() if shared_graph_fallback is None else shared_graph_fallback(make))
             trace.extend(details)
