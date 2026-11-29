@@ -8,6 +8,7 @@
 | 现行发布 | `main@fd32eb4e20484639a27c9b8503bcc7808ff3c718` | 冻结选择仍为 `expanded`，以历史 `results/outcome.json` 的 `recommended` 字段及配套决策哈希为准 |
 | 可复用后端 | `milestone/node-b-frozen`、`193cac5`、`8b52add`、`1dd5a8d` | 节点 B、针孔与多视角观察路由、自动拆面、分层坐姿已有独立接口和回归 |
 | 粗姿精修研究 | `feat/robust-coarse-refiner` | [P0.5 两阶段精修](research/interaction_generation/P0_ROBUST_REFINER.md) 编排承重落位、粗姿上肢热启与分部位原网格自交求解，保留冻结节点 B 对照 |
+| 相机重配准研究 | `feat/camera-cad-registration`，基于 `51cf139` | [P1 图像–CAD 配准](research/interaction_generation/P1_CAMERA_REGISTRATION.md) 在融合前用可见家具轮廓修正针孔相机，或保留原相机。通过 EXP2 合成像素证据与 P0.5 核对局部效果 |
 | 归档研究 | `archive/task4-explorations`，`research/interaction-generation` 的收尾提交 | 随机及结构化提议、批量对照、B 组文字提议手工包保留原位置和复跑能力 |
 
 [架构决策](docs/adr/ADR-001-mv-recon-plus-node-b-mainline.md) · [独立验收](docs/EVALUATION_SPEC.md) · [研发路线](docs/ROADMAP.md) · [分支与门禁](docs/BRANCHING_AND_WORKFLOW.md) · [旧架构与实验证据](docs/ARCHITECTURE_HISTORY.md)
@@ -17,10 +18,13 @@
 ```mermaid
 flowchart LR
     I["三张 AI RGB + 有序相机"] --> R["鲁棒三视角粗重建<br/>待实现与验证"]
+    I --> A["可选 P1 配准<br/>需家具掩膜或轮廓证据"]
+    A --> R
     R --> P["共同粗姿 q, t + 逐视角证据"]
     P --> M["轻量接触读出与冲突分支<br/>已有契约，自动接入待实现"]
     I --> M
     C["注册原 CAD + 地面"] --> S["有限表面与 BVH"]
+    C --> A
     S --> M
     S --> B["节点 B 物理精修<br/>粗姿热启与目标体型适配待集成"]
     P --> B
@@ -59,6 +63,7 @@ Core Mainline 表示主线拟用的职责及已有可复用组件。冻结权重
 | Core Mainline | `research/interaction_generation/{geometry,acceptance,fold_diagnostics,toe_intrinsic}.py` | 进程内 BVH 查询、原网格交叉与双向实体包含、独立自交和静力验收、获准局部模板例外 |
 | Core Mainline | `research/interaction_generation/{development,fixture_bank,witness_sit_squat,witness_table,node_b,render_node_b}.py`，`assets/`、`tests/`、`requirements.txt` | 验收见证、冻结夹具、复跑及审阅图。测试辅助代码交给开发或评价入口 |
 | Core Mainline 候选 | `research/interaction_generation/contact_readout/`，`batch_conditions.py` 的 CAD 标定渲染 | 读图协议、归一化、后端与独立评分。标定 RGB、深度、掩膜、轮廓可供图像条件和配准。固定位姿提示词批次归档于同文件 |
+| Core Mainline 候选 | `research/interaction_generation/camera_registration.py` | 单视角原 CAD 轮廓配准及原相机回退。真实 AI 图上的家具掩膜和遮挡证据需要独立验证 |
 | Legacy Baseline | `research/unified_v1/`，`research/geometry_refiner/` | 冻结三视角推理和可选启发式历史精修，最近共同源码锚点 `fd32eb4` |
 | Legacy Baseline | `outputs/training/combined_motion_study/{predict,run_study}.py` 及其他已跟踪历史研究脚本 | `expanded` 发布与历史研究复跑。选择、权重、配置、老评分器按原套件保存 |
 | Legacy Baseline | `code/azimuth/{fit,collision,evaluate,stress,head,silhouette,pose_evidence,pilot_poses,expanded_poses}.py` 和其余 `code/azimuth/training/` 历史模块 | 传统拟合、几何盒体评分、合成姿态与变体构建、接触校正和历代训练、评估工具。按旧实验的入口与标签复跑。可共享的标定和人体算子继续由各自源码公开接口提供 |

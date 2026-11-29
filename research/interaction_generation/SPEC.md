@@ -27,6 +27,7 @@ owns: [research/interaction_generation]
 - `batch_conditions` 本地生成注册针孔相机的原家具 RGB、米制深度、掩膜与轮廓。提示词清单从完整验收通过的草图固定支撑，再逐项改变软姿态特征或外观。
 - `seated_bridge.solve` 是独立的坐姿研究入口。满足骨盆有限座面与双脚地面支撑的草图先建立经完整验收的基础姿势，再锁定根平移、骨盆和双腿，在同一原 CAD 上求上身轻触或自由腕。部分完成记录为 `partial_intent` 并保留候选，只有全套意图和独立几何验收均通过才交付。
 - [P0.5 粗姿热启](P0_ROBUST_REFINER.md) 接受原生轴角、目标体型和已绑定在原 CAD 的接触图。先验证承重底座，再继承粗姿局部上肢，对剩余接触与分部位活跃面对做局部优化。候选均由原验收器重新判定。
+- [P1 图像–CAD 配准](P1_CAMERA_REGISTRATION.md) 接受原 CAD、初始针孔相机和同像素网格的家具掩膜、可选轮廓及遮挡排除区。返回单视角相机与置信处置，交给独立粗重建。合成掩膜重放、姿态评分与冻结接触条件分别记录。
 
 ## 依赖与越界禁令（Allowed Dependencies & Forbidden Reaches）
 
