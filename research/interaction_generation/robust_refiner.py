@@ -8,8 +8,10 @@ from scipy.spatial.transform import Rotation
 import torch
 
 from .acceptance import CONTACT_GAP_M, GROUND_HEIGHT_M
+from .coarse_foundation_retry import retry_foundation
 from .geometry import SURFACE_EPS_M, _triangle_relation
 from .hand_seed import dress_hands
+from .pose_priors import body_axes, unit
 from .seated_foundation import find_foundations
 from .solver_core import SparseSkin, sample_atlas, separating_directions
 from .thigh_contact import THIGH_SURFACES, THIGH_TOUCH_GAP_M, seed_thigh_hands
@@ -25,7 +27,7 @@ _VIEW = dict(pose_observations=[], view_axes=np.array([[1., 0., 0.], [0., 0., -1
 @dataclass(frozen=True)
 class RefinementConfig:
     stage_a_rounds: int = 6
-    stage_b_rounds: int = 5
+    stage_b_rounds: int = 11
     inner_steps: int = 9
     max_active_cad_pairs: int = 90
     max_active_self_pairs: int = 72
@@ -77,13 +79,69 @@ def _directions(joints):
     return segments/np.maximum(1e-9,np.linalg.norm(segments,axis=-1,keepdims=True))
 
 
-def _positions(body, cad, mesh, report, config):
+def _arm_frame(joints):
+    """Limb directions and elbow poles in the sagittal frame of each torso."""
+    axes = np.stack(body_axes(joints),axis=-1)
+    directions = _directions(joints) @ axes
+    upper = joints[:,[18,19]]-joints[:,[16,17]]
+    reach = unit(joints[:,[20,21]]-joints[:,[16,17]])
+    radial = upper - (upper*reach).sum(-1,keepdims=True)*reach
+    reliable = np.clip(np.linalg.norm(radial,axis=-1)/.045,0.,1.)
+    poles = unit(radial) @ axes
+    outboard = directions[:,[0,2],0]*np.array([-1.,1.])
+    return directions,poles,outboard,reliable
+
+
+def _coarse_upper_seed(base,coarse):
+    """Bind the same local arm rotations to the certified base's parent frames."""
+    q = base.copy()
+    slots = [*_UPPER,*range(25,55)]
+    q[slots] = coarse[slots]
+    return q
+
+
+def _part_labels(labels):
+    # Treat the separately articulated finger phalanges as part of each hand.
+    labels = np.asarray(labels).copy()
+    labels[(labels>=25)&(labels<40)] = 20
+    labels[labels>=40] = 21
+    return labels
+
+
+def _grouped_pairs(mesh, faces, pairs, labels, limit):
+    """Take deepest pairs round-robin over anatomical groups, including distal feet."""
+    p = np.asarray(pairs,dtype=int).reshape(-1,2)
+    if not len(p):
+        return p,np.empty(0)
+    classes = np.sort(_part_labels(labels)[p],axis=1)
+    _, ids = np.unique(classes,axis=0,return_inverse=True)
+    groups = [np.flatnonzero(ids==key) for key in np.unique(ids)]
+    tri = mesh[faces[p]]
+    axes = separating_directions(tri)
+    depths = -_triangle_gap(tri[:,0],tri[:,1],axes)
+    groups = [group[np.argsort(-depths[group],kind="stable")] for group in groups]
+    groups.sort(key=lambda group:-depths[group[0]])
+    selected = []
+    for rank in range(max(map(len,groups))):
+        selected.extend(group[rank] for group in groups if rank<len(group))
+        if len(selected)>=limit:
+            break
+    selected = selected[:limit]
+    totals = np.bincount(ids[selected],minlength=len(groups))
+    return p[selected],np.minimum(1.,np.sqrt(6./totals[ids[selected]]))
+
+
+def _positions(body, cad, mesh, report, config, *, face_labels=None):
     """Bind exact failure witnesses. All indices refer to the original arrays."""
     faces = body.faces
     cad_report = report["cad"]
     crossed = _spread(np.asarray(cad_report["surface_pairs"],dtype=int).reshape(-1,2), config.max_active_cad_pairs)
-    self_pairs = _spread(np.asarray(report["self_intersection"]["new_pairs"],dtype=int).reshape(-1,2),
-                         config.max_active_self_pairs)
+    all_self = report["self_intersection"]["new_pairs"]
+    if face_labels is None:
+        self_pairs = _spread(np.asarray(all_self,dtype=int).reshape(-1,2),config.max_active_self_pairs)
+        self_weights = np.ones(len(self_pairs))
+    else:
+        self_pairs,self_weights = _grouped_pairs(mesh,faces,all_self,face_labels,config.max_active_self_pairs)
     body_inside = np.asarray(cad_report["inside_body_ids"],dtype=int)
     # Keep the deepest sampled vertices as well as representatives across the surface.
     if len(body_inside):
@@ -105,7 +163,7 @@ def _positions(body, cad, mesh, report, config):
     else:
         reverse = reverse.reshape(0,3)
     return (faces[crossed[:,0]],cad.triangles[crossed[:,1]],faces[self_pairs],
-            body_inside,ground,reverse,reverse_points)
+            body_inside,ground,reverse,reverse_points,self_weights)
 
 
 def _body_side_ids(body, part):
@@ -152,18 +210,23 @@ def _support_guards(body,cad,mesh,contacts,inside,*,directional):
 
 class _Problem:
     def __init__(self,body,verifier,cad,atlas,contacts,report,mesh,q,t,origin_q,origin_t,
-                 raw_directions,stage,config,arm_support,*,directional=False):
+                 raw_directions,stage,config,arm_support,*,directional=False,arm_frame=None,
+                 contact_scale=1.):
         self.cad,self.atlas,self.contacts = cad,verifier.thigh_atlas,contacts
         self.origin_q,self.origin_t = origin_q,origin_t
         self.raw_directions = raw_directions
         self.stage = stage
         self.directional = directional
+        self.arm_frame = arm_frame
+        self.contact_scale = contact_scale
         self.joints,self.limits,self.root_limit = _bounds(stage,config,arm_support)
         self.axes = [(i,k) for i in self.joints for k in range(3) if i not in (4,5) or k==0]
         self.row,self.col = np.asarray(self.axes).T
         self.length = len(self.axes)
         self.size = self.length+(3 if self.root_limit else 0)
-        cbody,cad_faces,self_orig,inside,ground,reverse,reverse_points = _positions(body,cad,mesh,report,config)
+        face_labels = verifier.face_labels if stage=="B" else None
+        cbody,cad_faces,self_orig,inside,ground,reverse,reverse_points,self.self_weights = _positions(
+            body,cad,mesh,report,config,face_labels=face_labels)
         active = np.union1d(inside,cbody) if directional else inside
         guards, self.guard_plane, self.guard_normal = _support_guards(
             body,cad,mesh,contacts,active,directional=directional)
@@ -268,6 +331,8 @@ class _Problem:
             window = THIGH_TOUCH_GAP_M if attached is not None else CONTACT_GAP_M
             gap = .45*min(window,float(edge.get("max_gap_m",window)))
             weight = (7. if edge["role"]=="support" else 5.)/np.sqrt(len(selected))
+            if edge["role"]=="touch":
+                weight *= self.contact_scale
             out.append((signed[:,selected]-gap)*weight)
             out.append((tangent[:,selected]*weight*.78).reshape(n,-1))
             out.append(np.minimum(signed-.001,0.)*(3./np.sqrt(len(slots))))
@@ -288,7 +353,7 @@ class _Problem:
         if len(self.self_slots):
             first,second = v[:,self.self_slots[:,0]], v[:,self.self_slots[:,1]]
             gap = _triangle_gap(first,second,self.self_axis)
-            out.append(28.*np.minimum(gap-.00050,0.))
+            out.append(28.*self.self_weights*np.minimum(gap-.00050,0.))
         if len(self.reverse_slots):
             tri = v[:,self.reverse_slots]
             normal = np.cross(tri[:,:,1]-tri[:,:,0],tri[:,:,2]-tri[:,:,0])
@@ -301,10 +366,20 @@ class _Problem:
         regularizer[np.isin(self.row,_UPPER)] = .075 if self.stage=="A" else .045
         if self.stage=="B":
             regularizer[np.isin(self.row,_MICRO)] = .17
+            # The coarse limb direction and elbow pole have separate anchors.
+            # Wrist and forearm twists may still move to clear the skin.
+            regularizer[np.isin(self.row,(18,19,20,21))] = .023
         out.append(x[:,:self.length]*regularizer)
         if self.root_limit:
             out.append(.09*x[:,self.length:])
-        if any(i in _UPPER for i in self.joints):
+        if self.arm_frame is not None:
+            directions,poles,outboard,_ = _arm_frame(j)
+            coarse_dirs,coarse_poles,coarse_out,coarse_reliability = self.arm_frame
+            out.append((.073*(directions-coarse_dirs)).reshape(n,-1))
+            out.append((.044*coarse_reliability[...,None]*(poles-coarse_poles)).reshape(n,-1))
+            outer = np.maximum(coarse_out+.075,np.sin(np.deg2rad(24.)))
+            out.append(.16*np.maximum(outboard-outer,0.))
+        elif any(i in _UPPER for i in self.joints):
             out.append((.014*(_directions(j)-self.raw_directions)).reshape(n,-1))
         out.append(.11*np.minimum(q[:,[4,5],0]+.10,0.))
         return np.concatenate(out,axis=1)
@@ -389,13 +464,18 @@ def _can_seat(edges):
 
 def _small_search(body,verifier,cad,contacts,q,t,report,anchor,config,stage):
     """Rank small changes on the actual blocking pair vertices, then verify at most four."""
-    pairs = report["self_intersection"]["new_pairs"]
+    all_pairs = report["self_intersection"]["new_pairs"]
     cad_report = report["cad"]
     cad_pairs = cad_report["surface_pairs"]
-    if (not 0<len(pairs)+len(cad_pairs)<=36 or len(cad_pairs)>10 or not _supports_held(report)
+    if (not (all_pairs or cad_pairs) or len(cad_pairs)>10 or not _supports_held(report)
             or cad_report["inside_body_vertices"] or cad_report["inside_cad_vertices"]
             or cad_report["status"]=="uncertain"):
         return None
+    if len(all_pairs)<=36 and stage=="A":
+        pairs,weights = all_pairs,np.ones(len(all_pairs))
+    else:
+        mesh,_ = _decode(body,q,t)
+        pairs,weights = _grouped_pairs(mesh,body.faces,all_pairs,verifier.face_labels,config.max_active_self_pairs)
     triangles = body.faces[np.asarray(pairs,dtype=int).reshape(-1,2)]
     scene_triangles = np.asarray(cad_pairs,dtype=int).reshape(-1,2)
     scene_body = body.faces[scene_triangles[:,0]]
@@ -426,7 +506,8 @@ def _small_search(body,verifier,cad,contacts,q,t,report,anchor,config,stage):
             np.stack((old[0,scene_slots],scene_target),axis=1))) if len(scene_slots)
         else np.empty((len(proposals),0)),
     ),axis=1)
-    merit = (gaps<=SURFACE_EPS_M).sum(axis=1)+.05*np.maximum(-gaps,0).sum(axis=1)*1000.
+    weights = np.r_[weights,np.ones(len(cad_pairs))]
+    merit = ((gaps<=SURFACE_EPS_M)+50.*np.maximum(-gaps,0.)) @ weights
     best = None
     checked = 0
     for idx in np.argsort(merit,kind="stable")[:12]:
@@ -442,11 +523,69 @@ def _small_search(body,verifier,cad,contacts,q,t,report,anchor,config,stage):
         checked += 1
         cert = _summary(full)
         if (_supports_held(full) and cert["cad_pairs"]<=len(cad_pairs)
-                and cert["blocking_self"]<=len(pairs) and not (cert["inside_body"] or cert["inside_cad"])
-                and cert["cad_pairs"]+cert["blocking_self"]<len(cad_pairs)+len(pairs)
+                and cert["blocking_self"]<=len(all_pairs) and not (cert["inside_body"] or cert["inside_cad"])
+                and cert["cad_pairs"]+cert["blocking_self"]<len(cad_pairs)+len(all_pairs)
                 and (best is None or _rank(full,candidate,t,q,t)<_rank(best[2],*best[:2],q,t))):
             best = candidate,t,full
     return best
+
+
+def _unreachable_palms(body,verifier,cad,q,t,contacts):
+    """Conservative geometric reach check. An exhausted solver is not evidence of impossibility."""
+    mesh,joints = _decode(body,q,t)
+    rest = body.rest_joints.numpy()
+    template = body.template.numpy()
+    issues = []
+    for edge in contacts:
+        part,region = edge["body_part"],edge["surface"]
+        if edge["role"]!="touch" or part not in {"left_palm","right_palm"}:
+            continue
+        side = int(part=="right_palm")
+        elbow,wrist = 18+side,20+side
+        shoulder = joints[16+side][None]
+        limb = (np.linalg.norm(rest[elbow]-rest[16+side])+np.linalg.norm(rest[wrist]-rest[elbow]))
+        pad = np.linalg.norm(template[edge["samples"]]-rest[wrist],axis=1).max()
+        shoulder_displacement = 2.*np.linalg.norm(rest[16+side]-rest[13+side])
+        # Include possible collar motion, posedirs and the frozen contact window.
+        bound = float(shoulder_displacement+limb+pad+.03)
+        if region in THIGH_SURFACES:
+            hit = verifier.thigh_atlas.nearest(mesh,region,shoulder)
+        elif region=="ground":
+            distance = float(abs(shoulder[0,2]-GROUND_HEIGHT_M))
+            if distance>bound:
+                issues.append(dict(body_part=part,surface=region,distance_m=distance,reach_m=bound))
+            continue
+        else:
+            hit = cad.nearest(shoulder,region)
+        distance = float(hit.distance_m[0])
+        if distance>bound:
+            issues.append(dict(body_part=part,surface=region,distance_m=distance,reach_m=bound))
+    return issues
+
+
+def _upper_rank(report):
+    """Order rejected outputs on the supported coarse-arm trajectory."""
+    cad = report["cad"]
+    gaps = [edge["min_distance_mm"] for edge in report["contacts"]
+            if edge["role"]!="support" and edge["status"]!="pass"]
+    crossings = report["self_intersection"]["new_pair_count"]
+    return (report["status"]!="pass", not _supports_held(report), cad["status"]!="pass",
+            .22*sum(gaps)+2.*np.sqrt(crossings)+9.*len(gaps))
+
+
+def _coarse_projection(verifier,cad,contacts,base_q,t,coarse_q):
+    """Backtrack along coarse-to-foundation arm arcs without recomputing the arm IK."""
+    slots = [*_UPPER,*range(25,55)]
+    base = Rotation.from_rotvec(base_q[slots])
+    delta = (base.inv()*Rotation.from_rotvec(coarse_q[slots])).as_rotvec()
+    options = []
+    for portion in (.75,.55,.35):
+        q = base_q.copy()
+        q[slots] = (base*Rotation.from_rotvec(portion*delta)).as_rotvec()
+        report = verifier.evaluate(q,t,cad,contacts)
+        if _supports_held(report):
+            options.append((q,t,report,portion))
+    return min(options,key=lambda choice:_upper_rank(choice[2]),default=None)
 
 
 def refine(body,verifier,cad,q,t,contacts,*,config=RefinementConfig()):
@@ -472,10 +611,14 @@ def refine(body,verifier,cad,q,t,contacts,*,config=RefinementConfig()):
     raw = verifier.evaluate(q,t,cad,graph)
     trace = []
     base = None
+    base_route = "direct"
+    upper_init = None
 
     def save(oq,ot,receipt,reason):
         return dict(status=receipt["status"],q=oq,t=ot,report=receipt,raw_report=raw,trace=trace,
                     stage_a_passed=base is not None,reason=reason,wall_s=perf_counter()-started,
+                    upper_init=upper_init,
+                    foundation=None if base is None else dict(q=base[0],t=base[1],route=base_route),
                     cad_binding=dict(original_array_sha256=cad.sha256,indexed_closed=cad.closed,
                                      scope="explicit_finite_regions_on_original_mesh"))
 
@@ -483,7 +626,8 @@ def refine(body,verifier,cad,q,t,contacts,*,config=RefinementConfig()):
         return save(q,t,raw,"verified_input_preserved")
     if not cad.closed or not bearing:
         return save(q,t,raw,"missing_verified_cad_or_bearing_graph")
-    coarse_directions = _directions(_decode(body,q,t)[1])
+    coarse_joints = _decode(body,q,t)[1]
+    coarse_directions = _directions(coarse_joints)
     current = q,t,(raw if len(graph)==len(bearing) else verifier.evaluate(q,t,cad,bearing))
     best = current
     arms_needed = any(edge["body_part"].endswith(("_palm","_elbow")) for edge in bearing)
@@ -535,6 +679,19 @@ def refine(body,verifier,cad,q,t,contacts,*,config=RefinementConfig()):
                 trace.append(dict(stage="A",route="directed_pair_micro_search",certificate=_summary(micro[2])))
                 if micro[2]["status"]=="pass":
                     base = micro
+    if base is None and len(graph)==len(bearing):
+        def make_problem(cq,ct,report,*,directional):
+            mesh,_ = _decode(body,cq,ct)
+            return _Problem(body,verifier,cad,atlas,bearing,report,mesh,cq,ct,q,t,
+                            coarse_directions,"A",config,True,directional=directional)
+
+        improved,extra = retry_foundation(verifier,cad,bearing,q,t,best,make_problem=make_problem)
+        trace.extend(extra)
+        if improved is not None:
+            if improved[2]["status"]=="pass":
+                base = improved
+            elif _rank(improved[2],*improved[:2],q,t)<_rank(best[2],*best[:2],q,t):
+                best = improved
     if base is None and _can_seat(bearing) and config.seat_fallback_starts:
         alternative = find_foundations(body,verifier,cad,bearing,max_starts=config.seat_fallback_starts)
         trace.append(dict(stage="A",route="contact_seeded_fallback",attempts=alternative["starts_used"],
@@ -542,6 +699,7 @@ def refine(body,verifier,cad,q,t,contacts,*,config=RefinementConfig()):
         if alternative["solutions"]:
             selected = min(alternative["solutions"],key=lambda item:_dist(item.q,q)+55.*np.linalg.norm(item.t-t))
             base = selected.q,selected.t,selected.report
+            base_route = "contact_seeded_fallback"
     if base is None:
         nq,nt,_ = best
         receipt = verifier.evaluate(nq,nt,cad,graph) if len(graph)!=len(bearing) else best[2]
@@ -552,38 +710,54 @@ def refine(body,verifier,cad,q,t,contacts,*,config=RefinementConfig()):
     full = verifier.evaluate(aq,at,cad,graph)
     if full["status"]=="pass":
         return save(aq,at,full,"bearing_and_full_intent_certified")
-    best = aq,at,full
-    current = best
-    upper_anchor = aq
+    safe_base = aq,at,full
+    upper_anchor = _coarse_upper_seed(aq,q)
+    upper_init = "coarse"
+    unreachable = _unreachable_palms(body,verifier,cad,upper_anchor,at,graph)
+    if unreachable:
+        external = [edge for edge in graph if edge["surface"] not in THIGH_SURFACES]
+        upper_anchor = dress_hands(body,cad,external,_VIEW,upper_anchor,at,variant=0)
+        if len(external)!=len(graph):
+            upper_anchor = seed_thigh_hands(body,verifier.thigh_atlas,upper_anchor,at,graph,observations=_VIEW)
+        upper_init = "analytic_fallback"
+    upper_frame = _arm_frame(coarse_joints[None])
+    initial = verifier.evaluate(upper_anchor,at,cad,graph)
+    trace.append(dict(stage="B",route="upper_seed",upper_init=upper_init,
+                      unreachable=unreachable,certificate=_summary(initial)))
+    current = upper_anchor,at,initial
+    best = current if _supports_held(initial) else None
+    if initial["status"]=="pass":
+        return save(*current,"upper_seed_certified")
     for outer in range(config.stage_b_rounds):
         cq,ct,check = current
-        if outer==1 and any(edge["body_part"].endswith("_palm") and edge["role"]=="touch" for edge in graph):
-            external = [e for e in graph if e["surface"] not in THIGH_SURFACES]
-            cq = dress_hands(body,cad,external,_VIEW,aq,at,variant=0)
-            if len(external)!=len(graph):
-                cq = seed_thigh_hands(body,verifier.thigh_atlas,cq,at,graph,observations=_VIEW,variant=0)
-            upper_anchor = aq.copy()
-            upper_anchor[list(_UPPER)] = cq[list(_UPPER)]
-            check = verifier.evaluate(cq,ct,cad,graph)
-            trace.append(dict(stage="B",route="annotated_surface_analytic_arm_seed",certificate=_summary(check)))
-            if check["status"]=="pass":
-                return save(cq,ct,check,"analytic_arm_seed_certified")
+        if outer==3 and upper_init=="coarse" and check["self_intersection"]["new_pair_count"]:
+            projection = _coarse_projection(verifier,cad,graph,aq,at,upper_anchor)
+            if projection is not None and _upper_rank(projection[2])<_upper_rank(check):
+                cq,ct,check,portion = projection
+                upper_anchor = cq
+                trace.append(dict(stage="B",route="coarse_geodesic_backtrack",coarse_fraction=portion,
+                                  certificate=_summary(check)))
+                if check["status"]=="pass":
+                    return save(cq,ct,check,"coarse_projection_certified")
         mesh,_ = _decode(body,cq,ct)
+        charge = .55 if outer<2 and check["self_intersection"]["new_pair_count"] else 1.
         local = _Problem(body,verifier,cad,atlas,graph,check,mesh,cq,ct,upper_anchor,at,
-                         coarse_directions,"B",config,False,directional=outer>=2)
+                         coarse_directions,"B",config,False,directional=True,
+                         arm_frame=upper_frame,contact_scale=charge)
         nq,nt,cost = local.solve(config.inner_steps)
         check = verifier.evaluate(nq,nt,cad,graph)
         held = _supports_held(check)
         trace.append(dict(stage="B",round=outer,cost=cost,retained_bearing=held,
+                          contact_weight_scale=charge,active_self_pairs=len(local.self_slots),
                           certificate=_summary(check)))
         current = nq,nt,check
-        if outer in (1,config.stage_b_rounds-1):
+        if outer in (2,5,8,config.stage_b_rounds-1):
             micro = _small_search(body,verifier,cad,graph,*current,upper_anchor,config,"B")
             if micro is not None:
                 current = micro
                 trace.append(dict(stage="B",route="active_pair_micro_search",certificate=_summary(micro[2])))
-        if _supports_held(current[2]) and _rank(current[2],*current[:2],q,t)<_rank(best[2],*best[:2],q,t):
+        if _supports_held(current[2]) and (best is None or _upper_rank(current[2])<_upper_rank(best[2])):
             best = current
         if current[2]["status"]=="pass":
             return save(*current,"full_intent_certified")
-    return save(*best,"upper_intent_unresolved")
+    return save(*(best if best is not None else safe_base),"upper_intent_unresolved")

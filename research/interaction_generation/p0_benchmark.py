@@ -19,7 +19,7 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parents[2]
 AUDIT = ROOT / "outputs/local_audit"
-P0 = AUDIT / "p0-robust-refiner-20261129T023038Z"
+P05_PREFIX = "p0_5-coarse-upper-refiner-"
 EXP1 = AUDIT / "exp1-mv-coarse-to-nodeb-20261128T061815Z"
 EXP2 = AUDIT / "exp2-ai-noise-stress-bench-20261128T064105Z"
 EXP3 = AUDIT / "exp3-decision-matrix-20261128T070852Z"
@@ -346,13 +346,8 @@ def _compact(report):
 
 
 def _certificate_matches(current, expected, context):
-    current_counts, expected_counts = _compact(current), _compact(expected)
-    ground_difference = abs(current_counts.pop("ground_min_mm") - expected_counts.pop("ground_min_mm"))
-    contact_keys = ("body_part", "surface", "role", "status", "sample_count", "close_count")
-    _require(current_counts == expected_counts and ground_difference <= 1e-4
-             and current["checks"] == expected["checks"]
-             and all(all(a[k] == b[k] for k in contact_keys)
-                     for a, b in zip(current["contacts"], expected["contacts"], strict=True)), context)
+    _require({k:v for k,v in current.items() if k!="timing_s"} ==
+             {k:v for k,v in expected.items() if k!="timing_s"},context)
 
 
 def _jsonable(value):
@@ -411,6 +406,7 @@ def _trial_record(trial):
 
 def _run_trial(model, trial, destination, check_raw):
     from .body import save_shape_pose
+    from scipy.spatial.transform import Rotation
 
     start = perf_counter()
     body, verifier, cad = _runtime(model, trial)
@@ -430,15 +426,31 @@ def _run_trial(model, trial, destination, check_raw):
     final = verifier.evaluate(nq, nt, cad, contacts)
     _certificate_matches(final, result["report"], f"{trial['id']} solver final certificate")
     accepted = final["status"] == "pass"
+    angles = np.rad2deg((Rotation.from_rotvec(q).inv()*Rotation.from_rotvec(nq)).magnitude())
+    maximum = float(angles[1:].max())
+    base = result["foundation"]
+    route = base["route"] if base else "unchanged_coarse" if raw["status"]=="pass" else None
+    upper_init = result["upper_init"]
+    fallback = route=="contact_seeded_fallback" or upper_init=="analytic_fallback"
+    if not accepted:
+        fidelity = "rejected"
+    elif fallback:
+        fidelity = "high_drift_fallback" if maximum>25. else "bounded_fallback"
+    else:
+        fidelity = "high_drift_direct" if maximum>25. else "shape_preserving_direct"
     path = destination / "poses" / (trial["id"].replace("/", "__") + ".npz")
     # Preserve the normal pose archive contract and include the exact coarse arrays for review.
     with BytesIO() as stream:
         save_shape_pose(stream, nq, nt, trial["betas"])
         stream.seek(0)
         with np.load(stream, allow_pickle=False) as archive:
-            np.savez(path, **dict(archive), coarse_q=q, coarse_t=t)
+            foundation = {} if base is None else dict(foundation_q=base["q"],foundation_t=base["t"])
+            np.savez(path, **dict(archive), coarse_q=q, coarse_t=t, **foundation)
     return dict(**row, status=result["status"], trace=result["trace"], solver_report=result["report"], final=final,
                 accepted=accepted, rescued=row["rescue_eligible"] and accepted,
+                upper_init=upper_init,foundation_route=route,stage_a_passed=result["stage_a_passed"],
+                fidelity=fidelity,local_max_deg=maximum,root_deg=float(angles[0]),
+                root_shift_mm=float(1000*np.linalg.norm(nt-t)),
                 coarse_pass_kept=raw["status"] == final["status"] == "pass",
                 pose=str(path.relative_to(destination)), pose_sha256=_file_sha(path),
                 final_arrays_sha256=_array_hashes(nq, nt), solver_cpu_s=solver_cpu_s,
@@ -466,7 +478,8 @@ def _denominators(trials, results):
         if any("accepted" in x or "error" in x for x in completed):
             stats.update(accepted=sum(x.get("accepted", False) for x in completed),
                          rescued=sum(x.get("rescued", False) for x in completed),
-                         coarse_pass_kept=sum(x.get("coarse_pass_kept", False) for x in completed))
+                         coarse_pass_kept=sum(x.get("coarse_pass_kept", False) for x in completed),
+                         fidelity=dict(Counter(x["fidelity"] for x in completed if "fidelity" in x)))
         cohorts[cohort] = stats
     return cohorts
 
@@ -484,7 +497,7 @@ def main(argv=None):
     parser.add_argument("--trial", action="append", default=[], metavar="ID", help="run only this trial (repeatable)")
     parser.add_argument("--workers", type=int, default=4, help="parallel CPU worker processes (default: 4)")
     parser.add_argument("--smplx", type=Path, help="optional alternate path to the identical archived model")
-    parser.add_argument("--output", type=Path, help="fresh directory inside the P0 audit")
+    parser.add_argument("--output", type=Path, help="fresh directory inside a P0.5 audit")
     args = parser.parse_args(argv)
     if args.workers < 1:
         parser.error("--workers must be positive")
@@ -510,12 +523,17 @@ def main(argv=None):
             parser.error("robust_refiner.refine must be callable")
         inputs.bind(solver_path)
     mode = "loader" if args.loader_only else "raw-smoke" if args.check_raw else "smoke" if args.trial else "benchmark"
-    output = (args.output or P0 / mode).resolve()
-    if not output.is_relative_to(P0.resolve()) or output == P0.resolve():
-        parser.error("--output must be a fresh directory inside the P0 audit")
+    default = AUDIT / (P05_PREFIX+started.strftime("%Y%m%dT%H%M%SZ")) / mode
+    output = (args.output or default).resolve()
+    if not output.is_relative_to(AUDIT.resolve()):
+        parser.error("--output must be a fresh directory inside the P0.5 audit")
+    parts = output.relative_to(AUDIT.resolve()).parts
+    if len(parts)<2 or not parts[0].startswith(P05_PREFIX):
+        parser.error("--output must be a fresh directory inside the P0.5 audit")
     output.mkdir(parents=True, exist_ok=False)
     for name in ("p0_benchmark", "acceptance", "body", "geometry", "solver", "solver_core",
-                 "thigh_contact", "toe_intrinsic", "fold_diagnostics"):
+                 "thigh_contact", "toe_intrinsic", "fold_diagnostics", "coarse_foundation_retry",
+                 "hand_seed", "pose_priors", "seated_foundation"):
         inputs.bind(Path(__file__).with_name(f"{name}.py"))
     protocol = dict(started_utc=started.isoformat(), mode=mode, cwd=str(Path.cwd()), command=[
         sys.executable, "-B", "-m", __package__ + ".p0_benchmark", *(sys.argv[1:] if argv is None else argv)],
