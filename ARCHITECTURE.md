@@ -7,6 +7,7 @@
 | 开发主线 | `mainline/mv-recon-refiner`，起点 `1dd5a8df6ca749f60a11dd299db6928ed3f9a620` | 本分支承载本页架构。抗跨视角抖动粗重建、自动接触与粗姿种子的完整编排待实现 |
 | 现行发布 | `main@fd32eb4e20484639a27c9b8503bcc7808ff3c718` | 冻结选择仍为 `expanded`，以历史 `results/outcome.json` 的 `recommended` 字段及配套决策哈希为准 |
 | 可复用后端 | `milestone/node-b-frozen`、`193cac5`、`8b52add`、`1dd5a8d` | 节点 B、针孔与多视角观察路由、自动拆面、分层坐姿已有独立接口和回归 |
+| 粗姿精修研究 | `feat/robust-coarse-refiner` | [P0 两阶段精修](research/interaction_generation/P0_ROBUST_REFINER.md) 编排粗姿热启、承重落位和原网格活跃面对，保留冻结节点 B 对照 |
 | 归档研究 | `archive/task4-explorations`，`research/interaction-generation` 的收尾提交 | 随机及结构化提议、批量对照、B 组文字提议手工包保留原位置和复跑能力 |
 
 [架构决策](docs/adr/ADR-001-mv-recon-plus-node-b-mainline.md) · [独立验收](docs/EVALUATION_SPEC.md) · [研发路线](docs/ROADMAP.md) · [分支与门禁](docs/BRANCHING_AND_WORKFLOW.md) · [旧架构与实验证据](docs/ARCHITECTURE_HISTORY.md)
