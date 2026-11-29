@@ -8,13 +8,14 @@
 | `mainline/mv-recon-refiner` | 从 `1dd5a8df6ca749f60a11dd299db6928ed3f9a620` 切出 | 唯一活跃产品研发主线。短命 `feat/<scope>`、`fix/<scope>` 或 `eval/<scope>` 分支从此切出，小步提交并以它为回流目标 |
 | `research/interaction-generation` | 收尾于 `1dd5a8d` | 冻结研究分支，保留全部开发历史 |
 | `milestone/node-b-frozen` | `8cde3737e31e52082f7ab7a19116c9ba0834a6a4` | 节点 B 独立回归锚点 |
+| `milestone/p1-camreg-and-p05` | `6993b48708ba0b17f3cf7cc1bb9419a8d9e75214` | P0.5 与 P1 已验收的主线快进端点 |
 | `archive/task4-explorations` | `1dd5a8df6ca749f60a11dd299db6928ed3f9a620` | 含 `793561f` 的任务 4 对照及后续座椅与离线读图收尾 |
 | `stage0-hardened-20261127`、`stage1-p3-frozen` | 分别解析到 `fd32eb4`、`e73e882` | 历史加固和 P3 权重配置锚点 |
 | `research/contact-calibration-joint-solver` | `c530e8756546ee671d47a5b78924923dcd42b810` | P3/P4 及阶段 2 对照 |
 | `research/contract-hardening-and-stability`、`wip/unreviewed-training-and-notes` | `fd32eb4`、`5260465` | 历史工程加固与未审工作备份 |
 | `azimuth-milestone-specs`、`codex/armrest-interaction-training` | `8f78c7c`、`9d6c710` | 历史规范和扶手训练分支 |
 
-新建的两枚标签是轻量标签。按团队约定视为不可移动锚点，修订用新标签。Git ref 本身可写，远端发布之外还需配置标签保护才能强制执行。发布按授权使用正常推送或对应 PR。主线文档提交与 `expanded` 的发布决定各自独立。
+节点 B、任务 4 与 P1 里程碑使用轻量标签。按团队约定视为不可移动锚点，修订用新标签。Git ref 本身可写，远端发布之外还需配置标签保护才能强制执行。发布按授权使用正常推送或对应 PR。主线文档提交与 `expanded` 的发布决定各自独立。
 
 ## Worktree 与资产
 
