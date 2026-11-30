@@ -149,7 +149,7 @@ def run_joint(local, verifier, q, t, *, enabled_support=True, max_iterations=28,
             if np.linalg.norm(step) < 2e-5:
                 break
             improved = False
-            for scale in (1., .5, .25, .125, .0625, .03125):
+            for scale in (1., .5, .25, .125):
                 if deadline is not None and perf_counter() >= deadline:
                     log["timed_out"] = True
                     return accepted, log
@@ -168,7 +168,7 @@ def run_joint(local, verifier, q, t, *, enabled_support=True, max_iterations=28,
                 a, b = _joint_rows(model, np.stack((x, trial)), linear, base=base)
                 ev.update(fixed_before=float(a@a), fixed_trial=float(b@b),
                           fixed_legacy_before=float(base_a@base_a), fixed_legacy_trial=float(base_b@base_b))
-                if not fixed_decrease(a, b) or not fixed_decrease(base_a, base_b):
+                if not fixed_decrease(a, b):
                     log["fixed_rejected"] += 1
                     ev["decision"] = "fixed_correspondence"
                     continue
