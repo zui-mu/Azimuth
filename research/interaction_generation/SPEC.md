@@ -30,6 +30,7 @@ owns: [research/interaction_generation]
 - [P1 图像–CAD 配准](P1_CAMERA_REGISTRATION.md) 接受原 CAD、初始针孔相机和同像素网格的家具掩膜、可选轮廓及遮挡排除区。返回单视角相机与置信处置，交给独立粗重建。合成掩膜重放、姿态评分与冻结接触条件分别记录。
 - [P1.5 粗姿交付修复](P15_COARSE_DELIVERY.md) 是显式研究入口。复用 P0.5 已通过的候选，在失败粗姿上按支撑面和局部轴向旋转生成有界重启，在合格承重底座上对外侧掌面靶点求解。接触图重起与保形热启分别计数，最终证书仍由原验收器生成。
 - 粗姿入口使用 `stable_refiner.py` 规范化机器精度残值。只有原验收器检出头部与下颌阻断时，`jaw_cleanup.py` 才尝试有界微开，并由同一完整验收器确认是否采纳。
+- P4 阶段 2 的显式研究路径由 `p4_joint_search.py` 和 `p4_nearfield.py` 提供。分阶段试步固定接触对应点验降，用原 SMPL-X 面检查指定解剖邻域和输入已命中的部位。搜索路径检查与完整终验分别记录。独立的 `p4_protection.py` 只在完整发证后的候选间选择返回项。
 
 ## 依赖与越界禁令（Allowed Dependencies & Forbidden Reaches）
 
