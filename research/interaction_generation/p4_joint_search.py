@@ -9,6 +9,7 @@ from scipy.spatial.transform import Rotation
 
 from .geometry import SURFACE_EPS_M, check_meshes
 from .p4_nearfield import ChordRig, FaceNeighborhood, SCOPES, fixed_decrease, interval_safe, skin_chord_error
+from .p4_support import start_support
 from .solver_core import SparseSkin
 
 
@@ -93,7 +94,7 @@ def _path_ok(neighborhood, rig, body, current, trial):
 
 
 def run_joint(local, verifier, q, t, *, enabled_support=True, max_iterations=28, deadline=None,
-              support_factory=None, initial_certificate=None):
+              initial_certificate=None):
     """Return accepted poses and trial receipts. Caller supplies independent final certificates."""
     log = dict(nearfield_s=0., nearfield_backtracks=0, support_s=0., support_checks=0,
                support_rejected=0, fixed_rejected=0, cad_s=0., events=[], timed_out=False)
@@ -113,12 +114,17 @@ def run_joint(local, verifier, q, t, *, enabled_support=True, max_iterations=28,
                            ("surface_pair_count", "inside_body_vertices", "inside_cad_vertices")])
     accepted = [(q, t)]
     support = None
-    if enabled_support and support_factory is not None:
-        support = support_factory(vertices, joints, cad, local.contact, log)
+    if enabled_support:
+        support = start_support(vertices, joints, cad, local.contact, log)
     a_budget = (2*max_iterations+2)//3
     for stage, budget in (("A", a_budget), ("B", max_iterations-a_budget)):
         model = copy.copy(local)
         model.q, model.t = q.astype(float), t.astype(float)
+        if stage == "A":
+            bearing = [(edge, ids) for edge, ids in zip(local.contact, local.layout, strict=True)
+                       if edge["role"] == "support"]
+            model.contact = [edge for edge, _ in bearing]
+            model.layout = [ids for _, ids in bearing]
         model.rotation_ids, rot_limits, translation_limit = stage_variables(local.rotation_ids, stage, local.contact)
         model.lower_count = len(model.rotation_ids)
         model.free_rotations = local.free_rotations[np.isin(local.rotation_ids[:, 0], model.rotation_ids[:, 0])]
