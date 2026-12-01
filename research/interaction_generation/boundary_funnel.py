@@ -13,6 +13,7 @@ from .solver_core import sample_atlas
 
 TORSO_CAP_DEG = 30.
 KNEE_CAP_DEG = 40.
+SEATED_THIGH_DESCENT_DEG = 25.
 UNDER_FRACTION = .70
 REACH_SLACK_M = .02
 TIERS = {'mandatory_core', 'conditional_secondary', 'soft_pose_prior'}
@@ -55,6 +56,11 @@ def classify(contacts, kind):
 
 def unreachable_ground(seat_z, hip_above_seat, hip_to_sole):
     return bool(seat_z + hip_above_seat > hip_to_sole + REACH_SLACK_M)
+
+
+def seated_vertical_reach(leg):
+    thigh, shin, ankle_to_skin = leg
+    return thigh*np.sin(np.deg2rad(SEATED_THIGH_DESCENT_DEG)) + shin + ankle_to_skin
 
 
 def decode(body, q, t):
@@ -216,7 +222,8 @@ def analyze(body, cad, q, t, contacts, spec: BoundarySpec):
         elif (seat and edge['tier'] == 'conditional_secondary' and edge['surface'] == 'ground'
               and part in {'left_sole', 'right_sole'} and edge['role'] in {'support', 'touch'}):
             side = int(part.startswith('right'))
-            if unreachable_ground(seat_z, hip[side], sum(sizes['leg'][side])):
+            reach = seated_vertical_reach(sizes['leg'][side])
+            if unreachable_ground(seat_z, hip[side], reach):
                 exempted.append(dict(edge, reason='ground_unreachable'))
             else:
                 kept.append(edge)
@@ -225,6 +232,8 @@ def analyze(body, cad, q, t, contacts, spec: BoundarySpec):
     if exempted:
         bearing = [e['body_part'] for e in kept if e['role'] == 'support']
         metrics['support_mode'] = 'seat_only' if bearing == ['pelvis'] else 'adapted'
+        metrics['seated_thigh_descent_limit_deg'] = SEATED_THIGH_DESCENT_DEG
+        metrics['seated_vertical_reach_m'] = [seated_vertical_reach(leg) for leg in sizes['leg']]
 
     if seat and spec.hip_walls:
         walls = _wall_channel(cad, spec.hip_walls)
@@ -253,10 +262,15 @@ def analyze(body, cad, q, t, contacts, spec: BoundarySpec):
     if spec.kind in {'standing_brace', 'seated'}:
         brace = _brace_compensation(cad, kept, joints, sizes, q, body.model_to_chair.numpy())
         if brace:
+            palms = [e for e in kept if e['body_part'] in {'left_palm', 'right_palm'} and
+                     e['role'] != 'clearance' and e['surface'] in cad.regions]
+            brace['largest_palm_center_gap_mm'] = 1000*max(
+                float(cad.nearest(vertices[e['samples']].mean(axis=0, keepdims=True), e['surface']).distance_m[0])
+                for e in palms)
             metrics['compensation'] = brace
             if spec.kind == 'standing_brace' and brace['mandatory'] and brace['best_deficit_mm'] > 50.:
                 reasons.append('compensation_exceeded')
-            elif brace['initial_deficit_mm'] > 0.:
+            elif brace['initial_deficit_mm'] > 0. or brace['largest_palm_center_gap_mm'] > 60.:
                 unlocked = (1, 2, 3, 4, 5, 6, 9)
                 weight = .35
     return BoundaryDecision(not reasons, tuple(reasons), tuple(kept), tuple(exempted), tuple(soft),

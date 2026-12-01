@@ -56,15 +56,53 @@ def _recovered_rows(rows, edges, overlap):
     return fixed
 
 
-def _support(receipt_rows, vertices, joints, atlas):
+def _skin_patch_area(vertices, faces, labels, cad, edge, *, allowance_m=0.):
+    """Sum projected original skin faces inside the declared support window.
+
+    Legacy contact samples establish location and admissible load rays. Dense
+    skin in the same part measures the patch without filling holes between rays.
+    """
+    samples = np.asarray(edge['samples'])
+    if edge['body_part'] == 'pelvis':
+        label_ok = np.isin(labels, (0, 1, 2, 3, 6, 9))
+    else:
+        label_ok = np.isin(labels, labels[samples])
+    center = vertices[samples].mean(axis=0)
+    radius = np.linalg.norm(vertices[samples]-center, axis=1).max()+.085
+    members = label_ok & (np.linalg.norm(vertices-center, axis=1) <= radius)
+    candidate = faces[members[faces].all(axis=1)]
+    if not len(candidate):
+        return 0.
+    ids, inverse = np.unique(candidate, return_inverse=True)
+    points = vertices[ids]
+    surface = edge['surface']
+    if surface == 'ground':
+        normals = np.broadcast_to([0., 0., 1.], points.shape)
+        gap = points[:, 2]
+        distance = np.abs(gap)
+    else:
+        query = cad.nearest(points, surface)
+        normals, distance = query.normal, query.distance_m
+        gap = np.sum((points-query.closest_m)*normals, axis=1)
+    close = (gap >= -allowance_m-SURFACE_EPS_M) & (distance <= edge.get('max_gap_m', .010))
+    selected = close[inverse].reshape(-1, 3).all(axis=1)
+    tris = vertices[candidate[selected]]
+    norms = normals[inverse.reshape(-1, 3)[selected]].mean(axis=1)
+    cross = np.cross(tris[:, 1]-tris[:, 0], tris[:, 2]-tris[:, 0])
+    return float(np.maximum(-np.sum(cross*norms, axis=1), 0).sum()/2.)
+
+
+def _support(receipt_rows, vertices, joints, atlas, faces, labels, cad, edges, shallow=()):
     bearing = [r for r in receipt_rows if r['role'] == 'support']
     com = estimated_com(joints)
     checks = []
-    for row in bearing:
+    for index, (edge, row) in enumerate(zip(edges, receipt_rows, strict=True)):
+        if row['role'] != 'support':
+            continue
         points = np.asarray(row['points_m'])
         normals = np.asarray(row['normals'])
         part = row['body_part']
-        area = support_patch(points, normals.mean(axis=0)) if len(points) else 0.
+        area = _skin_patch_area(vertices, faces, labels, cad, edge, allowance_m=.003 if index in shallow else 0.)
         alignment = None
         if part in atlas and part != 'pelvis' and len(points) and len(atlas[part]) >= 3:
             cloud = vertices[atlas[part]]
@@ -75,6 +113,7 @@ def _support(receipt_rows, vertices, joints, atlas):
             alignment = float(np.min(-normals @ normal))
         area_min = MIN_SUPPORT_AREAS_M2.get(part, .0002)
         checks.append(dict(body_part=part, surface=row['surface'], effective_projected_area_m2=area,
+                           load_ray_hull_area_m2=support_patch(points, normals.mean(axis=0)) if len(points) else 0.,
                            required_area_m2=area_min, facing_cosine=alignment,
                            passed=bool(row['status'] == 'pass' and area >= area_min and
                                        (alignment is None or alignment >= .5))))
@@ -120,6 +159,11 @@ def _clearance(vertices, faces, cad, contacts, labels):
         else:
             scoped &= (np.linalg.norm(vertices-vertices[sample_ids].mean(axis=0), axis=1) <=
                        np.linalg.norm(vertices[sample_ids]-vertices[sample_ids].mean(axis=0), axis=1).max()+.020)
+            if edge['body_part'] in ('left_palm', 'right_palm'):
+                fold = 15*int(edge['body_part'] == 'right_palm')
+                # Free fingers of the declared hand can hover above the same region.
+                # The actual overlap proof continues to require scoped original faces.
+                scoped |= np.isin(labels, np.arange(25+fold, 40+fold))
         exempt |= scoped & np.isin(nearest.face_id, cad.regions[edge['surface']])
     bad = np.flatnonzero(~exempt & (nearest.distance_m < CONTACT_CLEARANCE_M-SURFACE_EPS_M))
     minimum = float(nearest.distance_m[~exempt].min()*1000) if (~exempt).any() else None
@@ -127,8 +171,14 @@ def _clearance(vertices, faces, cad, contacts, labels):
                 by_joint={int(i): int((labels[bad] == i).sum()) for i in np.unique(labels[bad])})
 
 
+def _evidence(scorer, body, q, t, cad, original, readings):
+    # The frozen scorer expects a load dictionary even when the LP had no rays.
+    support = {'normal_load_fractions': {}, **original['support']}
+    return scorer.pose_evidence(body, q, t, cad, dict(original, support=support), readings)
+
+
 def _score(scorer, body, q, t, cad, original, readings, physical, support, rows):
-    observed = scorer.pose_evidence(body, q, t, cad, original, readings)
+    observed = _evidence(scorer, body, q, t, cad, original, readings)
     observed['physical'] = physical
     if physical:
         bearing = [row for row in rows if row['role'] == 'support' and row['status'] == 'pass']
@@ -178,12 +228,14 @@ def evaluate(verifier, q, t, cad, contacts, *, scorer, readings, decision=None, 
     overlap = inspect_declared_overlap(vertices, body.faces, cad, contacts, original['cad'], policy)
     a_rows = original['contacts']
     b_rows = _recovered_rows(a_rows, contacts, overlap)
-    a_support = _support(a_rows, vertices, joints, atlas)
-    b_support = a_support if b_rows == a_rows else _support(b_rows, vertices, joints, atlas)
+    args = (vertices, joints, atlas, body.faces, labels, cad, contacts)
+    a_support = _support(a_rows, *args)
+    shallow = tuple(p['contact_index'] for p in overlap['patches']) if overlap['status'] == 'pass' else ()
+    b_support = a_support if b_rows == a_rows and not shallow else _support(b_rows, *args, shallow=shallow)
     a_pass = bool(original['status'] == 'pass' and shared and a_support['passed'])
     b_pass = bool(shared and overlap['status'] == 'pass' and b_support['passed'] and
                   b_rows and all(row['status'] == 'pass' for row in b_rows))
-    raw = scorer.score_intent(readings, scorer.pose_evidence(body, q, t, cad, original, readings))
+    raw = scorer.score_intent(readings, _evidence(scorer, body, q, t, cad, original, readings))
     return dict(strict_certificate=original, frozen_research=raw,
                 track_a=dict(physical=a_pass, support=a_support,
                              intent=_score(scorer, body, q, t, cad, original, revised, a_pass, a_support, a_rows)),

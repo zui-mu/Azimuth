@@ -2,7 +2,7 @@ import unittest
 
 import numpy as np
 
-from interaction_generation.boundary_funnel import classify, unreachable_ground, under_space
+from interaction_generation.boundary_funnel import classify, seated_vertical_reach, unreachable_ground, under_space
 from interaction_generation.geometry import OriginalMesh
 from test_geometry import box
 
@@ -17,6 +17,11 @@ class BoundaryFunnelTests(unittest.TestCase):
         self.assertFalse(unreachable_ground(.55, .10, .66))
         self.assertTrue(unreachable_ground(.65, .10, .66))
         self.assertNotIn('tier', edges[0])
+
+    def test_seated_reach_does_not_allow_thigh_to_pass_through_the_seat(self):
+        leg = (.36, .33, .07)
+        self.assertFalse(unreachable_ground(.58, .085, sum(leg)))
+        self.assertTrue(unreachable_ground(.58, .085, seated_vertical_reach(leg)))
 
     def test_under_requires_space_and_route(self):
         v, f = box([-1., -1., .70], [1., 1., .80])

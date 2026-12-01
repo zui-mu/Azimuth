@@ -120,7 +120,7 @@ def settled(report):
 
 
 def run_joint(local, verifier, q, t, *, enabled_support=True, max_iterations=28, deadline=None,
-              initial_certificate=None):
+              initial_certificate=None, compensation_joints=()):
     """Return accepted poses and trial receipts. Caller supplies independent final certificates."""
     log = dict(nearfield_s=0., nearfield_backtracks=0, support_s=0., support_checks=0,
                support_rejected=0, fixed_rejected=0, cad_s=0., events=[], timed_out=False)
@@ -158,6 +158,10 @@ def run_joint(local, verifier, q, t, *, enabled_support=True, max_iterations=28,
             model.contact = [edge for edge, _ in bearing]
             model.layout = [ids for _, ids in bearing]
         model.rotation_ids, rot_limits, translation_limit = stage_variables(local.rotation_ids, stage, local.contact)
+        if stage == "B" and compensation_joints:
+            compensation = np.isin(model.rotation_ids[:, 0], compensation_joints)
+            rot_limits[compensation] = np.deg2rad(10.)
+            translation_limit = .030
         model.lower_count = len(model.rotation_ids)
         model.free_rotations = local.free_rotations[np.isin(local.rotation_ids[:, 0], model.rotation_ids[:, 0])]
         model.dim = model.lower_count+3
