@@ -67,13 +67,14 @@ def _linearize(model, x, neighborhood, body, vertices, log, anchor, free_sides):
     return model.correspondence(decoded[2][0]), skin, witnesses, anchor, free_sides
 
 
-def _path_ok(neighborhood, rig, body, current, trial, active_regions):
+def _path_ok(neighborhood, rig, body, current, trial, active_regions, *, optimized=False):
     q, t, start = current
     u, s, end = trial
     feature = Rotation.from_rotvec(q[1:].astype(float)).as_matrix()-np.eye(3)
     offset = rig.corrective @ np.linalg.norm(feature.reshape(54, 9), axis=1)
     error = skin_chord_error(rig, u.astype(float)-q, offset) + 2e-6
-    pairs = neighborhood.pairs(start, end, error=error)
+    pairs = (neighborhood.path_pairs(start, end, error, active_regions) if optimized
+             else neighborhood.pairs(start, end, error=error))
     if not len(pairs):
         return True, 0, 0
     start_hits = neighborhood.crossings(start, pairs)
@@ -98,10 +99,10 @@ def _path_ok(neighborhood, rig, body, current, trial, active_regions):
     return interval_safe(neighborhood, frame, error, 0., 1., fresh), len(start_hits), len(end_hits)
 
 
-def _crossing_receipt(verifier, vertices, q, t, contacts):
+def _crossing_receipt(verifier, vertices, q, t, contacts, *, exhaustive=True):
     thighs = [verifier.thigh_atlas.measure_contact(vertices, edge) for edge in contacts
               if verifier.thigh_atlas is not None and edge["surface"] in ("left_thigh", "right_thigh")]
-    return verifier._self_intersection(vertices, q, t, exhaustive=True, thigh_rows=thighs)
+    return verifier._self_intersection(vertices, q, t, exhaustive=exhaustive, thigh_rows=thighs)
 
 
 def _colliding_labels(cad_report, active_regions, face_labels, vertex_labels):
@@ -120,16 +121,20 @@ def settled(report):
 
 
 def run_joint(local, verifier, q, t, *, enabled_support=True, max_iterations=28, deadline=None,
-              initial_certificate=None, compensation_joints=()):
+              initial_certificate=None, compensation_joints=(), optimized=False):
     """Return accepted poses and trial receipts. Caller supplies independent final certificates."""
     log = dict(nearfield_s=0., nearfield_backtracks=0, support_s=0., support_checks=0,
-               support_rejected=0, fixed_rejected=0, cad_s=0., events=[], timed_out=False)
+               support_rejected=0, fixed_rejected=0, cad_s=0., events=[], timed_out=False, started_iterations=0)
     body, cad = verifier.body, local.cad
     q, t = np.array(q, dtype=np.float32), np.array(t, dtype=np.float32)
     vertices, joints = _full(body, q, t)
     report = initial_certificate if initial_certificate is not None else verifier.evaluate(q, t, cad, local.contact)
     accepted = [(q, t)]
-    support = start_support(vertices, joints, cad, local.contact, log) if enabled_support else None
+    support_options = {}
+    if optimized:
+        from .p5d_exact_search import measure_fast, static_search, trial_self_pairs
+        support_options['measure_margin'] = measure_fast
+    support = start_support(vertices, joints, cad, local.contact, log, **support_options) if enabled_support else None
     if settled(report):
         log["steady_stop"] = "input"
         return accepted, log
@@ -138,9 +143,12 @@ def run_joint(local, verifier, q, t, *, enabled_support=True, max_iterations=28,
     for key in ("adjacent_joint_fold_pairs", "intrinsic_toe_pairs", "thigh_touch_pairs", "eyeball_shell_pairs"):
         exclusions = exclusions | set(map(tuple, initial_self.get(key, ())))
     scopes = SCOPES | {tuple(labels) for labels in initial_self["new_label_pairs"]}
-    rest, _ = _full(body, np.zeros_like(q), np.zeros_like(t))
-    neighborhood = FaceNeighborhood(body.faces, verifier.face_labels, scopes, excluded=exclusions, rest=rest)
-    rig = ChordRig(body)
+    if optimized:
+        neighborhood, rig = static_search(body, _full, scopes, exclusions, verifier.face_labels)
+    else:
+        rest, _ = _full(body, np.zeros_like(q), np.zeros_like(t))
+        neighborhood = FaceNeighborhood(body.faces, verifier.face_labels, scopes, excluded=exclusions, rest=rest)
+        rig = ChordRig(body)
     faces = body.faces
     cad_prior = cad_violation(vertices, faces, cad, report["cad"])
     self_prior = self_violation(vertices, faces, initial_self["new_pairs"])
@@ -173,14 +181,17 @@ def run_joint(local, verifier, q, t, *, enabled_support=True, max_iterations=28,
         unit = np.eye(model.dim)
         x = np.zeros(model.dim)
         damping, misses = .006, 0
+        linear = probes = None
         for iteration in range(budget):
             if deadline is not None and perf_counter() >= deadline:
                 log["timed_out"] = True
                 return accepted, log
-            free_sides = free_arm_sides(local.contact, _colliding_labels(
-                current_cad_report, active_regions, verifier.face_labels, vertex_labels))
-            linear = _linearize(model, x, neighborhood, body, vertices, log, anchor, free_sides)
-            probes, _ = _joint_rows(model, np.vstack((x, x+unit*fd)), linear)
+            log["started_iterations"] += 1
+            if not optimized or linear is None:
+                free_sides = free_arm_sides(local.contact, _colliding_labels(
+                    current_cad_report, active_regions, verifier.face_labels, vertex_labels))
+                linear = _linearize(model, x, neighborhood, body, vertices, log, anchor, free_sides)
+                probes, _ = _joint_rows(model, np.vstack((x, x+unit*fd)), linear)
             r, jac = probes[0], (probes[1:]-probes[0]).T/fd
             delta = np.linalg.solve(jac.T@jac+damping*unit, -jac.T@r)
             step = delta/max(1., float(np.max(np.abs(delta)/trust)))
@@ -218,7 +229,7 @@ def run_joint(local, verifier, q, t, *, enabled_support=True, max_iterations=28,
                 v, j = _full(body, qq, tt)
                 began = perf_counter()
                 safe, old_hits, new_hits = _path_ok(neighborhood, rig, body, (q, t, vertices), (qq, tt, v),
-                                                   active_regions)
+                                                   active_regions, optimized=optimized)
                 log["nearfield_s"] += perf_counter()-began
                 ev.update(scoped_old_hits=old_hits, scoped_new_hits=new_hits)
                 if not safe:
@@ -237,9 +248,14 @@ def run_joint(local, verifier, q, t, *, enabled_support=True, max_iterations=28,
                     ev["decision"] = "cad"
                     continue
                 begun = perf_counter()
-                crossings = _crossing_receipt(verifier, v, qq, tt, local.contact)
-                self_next = self_violation(v, faces, crossings["new_pairs"])
+                crossings = (trial_self_pairs(verifier, v, qq, tt, local.contact) if optimized
+                             else _crossing_receipt(verifier, v, qq, tt, local.contact))
                 trial_regions = {tuple(row) for row in crossings["new_label_pairs"]}
+                if optimized and trial_regions-active_regions:
+                    log["exact_self_trial_s"] = log.get("exact_self_trial_s", 0.)+perf_counter()-begun
+                    ev["decision"] = "self"
+                    continue
+                self_next = self_violation(v, faces, crossings["new_pairs"])
                 log["exact_self_trial_s"] = log.get("exact_self_trial_s", 0.)+perf_counter()-begun
                 ev["self_before"], ev["self_trial"] = asdict(self_prior), asdict(self_next)
                 if trial_regions-active_regions or not passes_transition(self_prior, self_next, allow_unchanged=True):
@@ -257,6 +273,7 @@ def run_joint(local, verifier, q, t, *, enabled_support=True, max_iterations=28,
                 x, q, t, vertices = trial, qq, tt, v
                 cad_prior, self_prior, active_regions = cad_next, self_next, trial_regions
                 current_cad_report = cad_report
+                linear = probes = None
                 accepted.append((q, t))
                 ev["decision"] = "accepted"
                 ev["merit"] = "fixed" if descending else "geometry"

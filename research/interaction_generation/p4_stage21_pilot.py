@@ -18,7 +18,7 @@ LOCK_SHA = 'e0ce8d293fd144b6d35379e2d9b97670d312d15c0f03183b64c24330ee933303'
 RECEIPTS_SHA = '37fb95771f136be06a581f92be054daf317ec745fb009a638aa7c9217c4dac19'
 RENDERER = ARCHIVE.with_name(f'{ARCHIVE.name}-verification') / 'render_comparisons.py'
 PREFIX = 'p4-stage2_1-pilot-'
-JOINT_SOURCES = {'p4_joint_search.py', 'p4_nearfield.py'}
+JOINT_SOURCES = {'p4_joint_search.py', 'p4_nearfield.py', 'p4_support.py'}
 CASE_IDS = (*stage2.CHAIRS, *(key for key, _, _ in stage2.PROBES))
 FLAGS = ('physical', 'intent', 'complete')
 

@@ -98,17 +98,17 @@ def measure(vertices, joints, cad, contacts):
     return Margin(True, lo*np.cos(np.pi/8)*1000)
 
 
-def start_support(vertices, joints, cad, contacts, log):
+def start_support(vertices, joints, cad, contacts, log, *, measure_margin=measure):
     gate = SupportGate()
     start = perf_counter()
-    initial = measure(vertices, joints, cad, contacts)
+    initial = measure_margin(vertices, joints, cad, contacts)
     log["support_s"] += perf_counter()-start
     log["support_initial"] = dict(feasible=initial.feasible, margin_mm=initial.mm)
     gate.record(initial)
 
     def check(v, j, event):
         started = perf_counter()
-        margin = measure(v, j, cad, contacts)
+        margin = measure_margin(v, j, cad, contacts)
         log["support_s"] += perf_counter()-started
         log["support_checks"] += 1
         allowed = gate.accepts(margin)
