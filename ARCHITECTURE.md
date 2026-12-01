@@ -70,6 +70,7 @@ Core Mainline 表示主线拟用的职责及已有可复用组件。冻结权重
 | 独立研究 | `research/interaction_generation/{p4_protection,p4_nearfield,p4_joint_search,p4_support}.py` | P4 阶段 2 先导。候选保护独立于搜索。搜索对原 SMPL-X 局部面做试步路径检查，并用原静力 LP 执行自适应支撑门。交付使用独立完整证书和锁定的意图评分 |
 | 独立研究 | `research/interaction_generation/boundary_funnel.py` | P5 求解前准入。将源交互转换为适用于目标体型的核心、条件和软约束，并核查有限 CAD 区域的净空与桌下通道 |
 | 独立研究 | `research/interaction_generation/{dual_track_evaluator,p5_contact_overlap,semantic_dedup}.py` | P5 侧车评测保留冻结证书，另报严格与局部浅压轨，提供逐面裁片证据和语义合并映射 |
+| 独立研究 | `research/interaction_generation/{p5b_e2e,p5b_route_a,p5b_route_b,image_cad_gate,occlusion_limb_completer}.py` | 同案从三视角 RGB 形成粗姿，核对局部 CAD 轮廓、分部位观察与遮挡，分别记录实际交付与影子精修 |
 | Legacy Baseline | `research/unified_v1/`，`research/geometry_refiner/` | 冻结三视角推理和可选启发式历史精修，最近共同源码锚点 `fd32eb4` |
 | Legacy Baseline | `outputs/training/combined_motion_study/{predict,run_study}.py` 及其他已跟踪历史研究脚本 | `expanded` 发布与历史研究复跑。选择、权重、配置、老评分器按原套件保存 |
 | Legacy Baseline | `code/azimuth/{fit,collision,evaluate,stress,head,silhouette,pose_evidence,pilot_poses,expanded_poses}.py` 和其余 `code/azimuth/training/` 历史模块 | 传统拟合、几何盒体评分、合成姿态与变体构建、接触校正和历代训练、评估工具。按旧实验的入口与标签复跑。可共享的标定和人体算子继续由各自源码公开接口提供 |
