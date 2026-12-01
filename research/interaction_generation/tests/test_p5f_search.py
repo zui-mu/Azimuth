@@ -5,7 +5,7 @@ import numpy as np
 from interaction_generation.p4_escape import Penetration
 from interaction_generation.p5f_search import (ResearchOptions, arm_escape_axes, escape_progress,
                                               head_proxy_rows, measured_radius, next_damping,
-                                              stage_a_budget, witness_indices)
+                                              stage_a_budget, stage_free_axes, witness_indices)
 
 
 class NetEscapeTests(unittest.TestCase):
@@ -52,6 +52,12 @@ class WitnessTests(unittest.TestCase):
 
 
 class ShapeProxyTests(unittest.TestCase):
+    def test_added_head_and_jaw_axes_have_aligned_non_free_entries(self):
+        base = np.array([[13,0],[14,0],[16,1],[17,1]])
+        selected = np.array([[17,1],[13,0],[15,0],[22,1]])
+        np.testing.assert_array_equal(stage_free_axes(base,[True,False,True,False],selected),
+                                      [False,True,False,False])
+
     def test_local_skin_radius_changes_with_shape_without_changing_skeleton(self):
         axis = np.array([[0.,0.,0.],[0.,1.,0.]])
         skin = np.array([[.08,.2,0.],[.07,.4,0.],[.075,.6,0.],[.08,.8,0.]])

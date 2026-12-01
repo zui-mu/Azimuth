@@ -156,7 +156,7 @@ def run_joint(local, verifier, q, t, *, enabled_support=True, max_iterations=28,
     shape_proxy = research is not None and research.p5f_shape_scaled_proxy
     cranial = None
     if shape_proxy:
-        from .p5f_search import HEAD_SCOPES, shape_proxies
+        from .p5f_search import HEAD_SCOPES, shape_proxies, stage_free_axes
 
         scopes = scopes | HEAD_SCOPES
         caps, cranial = shape_proxies(body,local.cap)
@@ -218,7 +218,8 @@ def run_joint(local, verifier, q, t, *, enabled_support=True, max_iterations=28,
                 model.rotation_ids = np.concatenate((model.rotation_ids,np.array(head_axes)))
                 rot_limits = np.r_[rot_limits,np.full(len(head_axes),np.deg2rad(4.))]
         model.lower_count = len(model.rotation_ids)
-        model.free_rotations = local.free_rotations[np.isin(local.rotation_ids[:, 0], model.rotation_ids[:, 0])]
+        model.free_rotations = (stage_free_axes(local.rotation_ids,local.free_rotations,model.rotation_ids)
+            if shape_proxy else local.free_rotations[np.isin(local.rotation_ids[:, 0], model.rotation_ids[:, 0])])
         model.dim = model.lower_count+3
         if stage == "A":
             # Retain the old free-arm prior on the already open axes.

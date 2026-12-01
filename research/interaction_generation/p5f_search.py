@@ -140,6 +140,12 @@ def shape_proxies(body, caps):
     return result, np.r_[head,jaw,result[2:4,2]]
 
 
+def stage_free_axes(base_axes, base_free, stage_axes):
+    """Align free-arm priors by axis identity after optional joint expansion."""
+    free = {tuple(axis) for axis,enabled in zip(base_axes,base_free,strict=True) if enabled}
+    return np.array([tuple(axis) in free for axis in stage_axes],dtype=bool)
+
+
 def head_proxy_rows(joints, radii):
     from .solver_core import segment_distance
 
