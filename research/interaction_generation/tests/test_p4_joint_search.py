@@ -2,7 +2,7 @@ import unittest
 
 import numpy as np
 
-from interaction_generation.p4_joint_search import fixed_rows, stage_variables
+from interaction_generation.p4_joint_search import fixed_rows, settled, stage_variables
 
 
 class P4JointSearchTest(unittest.TestCase):
@@ -28,3 +28,15 @@ class P4JointSearchTest(unittest.TestCase):
         self.assertIn(3, upper[:, 0])
         self.assertLess(lim_b[upper[:, 0] == 3].max(), lim_a.max())
         self.assertLess(root_b, root_a)
+
+    def test_a_certified_low_margin_pose_can_stop_without_intent_labels(self):
+        report = dict(
+            status="pass", checks=dict(geometry="pass", contacts="pass", support="pass", naturalness="pass"),
+            cad=dict(status="pass", surface_pair_count=0, inside_body_vertices=0, inside_cad_vertices=0),
+            self_intersection=dict(status="pass", new_pair_count=0))
+        self.assertTrue(settled(report))
+        report["checks"]["support"] = "fail"
+        self.assertFalse(settled(report))
+        report["checks"]["support"] = "pass"
+        report["self_intersection"]["status"] = "not_checked"
+        self.assertFalse(settled(report))

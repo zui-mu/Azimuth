@@ -1,14 +1,18 @@
 """Opt-in P4 Gauss–Newton search against a fixed local geometric model."""
 
 import copy
+from dataclasses import asdict
 from time import perf_counter
 
 import numpy as np
 import torch
 from scipy.spatial.transform import Rotation
 
+from .acceptance import SMPLX_MOUTH_BOUNDARY_EDGES
 from .geometry import SURFACE_EPS_M, check_meshes
+from .p4_escape import bearing_lift, cad_violation, passes_transition, self_violation
 from .p4_nearfield import ChordRig, FaceNeighborhood, SCOPES, fixed_decrease, interval_safe, skin_chord_error
+from .p4_pose_anchor import FreeArmAnchor, free_arm_sides
 from .p4_support import start_support
 from .solver_core import SparseSkin
 
@@ -36,24 +40,20 @@ def _full(body, q, t):
     return v.numpy(), j.numpy()
 
 
-def _cad_counts(body, cad, vertices):
-    from .acceptance import SMPLX_MOUTH_BOUNDARY_EDGES
-    receipt = check_meshes(vertices, body.faces, cad, body_opening_edges=SMPLX_MOUTH_BOUNDARY_EDGES)
-    return np.array([receipt[k] for k in ("surface_pair_count", "inside_body_vertices", "inside_cad_vertices")])
+def _joint_rows(model, x, nearfield, *, decoded=None):
+    state, skin, witnesses, anchor, free_sides = nearfield
+    decoded = model.decode(x) if decoded is None else decoded
+    base = model.residual(x, state, decoded)
+    rows = [base]
+    if free_sides:
+        rows.append(anchor.residual(decoded[3], free_sides))
+    if skin is not None:
+        vertices, _ = skin.evaluate(decoded[0], decoded[1])
+        rows.append(witnesses.residual(vertices))
+    return np.column_stack(rows), base
 
 
-def _joint_rows(model, x, nearfield, *, base=None):
-    state, skin, witnesses = nearfield
-    if base is None:
-        base = model.residual(x, state)
-    if skin is None:
-        return base
-    q, t = model.unpack(x)
-    vertices, _ = skin.evaluate(q, t)
-    return np.column_stack((base, witnesses.residual(vertices)))
-
-
-def _linearize(model, x, neighborhood, body, vertices, log):
+def _linearize(model, x, neighborhood, body, vertices, log, anchor, free_sides):
     begun = perf_counter()
     decoded = model.decode(x[None, :])
     witnesses = neighborhood.witnesses(vertices)
@@ -64,10 +64,10 @@ def _linearize(model, x, neighborhood, body, vertices, log):
     else:
         skin = None
     log["nearfield_s"] += perf_counter()-begun
-    return model.correspondence(decoded[2][0]), skin, witnesses
+    return model.correspondence(decoded[2][0]), skin, witnesses, anchor, free_sides
 
 
-def _path_ok(neighborhood, rig, body, current, trial):
+def _path_ok(neighborhood, rig, body, current, trial, active_regions):
     q, t, start = current
     u, s, end = trial
     feature = Rotation.from_rotvec(q[1:].astype(float)).as_matrix()-np.eye(3)
@@ -78,11 +78,16 @@ def _path_ok(neighborhood, rig, body, current, trial):
         return True, 0, 0
     start_hits = neighborhood.crossings(start, pairs)
     end_hits = neighborhood.crossings(end, pairs)
-    excess = end_hits.keys()-start_hits.keys()
-    worse = any(depth > start_hits[pair]+SURFACE_EPS_M for pair, depth in end_hits.items() if pair in start_hits)
+    def protected(pair):
+        return tuple(sorted(neighborhood.labels[list(pair)])) not in active_regions
+
+    excess = any(protected(pair) for pair in end_hits.keys()-start_hits.keys())
+    worse = any(protected(pair) and depth > start_hits[pair]+SURFACE_EPS_M
+                for pair, depth in end_hits.items() if pair in start_hits)
     if excess or worse:
         return False, len(start_hits), len(end_hits)
-    fresh = np.array([p for p in pairs if tuple(p) not in start_hits], dtype=int).reshape(-1, 2)
+    fresh = np.array([p for p in pairs if tuple(p) not in start_hits and protected(p)],
+                     dtype=int).reshape(-1, 2)
     frames = {0.: start, 1.: end}
 
     def frame(weight):
@@ -91,6 +96,27 @@ def _path_ok(neighborhood, rig, body, current, trial):
         return frames[weight]
 
     return interval_safe(neighborhood, frame, error, 0., 1., fresh), len(start_hits), len(end_hits)
+
+
+def _crossing_receipt(verifier, vertices, q, t, contacts):
+    thighs = [verifier.thigh_atlas.measure_contact(vertices, edge) for edge in contacts
+              if verifier.thigh_atlas is not None and edge["surface"] in ("left_thigh", "right_thigh")]
+    return verifier._self_intersection(vertices, q, t, exhaustive=True, thigh_rows=thighs)
+
+
+def _colliding_labels(cad_report, active_regions, face_labels, vertex_labels):
+    labels = {part for region in active_regions for part in region}
+    labels.update(face_labels[body_face] for body_face, _ in cad_report["surface_pairs"])
+    labels.update(vertex_labels[cad_report["inside_body_ids"]])
+    return labels
+
+
+def settled(report):
+    """Stop on a full original certificate. The locked intent scorer is not consulted."""
+    return (report["status"] == "pass"
+            and all(report["checks"][key] == "pass" for key in ("geometry", "contacts", "support", "naturalness"))
+            and report["cad"]["status"] == "pass"
+            and report["self_intersection"]["status"] == "pass")
 
 
 def run_joint(local, verifier, q, t, *, enabled_support=True, max_iterations=28, deadline=None,
@@ -102,6 +128,11 @@ def run_joint(local, verifier, q, t, *, enabled_support=True, max_iterations=28,
     q, t = np.array(q, dtype=np.float32), np.array(t, dtype=np.float32)
     vertices, joints = _full(body, q, t)
     report = initial_certificate if initial_certificate is not None else verifier.evaluate(q, t, cad, local.contact)
+    accepted = [(q, t)]
+    support = start_support(vertices, joints, cad, local.contact, log) if enabled_support else None
+    if settled(report):
+        log["steady_stop"] = "input"
+        return accepted, log
     initial_self = report["self_intersection"]
     exclusions = verifier.baseline_pairs | verifier.intrinsic_patch_pairs
     for key in ("adjacent_joint_fold_pairs", "intrinsic_toe_pairs", "thigh_touch_pairs", "eyeball_shell_pairs"):
@@ -110,12 +141,13 @@ def run_joint(local, verifier, q, t, *, enabled_support=True, max_iterations=28,
     rest, _ = _full(body, np.zeros_like(q), np.zeros_like(t))
     neighborhood = FaceNeighborhood(body.faces, verifier.face_labels, scopes, excluded=exclusions, rest=rest)
     rig = ChordRig(body)
-    cad_counts = np.array([report["cad"][key] for key in
-                           ("surface_pair_count", "inside_body_vertices", "inside_cad_vertices")])
-    accepted = [(q, t)]
-    support = None
-    if enabled_support:
-        support = start_support(vertices, joints, cad, local.contact, log)
+    faces = body.faces
+    cad_prior = cad_violation(vertices, faces, cad, report["cad"])
+    self_prior = self_violation(vertices, faces, initial_self["new_pairs"])
+    active_regions = {tuple(row) for row in initial_self["new_label_pairs"]}
+    anchor = FreeArmAnchor.from_seed(joints)
+    vertex_labels = body.weights.numpy().argmax(axis=1)
+    current_cad_report = report["cad"]
     a_budget = (2*max_iterations+2)//3
     for stage, budget in (("A", a_budget), ("B", max_iterations-a_budget)):
         model = copy.copy(local)
@@ -141,19 +173,26 @@ def run_joint(local, verifier, q, t, *, enabled_support=True, max_iterations=28,
             if deadline is not None and perf_counter() >= deadline:
                 log["timed_out"] = True
                 return accepted, log
-            linear = _linearize(model, x, neighborhood, body, vertices, log)
-            probes = _joint_rows(model, np.vstack((x, x+unit*fd)), linear)
+            free_sides = free_arm_sides(local.contact, _colliding_labels(
+                current_cad_report, active_regions, verifier.face_labels, vertex_labels))
+            linear = _linearize(model, x, neighborhood, body, vertices, log, anchor, free_sides)
+            probes, _ = _joint_rows(model, np.vstack((x, x+unit*fd)), linear)
             r, jac = probes[0], (probes[1:]-probes[0]).T/fd
             delta = np.linalg.solve(jac.T@jac+damping*unit, -jac.T@r)
             step = delta/max(1., float(np.max(np.abs(delta)/trust)))
-            if np.linalg.norm(step) < 2e-5:
+            lift = bearing_lift(vertices, cad, local.contact) if stage == "A" and cad_prior.blocked else None
+            if np.linalg.norm(step) < 2e-5 and lift is None:
                 break
             improved = False
-            for scale in (1., .5, .25, .125):
+            proposals = [(scale, step*scale, "gn") for scale in (1., .5, .25, .125)]
+            if lift is not None:
+                shift = np.r_[np.zeros(model.lower_count), lift@body.model_to_chair.numpy()]
+                proposals[-1] = (1., shift, "bearing_lift")
+            for scale, increment, source in proposals:
                 if deadline is not None and perf_counter() >= deadline:
                     log["timed_out"] = True
                     return accepted, log
-                trial = np.clip(x+step*scale, -bound, bound)
+                trial = np.clip(x+increment, -bound, bound)
                 # Stage B constrains net movement rather than each axis independently.
                 if stage == "B":
                     np.multiply(trial[-3:], min(1., translation_limit/max(1e-12, np.linalg.norm(trial[-3:]))),
@@ -161,21 +200,21 @@ def run_joint(local, verifier, q, t, *, enabled_support=True, max_iterations=28,
                     for joint in np.unique(model.rotation_ids[model.rotation_ids[:, 0] < 13, 0]):
                         ids = np.flatnonzero(model.rotation_ids[:, 0] == joint)
                         trial[ids] *= min(1., rot_limits[ids[0]]/max(1.e-12, np.linalg.norm(trial[ids])))
-                ev = dict(stage=stage, iteration=iteration, scale=scale)
+                ev = dict(stage=stage, iteration=iteration, scale=scale, proposal=source)
                 log["events"].append(ev)
-                base = fixed_rows(model, x, trial, linear[0])
-                base_a, base_b = base
-                a, b = _joint_rows(model, np.stack((x, trial)), linear, base=base)
+                (a, b), (base_a, base_b) = _joint_rows(model, np.stack((x, trial)), linear)
                 ev.update(fixed_before=float(a@a), fixed_trial=float(b@b),
                           fixed_legacy_before=float(base_a@base_a), fixed_legacy_trial=float(base_b@base_b))
-                if not fixed_decrease(a, b):
+                descending = fixed_decrease(a, b)
+                if not descending and not (cad_prior.blocked or self_prior.blocked):
                     log["fixed_rejected"] += 1
                     ev["decision"] = "fixed_correspondence"
                     continue
                 qq, tt = (row[0].astype(np.float32) for row in model.unpack(trial[None, :]))
                 v, j = _full(body, qq, tt)
                 began = perf_counter()
-                safe, old_hits, new_hits = _path_ok(neighborhood, rig, body, (q, t, vertices), (qq, tt, v))
+                safe, old_hits, new_hits = _path_ok(neighborhood, rig, body, (q, t, vertices), (qq, tt, v),
+                                                   active_regions)
                 log["nearfield_s"] += perf_counter()-began
                 ev.update(scoped_old_hits=old_hits, scoped_new_hits=new_hits)
                 if not safe:
@@ -186,17 +225,44 @@ def run_joint(local, verifier, q, t, *, enabled_support=True, max_iterations=28,
                     ev["decision"] = "ground"
                     continue
                 began = perf_counter()
-                counts = _cad_counts(body, cad, v)
+                cad_report = check_meshes(v, faces, cad, body_opening_edges=SMPLX_MOUTH_BOUNDARY_EDGES)
+                cad_next = cad_violation(v, faces, cad, cad_report)
                 log["cad_s"] += perf_counter()-began
-                if np.any(counts > cad_counts):
+                ev["cad_before"], ev["cad_trial"] = asdict(cad_prior), asdict(cad_next)
+                if cad_report["status"] == "uncertain" or not passes_transition(cad_prior, cad_next, allow_unchanged=True):
                     ev["decision"] = "cad"
+                    continue
+                begun = perf_counter()
+                crossings = _crossing_receipt(verifier, v, qq, tt, local.contact)
+                self_next = self_violation(v, faces, crossings["new_pairs"])
+                trial_regions = {tuple(row) for row in crossings["new_label_pairs"]}
+                log["exact_self_trial_s"] = log.get("exact_self_trial_s", 0.)+perf_counter()-begun
+                ev["self_before"], ev["self_trial"] = asdict(self_prior), asdict(self_next)
+                if trial_regions-active_regions or not passes_transition(self_prior, self_next, allow_unchanged=True):
+                    ev["decision"] = "self"
+                    continue
+                geometric_progress = any(old.blocked and passes_transition(old, new)
+                                         for old, new in ((cad_prior, cad_next), (self_prior, self_next)))
+                if not descending and not geometric_progress:
+                    log["fixed_rejected"] += 1
+                    ev["decision"] = "fixed_correspondence"
                     continue
                 if support is not None and not support(v, j, ev):
                     ev["decision"] = "support"
                     continue
-                x, q, t, vertices, cad_counts = trial, qq, tt, v, counts
+                x, q, t, vertices = trial, qq, tt, v
+                cad_prior, self_prior, active_regions = cad_next, self_next, trial_regions
+                current_cad_report = cad_report
                 accepted.append((q, t))
                 ev["decision"] = "accepted"
+                ev["merit"] = "fixed" if descending else "geometry"
+                if not (cad_prior.blocked or self_prior.blocked) and vertices[:, 2].min() >= -SURFACE_EPS_M:
+                    started = perf_counter()
+                    proof = verifier.evaluate(q, t, cad, local.contact)
+                    log["exact_steady_s"] = log.get("exact_steady_s", 0.)+perf_counter()-started
+                    if settled(proof):
+                        log["steady_stop"] = "recovered"
+                        return accepted, log
                 improved = True
                 break
             damping = max(damping*.7, 5.e-5) if improved else damping*4
