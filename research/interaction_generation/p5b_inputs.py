@@ -44,7 +44,6 @@ class Scene:
     reference: tuple | None
     targets: tuple
     legacy_asset: Path | None = None
-    normalized_shift_m: tuple = (0., 0., 0.)
 
 
 def _rgb_paths(inputs, rows, paths, hashes=None):
@@ -57,9 +56,18 @@ def _raw(record):
     return None if record is None else tuple(np.asarray(record[k]) for k in ('xy', 'scores', 'box'))
 
 
-def _mask(inputs, path):
-    with np.load(inputs.bind(path), allow_pickle=False) as arrays:
+def _mask(inputs, path, expected):
+    with np.load(inputs.bind(path, expected), allow_pickle=False) as arrays:
         return arrays['visible'].astype(bool), arrays['occluded'].astype(bool)
+
+
+def _bind_gate_mask(inputs, folder, camera, rgb, registration):
+    name = f"{camera['id']}-masks.npz"
+    if (registration['view'] != camera['id'] or registration['observation'] != name or
+            Path(registration['rgb']).resolve() != rgb or
+            any(camera[k] != registration['initial'][k] for k in ('width', 'height', 'K', 'R', 't'))):
+        raise ValueError(f"{camera['id']}: cached mask belongs to a different capture or camera")
+    return _mask(inputs, folder/name, registration['observation_sha256'])
 
 
 def _support(part, surface, role='support'):
@@ -77,14 +85,17 @@ def _synthetic(inputs):
         rgb = _rgb_paths(inputs, frame['cameras_input'], frame['rgb_files'], frame['rgb_sha256'])
         cameras = tuple(frame['cameras_input'])
         folder = P1/key/'tier0'
-        masks = tuple(_mask(inputs, folder/f"{c['id']}-masks.npz") for c in cameras)
-        # The frozen detector row and its RGB hashes travel together.
-        cache_path = P2A/f'{key}__tier0.json'
-        receipt = inputs.read(cache_path)
+        registrations = inputs.read(folder/'registration.json')
+        masks = tuple(_bind_gate_mask(inputs, folder, c, path, reg)
+                      for c, path, reg in zip(cameras, rgb, registrations, strict=True))
         binding = detector[key, 0]
+        cache_path = P2A/f'{key}__tier0.json'
+        if binding['observation'] != cache_path.name:
+            raise ValueError(f'{key}: DWPose cache file does not match its manifest entry')
+        receipt = inputs.read(cache_path, binding['observation_sha256'])
         if receipt['case_id'] != key or set(receipt['views']) != {c['id'] for c in cameras}:
             raise ValueError(f'{key}: malformed DWPose cache')
-        if 'rgb_sha256' in binding and binding['rgb_sha256'] != frame['rgb_sha256']:
+        if receipt['rgb_sha256'] != frame['rgb_sha256']:
             raise ValueError(f'{key}: RGB identity differs from the DWPose cache')
         poses = {name: _raw(row) for name, row in receipt['views'].items()}
         regions = entry['regions']
@@ -114,8 +125,7 @@ def _historical(inputs):
         target = ('tall', TALL_BETAS) if key == 'test_high' else ('short', SHORT_BETAS)
         yield Scene(key, 'historical', BoundarySpec('seated'), 'seat', cad, tuple(cameras), rgb, None, None,
                     tuple(case['evaluation_edges']), None, (('neutral', NEUTRAL), target),
-                    inputs.bind(case['cad_source_metadata'], case['cad_source_metadata_sha256']),
-                    tuple(case['rebase_translation_xyz_m']))
+                    inputs.bind(case['cad_source_metadata'], case['cad_source_metadata_sha256']))
 
 
 def _replay_armrest(inputs, body):
@@ -144,7 +154,7 @@ def _replay_armrest(inputs, body):
     return Scene('armrest_hand_contact', 'synthetic', BoundarySpec('seated'), 'seat', cad, cameras, rgb,
                  tuple(masks), None, (_support('pelvis','seat'),_support('left_sole','ground'),
                                      _support('right_sole','ground'),contact), (q,t,betas),
-                 (('neutral', NEUTRAL), ('short', SHORT_BETAS)), inputs.bind(base['cad_source_metadata']), tuple(shift))
+                 (('neutral', NEUTRAL), ('short', SHORT_BETAS)), inputs.bind(base['cad_source_metadata']))
 
 
 def _under(inputs, body, output):

@@ -5,7 +5,6 @@ from collections import Counter
 from concurrent.futures import ProcessPoolExecutor
 from dataclasses import asdict, replace
 from datetime import datetime, timezone
-import json
 from pathlib import Path
 import subprocess
 import sys
@@ -380,18 +379,6 @@ def dedup_passes(scene, base, rows, model):
             pool.append(PoseEntry(row['method'],joints,topo,scene.spec.kind))
         groups[shape]=deduplicate(pool)
     return groups
-
-
-def _jsonable(value):
-    if isinstance(value,np.ndarray):
-        return value.tolist()
-    if isinstance(value,dict):
-        return {k:_jsonable(v) for k,v in value.items()}
-    if isinstance(value,(list,tuple)):
-        return [_jsonable(v) for v in value]
-    if isinstance(value,np.generic):
-        return value.item()
-    return value
 
 
 def _report(rows, gates, reports, elapsed):
