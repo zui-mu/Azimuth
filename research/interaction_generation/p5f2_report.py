@@ -9,6 +9,7 @@ import numpy as np
 
 from .acceptance import StaticVerifier
 from .boundary_funnel import decode
+from .geometry import SURFACE_EPS_M
 from .p4_stage2_pilot import _read, _sha, _write
 from .p5c_batch_yield import OPTIONS, load_body, load_cad
 from .p5c_proposals import SHAPES
@@ -146,8 +147,18 @@ def _reviews(folder, manifest, rows, old_d, model, items, by_group, old_groups):
 
 
 def _residual(rows):
-    return Counter(k for row in rows if row['solver_invoked'] and row['certificate']!='pass'
-                   for k, value in row['checks'].items() if value!='pass')
+    failed = Counter()
+    for row in rows:
+        if not row['solver_invoked'] or row['certificate']=='pass':
+            continue
+        proof = row['blockers']
+        gates = dict(cad=any((row['strict_cad_pairs'],proof['inside_body_vertices'],proof['inside_cad_vertices'])),
+                     self_intersection=proof['blocking_self_pairs']>0,ground=proof['ground_min_mm'] < -1000*SURFACE_EPS_M)
+        if row['checks']['geometry']!='pass' and not any(gates.values()):
+            gates['geometry_unclassified'] = True
+        gates.update((k,v!='pass') for k,v in row['checks'].items() if k!='geometry')
+        failed.update(k for k,v in gates.items() if v)
+    return failed
 
 
 def write_batch_report(output,manifest,rows,old_c,old_d,model,items,by_group,totals):
@@ -172,6 +183,15 @@ def write_batch_report(output,manifest,rows,old_c,old_d,model,items,by_group,tot
                      f'{" / ".join(map(str,_track_counts(columns,"b")))} | {c["direct"]} | '
                      f'{c["recovered"] if name=="P5F-2" else str(c["legacy_recovered"])+"（旧收据）"} | '
                      f'{sum(r["search"]["timed_out"] for r in ran)}/{len(ran)} | {median(rates):.2f} |')
+    lines += ['', '| 矩阵 | 轨道 | 动作联合总通过 | 严格直过 | 严格恢复 | 其他 |', '|---|---|---:|---:|---:|---:|']
+    for name, cohort, _ in [*historic,('P5F-2',rows,by_group)]:
+        for track in ('a','b'):
+            members = [r for r in cohort if _eligible(r,track)]
+            cls = Counter(r['outcome'] if name=='P5F-2' else _old_outcome(r) for r in members)
+            direct, recovered = cls['direct'], cls['recovered']+cls['legacy_recovered']
+            denom = len(members)
+            fmt = lambda count: f'{count}/{denom} ({count/denom:.1%})' if denom else '—'
+            lines.append(f'| {name} | {track.upper()} | {denom} | {fmt(direct)} | {fmt(recovered)} | {denom-direct-recovered} |')
     recovered_total = totals['outcomes']['recovered']
     direct = totals['outcomes']['direct']
     strict_pass = sum(r.get('certificate')=='pass' for r in rows)
