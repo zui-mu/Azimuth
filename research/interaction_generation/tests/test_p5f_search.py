@@ -4,7 +4,8 @@ import numpy as np
 
 from interaction_generation.p4_escape import Penetration
 from interaction_generation.p5f_search import (ResearchOptions, arm_escape_axes, escape_progress,
-                                              next_damping, stage_a_budget, witness_indices)
+                                              head_proxy_rows, measured_radius, next_damping,
+                                              stage_a_budget, witness_indices)
 
 
 class NetEscapeTests(unittest.TestCase):
@@ -48,3 +49,18 @@ class WitnessTests(unittest.TestCase):
         self.assertEqual(len(set(chosen)), 80)
         self.assertTrue({0,95,101} <= set(chosen))
         self.assertEqual(witness_indices(groups[-3:], set(), cap=80), [0,1,2])
+
+
+class ShapeProxyTests(unittest.TestCase):
+    def test_local_skin_radius_changes_with_shape_without_changing_skeleton(self):
+        axis = np.array([[0.,0.,0.],[0.,1.,0.]])
+        skin = np.array([[.08,.2,0.],[.07,.4,0.],[.075,.6,0.],[.08,.8,0.]])
+        self.assertGreater(measured_radius(skin*1.5, *axis, .08), measured_radius(skin,*axis,.08))
+
+    def test_head_proxy_only_penalizes_pair_overlap(self):
+        joints = np.zeros((2,55,3))
+        joints[:,(16,18,17,19),0] = 1.
+        joints[1, (16,18),0] = 0.
+        values = head_proxy_rows(joints, np.array([.08,.05,.04,.04]))
+        np.testing.assert_array_equal(values[0],np.zeros(4))
+        self.assertGreater(values[1,0],0.)

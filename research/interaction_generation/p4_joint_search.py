@@ -40,7 +40,7 @@ def _full(body, q, t):
     return v.numpy(), j.numpy()
 
 
-def _joint_rows(model, x, nearfield, *, decoded=None):
+def _joint_rows(model, x, nearfield, *, decoded=None, cranial=None):
     state, skin, witnesses, anchor, free_sides = nearfield
     decoded = model.decode(x) if decoded is None else decoded
     base = model.residual(x, state, decoded)
@@ -50,6 +50,10 @@ def _joint_rows(model, x, nearfield, *, decoded=None):
     if skin is not None:
         vertices, _ = skin.evaluate(decoded[0], decoded[1])
         rows.append(witnesses.residual(vertices))
+    if cranial is not None:
+        from .p5f_search import head_proxy_rows
+
+        rows.append(head_proxy_rows(decoded[3],cranial))
     return np.column_stack(rows), base
 
 
@@ -149,6 +153,15 @@ def run_joint(local, verifier, q, t, *, enabled_support=True, max_iterations=28,
     for key in ("adjacent_joint_fold_pairs", "intrinsic_toe_pairs", "thigh_touch_pairs", "eyeball_shell_pairs"):
         exclusions = exclusions | set(map(tuple, initial_self.get(key, ())))
     scopes = SCOPES | {tuple(labels) for labels in initial_self["new_label_pairs"]}
+    shape_proxy = research is not None and research.p5f_shape_scaled_proxy
+    cranial = None
+    if shape_proxy:
+        from .p5f_search import HEAD_SCOPES, shape_proxies
+
+        scopes = scopes | HEAD_SCOPES
+        caps, cranial = shape_proxies(body,local.cap)
+        log["research_capsule_mm"] = (1000*caps[:,2]).tolist()
+        log["research_head_jaw_mm"] = (1000*cranial[:2]).tolist()
     if optimized:
         neighborhood, rig = static_search(body, _full, scopes, exclusions, verifier.face_labels)
     else:
@@ -177,6 +190,8 @@ def run_joint(local, verifier, q, t, *, enabled_support=True, max_iterations=28,
             return stratified_witnesses(index,mesh,active_regions,log)
     for stage, budget in (("A", a_budget), ("B", max_iterations-a_budget)):
         model = copy.copy(local)
+        if shape_proxy:
+            model.cap = caps
         model.q, model.t = q.astype(float), t.astype(float)
         if stage == "A":
             bearing = [(edge, ids) for edge, ids in zip(local.contact, local.layout, strict=True)
@@ -196,6 +211,12 @@ def run_joint(local, verifier, q, t, *, enabled_support=True, max_iterations=28,
             compensation = np.isin(model.rotation_ids[:, 0], compensation_joints)
             rot_limits[compensation] = np.deg2rad(10.)
             translation_limit = .030
+        if shape_proxy:
+            witnessed = {label for pair in active_regions for label in pair}
+            head_axes = [(joint,axis) for joint in sorted(witnessed & {15,22}) for axis in (0,1)]
+            if head_axes:
+                model.rotation_ids = np.concatenate((model.rotation_ids,np.array(head_axes)))
+                rot_limits = np.r_[rot_limits,np.full(len(head_axes),np.deg2rad(4.))]
         model.lower_count = len(model.rotation_ids)
         model.free_rotations = local.free_rotations[np.isin(local.rotation_ids[:, 0], model.rotation_ids[:, 0])]
         model.dim = model.lower_count+3
@@ -221,7 +242,7 @@ def run_joint(local, verifier, q, t, *, enabled_support=True, max_iterations=28,
                     current_cad_report, active_regions, verifier.face_labels, vertex_labels))
                 linear = _linearize(model, x, neighborhood, body, vertices, log, anchor, free_sides,
                                     witness_selector=witness_selector)
-                probes, _ = _joint_rows(model, np.vstack((x, x+unit*fd)), linear)
+                probes, _ = _joint_rows(model, np.vstack((x, x+unit*fd)), linear,cranial=cranial)
             r, jac = probes[0], (probes[1:]-probes[0]).T/fd
             delta = np.linalg.solve(jac.T@jac+damping*unit, -jac.T@r)
             step = delta/max(1., float(np.max(np.abs(delta)/trust)))
@@ -247,7 +268,7 @@ def run_joint(local, verifier, q, t, *, enabled_support=True, max_iterations=28,
                         trial[ids] *= min(1., rot_limits[ids[0]]/max(1.e-12, np.linalg.norm(trial[ids])))
                 ev = dict(stage=stage, iteration=iteration, scale=scale, proposal=source)
                 log["events"].append(ev)
-                (a, b), (base_a, base_b) = _joint_rows(model, np.stack((x, trial)), linear)
+                (a, b), (base_a, base_b) = _joint_rows(model, np.stack((x, trial)), linear,cranial=cranial)
                 ev.update(fixed_before=float(a@a), fixed_trial=float(b@b),
                           fixed_legacy_before=float(base_a@base_a), fixed_legacy_trial=float(base_b@base_b))
                 descending = fixed_decrease(a, b)
