@@ -53,6 +53,41 @@ class Candidate:
     features: dict = field(default_factory=dict)
 
 
+@dataclass(frozen=True)
+class JointRefinement:
+    """Opt-in accelerated P4 backend for one declared explicit start."""
+
+    seconds: float
+    observations: tuple = ()
+    compensation_joints: tuple = ()
+
+    def __post_init__(self):
+        if not np.isfinite(self.seconds) or self.seconds <= 0:
+            raise ValueError("Joint refinement needs a positive finite search budget.")
+
+
+def _solve_joint_start(body, verifier, cad, view_axes, config, starting_pose, contacts, options):
+    from .p4_joint_search import run_joint
+
+    started = perf_counter()
+    q, t = starting_pose
+    ledger = _ledger()
+    model = LocalModel(body, cad, sample_atlas(body), list(contacts), list(options.observations),
+                       view_axes, q, t, ledger, thigh_atlas=verifier.thigh_atlas)
+    states, search = run_joint(model, verifier, q, t, max_iterations=config.max_iterations,
+                               deadline=started+options.seconds,
+                               compensation_joints=options.compensation_joints, optimized=True)
+    seconds = perf_counter()-started
+    q, t = states[-1]
+    report = verifier.evaluate(q, t, cad, contacts)
+    passed = report["status"] == "pass"
+    candidate = Candidate(q, t, report, "provided/0", 0.)
+    return dict(status="pass" if passed else "budget_exhausted",
+                solutions=[candidate] if passed else [], diagnostic=None if passed else candidate,
+                logs=[], excluded=[], starts_used=1, timing=dict(elapsed_s=perf_counter()-started,
+                search_s=seconds), joint_search=dict(search, accepted_steps=len(states)-1))
+
+
 def resolve_observation(rows, semantic_regions, available, *, allow_thigh_touch=False):
     """Resolve semantic region candidates and side ambiguity without metric observations."""
     branches = []
@@ -231,12 +266,22 @@ def _free_limb_seed(q,contacts,variant,hand_mean=None):
 
 def solve(body,verifier,cad,sketch,semantic_regions,view_axes,*,config=SolverConfig(),
           starting_pose=None,known_contacts=None,certified_initial=None,extra_accept=None,
-          view_camera=None,view_cameras=None):
+          view_camera=None,view_cameras=None,joint_refinement=None):
     """Solve from observations or refine one supplied initial pose.
 
     The exact verifier is only used for a starting-pose baseline and converged
     candidates. Weak-sketch paths never receive a witness pose.
     """
+    if joint_refinement is not None:
+        if (starting_pose is None or not known_contacts or config.max_starts != 1 or
+                config.max_solutions != 1 or config.retreat_image_directions or config.fast_acceptance or
+                any(x is not None for x in (certified_initial, extra_accept, view_camera, view_cameras))):
+            raise ValueError("Joint refinement requires one explicit start and a fixed contact graph.")
+        axes = np.asarray(view_axes, dtype=float)
+        if axes.shape != (2, 3) or not np.allclose(axes@axes.T, np.eye(2), atol=1.e-6):
+            raise ValueError("Expected two orthonormal image-space furniture axes.")
+        return _solve_joint_start(body, verifier, cad, axes, config, starting_pose,
+                                  known_contacts, joint_refinement)
     started = perf_counter()
     ledger = _ledger()
     atlas = sample_atlas(body)
