@@ -90,7 +90,7 @@ def _initialize(model, items, manifest):
     scorer, lock = _load_scorer()
     if lock != manifest['scorer']:
         raise ValueError('Worker scorer differs from the P5C input lock.')
-    _RUNTIME.update(model=model, cads=cads, bodies={}, scorer=scorer)
+    _RUNTIME.update(model=model, cads=cads, bodies={}, scorer=scorer, p5d=manifest.get('p5d'))
 
 
 def _components(shape):
@@ -116,6 +116,19 @@ def _run(slot):
     cad, scorer = _RUNTIME['cads'][slot.cad], _RUNTIME['scorer']
     generated = perf_counter()
     q, t, graph, observations, spec = proposal(body, cad, atlas, slot)
+    candidate_sha = _pose_sha(q, t)
+    previous = _RUNTIME.get('p5d')
+    seed_report, repair = None, None
+    cleanup_s = 0.
+    if previous:
+        if candidate_sha != previous['original_seed_sha256'][slot.id]:
+            raise ValueError(f'P5D unmodified starting pose differs from P5C for {slot.id}')
+        if not spec.under_surface:
+            from .p5d_seed_cleanup import clean_template
+
+            began = perf_counter()
+            q, seed_report, repair = clean_template(body, verifier, cad, q, t, graph)
+            cleanup_s = perf_counter()-began
     screening = perf_counter()
     decision = analyze(body, cad, q, t, graph, spec)
     screened = perf_counter()
@@ -126,15 +139,20 @@ def _run(slot):
                requested_topology=[(e['body_part'], e['surface'], e['role']) for e in graph],
                space='under' if spec.under_surface else 'on', solver_s=0., eval_s=0., solver_invoked=False,
                a=dict(physical=False, joint=False), b=dict(physical=False, joint=False))
+    if previous:
+        row.update(original_seed_sha256=candidate_sha, seed_cleanup=repair, seed_cleanup_s=cleanup_s)
 
     def solve():
         adjusted = [dict(o, confidence=o.get('confidence', 1.)*decision.posture_weight)
                     if o['segment'] in {'torso', 'left_thigh', 'right_thigh'} else o for o in observations]
         contacts = list(decision.contacts)
         local = Case(slot.id, slot.action, q, t, (q, t), body, verifier, cad, contacts, adjusted, AXES, [], {}).local()
+        initial = seed_report if [dict((k, v) for k, v in e.items() if k != 'tier')
+                                  for e in contacts] == graph else None
         return run_joint(local, verifier, q, t, max_iterations=ITERATIONS,
                          deadline=screened+CASE_SECONDS,
-                         compensation_joints=decision.unlocked_joints)
+                         compensation_joints=decision.unlocked_joints,
+                         initial_certificate=initial, optimized=bool(previous))
 
     result = dispatch(decision.accepted, solve)
     solved = perf_counter()
@@ -153,7 +171,8 @@ def _run(slot):
                    pose_sha256=_pose_sha(tail_q, tail_t), topology=[(e['body_part'], e['surface'], e['role'])
                                                                   for e in contacts],
                    search=dict(accepted_steps=len(states)-1, steady_stop=ledger.get('steady_stop'),
-                               timed_out=ledger['timed_out'], events=Counter(e['decision'] for e in ledger['events'])),
+                               timed_out=ledger['timed_out'], iterations_started=ledger['started_iterations'],
+                               events=Counter(e['decision'] for e in ledger['events'])),
                    a=dict(physical=passes[0]['physical'], joint=passes[0]['intent']['joint']),
                    b=dict(physical=passes[1]['physical'], joint=passes[1]['intent']['joint']),
                    category_ok=category_ok, macro=macro,
@@ -168,6 +187,13 @@ def _run(slot):
                                             for edge in certificate['contacts'] if edge['status'] != 'pass'],
                        nondeclared_clearance_mm=evidence['nondeclared_clearance']['minimum_mm'],
                        shallow_status=evidence['overlap']['status'], shallow_reason=evidence['overlap']['reason']))
+        if previous:
+            row['search']['timing_s'] = {key: ledger.get(key, 0.) for key in (
+                'nearfield_s', 'support_s', 'cad_s', 'exact_self_trial_s', 'exact_steady_s')}
+            row['search']['trace'] = [dict(stage=event['stage'], iteration=event['iteration'],
+                                           decision=event['decision'],
+                                           self_before=event.get('self_before'), self_trial=event.get('self_trial'))
+                                      for event in ledger['events']]
         # Full evidence is retained for viable poses. Failure rows retain the concrete check outcomes.
         if any(track['physical'] for track in passes):
             row['evidence'] = evidence
@@ -212,17 +238,32 @@ def main(argv=None):
     parser.add_argument('--output', type=Path)
     parser.add_argument('--workers', type=int, default=8)
     parser.add_argument('--smoke', action='store_true', help='Run one start per action on neutral shape only.')
+    parser.add_argument('--p5d', action='store_true', help='Replay P5C with P5D seed cleanup and exact accelerated search.')
     args = parser.parse_args(argv)
     stamp = datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%S%fZ')
     folder = (args.output or AUDIT/f'{PREFIX}{stamp}').resolve()
-    if folder.parent != AUDIT.resolve() or not folder.name.startswith(PREFIX) or args.workers < 1:
-        parser.error('Use a new P5C audit directory and at least one worker.')
+    if args.p5d:
+        from .p5d_autopsy import P5C, PREFIX as P5D_PREFIX
+
+        valid_directory = folder.parent.parent == AUDIT.resolve() and folder.parent.name.startswith(P5D_PREFIX)
+    else:
+        valid_directory = folder.parent == AUDIT.resolve() and folder.name.startswith(PREFIX)
+    if not valid_directory or args.workers < 1:
+        parser.error('Use a new benchmark audit directory and at least one worker.')
     folder.mkdir()
     body_path, items, manifest = load_inputs(args.model)
     manifest['engine_sha256'] = {name: _sha(Path(__file__).with_name(name)) for name in
                                  ('p5c_batch_yield.py', 'p5c_proposals.py', 'p5c_review.py',
                                   'boundary_funnel.py', 'p4_joint_search.py', 'dual_track_evaluator.py',
                                   'semantic_dedup.py', 'acceptance.py')}
+    if args.p5d:
+        previous_path = P5C/'attempts.jsonl'
+        previous_rows = [json.loads(line) for line in previous_path.read_text(encoding='utf8').splitlines()]
+        manifest['p5d'] = dict(p5c_lock_sha256=_sha(P5C/'input-lock.json'),
+                              attempts_sha256=_sha(previous_path),
+                              original_seed_sha256={row['id']: row['seed_pose_sha256'] for row in previous_rows})
+        for name in ('p5d_exact_search.py', 'p5d_seed_cleanup.py', 'p4_support.py'):
+            manifest['engine_sha256'][name] = _sha(Path(__file__).with_name(name))
     manifest['scorer'] = _load_scorer()[1]
     manifest['cads'] = {item['id']: load_cad(item)[1] for item in items}
     manifest['git_head'] = subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True).strip()
@@ -242,6 +283,16 @@ def main(argv=None):
     slots = tuple(slot for cad in ASSETS for shape in SHAPES for slot in schedule(cad, shape)
                   if not args.smoke or (shape == 'neutral' and slot.variant == 0))
     manifest['slots'] = [dict(**asdict(slot), id=slot.id) for slot in slots]
+    if args.p5d:
+        locked = _read(P5C/'input-lock.json')
+        for key in ('cads', 'shapes', 'model_sha256', 'scorer', 'verifier'):
+            if json.loads(json.dumps(manifest[key], default=_json_default)) != locked[key]:
+                raise ValueError(f'P5D inputs differ from P5C in {key}')
+        for key in ('iterations_per_start', 'solver_seconds_per_start', 'seed'):
+            if manifest['limits'][key] != locked['limits'][key]:
+                raise ValueError(f'P5D search budget differs from P5C in {key}')
+        if not args.smoke and (manifest['slots'] != locked['slots'] or args.workers != locked['limits']['workers']):
+            raise ValueError('P5D requires the same ordered slots and worker count as P5C.')
     _write(folder/'input-lock.json', manifest)
     started = perf_counter()
     rows = []

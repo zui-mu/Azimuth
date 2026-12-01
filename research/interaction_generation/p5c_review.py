@@ -15,7 +15,7 @@ from .p5c_proposals import SHAPES, action_group
 from .render_node_b import CAMERAS, PANEL_SIZE, family_frames, font, raster
 
 
-def _board(folder, cad_id, cad, rows, by_group, models):
+def _board(folder, cad_id, cad, rows, by_group, models, *, experiment='P5C'):
     representatives = {}
     for shape in SHAPES:
         group = by_group.get(f'{cad_id}/{shape}')
@@ -68,7 +68,7 @@ def _board(folder, cad_id, cad, rows, by_group, models):
     board = Image.new('RGB', (left+3*w+4*gap, header+len(meshes)*(h+gap)), (236, 240, 244))
     draw = ImageDraw.Draw(board)
     draw.text((gap, 7), cad_id, fill='#102635', font=font(24, bold=True))
-    draw.text((gap, 46), 'P5C / certified pose review', fill='#102635', font=font(15))
+    draw.text((gap, 46), f'{experiment} / certified pose review', fill='#102635', font=font(15))
     for i, view in enumerate(CAMERAS):
         draw.text((left+gap+i*(w+gap), 45), view.title(), fill='#102635', font=font(17, bold=True))
     for row, (body, highlights, label) in enumerate(meshes):
@@ -96,7 +96,8 @@ def write_review(folder, model, items, by_group, rows, totals, manifest):
     for item in items:
         cad_id = item['id']
         cad, _ = load_cad(item, surface_sha=manifest['cads'][cad_id]['surface_sha256'])
-        assets[cad_id] = _board(folder, cad_id, cad, index, by_group, models)
+        assets[cad_id] = _board(folder, cad_id, cad, index, by_group, models,
+                                experiment='P5D' if 'p5d' in manifest else 'P5C')
     _write(folder/'review-index.json', assets)
     render_s = perf_counter()-started
     totals['measured_review_wall_s'] = render_s
@@ -107,7 +108,7 @@ def write_review(folder, model, items, by_group, rows, totals, manifest):
         reasons.update(group['reasons'])
         exemptions.update(group['exemptions'])
     result = [
-        '# P5C 批量产率与语义去重',
+        '# P5D 批量复测与语义去重' if 'p5d' in manifest else '# P5C 批量产率与语义去重',
         '',
         f'固定种子 {manifest["limits"]["seed"]}。{len(by_group)} 个开发分组共 {n} 个几何模板提案。',
         f'每个起点使用 P4 Stage A/B，两阶段合计最多 {manifest["limits"]["iterations_per_start"]} 次迭代，'
