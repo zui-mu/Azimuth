@@ -121,7 +121,7 @@ def settled(report):
 
 
 def run_joint(local, verifier, q, t, *, enabled_support=True, max_iterations=28, deadline=None,
-              initial_certificate=None, compensation_joints=(), optimized=False):
+              initial_certificate=None, compensation_joints=(), optimized=False, research=None):
     """Return accepted poses and trial receipts. Caller supplies independent final certificates."""
     log = dict(nearfield_s=0., nearfield_backtracks=0, support_s=0., support_checks=0,
                support_rejected=0, fixed_rejected=0, cad_s=0., events=[], timed_out=False, started_iterations=0)
@@ -138,6 +138,11 @@ def run_joint(local, verifier, q, t, *, enabled_support=True, max_iterations=28,
     if settled(report):
         log["steady_stop"] = "input"
         return accepted, log
+    net_escape = research is not None and research.p5f_net_escape_gate
+    if net_escape:
+        from .p5f_search import cad_regions, contact_debt, escape_progress, next_damping
+
+        debt = contact_debt(vertices,cad,local.contact)
     initial_self = report["self_intersection"]
     exclusions = verifier.baseline_pairs | verifier.intrinsic_patch_pairs
     for key in ("adjacent_joint_fold_pairs", "intrinsic_toe_pairs", "thigh_touch_pairs", "eyeball_shell_pairs"):
@@ -187,6 +192,7 @@ def run_joint(local, verifier, q, t, *, enabled_support=True, max_iterations=28,
                 log["timed_out"] = True
                 return accepted, log
             log["started_iterations"] += 1
+            recovering = net_escape and (cad_prior.blocked or self_prior.blocked or any(debt))
             if not optimized or linear is None:
                 free_sides = free_arm_sides(local.contact, _colliding_labels(
                     current_cad_report, active_regions, verifier.face_labels, vertex_labels))
@@ -221,7 +227,7 @@ def run_joint(local, verifier, q, t, *, enabled_support=True, max_iterations=28,
                 ev.update(fixed_before=float(a@a), fixed_trial=float(b@b),
                           fixed_legacy_before=float(base_a@base_a), fixed_legacy_trial=float(base_b@base_b))
                 descending = fixed_decrease(a, b)
-                if not descending and not (cad_prior.blocked or self_prior.blocked):
+                if not descending and not (recovering or cad_prior.blocked or self_prior.blocked):
                     log["fixed_rejected"] += 1
                     ev["decision"] = "fixed_correspondence"
                     continue
@@ -244,7 +250,11 @@ def run_joint(local, verifier, q, t, *, enabled_support=True, max_iterations=28,
                 cad_next = cad_violation(v, faces, cad, cad_report)
                 log["cad_s"] += perf_counter()-began
                 ev["cad_before"], ev["cad_trial"] = asdict(cad_prior), asdict(cad_next)
-                if cad_report["status"] == "uncertain" or not passes_transition(cad_prior, cad_next, allow_unchanged=True):
+                cad_allowed = (not (cad_regions(cad_report,verifier.face_labels,vertex_labels)-
+                                   cad_regions(current_cad_report,verifier.face_labels,vertex_labels))
+                               and (cad_prior.blocked or not cad_next.blocked)) if recovering else passes_transition(
+                                   cad_prior,cad_next,allow_unchanged=True)
+                if cad_report["status"] == "uncertain" or not cad_allowed:
                     ev["decision"] = "cad"
                     continue
                 begun = perf_counter()
@@ -258,12 +268,18 @@ def run_joint(local, verifier, q, t, *, enabled_support=True, max_iterations=28,
                 self_next = self_violation(v, faces, crossings["new_pairs"])
                 log["exact_self_trial_s"] = log.get("exact_self_trial_s", 0.)+perf_counter()-begun
                 ev["self_before"], ev["self_trial"] = asdict(self_prior), asdict(self_next)
-                if trial_regions-active_regions or not passes_transition(self_prior, self_next, allow_unchanged=True):
+                if trial_regions-active_regions or (not recovering and not passes_transition(self_prior, self_next, allow_unchanged=True)):
                     ev["decision"] = "self"
                     continue
                 geometric_progress = any(old.blocked and passes_transition(old, new)
                                          for old, new in ((cad_prior, cad_next), (self_prior, self_next)))
-                if not descending and not geometric_progress:
+                if recovering:
+                    next_debt = contact_debt(v,cad,local.contact)
+                    ev.update(contact_debt_mm=debt, trial_contact_debt_mm=next_debt)
+                    if not escape_progress((cad_prior,self_prior),(cad_next,self_next),debt,next_debt):
+                        ev["decision"] = "net_escape_no_progress"
+                        continue
+                elif not descending and not geometric_progress:
                     log["fixed_rejected"] += 1
                     ev["decision"] = "fixed_correspondence"
                     continue
@@ -273,10 +289,12 @@ def run_joint(local, verifier, q, t, *, enabled_support=True, max_iterations=28,
                 x, q, t, vertices = trial, qq, tt, v
                 cad_prior, self_prior, active_regions = cad_next, self_next, trial_regions
                 current_cad_report = cad_report
+                if net_escape:
+                    debt = next_debt if recovering else contact_debt(v,cad,local.contact)
                 linear = probes = None
                 accepted.append((q, t))
                 ev["decision"] = "accepted"
-                ev["merit"] = "fixed" if descending else "geometry"
+                ev["merit"] = "net_escape" if recovering else "fixed" if descending else "geometry"
                 if not (cad_prior.blocked or self_prior.blocked) and vertices[:, 2].min() >= -SURFACE_EPS_M:
                     started = perf_counter()
                     proof = verifier.evaluate(q, t, cad, local.contact)
@@ -286,8 +304,10 @@ def run_joint(local, verifier, q, t, *, enabled_support=True, max_iterations=28,
                         return accepted, log
                 improved = True
                 break
-            damping = max(damping*.7, 5.e-5) if improved else damping*4
+            damping = (next_damping(damping,improved,recovering) if net_escape else
+                       max(damping*.7, 5.e-5) if improved else damping*4)
             misses = 0 if improved else misses+1
             if misses == 3:
-                break
+                if not recovering:
+                    break
     return accepted, log

@@ -74,6 +74,7 @@ Core Mainline 表示主线拟用的职责及已有可复用组件。冻结权重
 | 独立研究 | `research/interaction_generation/{p5c_proposals,p5c_batch_yield,p5c_review}.py` | 固定开发 CAD 与体型的批量模板基准，复用漏斗、阶段内精修、双轨评测和语义去重。逐案记录求解预算、碰撞证据、去重代表及算力账本 |
 | 独立研究 | `research/interaction_generation/{p5d_autopsy,p5d_exact_search,p5d_equivalence,p5d_seed_cleanup}.py` | 归档首尾阻断解剖、试步精确几何与静力 LP 提速及锁定案例配对校验。模板局部清理保留声明接触，独立完整终验不依赖搜索性能路径 |
 | 独立研究 | `research/interaction_generation/{p5e_probe,p5e_starts}.py` | 固定后端的起姿三臂探针。解析下肢拼接与有界几何起姿改良共享原接触约束，冻结意图只参与评分 |
+| 独立研究 | `research/interaction_generation/p5f_search.py` | 显式联动求解实验开关。违规态连续净改善、原网格扫掠与冻结终验分开判定。默认选项沿用 P4/P5 现有搜索 |
 | Legacy Baseline | `research/unified_v1/`，`research/geometry_refiner/` | 冻结三视角推理和可选启发式历史精修，最近共同源码锚点 `fd32eb4` |
 | Legacy Baseline | `outputs/training/combined_motion_study/{predict,run_study}.py` 及其他已跟踪历史研究脚本 | `expanded` 发布与历史研究复跑。选择、权重、配置、老评分器按原套件保存 |
 | Legacy Baseline | `code/azimuth/{fit,collision,evaluate,stress,head,silhouette,pose_evidence,pilot_poses,expanded_poses}.py` 和其余 `code/azimuth/training/` 历史模块 | 传统拟合、几何盒体评分、合成姿态与变体构建、接触校正和历代训练、评估工具。按旧实验的入口与标签复跑。可共享的标定和人体算子继续由各自源码公开接口提供 |
