@@ -3,7 +3,7 @@ import unittest
 import numpy as np
 
 from interaction_generation.p4_escape import Penetration
-from interaction_generation.p5f_search import (ResearchOptions, arm_escape_axes, escape_progress,
+from interaction_generation.p5f_search import (ResearchOptions, arm_escape_axes, contacts_preserved, escape_progress,
                                               head_proxy_rows, measured_radius, next_damping,
                                               stage_a_budget, stage_free_axes, witness_indices)
 
@@ -27,6 +27,10 @@ class NetEscapeTests(unittest.TestCase):
         clean = Penetration(False), Penetration(False)
         self.assertTrue(escape_progress(clean, clean, (4.,0.), (2.,0.)))
         self.assertFalse(escape_progress(clean, clean, (4.,0.), (4.2,0.)))
+
+    def test_non_escape_descent_still_checks_completed_contact(self):
+        self.assertFalse(contacts_preserved((0.,0.),(.001,0.)))
+        self.assertTrue(contacts_preserved((0.,0.),(0.,0.)))
 
     def test_stalled_violated_search_keeps_budget_without_runaway_damping(self):
         self.assertEqual(next_damping(.024, False, True), .024)

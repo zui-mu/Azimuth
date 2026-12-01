@@ -145,9 +145,11 @@ def run_joint(local, verifier, q, t, *, enabled_support=True, max_iterations=28,
         return accepted, log
     net_escape = research is not None and research.p5f_net_escape_gate
     if net_escape:
-        from .p5f_search import cad_regions, contact_debt, escape_progress, next_damping
+        from .p5f_search import cad_regions, contact_debt, contacts_preserved, escape_progress, next_damping
 
         debt = contact_debt(vertices,cad,local.contact)
+        articulated_contact = any(c['surface'] in ('left_thigh','right_thigh') for c in local.contact)
+        exact_contact = [r['status'] for r in report['contacts']] if articulated_contact else None
     initial_self = report["self_intersection"]
     exclusions = verifier.baseline_pairs | verifier.intrinsic_patch_pairs
     for key in ("adjacent_joint_fold_pairs", "intrinsic_toe_pairs", "thigh_touch_pairs", "eyeball_shell_pairs"):
@@ -319,8 +321,17 @@ def run_joint(local, verifier, q, t, *, enabled_support=True, max_iterations=28,
                     continue
                 geometric_progress = any(old.blocked and passes_transition(old, new)
                                          for old, new in ((cad_prior, cad_next), (self_prior, self_next)))
-                if recovering:
+                if net_escape:
                     next_debt = contact_debt(v,cad,local.contact)
+                    if not contacts_preserved(debt,next_debt):
+                        ev["decision"] = "protected_contact"
+                        continue
+                    if articulated_contact:
+                        exact_next = [r['status'] for r in verifier.evaluate(qq,tt,cad,local.contact)['contacts']]
+                        if any(a=='pass' and b!='pass' for a,b in zip(exact_contact,exact_next,strict=True)):
+                            ev["decision"] = "protected_contact"
+                            continue
+                if recovering:
                     ev.update(contact_debt_mm=debt, trial_contact_debt_mm=next_debt)
                     if not escape_progress((cad_prior,self_prior),(cad_next,self_next),debt,next_debt):
                         ev["decision"] = "net_escape_no_progress"
@@ -336,7 +347,9 @@ def run_joint(local, verifier, q, t, *, enabled_support=True, max_iterations=28,
                 cad_prior, self_prior, active_regions = cad_next, self_next, trial_regions
                 current_cad_report = cad_report
                 if net_escape:
-                    debt = next_debt if recovering else contact_debt(v,cad,local.contact)
+                    debt = next_debt
+                    if articulated_contact:
+                        exact_contact = exact_next
                 linear = probes = None
                 accepted.append((q, t))
                 ev["decision"] = "accepted"

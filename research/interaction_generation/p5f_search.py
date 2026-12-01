@@ -28,11 +28,15 @@ def contact_debt(vertices, cad, contacts):
                  if edge['surface'] == 'ground' or edge['surface'] in cad.regions)
 
 
+def contacts_preserved(before,after):
+    return all(a>0. or b==0. for a,b in zip(before,after,strict=True))
+
+
 def escape_progress(before, after, contacts_before, contacts_after):
     """Permit depth/footprint tradeoffs within existing blocked regions only."""
     if any(not old.blocked and new.blocked for old,new in zip(before,after,strict=True)):
         return False
-    if any(a == 0. and b > 0. for a,b in zip(contacts_before,contacts_after,strict=True)):
+    if not contacts_preserved(contacts_before,contacts_after):
         return False
     if any(b.depth > a.depth+.00025 for a,b in zip(before, after, strict=True)):
         return False
