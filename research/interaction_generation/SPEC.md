@@ -37,6 +37,7 @@ owns: [research/interaction_generation]
 - P5 `p5_integration_pilot.py` 复用 P4 八案输入锁，原样旁路漏斗与启用漏斗共用 P4.2.1 精修预算。只有约束与搜索变量完全一致时复用配对求解记录。新增跨体型、桌下与局部压陷夹具仅用于开发审计。运行 `python -B -m interaction_generation.p5_integration_pilot --model <SMPL-X.npz>` 在新的本地审计目录保存结果。
 - P5B `image_cad_gate.py` 比较同像素网格中的无遮挡家具轮廓和交互有限面的可见边。整体 IoU 下限 0.85，整体和局部平均边偏差上限均为 6 px。`occlusion_limb_completer.py` 对完全不可见的自由肘膝尝试有界原模型候选，承重肢段不可见使用 `need_more_views`。局部冲突按一个肘膝的互斥分支处理。
 - P5B `p5b_e2e.py` 是显式离线研究入口。DWPose 和冻结 Unified v1、Multi-HMR 在同一组三视角下出粗姿。两臂共享图像条件导出的接触图、目标体型、求解预算及 P5 评测。历史参考接触与合成姿态保留在评分侧。质检未通过的影子结果单列，交付须同时过图像、边界及独立物理意图门。
+- P5C `p5c_batch_yield.py` 是离线批量开发基准。用开发目录中四件已绑定的原 CAD 和三个实测体型，每组固定 32 个模板与几何起点。先执行边界漏斗，再对放行者调用 P4 阶段内精修。双轨保留独立的物理和意图结果，按家具、体型、轨道分别执行语义去重。记录被免除的调用数、实测批量墙时、估算省下的求解工作量及三视角代表姿势。
 
 ## 依赖与越界禁令（Allowed Dependencies & Forbidden Reaches）
 
