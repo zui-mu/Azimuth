@@ -1,7 +1,9 @@
 import unittest
 
+import numpy as np
+
 from interaction_generation.p4_escape import Penetration
-from interaction_generation.p5f_search import ResearchOptions, escape_progress, next_damping
+from interaction_generation.p5f_search import ResearchOptions, arm_escape_axes, escape_progress, next_damping, stage_a_budget
 
 
 class NetEscapeTests(unittest.TestCase):
@@ -27,3 +29,12 @@ class NetEscapeTests(unittest.TestCase):
     def test_stalled_violated_search_keeps_budget_without_runaway_damping(self):
         self.assertEqual(next_damping(.024, False, True), .024)
         self.assertEqual(next_damping(.024, False, False), .096)
+
+
+class StageArmsTests(unittest.TestCase):
+    def test_witness_opens_the_affected_side_and_preserves_total_budget(self):
+        base = np.array([(i, a) for i in (0,3,13,14,16,17,18,19,20,21) for a in range(3)])
+        axes = arm_escape_axes(base, {(6,17),(0,2)})
+        self.assertEqual(set(axes[:,0]), {14,17,19,21})
+        self.assertEqual(stage_a_budget(8,axes),4)
+        self.assertEqual(stage_a_budget(8,arm_escape_axes(base,{(0,2)})),6)

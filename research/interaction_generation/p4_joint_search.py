@@ -162,6 +162,12 @@ def run_joint(local, verifier, q, t, *, enabled_support=True, max_iterations=28,
     vertex_labels = body.weights.numpy().argmax(axis=1)
     current_cad_report = report["cad"]
     a_budget = (2*max_iterations+2)//3
+    stage_arm_axes = ()
+    if research is not None and research.p5f_stage_a_arms:
+        from .p5f_search import arm_escape_axes, stage_a_budget
+
+        stage_arm_axes = arm_escape_axes(local.rotation_ids,active_regions)
+        a_budget = stage_a_budget(max_iterations,stage_arm_axes)
     for stage, budget in (("A", a_budget), ("B", max_iterations-a_budget)):
         model = copy.copy(local)
         model.q, model.t = q.astype(float), t.astype(float)
@@ -171,6 +177,14 @@ def run_joint(local, verifier, q, t, *, enabled_support=True, max_iterations=28,
             model.contact = [edge for edge, _ in bearing]
             model.layout = [ids for _, ids in bearing]
         model.rotation_ids, rot_limits, translation_limit = stage_variables(local.rotation_ids, stage, local.contact)
+        if len(stage_arm_axes) and stage == "A":
+            existing = {tuple(axis) for axis in model.rotation_ids}
+            opened = np.array([axis for axis in stage_arm_axes if tuple(axis) not in existing],dtype=int).reshape(-1,2)
+            model.rotation_ids = np.concatenate((model.rotation_ids,opened))
+            rot_limits = np.r_[rot_limits,np.full(len(opened),np.deg2rad(15.))]
+        elif len(stage_arm_axes) and stage == "B":
+            rot_limits = np.maximum(rot_limits,np.deg2rad(6.))
+            translation_limit = .015
         if stage == "B" and compensation_joints:
             compensation = np.isin(model.rotation_ids[:, 0], compensation_joints)
             rot_limits[compensation] = np.deg2rad(10.)
@@ -179,7 +193,9 @@ def run_joint(local, verifier, q, t, *, enabled_support=True, max_iterations=28,
         model.free_rotations = local.free_rotations[np.isin(local.rotation_ids[:, 0], model.rotation_ids[:, 0])]
         model.dim = model.lower_count+3
         if stage == "A":
-            rot_limits[model.free_rotations] = .09
+            # Retain the old free-arm prior on the already open axes.
+            free = model.free_rotations & (rot_limits > .27) if len(stage_arm_axes) else model.free_rotations
+            rot_limits[free] = .09
         bound = np.r_[rot_limits, np.full(3, translation_limit)]
         trust = np.minimum(bound, np.r_[np.full(model.lower_count, .15), np.full(3, .025)])
         fd = .00015

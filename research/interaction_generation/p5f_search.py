@@ -10,6 +10,7 @@ from .geometry import SURFACE_EPS_M
 @dataclass(frozen=True)
 class ResearchOptions:
     p5f_net_escape_gate: bool = False
+    p5f_stage_a_arms: bool = False
 
     @property
     def enabled(self):
@@ -62,3 +63,14 @@ def next_damping(damping, improved, violated):
     if improved:
         return max(damping*.7,5.e-5)
     return min(damping*2,.024) if violated else damping*4
+
+
+def arm_escape_axes(rotation_ids, blocking_regions):
+    labels = {joint for pair in blocking_regions for joint in pair}
+    sides = [{13+side,16+side,18+side,20+side} for side in range(2)]
+    active = [joint for side in sides if side & labels for joint in side]
+    return rotation_ids[np.isin(rotation_ids[:,0],active)]
+
+
+def stage_a_budget(iterations, active_arm_axes):
+    return (iterations+1)//2 if len(active_arm_axes) else (2*iterations+2)//3
