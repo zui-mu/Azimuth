@@ -10,8 +10,8 @@ from PIL import Image, ImageDraw
 
 from .body import save_shape_pose
 from .boundary_funnel import decode
-from .p4_stage2_pilot import _write
-from .p5c_proposals import ASSETS, SHAPES, action_group
+from .p4_stage2_pilot import _bound, _write
+from .p5c_proposals import SHAPES, action_group
 from .render_node_b import CAMERAS, PANEL_SIZE, family_frames, font, raster
 
 
@@ -22,12 +22,12 @@ def _board(folder, cad_id, cad, rows, by_group, models):
         if not group:
             continue
         for track in ('a', 'b'):
-            selected = set()
+            selected = Counter()
             for ident in group[track]['kept']:
                 action = action_group(rows[ident]['action'])
-                if action in selected:
+                if selected[action] >= 2:
                     continue
-                selected.add(action)
+                selected[action] += 1
                 representatives[ident] = dict(a=0, b=0)
         for ident in representatives:
             if rows[ident]['shape'] == shape:
@@ -89,10 +89,14 @@ def write_review(folder, model, items, by_group, rows, totals, manifest):
     started = perf_counter()
     (folder/'boards').mkdir()
     (folder/'poses').mkdir()
+    model = _bound(model, manifest['model_sha256'])
     models = {shape: load_body(model, shape)[0] for shape in SHAPES}
     index = {row['id']: row for row in rows}
-    assets = {item['id']: _board(folder, item['id'], load_cad(item)[0], index, by_group, models)
-              for item in items if item['id'] in ASSETS}
+    assets = {}
+    for item in items:
+        cad_id = item['id']
+        cad, _ = load_cad(item, surface_sha=manifest['cads'][cad_id]['surface_sha256'])
+        assets[cad_id] = _board(folder, cad_id, cad, index, by_group, models)
     _write(folder/'review-index.json', assets)
     render_s = perf_counter()-started
     totals['measured_review_wall_s'] = render_s
@@ -107,8 +111,10 @@ def write_review(folder, model, items, by_group, rows, totals, manifest):
         '',
         f'固定种子 {manifest["limits"]["seed"]}。{len(by_group)} 个开发分组共 {n} 个几何模板提案。',
         f'每个起点使用 P4 Stage A/B，两阶段合计最多 {manifest["limits"]["iterations_per_start"]} 次迭代，'
-        f'每起点 {manifest["limits"]["solver_seconds_per_start"]:.0f} s 检查点时间上限，'
-        f'{sum(g["time_caps"] for g in by_group.values())} 个起点触及上限，其当前终态仍走独立验收。'
+        f'每起点 {manifest["limits"]["solver_seconds_per_start"]:.0f} s 软预算。'
+        f'{sum(g["time_caps"] for g in by_group.values())} 个起点在检查点因预算停止，'
+        f'{sum(g["reached_wall_budget"] for g in by_group.values())} 次调用的实测耗时达到或超过预算。'
+        '检查点处理中的网格查询可持续到预算之后，当前终态仍走独立验收。'
         '无额外重起或托底。输入来自 CAD 和动作模板，未运行读图前端。',
         f'后端调用 {calls} 次，边界漏斗免去 {blocked}/{n} 次调用（{100*blocked/n:.2f}%）。'
         f'批量实测墙时 {totals["measured_batch_wall_s"]:.2f} s，四件家具的复核图板实测 {render_s:.2f} s。',
@@ -117,19 +123,20 @@ def write_review(folder, model, items, by_group, rows, totals, manifest):
         '',
         '## 各组通过数与交付数',
         '',
-        '表内计数为物理通过 / 物理+模板意图 / 双层去重后交付。'
-        '去重前还检查明显偏离模板类别的前倾、深蹲和俯卧。',
+        '表内计数为物理通过 / 物理与接触意图通过 / 动作类别复核通过 / 双层去重后交付。',
         '',
-        '| 家具 | 体型 | 提案 | 拦截 | 调用 | 触及限时 | A 严格 | B 产品 | B 去重后类别 |',
+        '| 家具 | 体型 | 提案 | 拦截 | 调用 | 检查点停止 / 实测超预算 | A 严格 | B 产品 | B 去重后类别 |',
         '|---|---|---:|---:|---:|---:|---:|---:|---|',
     ]
     for label, group in by_group.items():
         cad, shape = label.split('/')
-        counts = [' / '.join(map(str, (group[t]['physical'], group[t]['joint'], len(group[t]['kept']))))
+        counts = [' / '.join(map(str, (group[t]['physical'], group[t]['joint'],
+                                     group[t]['eligible'], len(group[t]['kept']))))
                   for t in ('a', 'b')]
         coverage = ', '.join(f'{name} ×{num}' for name, num in group['b']['action_counts'].items()) or '—'
         result.append(f"| {cad} | {shape} | {group['proposals']} | {group['blocked']} | "
-                      f"{group['calls']} | {group['time_caps']} | {counts[0]} | {counts[1]} | {coverage} |")
+                      f"{group['calls']} | {group['time_caps']} / {group['reached_wall_budget']} | "
+                      f"{counts[0]} | {counts[1]} | {coverage} |")
     result += ['', '## 拦截与耗时账本', '',
                '| 拦截原因 | 数量 |', '|---|---:|']
     for reason in sorted(set(reasons)|{'girth_clearance_fail', 'compensation_exceeded', 'spatial_blocked',

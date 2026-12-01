@@ -196,11 +196,18 @@ def action_group(action):
 def macro_check(action, joints):
     """A template name alone never certifies lean, squat or prone intent."""
     torso = joints[12]-joints[0]
-    tilt = np.rad2deg(np.arccos(np.clip(torso[2]/np.linalg.norm(torso), -1., 1.)))
+    up = torso/np.linalg.norm(torso)
+    side = joints[2]-joints[1]
+    facing = np.cross(up, side)
+    facing /= np.linalg.norm(facing)
+    heading = np.cross([0., 0., 1.], side)
+    lean = np.rad2deg(np.arctan2(up@heading/max(np.linalg.norm(heading), 1.e-8), up[2]))
     thighs = joints[[4, 5]]-joints[[1, 2]]
     shins = joints[[7, 8]]-joints[[4, 5]]
     knee = np.rad2deg(np.arccos(np.clip(
         (thighs*shins).sum(axis=1)/(np.linalg.norm(thighs, axis=1)*np.linalg.norm(shins, axis=1)), -1., 1.)))
-    ok = ((action != 'lean_rest' or tilt >= 15.) and (action != 'under_prone' or 65. <= tilt <= 115.)
+    ok = ((action != 'lean_rest' or lean >= 15.)
+          and (action != 'under_prone' or (-.423 <= up[2] <= .423 and facing[2] < -.70))
           and (not (action.startswith('bench_squat') or action == 'under_squat') or min(knee) >= 45.))
-    return bool(ok), dict(torso_angle_deg=float(tilt), knee_flex_deg=knee.tolist())
+    return bool(ok), dict(forward_lean_deg=float(lean), facing_up_cos=float(facing[2]),
+                          knee_flex_deg=knee.tolist())

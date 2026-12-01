@@ -52,12 +52,14 @@ def load_inputs(model_override=None):
         source_protocol_sha256=_sha(protocol_path), source_manifest_sha256=_sha(manifest_path))
 
 
-def load_cad(item):
+def load_cad(item, *, surface_sha=None):
     asset = item['id']
     if asset not in ASSETS or item['eligible_holdout'] or item['split'] != 'development_pilot':
         raise ValueError(f'Out-of-scope CAD {asset!r}.')
     path = _bound(item['path'], item['file_sha256'])
     surface_path = SOURCE/'source'/'batches'/f'{asset}__b01'/'surfaces.json'
+    if surface_sha is not None:
+        _bound(surface_path, surface_sha)
     cad, _ = bind_surface_regions(*read_triangular_obj(path), _read(surface_path))
     aliases = {key: [face for region in regions for face in cad.regions[region]]
                for key, regions in item['semantic_regions'].items() if key != 'floor'}
@@ -80,10 +82,15 @@ def dispatch(accepted, solver):
     return solver() if accepted else None
 
 
-def _initialize(model, items):
+def _initialize(model, items, manifest):
     configure_threads()
-    _RUNTIME.update(model=model, cads={item['id']: load_cad(item)[0] for item in items},
-                    bodies={}, scorer=_load_scorer()[0])
+    model = _bound(model, manifest['model_sha256'])
+    cads = {item['id']: load_cad(item, surface_sha=manifest['cads'][item['id']]['surface_sha256'])[0]
+            for item in items}
+    scorer, lock = _load_scorer()
+    if lock != manifest['scorer']:
+        raise ValueError('Worker scorer differs from the P5C input lock.')
+    _RUNTIME.update(model=model, cads=cads, bodies={}, scorer=scorer)
 
 
 def _components(shape):
@@ -151,7 +158,16 @@ def _run(slot):
                    b=dict(physical=passes[1]['physical'], joint=passes[1]['intent']['joint']),
                    category_ok=category_ok, macro=macro,
                    certificate=certificate['status'], checks=certificate['checks'],
-                   strict_cad_pairs=len(certificate['cad']['surface_pairs']))
+                   strict_cad_pairs=len(certificate['cad']['surface_pairs']),
+                   blockers=dict(
+                       ground_min_mm=certificate['ground_min_mm'],
+                       inside_body_vertices=certificate['cad']['inside_body_vertices'],
+                       inside_cad_vertices=certificate['cad']['inside_cad_vertices'],
+                       blocking_self_pairs=certificate['self_intersection']['new_pair_count'],
+                       unresolved_contacts=[(edge['body_part'], edge['surface'], edge['status'])
+                                            for edge in certificate['contacts'] if edge['status'] != 'pass'],
+                       nondeclared_clearance_mm=evidence['nondeclared_clearance']['minimum_mm'],
+                       shallow_status=evidence['overlap']['status'], shallow_reason=evidence['overlap']['reason']))
         # Full evidence is retained for viable poses. Failure rows retain the concrete check outcomes.
         if any(track['physical'] for track in passes):
             row['evidence'] = evidence
@@ -166,6 +182,8 @@ def summarize(rows):
     duration = median(search) if search else None
     result = dict(proposals=len(rows), calls=len(search), blocked=len(blocked),
                   time_caps=sum(row.get('search', {}).get('timed_out', False) for row in rows),
+                  reached_wall_budget=sum(elapsed >= CASE_SECONDS for elapsed in search),
+                  max_solver_s=max(search, default=0.),
                   reasons=Counter(reason for row in blocked for reason in row['reasons']),
                   exemptions=Counter(edge['reason'] for row in rows for edge in row.get('decision', {}).get('exempted', ())),
                   elapsed_solver_worker_s=sum(search), solver_p50_s=duration,
@@ -227,7 +245,7 @@ def main(argv=None):
     _write(folder/'input-lock.json', manifest)
     started = perf_counter()
     rows = []
-    with ProcessPoolExecutor(args.workers, initializer=_initialize, initargs=(body_path, items)) as pool:
+    with ProcessPoolExecutor(args.workers, initializer=_initialize, initargs=(body_path, items, manifest)) as pool:
         with (folder/'attempts.jsonl').open('x', encoding='utf-8') as file:
             for row in pool.map(_run, slots):
                 rows.append(row)
