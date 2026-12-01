@@ -261,7 +261,8 @@ def _relieve_fold(cad, region, center, direction, normal, wrist_from_shoulder, m
 
 
 def _fit_hand(body, cad, region, contact, hand, side, seed, t, rest, shoulder, parent_rotation,
-              center, normal, torso_forward, torso_outward, torso_up, observation, bilateral, balance):
+              center, normal, torso_forward, torso_outward, torso_up, observation, bilateral, balance,
+              target_directions=None):
     forward = _direction(_tangent(torso_forward, normal), _perpendicular(normal))
     lateral = np.cross(-normal, forward)
     palm_basis = np.column_stack((forward, lateral, -normal))
@@ -283,6 +284,7 @@ def _fit_hand(body, cad, region, contact, hand, side, seed, t, rest, shoulder, p
                (-3., 11., .15, .17, .10, True), (3., 7., .14, .13, .15, True),
                (-9., 15., .12, .16, .12, True), (-3., 11., .15, .16, .10, False))
     support = contact["role"] == "support"
+    lengths = np.linalg.norm(np.diff(rest[list(arm)], axis=0), axis=1)
     for pitch, roll, anterior, lateral_offset, descent, extend in options:
         pole = anterior * torso_forward + lateral_offset * torso_outward - descent * torso_up
         pole -= .045 * observation
@@ -295,6 +297,11 @@ def _fit_hand(body, cad, region, contact, hand, side, seed, t, rest, shoulder, p
             landing = _relieve_fold(cad, region, center, reach_direction, normal,
                                     center - offset - shoulder, reach * reach_fraction)
         target = landing - offset
+        if target_directions is not None:
+            upper, lower = target_directions
+            # The elbow is constrained by both observed rays and the finite wrist target.
+            image_pole = (lengths[0] * upper + target - shoulder - lengths[1] * lower) / 2.
+            pole = (.8 * image_pole + .2 * pole) if extend else image_pole
         trial = seed.copy()
         trial[finger_start:finger_start + 15] = hand.finger_rotvecs
         for step in range(3):
@@ -330,6 +337,11 @@ def _fit_hand(body, cad, region, contact, hand, side, seed, t, rest, shoulder, p
                    + max(0., elbow_offset @ torso_up))
         score = (penetration > 1e-5, penetration, max(required - close_count, 0),
                  fold, posture, -close_count, float(np.median(distance[pads])))
+        if target_directions is not None:
+            fitted = (_direction(elbow_offset, torso_up),
+                      _direction(wrist_offset - elbow_offset, torso_forward))
+            disagreement = sum(1. - a @ b for a, b in zip(fitted, target_directions, strict=True))
+            score = (*score[:3], disagreement, *score[3:])
         if best_score is None or score < best_score:
             best_score, best_q = score, trial
     return best_q
@@ -368,7 +380,7 @@ def _torso_axes(body, q):
     return torso[:, 2], -torso[:, 0], torso[:, 1]
 
 
-def dress_hands(body, cad, contacts, observations, q, t, variant=0):
+def dress_hands(body, cad, contacts, observations, q, t, variant=0, *, arm_directions=None):
     """Return float32 pose with analytic palm seeds, leaving native translation untouched.
 
     Contacts use `body_part`, `role`, and `surface` (or schema `region_id`). `samples`
@@ -376,7 +388,8 @@ def dress_hands(body, cad, contacts, observations, q, t, variant=0):
     bias relative reach. Mapping an individual direction into the furniture frame
     requires explicit two-row `view_axes`.
     Free hands and all non-arm pose rows are preserved. The final candidate still
-    requires the independent full CAD and body acceptance.
+    requires the independent full CAD and body acceptance. Optional per-side
+    directions are calibrated 3D image rays, not discrete reference intent.
     """
     result = np.array(q, dtype=np.float32, copy=True)
     active = list(_contact_rows(tuple(contacts)))
@@ -405,5 +418,5 @@ def dress_hands(body, cad, contacts, observations, q, t, variant=0):
         hand = _hand_template(body, rest, side, contact.get("samples"))
         result = _fit_hand(body, cad, region, contact, hand, side, result, native_t, rest,
                            shoulder, parent_rotation, center, normal, forward, outward, up, observed,
-                           len(active) == 2, balance)
+                           len(active) == 2, balance, (arm_directions or {}).get(_SIDES[side]))
     return result

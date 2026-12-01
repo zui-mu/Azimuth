@@ -24,6 +24,7 @@ from .p5c_proposals import macro_check
 from .p5f_search import ResearchOptions
 from .p6b_image_gate import foreground, measure
 from .p6b_kit import ACTION, INTENT, REGION, _image
+from .p6c_seeding import clean_oral_seed, coupled_seed, image_arm_directions, image_arm_error
 
 
 ARM_COUNTS = {'A_single': 1, 'A_clean_multi': 4, 'A_plus_B_local': 4}
@@ -85,12 +86,14 @@ def candidate_names(arm, prior_ok):
                 'B_hmr_vposer_local' if prior_ok else 'B_prior_unavailable')
     if arm != 'A_clean_multi':
         raise ValueError(f'Unknown arm: {arm}')
-    return ('raw', 'settled', 'finite_palm_aim', 'finite_palm_distal')
+    return ('raw', 'settled', 'coupled_palm_foot', 'coupled_palm_foot_reach')
 
 
 def _prepare(name, body, cad, q, t, graph, points, prior):
     if name == 'raw':
         return q, t
+    if name in ('coupled_palm_foot', 'coupled_palm_foot_reach'):
+        return coupled_seed(body, cad, q, t, graph, points, forward_reach=name.endswith('_reach'))
     vertices, joints = decode(body, q, t)
     soles = [vertices[e['samples'], 2] for e in graph if e['surface'] == 'ground']
     raw_min = float(min(s.min() for s in soles))
@@ -110,10 +113,6 @@ def _prepare(name, body, cad, q, t, graph, points, prior):
     q = dress_hands(body, cad, targets, dict(view_axes=AXES,pose_observations=[]), q, t)
     if name == 'B_hmr_vposer_local':
         q = _splice_local(q, prior)
-    elif name == 'finite_palm_distal':
-        q = q.copy()
-        q[[10, 11], 0] += np.deg2rad(2.)
-        q[22, 0] += np.deg2rad(1.)
     return q, t
 
 
@@ -186,7 +185,7 @@ def _metrics(proof):
 
 
 def _runtime_trial(name, pose, body, cad, verifier, graph, cameras, observations,
-                   scorer, folder, deadline):
+                   scorer, folder, deadline, arm_directions):
     mark = perf_counter()
     q, t = pose
     decision = analyze(body, cad, q, t, graph, SPEC)
@@ -194,10 +193,14 @@ def _runtime_trial(name, pose, body, cad, verifier, graph, cameras, observations
     result = dict(name=name, pose_sha256=_pose_sha(q,t), boundary=asdict(decision), funnel_s=funnel_s)
     if not decision.accepted:
         return dict(result, failure='boundary_funnel'), None
-    save_shape_pose(folder/f'{name}-start.npz', q, t, body.betas.numpy())
     active = list(decision.contacts)
     mark = perf_counter()
     initial = verifier.evaluate(q,t,cad,active)
+    if name.startswith('coupled_palm_foot') and perf_counter() < deadline:
+        result['before_seed_cleanup'] = _metrics(initial)
+        q, initial, result['seed_cleanup'] = clean_oral_seed(verifier, cad, q, t, active, initial)
+        result['pose_sha256'] = _pose_sha(q, t)
+    save_shape_pose(folder/f'{name}-start.npz', q, t, body.betas.numpy())
     initial_s = perf_counter()-mark
     case = Case(INTENT,SPEC.kind,q,t,(q,t),body,verifier,cad,active,[],AXES,[],{})
     mark = perf_counter()
@@ -236,6 +239,7 @@ def _runtime_trial(name, pose, body, cad, verifier, graph, cameras, observations
                  track_a=a, track_b=b, failure=failure, accepted_steps=len(states)-1,
                  iterations=log.get('started_iterations',0), timed_out=log['timed_out'],
                  final_reprojection_px=reprojection,
+                 image_arm_error_deg=image_arm_error(j, arm_directions),
                  initial_cert_s=initial_s, search_s=search_s, final_eval_s=perf_counter()-mark)
     save_shape_pose(folder/f'{name}-final.npz', *tail, body.betas.numpy())
     return score, dict(pose=tail, proof=proof, decision=decision, anchor=pose, evaluation=evaluation)
@@ -310,6 +314,7 @@ def search_arm(model, cad, kit, manifest, images, shape, arm, folder):
         data.update(prior=b_meta, prior_available=prior is not None)
         data['cost']['b_local_s'] = perf_counter()-mark
     evaluated = []
+    arm_directions = image_arm_directions(consistent)
     for name in candidate_names(arm, prior is not None):
         if perf_counter() >= deadline:
             data['candidates'].append(dict(name=name, failure='group_budget_exhausted'))
@@ -321,7 +326,7 @@ def search_arm(model, cad, kit, manifest, images, shape, arm, folder):
         pose = _prepare(name,body,cad,q,t,graph,consistent,prior)
         prep_s = perf_counter()-mark
         receipt, outcome = _runtime_trial(name, pose, body, cad, verifier, graph, cameras,
-                                          primary, scorer, folder, deadline)
+                                          primary, scorer, folder, deadline, arm_directions)
         receipt['candidate_prep_s'] = prep_s
         receipt['elapsed_until_candidate_s'] = perf_counter()-begin
         data['candidates'].append(receipt)
@@ -331,7 +336,8 @@ def search_arm(model, cad, kit, manifest, images, shape, arm, folder):
         index, (receipt, selected) = max(enumerate(evaluated), key=lambda item: (
             item[1][0]['failure'] is None, item[1][0]['track_a'], item[1][0]['track_b'],
             item[1][0]['final']['strict']=='pass', item[1][0]['final']['contact_count'],
-            -item[1][0]['final']['cad_pairs'], -item[1][0]['final']['self_pairs'], -item[0]))
+            -item[1][0]['final']['cad_pairs'], -item[1][0]['final']['self_pairs'],
+            (-(item[1][0]['image_arm_error_deg'] or 0.) if arm == 'A_clean_multi' else 0.), -item[0]))
         data['selected'] = receipt['name']
         data['selected_sha256'] = _pose_sha(*selected['pose'])
         data['search_group_deadline_exceeded'] = perf_counter() > deadline

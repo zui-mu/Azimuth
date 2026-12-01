@@ -21,6 +21,9 @@ from .p6b_kit import INTENT, VIEWS, load_kit, make_kit, table_inputs
 from .p6b_runtime import ARM_COUNTS, GROUP_SECONDS, OFF, SHAPES, SPEC, _body_runtime, search_arm
 
 
+RUN_ARMS = {name: ARM_COUNTS[name] for name in ('A_single', 'A_clean_multi')}
+
+
 def _new_path(path, prefix, *, existing=False):
     path = path.resolve()
     if path.parent != AUDIT.resolve() or not path.name.startswith(prefix):
@@ -64,7 +67,7 @@ def _score(model, cad, selected, row, readings, scorer):
 def _board(output, model, cad, cameras, images, shape, rows):
     size = (225,169)
     height = size[1]+24
-    board = Image.new('RGB',(size[0]*8,height*3),(236,240,244))
+    board = Image.new('RGB',(size[0]*(2+2*len(rows)),height*3),(236,240,244))
     draw = ImageDraw.Draw(board)
     scene = SimpleNamespace(cad=cad)
     for i,camera in enumerate(cameras):
@@ -103,7 +106,7 @@ def _read_intent(path, scorer):
 
 
 def _report(output, run):
-    out = ['# P6B 四腿桌双掌撑桌垂直切片','',
+    out = ['# P6C 四腿桌掌足联动闭环','',
            f"图像来源 **{run['provenance']}**，两种体型共用同一组三图。"
            '四个 P5F 开关全 OFF，P5D 快速路径，每个候选 8 轮 / 30 s 软预算。'
            '每个方法的冷启动整组搜索预算同为 240 s，总候选上限 K=4。单起姿对照实际只尝试一个。'
@@ -118,7 +121,7 @@ def _report(output, run):
             out.append(f"| {name} | {rec['status']} | {g['iou']:.3f} | {g['symmetric_edge_px']:.2f} | "
                        f"{px} | {l['visible_fraction']:.1%} |")
         out += ['', '合成可见前景仅供三种控制使用。端到端复跑使用 DWPose 加 RGB 估计人物遮挡。']
-    out += ['', '## 六臂实测','',
+    out += ['', '## 四组实测','',
             '| 体型 | 方法 | 实际候选/臂上限 | 选中候选 | 首次失败层 | 严格证书 | 产品 A/B 物理 | 独立意图 A/B | 联合 A/B | 运行/评分 s |',
             '|---|---|---:|---|---|---|---|---|---|---:|']
     for row in run['rows']:
@@ -131,14 +134,14 @@ def _report(output, run):
                    f"{score['a_joint']}/{score['b_joint']} | "
                    f"{row['cost']['runtime_wall_s']:.2f}/{score['seconds']:.2f} |")
     out += ['', '## 端到端成本','',
-            '| 体型/方法 | 加载与 DWPose s | 图像门 s | 关键点融合与粗拟合 s | B 附加 s | 准备/漏斗/入场证书 s | 搜索 s | 终验 s | 含独立评分 s |',
-            '|---|---:|---:|---:|---:|---:|---:|---:|---:|']
+            '| 体型/方法 | 加载与 DWPose s | 图像门 s | 关键点融合与粗拟合 s | 准备/漏斗/入场证书 s | 搜索 s | 终验 s | 含独立评分 s |',
+            '|---|---:|---:|---:|---:|---:|---:|---:|']
     for row in run['rows']:
         c = row['cost']
         trials = row['candidates']
         s = lambda keys: sum(r.get(k,0.) for r in trials for k in keys)
         out.append(f"| {row['shape']}/{row['arm']} | {c['loading_s']+c['dwpose_s']:.2f} | {c['image_gate_s']:.2f} | "
-                   f"{c.get('keypoint_fusion_s',0.)+c.get('coarse_fit_s',0.):.2f} | {c.get('b_local_s',0.):.2f} | "
+                   f"{c.get('keypoint_fusion_s',0.)+c.get('coarse_fit_s',0.):.2f} | "
                    f"{s(('candidate_prep_s','funnel_s','initial_cert_s')):.2f} | {s(('search_s',)):.2f} | "
                    f"{s(('final_eval_s',)):.2f} | {row['end_to_end_s']:.2f} |")
     out += ['', f"共享 CAD/标定输入核验 {run['shared_setup_s']:.2f} s 已分摊到端到端列。"
@@ -175,20 +178,20 @@ def run(kit, output, development=None):
         kit=str(kit),kit_sha256=_sha(kit/'kit.lock.json'),images={str(p):_sha(p) for p in images},
         assets=source,detector_sha256={name:_sha(ASSETS/name) for name in (DETECTOR_NAME,POSE_NAME)},
         code={name:_sha(Path(__file__).with_name(name)) for name in
-              ('p6b_slice.py','p6b_runtime.py','p6b_image_gate.py','p6b_kit.py',
+              ('p6b_slice.py','p6b_runtime.py','p6b_image_gate.py','p6b_kit.py','p6c_seeding.py','hand_seed.py',
                'boundary_funnel.py','p4_joint_search.py','dual_track_evaluator.py')},
-        p5f_switches=vars(OFF),shapes=SHAPES,arm_limits=ARM_COUNTS,group_candidate_cap=4,
+        p5f_switches=vars(OFF),shapes=SHAPES,arm_limits=RUN_ARMS,group_candidate_cap=4,
         search_budget_s=GROUP_SECONDS,provenance=provenance))
     shared_setup = perf_counter()-started
     rows, selections = [], []
     for shape in SHAPES:
         (output/shape).mkdir()
-        for arm in ARM_COUNTS:
+        for arm in RUN_ARMS:
             data,selected = search_arm(model,cad,kit,manifest,images,shape,arm,output/shape/arm)
             rows.append(data)
             selections.append(selected)
             print(shape,arm,data['first_failed_layer'] or 'runtime_pass',data['cost']['runtime_wall_s'],flush=True)
-    # No reference or independently read intent is accessed until all six selections are persisted.
+    # Independent intent is read only after every runtime selection is persisted.
     scorer,_ = _load_scorer()
     intent = development/'score-only'/'intent.json' if development else kit/'intent.json'
     readings, digest = _read_intent(intent,scorer)
@@ -255,7 +258,7 @@ def main(argv=None):
     if args.phase=='make-kit':
         make_kit(kit,development)
     else:
-        run(kit,_new_path(args.output,'p6b-table-brace-slice-'),development)
+        run(kit,_new_path(args.output,('p6c-table-brace-closure-', 'p6b-table-brace-slice-')),development)
 
 
 if __name__ == '__main__':

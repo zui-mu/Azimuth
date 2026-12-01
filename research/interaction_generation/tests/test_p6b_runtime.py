@@ -15,12 +15,12 @@ class BraceRuntimeTests(unittest.TestCase):
         self.assertEqual(grouped_gate([view('insufficient_evidence'), view('pass')]),
                          'insufficient_evidence')
 
-    def test_b_replaces_exactly_one_of_four_slots(self):
+    def test_b_legacy_slots_and_closure_stay_within_existing_cap(self):
         a = candidate_names('A_clean_multi', False)
         b = candidate_names('A_plus_B_local', True)
         self.assertEqual(len(a), 4)
         self.assertEqual(len(b), 4)
-        self.assertEqual(a[:3], b[:3])
+        self.assertEqual(a[:2], b[:2])
         self.assertNotEqual(a[3], b[3])
         self.assertEqual(candidate_names('A_plus_B_local', False)[3], 'B_prior_unavailable')
         self.assertFalse(OFF.enabled)
