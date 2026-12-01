@@ -77,6 +77,7 @@ Core Mainline 表示主线拟用的职责及已有可复用组件。冻结权重
 | 独立研究 | `research/interaction_generation/p5f_search.py` | 显式联动求解实验开关。违规态连续净改善、原网格扫掠与冻结终验分开判定。默认选项沿用 P4/P5 现有搜索 |
 | 独立研究 | `research/interaction_generation/{p6b_image_gate,p6b_kit,p6b_runtime,p6b_slice}.py` | 四腿桌的独立开发垂直切片。校准和可见桌沿质检先行，同预算比较读图候选。参考意图与持证正对照仅在评价端读取 |
 | 独立研究 | `research/interaction_generation/p6c_seeding.py` | 四腿桌切片先用目标足底和骨长锁定站姿，再在有限桌面内耦合双掌和上肢方向。复用同一 P6B 开发 CLI，原网格证书与独立意图继续分立 |
+| 独立研究 | `research/interaction_generation/{p7b_shadow_audit,b_contact_patch,b_fold_audit,b_shadow_controls}.py` | 仅显式离线回放平面接触斑、冻结承重点 LP 与原网格自交的影子读数。输出独立于产品选择、判分与终验 |
 | Legacy Baseline | `research/unified_v1/`，`research/geometry_refiner/` | 冻结三视角推理和可选启发式历史精修，最近共同源码锚点 `fd32eb4` |
 | Legacy Baseline | `outputs/training/combined_motion_study/{predict,run_study}.py` 及其他已跟踪历史研究脚本 | `expanded` 发布与历史研究复跑。选择、权重、配置、老评分器按原套件保存 |
 | Legacy Baseline | `code/azimuth/{fit,collision,evaluate,stress,head,silhouette,pose_evidence,pilot_poses,expanded_poses}.py` 和其余 `code/azimuth/training/` 历史模块 | 传统拟合、几何盒体评分、合成姿态与变体构建、接触校正和历代训练、评估工具。按旧实验的入口与标签复跑。可共享的标定和人体算子继续由各自源码公开接口提供 |
