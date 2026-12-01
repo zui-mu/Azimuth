@@ -161,6 +161,30 @@ def _residual(rows):
     return failed
 
 
+def _feasibility(rows,receipt):
+    from .p5f2_batch import F1_DECISION
+
+    lines = ['### 严格规范边界', '', f'P5F-1 裁决 SHA-256 `{receipt["sha256"]}`。',
+             '同动作、同声明接触范围的严格证书可见证非空。两轮均未见证的目标仍为未知。', '',
+             '| 目标 | P5F-1 见证 | P5F-2 同范围见证 |', '|---|---:|---:|']
+    for item in receipt['existence']:
+        cad,shape,action = item['target']
+        record = _read(F1_DECISION.parent/'existence'/f'{cad}__{shape}__{action}__00'/'results.json')
+        witnessed = []
+        for row in rows:
+            if ((row['cad'],row['shape'],row['action'])!=(cad,shape,action) or row.get('certificate')!='pass' or
+                    not row['category_ok'] or list(row['decision']['contacts'])!=record['contact_graph']):
+                continue
+            lean, knees = (row['macro'][key] for key in ('forward_lean_deg','knee_flex_deg'))
+            if action=='brace_double' and not (15.<=lean<=70. and max(knees)<=75.):
+                continue
+            if action in ('sit','armrest_double') and not (abs(lean)<=45. and min(knees)>=35.):
+                continue
+            witnessed.append(row['id'])
+        lines.append(f'| `{cad}/{shape}/{action}` | {len(item["witnesses"])} | {len(witnessed)} |')
+    return lines
+
+
 def write_batch_report(output,manifest,rows,old_c,old_d,model,items,by_group,totals):
     from .p5f2_batch import groups
 
@@ -191,7 +215,8 @@ def write_batch_report(output,manifest,rows,old_c,old_d,model,items,by_group,tot
             direct, recovered = cls['direct'], cls['recovered']+cls['legacy_recovered']
             denom = len(members)
             fmt = lambda count: f'{count}/{denom} ({count/denom:.1%})' if denom else '—'
-            lines.append(f'| {name} | {track.upper()} | {denom} | {fmt(direct)} | {fmt(recovered)} | {denom-direct-recovered} |')
+            legacy = '（旧收据）' if name!='P5F-2' and recovered else ''
+            lines.append(f'| {name} | {track.upper()} | {denom} | {fmt(direct)} | {fmt(recovered)}{legacy} | {denom-direct-recovered} |')
     recovered_total = totals['outcomes']['recovered']
     direct = totals['outcomes']['direct']
     strict_pass = sum(r.get('certificate')=='pass' for r in rows)
@@ -213,20 +238,20 @@ def write_batch_report(output,manifest,rows,old_c,old_d,model,items,by_group,tot
         after = {r['id'] for r in rows if _eligible(r,track)}
         transitions[track] = dict(gained=sorted(after-before),lost=sorted(before-after),both=sorted(after&before))
     _write(folder/'paired-changes.json',transitions)
-    index, novel = _reviews(folder,manifest,rows,old_d,model,items,by_group,prev)
-    lines += ['', '中性两把坐椅在 P5F-1 已有独立严格见证。宽体、双掌搭扶手、宽体撑桌与短肢凳蹲仍为采样未见证；'
-              '本次残余失败按逐项检查标注，未据此归入空集。', '',
+    lines += ['', *_feasibility(rows,manifest['feasibility_p5f1']), '',
               f'相对 P5D，A 新增/丢失 {len(transitions["a"]["gained"])}/{len(transitions["a"]["lost"])}，'
               f'B 新增/丢失 {len(transitions["b"]["gained"])}/{len(transitions["b"]["lost"])}。'
               '跨轮次语义新增按冻结去重器与归档代表联合比较。', '',
               '## 三视角、数据与复现', '',
               f'[384 输入锁](batch/input-lock.json) · [逐起点账本](batch/attempts.jsonl) · '
-              '[批结果](batch/summary.json) · [增减清单](batch/paired-changes.json) · [图板索引](batch/review-index.json)', '']
+              '[批结果](batch/summary.json) · [增减清单](batch/paired-changes.json) · [图板索引](batch/review-index.json)', '',
+              f'配置锁 SHA-256 `{_sha(output/"configuration.lock.json")}`。', '',
+              f'`{list2cmdline(manifest["command"])}`', '']
+    (output/'REPORT.md').write_text('\n'.join(lines),encoding='utf-8')
+    index, novel = _reviews(folder,manifest,rows,old_d,model,items,by_group,prev)
     for name, part in index.items():
         candidates = sum(len(g['b']['kept']) for k,g in novel.items() if k.startswith(name+'/'))
         lines.append(f'- `{name}` [全部代表](batch/{part["all"]["board"]}) · '
                      f'[新增代表图板](batch/new/{part["novel"]["board"]}) · B 跨轮语义新增 {candidates}。')
         lines.extend(f'  - [恢复前后图板](batch/{path})' for path in part['recovered'])
-    lines += ['', f'配置锁 SHA-256 `{_sha(output/"configuration.lock.json")}`。', '',
-              f'`{list2cmdline(manifest["command"])}`', '']
     (output/'REPORT.md').write_text('\n'.join(lines),encoding='utf-8')

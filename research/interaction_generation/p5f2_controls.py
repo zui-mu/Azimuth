@@ -1,6 +1,6 @@
 """Paired P4 protection and prelocked, single-start P5E ladder."""
 
-from concurrent.futures import ProcessPoolExecutor
+from concurrent.futures import ProcessPoolExecutor, as_completed
 from dataclasses import asdict, fields
 from pathlib import Path
 import subprocess
@@ -32,6 +32,8 @@ FLAG_NAMES = tuple(f.name for f in fields(ResearchOptions))
 LADDER = tuple(ResearchOptions(**{name:True for name in FLAG_NAMES[:i]}) for i in range(len(FLAG_NAMES)+1))
 NAMES = ('Base',*(name.removeprefix('p5f_') for name in FLAG_NAMES))
 BASE = 'ced7010'
+ENGINE_FILES = ('p4_joint_search.py','p5f_search.py','p4_escape.py','p4_nearfield.py','p4_support.py',
+                'p5d_exact_search.py','solver_core.py','acceptance.py','geometry.py','boundary_funnel.py')
 _RUNTIME = {}
 
 
@@ -41,6 +43,10 @@ def recovery_class(initial, steps, final):
     if initial=='fail' and steps>0 and final=='pass':
         return 'recovered'
     return 'other_pass' if final=='pass' else 'failed'
+
+
+def engine_hashes():
+    return {name:_sha(Path(__file__).with_name(name)) for name in ENGINE_FILES}
 
 
 def _original():
@@ -74,7 +80,7 @@ def _p4(ident):
         execute = _RUNTIME['frozen'] if options is None else run_joint
         config = {} if options is None else {'research':options}
         states, log = execute(case.local(),case.verifier,case.q,case.t,
-                              max_iterations=P4_ITERATIONS,initial_certificate=initial,**config)
+                              max_iterations=P4_ITERATIONS,initial_certificate=initial,optimized=True,**config)
         q,t = states[-1]
         proof = initial if len(states)==1 else case.verifier.evaluate(q,t,case.cad,case.contacts)
         intent = _evidence(scorer,case,q,t,proof)
@@ -172,18 +178,33 @@ def controls(output, workers):
     p4_ids = [case.id for case in p4scenes]
     p5_lock = _read(P5E/'input-lock.json')
     p5_ids = list(p5_lock['cases'])
+    engines = engine_hashes()
     _write(folder/'prelock.json',dict(p4=p4lock,p5e_lock_sha256=_sha(P5E/'input-lock.json'), p5e_cases=p5_ids,
+           engines=engines,p4_runtime='P5D accelerated path on paired old/current source',
            p5e_arm='raw_start',p5e_budget=dict(starts=1,iterations=8,seconds=30),p4_iterations=P4_ITERATIONS,
            training=0,stage_flags={k:asdict(v) for k,v in zip(NAMES,LADDER,strict=True)},
            ranking=['P4 no regressions','P5E recovered','P5E A','P5E B','negative total continuous debt',
                     'negative zero-step count','fewer switches']))
     del p4scenes
-    with ProcessPoolExecutor(workers,initializer=_initialize) as pool:
-        p4_jobs = [pool.submit(_p4,k) for k in p4_ids]
-        p5_jobs = [pool.submit(_p5,k) for k in p5_ids]
-        p4,p5 = [j.result() for j in p4_jobs],[j.result() for j in p5_jobs]
+    def phase(run,ids,count,label):
+        receipts = {}
+        target = folder/label
+        target.mkdir()
+        with ProcessPoolExecutor(count,initializer=_initialize) as pool:
+            pending = {pool.submit(run,k):k for k in ids}
+            for job in as_completed(pending):
+                key = pending[job]
+                record = job.result()
+                _write(target/f'{key}.json',record)
+                receipts[key] = record
+        return [receipts[k] for k in ids]
+
+    p4 = phase(_p4,p4_ids,workers,'p4-cases')
     _write(folder/'p4.json',p4)
+    p5 = phase(_p5,p5_ids,min(workers,3),'p5e-cases')
     _write(folder/'p5e.json',p5)
+    if engine_hashes()!=engines:
+        raise ValueError('Search source changed during controls')
     choice = select(p4,p5)
     _write(output/'configuration.lock.json',dict(**choice,p4_sha256=_sha(folder/'p4.json'),
            p5e_sha256=_sha(folder/'p5e.json'), prelock_sha256=_sha(folder/'prelock.json')))

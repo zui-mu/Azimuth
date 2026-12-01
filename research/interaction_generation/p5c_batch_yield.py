@@ -110,7 +110,7 @@ def _readings(scorer, ident, graph):
     return scorer.validate_readings([dict(id=ident, clauses=clauses)])
 
 
-def _run(slot, *, research=None):
+def _run(slot, *, research=None, expected_input=None):
     started = perf_counter()
     body, atlas, verifier = _components(slot.shape)
     cad, scorer = _RUNTIME['cads'][slot.cad], _RUNTIME['scorer']
@@ -141,6 +141,11 @@ def _run(slot, *, research=None):
                a=dict(physical=False, joint=False), b=dict(physical=False, joint=False))
     if previous:
         row.update(original_seed_sha256=candidate_sha, seed_cleanup=repair, seed_cleanup_s=cleanup_s)
+    if expected_input is not None:
+        keys = ('seed_pose_sha256','original_seed_sha256','requested_topology','decision','accepted')
+        for key in keys:
+            if json.loads(json.dumps(row[key],default=_json_default)) != expected_input[key]:
+                raise ValueError(f'Frozen pre-solve {key} changed for {slot.id}')
 
     initial_status = None
 

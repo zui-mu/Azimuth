@@ -14,7 +14,7 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--workers', type=int, default=6)
-    parser.add_argument('--phase', choices=('controls','batch'), required=True)
+    parser.add_argument('--phase', choices=('controls','batch','report'), required=True)
     args = parser.parse_args(argv)
     output = args.output.resolve()
     if output.parent != AUDIT.resolve() or not output.name.startswith(PREFIX) or args.workers<1:
@@ -23,9 +23,9 @@ def main(argv=None):
         output.mkdir()
         controls(output,args.workers)
     else:
-        from .p5f2_batch import batch
+        from .p5f2_batch import batch, report_only
 
-        batch(output)
+        (batch if args.phase=='batch' else report_only)(output)
 
 
 if __name__=='__main__':
