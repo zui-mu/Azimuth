@@ -3,7 +3,8 @@ import unittest
 import numpy as np
 
 from interaction_generation.p4_escape import Penetration
-from interaction_generation.p5f_search import ResearchOptions, arm_escape_axes, escape_progress, next_damping, stage_a_budget
+from interaction_generation.p5f_search import (ResearchOptions, arm_escape_axes, escape_progress,
+                                              next_damping, stage_a_budget, witness_indices)
 
 
 class NetEscapeTests(unittest.TestCase):
@@ -38,3 +39,12 @@ class StageArmsTests(unittest.TestCase):
         self.assertEqual(set(axes[:,0]), {14,17,19,21})
         self.assertEqual(stage_a_budget(8,axes),4)
         self.assertEqual(stage_a_budget(8,arm_escape_axes(base,{(0,2)})),6)
+
+
+class WitnessTests(unittest.TestCase):
+    def test_overflow_keeps_a_deep_face_from_each_active_region(self):
+        groups = [(1,2)]*95+[(9,16)]*6+[(15,22)]*3
+        chosen = witness_indices(groups, {(1,2),(9,16),(15,22)}, cap=80)
+        self.assertEqual(len(set(chosen)), 80)
+        self.assertTrue({0,95,101} <= set(chosen))
+        self.assertEqual(witness_indices(groups[-3:], set(), cap=80), [0,1,2])

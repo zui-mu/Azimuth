@@ -53,10 +53,11 @@ def _joint_rows(model, x, nearfield, *, decoded=None):
     return np.column_stack(rows), base
 
 
-def _linearize(model, x, neighborhood, body, vertices, log, anchor, free_sides):
+def _linearize(model, x, neighborhood, body, vertices, log, anchor, free_sides, *, witness_selector=None):
     begun = perf_counter()
     decoded = model.decode(x[None, :])
-    witnesses = neighborhood.witnesses(vertices)
+    witnesses = (neighborhood.witnesses(vertices) if witness_selector is None else
+                 witness_selector(neighborhood,vertices))
     if len(witnesses.pairs):
         ids, inverse = np.unique(witnesses.support, return_inverse=True)
         skin = SparseSkin(body, ids)
@@ -168,6 +169,12 @@ def run_joint(local, verifier, q, t, *, enabled_support=True, max_iterations=28,
 
         stage_arm_axes = arm_escape_axes(local.rotation_ids,active_regions)
         a_budget = stage_a_budget(max_iterations,stage_arm_axes)
+    witness_selector = None
+    if research is not None and research.p5f_witness_cap:
+        from .p5f_search import stratified_witnesses
+
+        def witness_selector(index, mesh):
+            return stratified_witnesses(index,mesh,active_regions,log)
     for stage, budget in (("A", a_budget), ("B", max_iterations-a_budget)):
         model = copy.copy(local)
         model.q, model.t = q.astype(float), t.astype(float)
@@ -212,7 +219,8 @@ def run_joint(local, verifier, q, t, *, enabled_support=True, max_iterations=28,
             if not optimized or linear is None:
                 free_sides = free_arm_sides(local.contact, _colliding_labels(
                     current_cad_report, active_regions, verifier.face_labels, vertex_labels))
-                linear = _linearize(model, x, neighborhood, body, vertices, log, anchor, free_sides)
+                linear = _linearize(model, x, neighborhood, body, vertices, log, anchor, free_sides,
+                                    witness_selector=witness_selector)
                 probes, _ = _joint_rows(model, np.vstack((x, x+unit*fd)), linear)
             r, jac = probes[0], (probes[1:]-probes[0]).T/fd
             delta = np.linalg.solve(jac.T@jac+damping*unit, -jac.T@r)

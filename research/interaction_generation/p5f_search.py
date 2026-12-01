@@ -1,6 +1,7 @@
 """Optional policies for the P5F controlled joint-search experiment."""
 
 from dataclasses import dataclass
+from collections import defaultdict
 
 import numpy as np
 
@@ -11,6 +12,7 @@ from .geometry import SURFACE_EPS_M
 class ResearchOptions:
     p5f_net_escape_gate: bool = False
     p5f_stage_a_arms: bool = False
+    p5f_witness_cap: bool = False
 
     @property
     def enabled(self):
@@ -74,3 +76,27 @@ def arm_escape_axes(rotation_ids, blocking_regions):
 
 def stage_a_budget(iterations, active_arm_axes):
     return (iterations+1)//2 if len(active_arm_axes) else (2*iterations+2)//3
+
+
+def witness_indices(groups, active, cap=80):
+    if len(groups) <= cap:
+        return list(range(len(groups)))
+    buckets = defaultdict(list)
+    for index, group in enumerate(groups):
+        buckets[group].append(index)
+    ranked_groups = sorted(buckets, key=lambda group: (group not in active,buckets[group][0]))
+    quota = [buckets[g][rank] for rank in range(4) for g in ranked_groups if rank < len(buckets[g])]
+    reserved = set(quota)
+    quota.extend(i for i in range(len(groups)) if i not in reserved)
+    return sorted(quota[:cap])
+
+
+def stratified_witnesses(neighborhood, vertices, active, log):
+    witnesses = neighborhood.witnesses(vertices,limit=None)
+    groups = list(map(tuple,np.sort(neighborhood.labels[witnesses.pairs],axis=1)))
+    selected = witness_indices(groups,active)
+    kept = {groups[i] for i in selected}
+    discarded = active & (set(groups)-set(groups[:80]))
+    log.setdefault('witness_strata',[]).append(dict(available=len(groups),used=len(selected),
+        original_missed_active=sorted(discarded), restored_active=sorted(discarded&kept)))
+    return type(witnesses)(witnesses.pairs[selected],witnesses.support[selected],witnesses.axes[selected])
