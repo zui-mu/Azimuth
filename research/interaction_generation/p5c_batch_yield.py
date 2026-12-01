@@ -110,7 +110,7 @@ def _readings(scorer, ident, graph):
     return scorer.validate_readings([dict(id=ident, clauses=clauses)])
 
 
-def _run(slot):
+def _run(slot, *, research=None):
     started = perf_counter()
     body, atlas, verifier = _components(slot.shape)
     cad, scorer = _RUNTIME['cads'][slot.cad], _RUNTIME['scorer']
@@ -142,17 +142,24 @@ def _run(slot):
     if previous:
         row.update(original_seed_sha256=candidate_sha, seed_cleanup=repair, seed_cleanup_s=cleanup_s)
 
+    initial_status = None
+
     def solve():
+        nonlocal initial_status
         adjusted = [dict(o, confidence=o.get('confidence', 1.)*decision.posture_weight)
                     if o['segment'] in {'torso', 'left_thigh', 'right_thigh'} else o for o in observations]
         contacts = list(decision.contacts)
         local = Case(slot.id, slot.action, q, t, (q, t), body, verifier, cad, contacts, adjusted, AXES, [], {}).local()
         initial = seed_report if [dict((k, v) for k, v in e.items() if k != 'tier')
                                   for e in contacts] == graph else None
+        if research is not None:
+            if initial is None:
+                initial = verifier.evaluate(q,t,cad,contacts)
+            initial_status = initial['status']
         return run_joint(local, verifier, q, t, max_iterations=ITERATIONS,
                          deadline=screened+CASE_SECONDS,
                          compensation_joints=decision.unlocked_joints,
-                         initial_certificate=initial, optimized=bool(previous))
+                         initial_certificate=initial, optimized=bool(previous), research=research)
 
     result = dispatch(decision.accepted, solve)
     solved = perf_counter()
@@ -187,6 +194,8 @@ def _run(slot):
                                             for edge in certificate['contacts'] if edge['status'] != 'pass'],
                        nondeclared_clearance_mm=evidence['nondeclared_clearance']['minimum_mm'],
                        shallow_status=evidence['overlap']['status'], shallow_reason=evidence['overlap']['reason']))
+        if research is not None:
+            row['initial_certificate'] = initial_status
         if previous:
             row['search']['timing_s'] = {key: ledger.get(key, 0.) for key in (
                 'nearfield_s', 'support_s', 'cad_s', 'exact_self_trial_s', 'exact_steady_s')}
