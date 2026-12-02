@@ -245,7 +245,7 @@ def _metrics(proof):
 
 
 def _runtime_trial(name, pose, body, cad, verifier, graph, cameras, observations,
-                   scorer, folder, deadline, arm_directions):
+                   scorer, folder, deadline, arm_directions, *, capture=None):
     mark = perf_counter()
     q, t = pose
     decision = analyze(body, cad, q, t, graph, SPEC)
@@ -256,6 +256,8 @@ def _runtime_trial(name, pose, body, cad, verifier, graph, cameras, observations
     active = list(decision.contacts)
     mark = perf_counter()
     initial = verifier.evaluate(q,t,cad,active)
+    if capture is not None:
+        capture['raw_certificate'] = initial
     if name.startswith('coupled_palm_foot') and perf_counter() < deadline:
         result['before_seed_cleanup'] = _metrics(initial)
         q, initial, result['seed_cleanup'] = clean_oral_seed(verifier, cad, q, t, active, initial)
@@ -264,6 +266,7 @@ def _runtime_trial(name, pose, body, cad, verifier, graph, cameras, observations
     initial_s = perf_counter()-mark
     case = Case(INTENT,SPEC.kind,q,t,(q,t),body,verifier,cad,active,[],AXES,[],{})
     mark = perf_counter()
+    allowance = min(CASE_SECONDS, max(0., deadline-mark))
     if mark < deadline:
         states, log = run_joint(case.local(), verifier, q, t, optimized=True, research=OFF,
                                initial_certificate=initial, compensation_joints=decision.unlocked_joints,
@@ -302,11 +305,21 @@ def _runtime_trial(name, pose, body, cad, verifier, graph, cameras, observations
                  image_arm_error_deg=image_arm_error(j, arm_directions),
                  initial_cert_s=initial_s, search_s=search_s, final_eval_s=perf_counter()-mark)
     save_shape_pose(folder/f'{name}-final.npz', *tail, body.betas.numpy())
+    if capture is not None:
+        capture.update(initial_certificate=initial, search_allowance_s=allowance)
     return score, dict(pose=tail, proof=proof, decision=decision, anchor=pose, evaluation=evaluation)
 
 
+def _select_trial(evaluated, use_image_tie_break):
+    return max(enumerate(evaluated), key=lambda item: (
+        item[1][0]['failure'] is None, item[1][0]['track_a'], item[1][0]['track_b'],
+        item[1][0]['final']['strict']=='pass', item[1][0]['final']['contact_count'],
+        -item[1][0]['final']['cad_pairs'], -item[1][0]['final']['self_pairs'],
+        (-(item[1][0]['image_arm_error_deg'] or 0.) if use_image_tie_break else 0.), -item[0]))[1]
+
+
 def search_arm(model, cad, kit, manifest, images, shape, arm, folder, *, diagnostic=None, capture_raw=False,
-               camera_reregister=False, registered=None):
+               camera_reregister=False, registered=None, candidate_pool=None, trial_captures=None):
     """Run one cold-budget arm and return a locked selection before independent scoring."""
     from unified_v1._core.dwpose import DWPose
     from unified_v1.runtime import ASSETS
@@ -315,6 +328,8 @@ def search_arm(model, cad, kit, manifest, images, shape, arm, folder, *, diagnos
         raise ValueError('Replaying registered cameras requires camera_reregister.')
     if camera_reregister and diagnostic is not None and registered is None:
         raise ValueError('Keypoint diagnostics require the baseline camera registration.')
+    if candidate_pool is not None and (arm != 'A_clean_multi' or diagnostic is not None):
+        raise ValueError('A research pool requires the unedited route A multi-candidate arm.')
     begin = perf_counter()
     deadline = begin+GROUP_SECONDS
     folder.mkdir()
@@ -394,7 +409,17 @@ def search_arm(model, cad, kit, manifest, images, shape, arm, folder, *, diagnos
         data['cost']['b_local_s'] = perf_counter()-mark
     evaluated = []
     arm_directions = image_arm_directions(consistent)
-    for name in candidate_names(arm, prior is not None):
+    prepared = None
+    if candidate_pool is not None:
+        mark = perf_counter()
+        prepared = candidate_pool(body, cad, q, t, graph, consistent, cameras, raw, primary, gates)
+        if len(prepared) > ARM_COUNTS[arm]:
+            raise ValueError('The research pool exceeded the online candidate cap.')
+        data['cost']['pool_generation_rank_s'] = perf_counter()-mark
+        if not prepared:
+            return done('empty_reachable_pool')
+    names = prepared if prepared is not None else candidate_names(arm, prior is not None)
+    for name in names:
         if perf_counter() >= deadline:
             data['candidates'].append(dict(name=name, failure='group_budget_exhausted'))
             break
@@ -402,21 +427,21 @@ def search_arm(model, cad, kit, manifest, images, shape, arm, folder, *, diagnos
             data['candidates'].append(dict(name=name, failure='b_prior_unavailable'))
             continue
         mark = perf_counter()
-        pose = _prepare(name,body,cad,q,t,graph,consistent,prior)
+        pose = prepared[name] if prepared is not None else _prepare(name,body,cad,q,t,graph,consistent,prior)
         prep_s = perf_counter()-mark
+        capture = {} if trial_captures is not None else None
+        extra = {'capture': capture} if capture is not None else {}
         receipt, outcome = _runtime_trial(name, pose, body, cad, verifier, graph, cameras,
-                                          primary, scorer, folder, deadline, arm_directions)
+                                          primary, scorer, folder, deadline, arm_directions, **extra)
+        if trial_captures is not None:
+            trial_captures[name] = (receipt, outcome, capture)
         receipt['candidate_prep_s'] = prep_s
         receipt['elapsed_until_candidate_s'] = perf_counter()-begin
         data['candidates'].append(receipt)
         if outcome:
             evaluated.append((receipt,outcome))
     if evaluated:
-        index, (receipt, selected) = max(enumerate(evaluated), key=lambda item: (
-            item[1][0]['failure'] is None, item[1][0]['track_a'], item[1][0]['track_b'],
-            item[1][0]['final']['strict']=='pass', item[1][0]['final']['contact_count'],
-            -item[1][0]['final']['cad_pairs'], -item[1][0]['final']['self_pairs'],
-            (-(item[1][0]['image_arm_error_deg'] or 0.) if arm == 'A_clean_multi' else 0.), -item[0]))
+        receipt, selected = _select_trial(evaluated, arm == 'A_clean_multi')
         data['selected'] = receipt['name']
         data['selected_sha256'] = _pose_sha(*selected['pose'])
         data['search_group_deadline_exceeded'] = perf_counter() > deadline
