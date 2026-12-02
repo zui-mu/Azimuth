@@ -1,0 +1,69 @@
+{
+  "schema": "azimuth.joint_limits/1",
+  "template": "smplx/SMPLX_NEUTRAL.npz",
+  "axes": "native SMPL-X axis-angle per joint, XYZ order, radians",
+  "provenance": {
+    "method": "forward-kinematics probe of model/smplx/SMPLX_NEUTRAL.npz at zero pose; measured effector displacement per local axis, then bounded by hand",
+    "measured_conventions": [
+      "knee X+ moves the ankle backward (chair -Y): flexion is +X",
+      "hip X- moves the knee forward (chair +Y): flexion is -X",
+      "elbow Y+ moves the wrist forward (chair +Y): flexion is +Y",
+      "ankle X+ pitches the foot downward/backward: dorsiflexion is -X",
+      "wrist/neck/collar/spine keep small symmetric bounds, no hinge direction"
+    ],
+    "author": "hand-frozen for the placement milestone",
+    "date": "2026-12-02",
+    "status": "uncalibrated: bounds are anatomical plausibility guards, not measured ranges of motion"
+  },
+  "value_kind": "axis-angle component bounds",
+  "joint_names": [
+    "pelvis", "left_hip", "right_hip", "spine1", "left_knee", "right_knee",
+    "spine2", "left_ankle", "right_ankle", "spine3", "left_foot", "right_foot",
+    "neck", "left_collar", "right_collar", "head", "left_shoulder", "right_shoulder",
+    "left_elbow", "right_elbow", "left_wrist", "right_wrist",
+    "jaw", "left_eye", "right_eye",
+    "left_hand", "right_hand"
+  ],
+  "index_groups": {
+    "0": "global_orient",
+    "1-21": "body_pose",
+    "22": "jaw_pose",
+    "23-24": "eye_pose",
+    "25-39": "left_hand_pose (15 fingers)",
+    "40-54": "right_hand_pose (15 fingers)"
+  },
+  "component_limits_deg": {
+    "0": {"x": [-8, 8], "y": [-8, 8], "z": [-8, 8], "note": "root yaw was removed from the placement search; see SPEC"},
+    "1": {"x": [-125, 20], "y": [-20, 20], "z": [-25, 25], "note": "flexion is -x"},
+    "2": {"x": [-125, 20], "y": [-20, 20], "z": [-25, 25], "note": "flexion is -x"},
+    "3": {"x": [-30, 30], "y": [-20, 20], "z": [-25, 25]},
+    "4": {"x": [0, 145], "y": [-8, 8], "z": [-8, 8], "note": "hyperextension guard at x<0"},
+    "5": {"x": [0, 145], "y": [-8, 8], "z": [-8, 8], "note": "hyperextension guard at x<0"},
+    "6": {"x": [-25, 25], "y": [-15, 15], "z": [-20, 20]},
+    "7": {"x": [-45, 20], "y": [-15, 15], "z": [-10, 10]},
+    "8": {"x": [-45, 20], "y": [-15, 15], "z": [-10, 10]},
+    "9": {"x": [-20, 20], "y": [-10, 10], "z": [-15, 15]},
+    "10": {"x": [-30, 40], "y": [-10, 10], "z": [-10, 10]},
+    "11": {"x": [-30, 40], "y": [-10, 10], "z": [-10, 10]},
+    "12": {"x": [-30, 30], "y": [-30, 30], "z": [-40, 40]},
+    "13": {"x": [-20, 20], "y": [-20, 20], "z": [-20, 20]},
+    "14": {"x": [-20, 20], "y": [-20, 20], "z": [-20, 20]},
+    "15": {"x": [-40, 40], "y": [-40, 40], "z": [-60, 60]},
+    "16": {"x": [-60, 120], "y": [-90, 60], "z": [-80, 80]},
+    "17": {"x": [-60, 120], "y": [-60, 90], "z": [-80, 80]},
+    "18": {"x": [-15, 15], "y": [0, 145], "z": [-10, 10], "note": "flexion is +y, hyperextension guard at y<0"},
+    "19": {"x": [-15, 15], "y": [0, 145], "z": [-10, 10], "note": "flexion is +y, hyperextension guard at y<0"},
+    "20": {"x": [-70, 70], "y": [-25, 25], "z": [-25, 25]},
+    "21": {"x": [-70, 70], "y": [-25, 25], "z": [-25, 25]},
+    "22": {"x": [-15, 15], "y": [-15, 15], "z": [-15, 15]},
+    "23": {"x": [-25, 25], "y": [-25, 25], "z": [-25, 25]},
+    "24": {"x": [-25, 25], "y": [-25, 25], "z": [-25, 25]},
+    "25-39": {"x": [-25, 90], "y": [-25, 25], "z": [-30, 30], "note": "per-finger flexion bound; applies to each of the 15"},
+    "40-54": {"x": [-25, 90], "y": [-25, 25], "z": [-30, 30], "note": "per-finger flexion bound; applies to each of the 15"}
+  },
+  "fixed_components": {
+    "0.y": 0.0,
+    "0.z": 0.0,
+    "reason": "sagittal mirror equivalence and the absence of yaw constraints: the root only pitches"
+  }
+}

@@ -18,7 +18,8 @@ owns: [code/azimuth/SPEC.md, code/azimuth/__main__.py, code/azimuth/body.py, cod
 - `python -m azimuth reconstruct-joints` 运行检测和三角化。
 - `python -m azimuth fit-pose` 基于已有观测拟合姿态，可选独立评分。
 - [人体模板](body.py) 提供 `BodyModel` 和姿态序列化。
-- [几何验收](collision.py) 提供 `assess_mesh`、`triangle_box_hits` 与 `TRIANGLE_TOLERANCE_M`。
+- [几何验收](collision.py) 提供 `assess_mesh`、`triangle_box_hits` 与 `TRIANGLE_TOLERANCE_M`；
+  并暴露 `triangle_pairs_intersect`、`checked_region_pairs`、`region_gap` 三件套供摆放线复用。
 
 ## 依赖与越界禁令（Allowed Dependencies & Forbidden Reaches）
 
@@ -37,3 +38,5 @@ owns: [code/azimuth/SPEC.md, code/azimuth/__main__.py, code/azimuth/body.py, cod
 
 - 零侧视、像素不一致或遮挡使三角化不稳定时，保留缺失与观测质量信息。
 - 已知 CAD 的座面、地面和碰撞盒负责建模已声明支持区域。资产定义见 [模型](../../model/SPEC.md)。
+- 三角面相交、区域对与区域间最小间隙对任意网格成立，不依赖 CAM 或训练数据；
+  摆放线是这三件套的首个非图像调用方。

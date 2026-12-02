@@ -16,9 +16,10 @@
 | [Blender](code/blender/SPEC.md) | code | 通过 JSON 与 NPZ 与重建交换数据 |
 | [测试](code/tests/SPEC.md) | code | 验证声明接口、已知微型样本和冻结不变量 |
 | [model](model/SPEC.md) | Azimuth | CAD 与许可资产，经文件契约流入两套运行时 |
-| [research](research/SPEC.md) | Azimuth | 目前保留两个独立研究入口 |
+| [research](research/SPEC.md) | Azimuth | 保留三个独立研究入口，互不导入 |
 | [Unified v1](research/unified_v1/SPEC.md) | research | 冻结三图模型与自包含读图、校准、网格输出 |
 | [Geometry Refiner](research/geometry_refiner/SPEC.md) | research | 从 Unified v1 的公开接口和核心 CAD 几何得到可选修整结果 |
+| [家具摆放](research/furniture_placement/SPEC.md) | research | 只读家具几何与中性人体模板，生成合法静态交互姿态；不读图像 |
 
 ```mermaid
 flowchart LR
@@ -30,6 +31,18 @@ flowchart LR
     RAW --> EVAL["一致口径的投影 / 接触 / 碰撞评分"]
     REF --> EVAL
     GT["独立参考或人工标点"] --> EVAL
+```
+
+```mermaid
+flowchart LR
+    FOOD["家具几何 + 区域角色"] --> PLAN["交互类别枚举（Signature）"]
+    BODY["中性 SMPL-X + 关节限位"] --> GEN["确定性优化生成器"]
+    PLAN --> GEN
+    GEN --> CAND["候选姿态与网格"]
+    CAND --> VER["独立验证器：穿模 / 自交 / 限位 / 交互"]
+    FOOD --> VER
+    BODY --> VER
+    VER --> SEL["每类恰一代表元 + 拒绝原因"]
 ```
 
 `data/` 是本地数据与分区证据；`outputs/` 是运行、权重、网格和日志。已跟踪的旧实验脚本保留原位。
@@ -97,6 +110,17 @@ Unified v1 以冻结 `decoder_30` 打包，275 例封装与前向等价。直接
 原有裸缓存依赖调用方自行匹配案例，形状相同的错配可能悄然改变动作。需用原图重新生成带身份的缓存。
 精修交付独立的姿态、平移、网格和关节副本。决策 JSON 保留来源、坐标、阶段和 NPZ 哈希。
 入口校验与结果拷贝按原合法输入逐例验收，模型、搜索与物理评分沿用冻结版本。
+
+### ADR 11 静态摆放用类别签名和独立验证器
+
+摆放线不预测动作，只回答"这把家具上能成立哪些交互"。类别签名 `S = (M, C, A, P)` 在家具系内定义：
+`M` 为承载／非承载／邻近，`C` 为人体制部位与家具区域角色的接触对集合，`A` 为粗方位，`P` 为姿态分桶。
+等价关系取同一家具刚体变换与矢状面镜像，于是"站左＝站右"成立。由此正坐与倒坐不能靠方位区分，
+只能由 `C` 区分（正坐的臀在座面，倒坐的背靠椅背）；这是"左右等价但正坐≠倒坐"唯一自洽的形式。
+若改用绕竖轴偏航取商，会把正坐与倒坐错误合并，故不采用。
+验收由从姿态重新前向的网格判定，覆盖家具穿模、人体自交、关节限位、地面和类别交互目标；
+生成器目标值不进入验收。静态摆放不检验重力平衡，这是用户明确取舍，代价是可能出现重心悬空但几何合法的构型。
+证据待第一轮落盘。
 
 ## 证据和下一阶段
 

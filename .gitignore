@@ -4,6 +4,8 @@
 /model/*
 !/model/chair.json
 !/model/chair.obj
+!/model/chair_regions.json
+!/model/joint_limits.json
 !/model/SPEC.md
 /model/smplx/
 

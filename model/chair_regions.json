@@ -1,0 +1,58 @@
+{
+  "schema": "azimuth.chair_regions/1",
+  "cad": "chair.json",
+  "floor_z": -0.45,
+  "roles": ["support", "back", "ground", "enclosure", "outer"],
+  "regions": [
+    {
+      "role": "support",
+      "name": "seat_top",
+      "component": "seat",
+      "axis": 2,
+      "offset": 0.0,
+      "bounds": {"x": [-0.23, 0.23], "y": [-0.22, 0.22]}
+    },
+    {
+      "role": "back",
+      "name": "backrest_front",
+      "component": "backrest",
+      "axis": 1,
+      "offset": -0.155,
+      "bounds": {"x": [-0.213, 0.213], "z": [0.215, 0.414]}
+    },
+    {
+      "role": "back",
+      "name": "backrest_top",
+      "component": "backrest",
+      "axis": 2,
+      "offset": 0.414,
+      "bounds": {"x": [-0.213, 0.213], "y": [-0.181, -0.155]}
+    },
+    {
+      "role": "ground",
+      "name": "floor",
+      "component": null,
+      "axis": 2,
+      "offset": -0.45,
+      "bounds": null
+    }
+  ],
+  "outer_components": [
+    "leg_left_front",
+    "leg_left_rear",
+    "leg_right_front",
+    "leg_right_rear",
+    "rail_left",
+    "rail_right",
+    "rail_front",
+    "rail_rear",
+    "back_post_left",
+    "back_post_right"
+  ],
+  "notes": [
+    "Roles are contact semantics, not geometry: support and back can be contacted, outer cannot.",
+    "The rear posts sit behind backrest_front and are structural, so they are outer rather than back.",
+    "axis 0/1/2 is the surface normal along X/Y/Z; bounds name the other two axes.",
+    "No armrest role: model/chair.json has rail_* below the seat and no armrests key."
+  ]
+}
