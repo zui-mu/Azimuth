@@ -54,6 +54,8 @@ flowchart LR
 
 ## 模块清单
 
+P6D 的三组开发首测由 `research/interaction_generation/p6d_pilot.py` 编排。P6C 路线 A 在同输入上完成选姿与独立意图评分后，`p6d_observations.py` 读取选定终态并形成 P7B 影子收据。人工二维点仅进入独立配对诊断运行。
+
 Core Mainline 表示主线拟用的职责及已有可复用组件。冻结权重的历史归属见 Legacy Baseline。
 
 | 归类 | 路径与组件 | 当前职责 |

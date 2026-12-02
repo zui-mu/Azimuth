@@ -153,14 +153,14 @@ def _report(output, run):
     (output/'REPORT.md').write_text('\n'.join(out),encoding='utf-8')
 
 
-def run(kit, output, development=None):
+def run(kit, output, development=None, *, pilot_provenance=None):
     started = perf_counter()
     output.mkdir()
     model,cad,source = table_inputs()
     manifest = load_kit(kit,cad,source)
     images = _rgb_files(development or kit)
     controls = None
-    provenance = 'real AI development images; provider and generation time supplied outside this run'
+    provenance = pilot_provenance or 'real AI development images; provider and generation time supplied outside this run'
     if development:
         generation = _read(development/'generation.json')
         provenance = generation['provenance']
@@ -187,7 +187,8 @@ def run(kit, output, development=None):
     for shape in SHAPES:
         (output/shape).mkdir()
         for arm in RUN_ARMS:
-            data,selected = search_arm(model,cad,kit,manifest,images,shape,arm,output/shape/arm)
+            data,selected = search_arm(model,cad,kit,manifest,images,shape,arm,output/shape/arm,
+                                       capture_raw=pilot_provenance is not None)
             rows.append(data)
             selections.append(selected)
             print(shape,arm,data['first_failed_layer'] or 'runtime_pass',data['cost']['runtime_wall_s'],flush=True)

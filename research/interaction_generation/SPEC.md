@@ -52,6 +52,10 @@ owns: [research/interaction_generation]
 - P7B 独立入口 `python -B -m interaction_generation.p7b_shadow_audit --b-calibration-shadow --output <新审计目录>` 只读 P6A/P6C 开发归档。无显式开关不执行。接触斑按声明部位、原有限同面 CAD 三角片或解析地面裁切，报告三顶点基线及 2/5/10 mm 高度窗投影面积、原皮肤沿正长度共享边的连通斑数与最大斑面积。背面横穿见证单列且不计入该斑；多层皮肤投影按片累计，曲面与重叠投影求并不在本入口。原接触点冻结静力 LP 的组法向载荷极值与删除该组力射线后的可行性独立出账。
 - P7B 自交取证以冻结原面对为输入，输出原面 ID、对应标签、拓扑邻接距离、原三角有限法向棱柱两方向的局部最大深度与范围、交线和闭合原段的广义绕数。几何量使用毫米、平方毫米或显式标注的家具系米坐标。拓扑与顶点标签哈希加版本绑定只读图缓存，形状静止面对由同形体原验收器提供。开放、不一致或无法核验的原段记 `unknown`，原面对仍保留。入口只出影子收据与解析负控，默认双轨、冻结 A 轨、P6D、评分锁与终评包均无回流。
 
+- P6D 开发首测使用 `python -B -m interaction_generation.p6d_pilot init-workspace` 生成三个平等采集槽。每槽复核 P6C 标定锁并独立记录生成收据与参考意图。三个视图固定为 01_main、02_aux、03_aux。运行 `run --workspace <目录>` 时先快照，再在 neutral、short_slender 上比较 A_single 与 A_clean_multi，四个 P5F 开关 OFF。正式分母始终为三组。每轨同时列出逐方法、逐体型与同组两体型均交付数，主比较方法为 A_clean_multi。未采集、弃图、缺图、缺少独立意图及门拒绝均保留在分母内。程序化 `dry-run` 单独归档。
+- 正式终态和独立评分先落盘，P6D 才逐终态回读 P7B 平面曲线与局部自交证据，写入 `b-calibration-shadow.json`、`SHADOW.md`。几何内顶点、有交线与生理性质分别解释。读图复核列出三视角有效观测、逐视角重投影像素残差、三视图估计与逐个省略视图估计的毫米距离，证据不足时填 null。双腕至有限桌面的 220 mm 条件用于诊断。人工桌沿复核记录独立保存。
+- `run --workspace <目录> --baseline <原运行目录> --diagnostic-keypoints <JSON>` 从已完成运行中读取 gate 通过且已有接触角色的失败臂。JSON 提供 set、shape、arm、rgb_sha256、edits，edits 以视图及英文左右肩/肘/腕/踝名称映射到原画幅 [u,v] 像素。人工修正保持可信度、原图门、相机、角色和搜索预算，只在独立目录复跑指定臂。原观测无有效置信度的点不能用于该坐标单变量试验。
+
 ## 依赖与越界禁令（Allowed Dependencies & Forbidden Reaches）
 
 - 依赖核心公开人体及坐标接口、许可 SMPL-X 模板、显式原 CAD、进程内原网格库。冻结三图、P3、阶段 2 与正式入口通过各自的工作树作为只读对照。

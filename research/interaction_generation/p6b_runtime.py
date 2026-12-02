@@ -245,7 +245,7 @@ def _runtime_trial(name, pose, body, cad, verifier, graph, cameras, observations
     return score, dict(pose=tail, proof=proof, decision=decision, anchor=pose, evaluation=evaluation)
 
 
-def search_arm(model, cad, kit, manifest, images, shape, arm, folder):
+def search_arm(model, cad, kit, manifest, images, shape, arm, folder, *, diagnostic=None, capture_raw=False):
     """Run one cold-budget arm and return a locked selection before independent scoring."""
     from unified_v1._core.dwpose import DWPose
     from unified_v1.runtime import ASSETS
@@ -261,6 +261,8 @@ def search_arm(model, cad, kit, manifest, images, shape, arm, folder):
     data = dict(shape=shape, arm=arm, candidate_limit=ARM_COUNTS[arm], equal_group_cap=4,
                 search_group_seconds=GROUP_SECONDS, baseline_p5f=asdict(OFF), candidates=[])
     raw, gates, infer_s, gate_s = _images(kit,images,cameras,detector,folder)
+    if capture_raw:
+        _write(folder/'detector.json', raw)
     data.update(image_gate=grouped_gate(gates), gate_views=gates,
                 cost=dict(loading_s=perf_counter()-begin-infer_s-gate_s, dwpose_s=infer_s, image_gate_s=gate_s))
     selected = None
@@ -278,6 +280,8 @@ def search_arm(model, cad, kit, manifest, images, shape, arm, folder):
             raw[r['view']] = None
     mark = perf_counter()
     filtered_raw = filtered(cameras,raw)
+    if diagnostic is not None:
+        filtered_raw = diagnostic.observations(cameras, raw, filtered_raw, gates)
     models = [read_camera(c) for c in cameras]
     points = triangulated(models,filtered_raw)
     paths = limb_pairs(models,filtered_raw)
@@ -294,6 +298,8 @@ def search_arm(model, cad, kit, manifest, images, shape, arm, folder):
     if aq is None:
         return done('coarse_placement')
     graph, readout = role_graph(atlas,cad,consistent)
+    if diagnostic is not None:
+        graph = diagnostic.contacts
     data['role_inference'] = readout
     if graph is None:
         return done('coarse_placement')
