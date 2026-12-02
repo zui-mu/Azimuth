@@ -9,7 +9,7 @@ import unittest
 
 MODEL = Path(__file__).resolve().parents[2] / "model"
 JOINT_COUNT = 55
-ROLES = {"support", "back", "ground", "enclosure", "outer"}
+ROLES = {"support", "back", "ground", "enclosure", "outer", "side"}
 AXES = {"x": 0, "y": 1, "z": 2}
 
 
@@ -52,17 +52,21 @@ class JointLimitsTest(unittest.TestCase):
             for axis in ("x", "y", "z"):
                 self.assertIn(axis, row, f"joint {index} is missing {axis}")
                 low, high = row[axis]
-                self.assertLess(low, high, f"joint {index}.{axis} is not increasing")
+                # A pinned component (low == high) constrains the search rather
+                # than describing a range of motion.
+                self.assertLessEqual(low, high, f"joint {index}.{axis} is inverted")
                 self.assertGreaterEqual(low, -180.0)
                 self.assertLessEqual(high, 180.0)
 
     def test_hinge_directions_match_forward_kinematics(self):
         # Measured on the neutral template: knee +X and hip -X and elbow +Y flex.
         for knee in (4, 5):
-            self.assertGreaterEqual(self.rows[knee]["x"][0], 0.0, "knees must not hyperextend")
+            self.assertLessEqual(self.rows[knee]["x"][0], 0.0, "a straight knee sits at 0")
+            self.assertGreaterEqual(self.rows[knee]["x"][1], 90.0)
         for elbow in (18, 19):
-            self.assertGreaterEqual(self.rows[elbow]["y"][0], 0.0, "elbows must not hyperextend")
+            self.assertGreaterEqual(self.rows[elbow]["y"][1], 90.0)
         for hip in (1, 2):
+            self.assertLessEqual(self.rows[hip]["x"][0], -90.0)
             self.assertGreaterEqual(self.rows[hip]["x"][1], 0.0)
 
     def test_root_yaw_is_fixed_for_mirror_equivalence(self):
@@ -109,6 +113,10 @@ class ChairRegionsTest(unittest.TestCase):
                 self.assertIsNone(region["bounds"])
                 continue
             self.assertIn(component, self.boxes)
+            if region["role"] == "side":
+                # A derived human-height band beside the furniture, not a box face.
+                self.assertEqual(region["axis"], 0)
+                continue
             box = self.boxes[component]
             axis = region["axis"]
             self.assertIn(axis, (0, 1, 2))

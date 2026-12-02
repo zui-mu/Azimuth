@@ -33,12 +33,12 @@
     "40-54": "right_hand_pose (15 fingers)"
   },
   "component_limits_deg": {
-    "0": {"x": [-8, 8], "y": [-8, 8], "z": [-8, 8], "note": "root yaw was removed from the placement search; see SPEC"},
+    "0": {"x": [-25, 25], "y": [0, 0], "z": [0, 0], "note": "only pitch is searched; yaw and roll are pinned for mirror equivalence"},
     "1": {"x": [-125, 20], "y": [-20, 20], "z": [-25, 25], "note": "flexion is -x"},
     "2": {"x": [-125, 20], "y": [-20, 20], "z": [-25, 25], "note": "flexion is -x"},
     "3": {"x": [-30, 30], "y": [-20, 20], "z": [-25, 25]},
-    "4": {"x": [0, 145], "y": [-8, 8], "z": [-8, 8], "note": "hyperextension guard at x<0"},
-    "5": {"x": [0, 145], "y": [-8, 8], "z": [-8, 8], "note": "hyperextension guard at x<0"},
+    "4": {"x": [-5, 145], "y": [-8, 8], "z": [-8, 8], "note": "hyperextension guard; a straight leg sits at 0, so the bound is slightly negative"},
+    "5": {"x": [-5, 145], "y": [-8, 8], "z": [-8, 8], "note": "hyperextension guard; a straight leg sits at 0, so the bound is slightly negative"},
     "6": {"x": [-25, 25], "y": [-15, 15], "z": [-20, 20]},
     "7": {"x": [-45, 20], "y": [-15, 15], "z": [-10, 10]},
     "8": {"x": [-45, 20], "y": [-15, 15], "z": [-10, 10]},
@@ -51,15 +51,15 @@
     "15": {"x": [-40, 40], "y": [-40, 40], "z": [-60, 60]},
     "16": {"x": [-60, 120], "y": [-90, 60], "z": [-80, 80]},
     "17": {"x": [-60, 120], "y": [-60, 90], "z": [-80, 80]},
-    "18": {"x": [-15, 15], "y": [0, 145], "z": [-10, 10], "note": "flexion is +y, hyperextension guard at y<0"},
-    "19": {"x": [-15, 15], "y": [0, 145], "z": [-10, 10], "note": "flexion is +y, hyperextension guard at y<0"},
-    "20": {"x": [-70, 70], "y": [-25, 25], "z": [-25, 25]},
-    "21": {"x": [-70, 70], "y": [-25, 25], "z": [-25, 25]},
+    "18": {"x": [-25, 25], "y": [-50, 145], "z": [-25, 25], "note": "flexion is +y; the reference seated pose sits at y=-24, so the lower bound is loosened, not zero"},
+    "19": {"x": [-25, 25], "y": [-50, 145], "z": [-25, 25], "note": "flexion is +y; the reference seated pose sits at y=+35"},
+    "20": {"x": [-80, 80], "y": [-35, 35], "z": [-60, 60]},
+    "21": {"x": [-80, 80], "y": [-35, 35], "z": [-60, 60]},
     "22": {"x": [-15, 15], "y": [-15, 15], "z": [-15, 15]},
     "23": {"x": [-25, 25], "y": [-25, 25], "z": [-25, 25]},
     "24": {"x": [-25, 25], "y": [-25, 25], "z": [-25, 25]},
-    "25-39": {"x": [-25, 90], "y": [-25, 25], "z": [-30, 30], "note": "per-finger flexion bound; applies to each of the 15"},
-    "40-54": {"x": [-25, 90], "y": [-25, 25], "z": [-30, 30], "note": "per-finger flexion bound; applies to each of the 15"}
+    "25-39": {"x": [-45, 90], "y": [-25, 25], "z": [-60, 60], "note": "per-finger; the reference seated pose reaches x=-28.6 and z=-43.3, so the sweep is a hand pose, not a curl"},
+    "40-54": {"x": [-45, 90], "y": [-25, 25], "z": [-60, 60], "note": "per-finger; mirrored bounds of the left hand"}
   },
   "fixed_components": {
     "0.y": 0.0,

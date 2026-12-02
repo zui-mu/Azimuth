@@ -19,7 +19,8 @@ owns: [code/azimuth/SPEC.md, code/azimuth/__main__.py, code/azimuth/body.py, cod
 - `python -m azimuth fit-pose` 基于已有观测拟合姿态，可选独立评分。
 - [人体模板](body.py) 提供 `BodyModel` 和姿态序列化。
 - [几何验收](collision.py) 提供 `assess_mesh`、`triangle_box_hits` 与 `TRIANGLE_TOLERANCE_M`；
-  并暴露 `triangle_pairs_intersect`、`checked_region_pairs`、`region_gap` 三件套供摆放线复用。
+  并以 `triangle_pairs_intersect`、`checked_region_pairs`、`self_intersection_pairs`、`surface_clearance`
+  暴露不依赖相机与训练数据的网格谓词。
 
 ## 依赖与越界禁令（Allowed Dependencies & Forbidden Reaches）
 

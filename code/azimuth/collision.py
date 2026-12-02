@@ -8,6 +8,144 @@ from .geometry import box_signed_distance
 TRIANGLE_TOLERANCE_M = 0.0001
 SIDES = {"left": 1, "right": -1}  # Native SMPL-X +X is the person's left.
 
+# Provenance for the three mesh predicates below: extracted from
+# research/geometry_refiner/contact_geometry.py and upper_refiner.py::_hits,
+# SHA-256 b9abe4b340e724083675b5b79c46ebd8e3e982d00e5f9a327cac6904fd7bfc44.
+# The numerical operations are unchanged; only the entry points moved so that
+# callers other than the frozen refiner can reuse them.
+
+REGIONS = {
+    "torso": [0, 3, 6, 9, 12, 13, 14],
+    "left_upper_arm": [16], "left_forearm": [18], "left_hand": [20, *range(25, 40)],
+    "right_upper_arm": [17], "right_forearm": [19], "right_hand": [21, *range(40, 55)],
+    "left_thigh": [1], "left_calf": [4], "left_foot": [7, 10],
+    "right_thigh": [2], "right_calf": [5], "right_foot": [8, 11],
+    "head": [15, 22, 23, 24],
+}
+
+
+def triangle_pairs_intersect(first, second, tolerance=1e-8):
+    """Separating-axis test including coplanar triangle edge normals."""
+    first, second = np.asarray(first, dtype=float), np.asarray(second, dtype=float)
+    if first.shape != second.shape or first.ndim != 3 or first.shape[1:] != (3, 3):
+        raise ValueError("Expected matching N x 3 x 3 triangle arrays")
+    if not len(first):
+        return np.empty(0, dtype=bool)
+    edges_a = np.roll(first, -1, axis=1) - first
+    edges_b = np.roll(second, -1, axis=1) - second
+    normal_a = np.cross(edges_a[:, 0], edges_a[:, 1])
+    normal_b = np.cross(edges_b[:, 0], edges_b[:, 1])
+    axes = np.concatenate((normal_a[:, None], normal_b[:, None],
+                           np.cross(edges_a[:, :, None], edges_b[:, None]).reshape(-1, 9, 3),
+                           np.cross(edges_a, normal_a[:, None]),
+                           np.cross(edges_b, normal_b[:, None])), axis=1)
+    lengths = np.linalg.norm(axes, axis=-1, keepdims=True)
+    axes = axes / np.maximum(lengths, 1e-15)
+    projected_a = np.einsum("nvc,nac->nva", first, axes)
+    projected_b = np.einsum("nvc,nac->nva", second, axes)
+    overlap = ((projected_a.min(axis=1) <= projected_b.max(axis=1) + tolerance)
+               & (projected_b.min(axis=1) <= projected_a.max(axis=1) + tolerance))
+    return overlap.all(axis=1)
+
+
+def checked_region_pairs():
+    """Body-region pairs that may legitimately touch but must not intersect."""
+    pairs = set()
+    for side, other in (("left", "right"), ("right", "left")):
+        for part in ("forearm", "hand"):
+            a = f"{side}_{part}"
+            targets = ["torso", "left_thigh", "right_thigh", "left_calf", "right_calf"]
+            targets += [f"{other}_{other_part}" for other_part in ("upper_arm", "forearm", "hand")]
+            for b in targets:
+                pairs.add(tuple(sorted((a, b))))
+        for a in ("thigh", "calf", "foot"):
+            for b in ("thigh", "calf", "foot"):
+                pairs.add(tuple(sorted((f"{side}_{a}", f"{other}_{b}"))))
+    return pairs
+
+
+def region_face_ids(faces, region_ids):
+    """Triangles whose three vertices all belong to one region, as index triples.
+
+    `region_ids` must be vertex ids. `REGIONS` holds skinning-joint columns, so
+    callers have to convert with the joint-to-vertex map before calling; the
+    guard in `regions.py` is what enforces that, not this function.
+    """
+    faces = np.asarray(faces)
+    region_ids = np.asarray(region_ids, dtype=np.int64)
+    if not len(region_ids):
+        return faces[:0]
+    if region_ids.max() >= faces.max():
+        raise ValueError("Region vertex ids exceed the mesh")
+    mask = np.zeros(int(faces.max()) + 1, dtype=bool)
+    mask[region_ids] = True
+    return faces[mask[faces].all(axis=1)]
+
+
+def self_intersection_pairs(vertices, faces, pairs=None):
+    """Count intersecting triangle pairs between the checked body regions.
+
+    Each pair is broad-phased by triangle bounding boxes, then resolved with the
+    exact separating-axis predicate. Triangles that share a vertex are mesh
+    adjacency, not an intersection, and are excluded. Counts are per region
+    pair so a caller can attribute a violation to a body part.
+    """
+    vertices = np.asarray(vertices, dtype=float)
+    pairs = checked_region_pairs() if pairs is None else pairs
+    ids = {name: region_face_ids(faces, region_ids) for name, region_ids in REGIONS.items()}
+    counts = {}
+    for first, second in sorted(pairs):
+        a_ids, b_ids = ids[first], ids[second]
+        if not len(a_ids) or not len(b_ids):
+            counts[f"{first}|{second}"] = 0
+            continue
+        a, b = vertices[a_ids], vertices[b_ids]
+        lo_a, hi_a = a.min(axis=1), a.max(axis=1)
+        lo_b, hi_b = b.min(axis=1), b.max(axis=1)
+        keep_a = ((hi_a >= lo_b.min(axis=0)) & (lo_a <= hi_b.max(axis=0))).all(axis=1)
+        keep_b = ((hi_b >= lo_a.min(axis=0)) & (lo_b <= hi_a.max(axis=0))).all(axis=1)
+        if not keep_a.any() or not keep_b.any():
+            counts[f"{first}|{second}"] = 0
+            continue
+        a, a_ids, lo_a, hi_a = a[keep_a], a_ids[keep_a], lo_a[keep_a], hi_a[keep_a]
+        b, b_ids, lo_b, hi_b = b[keep_b], b_ids[keep_b], lo_b[keep_b], hi_b[keep_b]
+        overlap = np.ones((len(a), len(b)), dtype=bool)
+        for axis in range(3):
+            overlap &= lo_a[:, None, axis] <= hi_b[None, :, axis] + 1e-8
+            overlap &= lo_b[None, :, axis] <= hi_a[:, None, axis] + 1e-8
+        i, j = np.nonzero(overlap)
+        if not len(i):
+            counts[f"{first}|{second}"] = 0
+            continue
+        shared = (a_ids[i][:, :, None] == b_ids[j][:, None, :]).any(axis=(1, 2))
+        keep = ~shared
+        hits = triangle_pairs_intersect(a[i][keep], b[j][keep]) if keep.any() else np.empty(0, bool)
+        counts[f"{first}|{second}"] = int(hits.sum())
+    return counts
+
+
+def surface_clearance(points, surface):
+    """Signed distance of points to a support plane, along the surface normal.
+
+    A surface is {axis, offset, bounds}: two coordinates are bounded and the
+    third is measured against the offset. Points outside the bounds are
+    excluded. This is a plane distance, not a distance to the finite rectangle,
+    so vertices over the footprint measure the true gap to the surface.
+    """
+    points = np.asarray(points, dtype=float).reshape(-1, 3)
+    axis = surface["axis"]
+    gap = points[:, axis] - surface["offset"]
+    inside = np.ones(len(points), dtype=bool)
+    if surface.get("bounds") is not None:
+        for name, bounds in surface["bounds"].items():
+            index = "xyz".index(name)
+            inside &= (points[:, index] >= bounds[0]) & (points[:, index] <= bounds[1])
+    return {"minimum_mm": float(1000 * gap[inside].min()) if inside.any() else None,
+            "inside_count": int(inside.sum()),
+            "inside": inside,
+            "offset_mm": gap * 1000}
+
+
 
 def _template_array(template):
     if hasattr(template, "detach"):

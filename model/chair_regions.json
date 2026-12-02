@@ -2,7 +2,7 @@
   "schema": "azimuth.chair_regions/1",
   "cad": "chair.json",
   "floor_z": -0.45,
-  "roles": ["support", "back", "ground", "enclosure", "outer"],
+  "roles": ["support", "back", "ground", "enclosure", "outer", "side"],
   "regions": [
     {
       "role": "support",
@@ -35,8 +35,17 @@
       "axis": 2,
       "offset": -0.45,
       "bounds": null
+    },
+    {
+      "role": "side",
+      "name": "lateral_outside",
+      "component": "seat",
+      "axis": 0,
+      "offset": 0.23,
+      "bounds": {"y": [-0.22, 0.22], "z": [0.0, 0.9]}
     }
   ],
+  "side_sign": 1,
   "outer_components": [
     "leg_left_front",
     "leg_left_rear",
