@@ -23,7 +23,10 @@ owns: [research/furniture_placement]
 - `verifier.py` 提供 `verify(pose, translation, body, furniture, limits, spec)`，返回逐项数值与 `verdict`。
 - `generator.py` 提供 `seed_for`、`Budget`、`Seeds` 与 `run(spec, body, furniture, limits, seeds)`。
   确定性、CPU：同 seed 同输入逐位复现；可行初值原样接受，不可行时做受限修正，失败返回原因而不降级。
+- `evaluate.py` 提供 `Plan`（预注册种子与留出）、`run_plan` 与 `summarize`；
+  `__main__.py` 先写计划再运行，拒绝覆盖既有目录。
 - `python -B -m furniture_placement --report <新目录>` 在 `research/` 下执行，写出逐例 JSON 与会话记录。
+  第一轮结果与复跑方式见 [报告](report.md)。
 
 ## 依赖与越界禁令（Allowed Dependencies & Forbidden Reaches）
 
@@ -53,6 +56,11 @@ owns: [research/furniture_placement]
 - 与验收口径绑定：支撑项取每个部位的**最小**间隙（不是均值），接近度取**全网格**最近距离。
   均值会奖励一个均值合格而最小值越界的姿态，躯干距离会要求躯干靠近而验证器接受任何部位。
 - 落盘先预注册后运行：入册必须是通过验证器的样本，拒绝样本保留原因分类。同 seed 同输入必须逐位复现。
+- 入册字段固定为：`furniture_asset_sha256`、`body_template_sha256`、`spec_id`、`signature`、
+  `mirror_class`、`pose`、`translation`、`seed`、`budget`、`verifier_report`、`thresholds_version`、`command`。
+  拒绝记录同样入库，字段为 `spec_id`、`seed`、`reasons`、`verifier_report`。
+- 预注册留出：`touch_back` 整族不参与后续训练，只做验收；它当前也尚未通过，因此同时是失败证据。
+  镜像商类去重按 `mirror_class` 归并，每个商类恰好保留一个代表元。
 
 ## 关键取舍与已知边界（Decisions & Known Limits）
 
