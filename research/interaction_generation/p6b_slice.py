@@ -18,10 +18,13 @@ from .p5b_e2e import _exact_visual, _render_pose
 from .p5c_batch_yield import _readings
 from .p5f2_batch import read_rows
 from .p6b_kit import INTENT, VIEWS, load_kit, make_kit, table_inputs
-from .p6b_runtime import ARM_COUNTS, GROUP_SECONDS, OFF, SHAPES, SPEC, _body_runtime, search_arm
+from .p6b_runtime import (ARM_COUNTS, GROUP_SECONDS, OFF, SHAPES, SPEC, RegisteredViews,
+                          _body_runtime, effective_cameras, search_arm)
 
 
 RUN_ARMS = {name: ARM_COUNTS[name] for name in ('A_single', 'A_clean_multi')}
+REGISTRATION_CODE = ('cad_reregistration.py', 'p6e_rim.py', 'camera_registration.py', 'batch_conditions.py',
+                     'image_cad_gate.py', 'p5b_route_a.py', 'wholebody_orientation.py')
 
 
 def _new_path(path, prefix, *, existing=False):
@@ -70,6 +73,10 @@ def _board(output, model, cad, cameras, images, shape, rows):
     board = Image.new('RGB',(size[0]*(2+2*len(rows)),height*3),(236,240,244))
     draw = ImageDraw.Draw(board)
     scene = SimpleNamespace(cad=cad)
+    arm_cameras = {
+        row['arm']: effective_cameras(output/shape/row['arm'], cameras) if row.get('camera_reregister') else cameras
+        for row in rows
+    }
     for i,camera in enumerate(cameras):
         y = i*height
         view = camera['id']
@@ -90,7 +97,7 @@ def _board(output, model, cad, cameras, images, shape, rows):
             for j,suffix in enumerate(('start','final')):
                 col = 2+arm_index*2+j
                 draw.text((col*size[0]+8,y+5),f"{row['arm']} / {suffix}",fill='#102635')
-                pixels = _render_pose(root/f'{name}-{suffix}.npz',scene,camera,model,
+                pixels = _render_pose(root/f'{name}-{suffix}.npz',scene,arm_cameras[row['arm']][i],model,
                                       highlights=highlight if suffix=='final' else ())
                 board.paste(pixels.resize(size), (col*size[0],y+24))
     board.save(output/f'{shape}-three-view.jpg',quality=91)
@@ -153,7 +160,7 @@ def _report(output, run):
     (output/'REPORT.md').write_text('\n'.join(out),encoding='utf-8')
 
 
-def run(kit, output, development=None, *, pilot_provenance=None):
+def run(kit, output, development=None, *, pilot_provenance=None, camera_reregister=False):
     started = perf_counter()
     output.mkdir()
     model,cad,source = table_inputs()
@@ -174,21 +181,31 @@ def run(kit, output, development=None, *, pilot_provenance=None):
     from unified_v1._core.dwpose import DETECTOR_NAME, POSE_NAME
     from unified_v1.runtime import ASSETS
 
-    _write(output/'input-lock.json',dict(
+    sources = ('p6b_slice.py','p6b_runtime.py','p6b_image_gate.py','p6b_kit.py','p6c_seeding.py','hand_seed.py',
+               'boundary_funnel.py','p4_joint_search.py','dual_track_evaluator.py')
+    if camera_reregister:
+        sources += REGISTRATION_CODE
+    lock = dict(
         kit=str(kit),kit_sha256=_sha(kit/'kit.lock.json'),images={str(p):_sha(p) for p in images},
         assets=source,detector_sha256={name:_sha(ASSETS/name) for name in (DETECTOR_NAME,POSE_NAME)},
-        code={name:_sha(Path(__file__).with_name(name)) for name in
-              ('p6b_slice.py','p6b_runtime.py','p6b_image_gate.py','p6b_kit.py','p6c_seeding.py','hand_seed.py',
-               'boundary_funnel.py','p4_joint_search.py','dual_track_evaluator.py')},
+        code={name:_sha(Path(__file__).with_name(name)) for name in sources},
         p5f_switches=vars(OFF),shapes=SHAPES,arm_limits=RUN_ARMS,group_candidate_cap=4,
-        search_budget_s=GROUP_SECONDS,provenance=provenance))
+        search_budget_s=GROUP_SECONDS,provenance=provenance)
+    if camera_reregister:
+        lock['camera_reregister'] = True
+    _write(output/'input-lock.json', lock)
     shared_setup = perf_counter()-started
     rows, selections = [], []
+    registered = None
     for shape in SHAPES:
         (output/shape).mkdir()
         for arm in RUN_ARMS:
-            data,selected = search_arm(model,cad,kit,manifest,images,shape,arm,output/shape/arm,
-                                       capture_raw=pilot_provenance is not None)
+            folder = output/shape/arm
+            data,selected = search_arm(model,cad,kit,manifest,images,shape,arm,folder,
+                                       capture_raw=pilot_provenance is not None,
+                                       camera_reregister=camera_reregister, registered=registered)
+            if camera_reregister and registered is None:
+                registered = RegisteredViews.from_arm(folder, data)
             rows.append(data)
             selections.append(selected)
             print(shape,arm,data['first_failed_layer'] or 'runtime_pass',data['cost']['runtime_wall_s'],flush=True)
@@ -243,7 +260,10 @@ def main(argv=None):
     parser.add_argument('--kit',type=Path)
     parser.add_argument('--output',type=Path)
     parser.add_argument('--development',type=Path,help='Use the locked procedural development RGB bundle.')
+    parser.add_argument('--camera-reregister', action='store_true', help='Register the CAD to each input view.')
     args = parser.parse_args(argv)
+    if args.camera_reregister and args.phase != 'run':
+        parser.error('--camera-reregister requires run.')
     configure_threads()
     cv2.setNumThreads(1)
     cv2.setRNGSeed(1103)
@@ -259,7 +279,10 @@ def main(argv=None):
     if args.phase=='make-kit':
         make_kit(kit,development)
     else:
-        run(kit,_new_path(args.output,('p6c-table-brace-closure-', 'p6b-table-brace-slice-')),development)
+        prefixes = ('p6c-table-brace-closure-', 'p6b-table-brace-slice-')
+        if args.camera_reregister:
+            prefixes += ('p6e-real-ai-reregister-',)
+        run(kit, _new_path(args.output, prefixes), development, camera_reregister=args.camera_reregister)
 
 
 if __name__ == '__main__':

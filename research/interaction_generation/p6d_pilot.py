@@ -15,7 +15,7 @@ from . import p6b_slice
 from .p4_stage2_pilot import AUDIT, _load_scorer, _read, _sha, _write
 from .p4_stage21_pilot import configure_threads
 from .p6b_kit import VIEWS, SIZE, load_kit, table_inputs
-from .p6b_runtime import OFF, SHAPES, search_arm
+from .p6b_runtime import OFF, REGISTRATION_FILES, SHAPES, RegisteredViews, effective_cameras, search_arm
 from .p6b_slice import RUN_ARMS
 from .p6d_observations import PixelReplay, endpoint_shadow, image_evidence
 
@@ -23,6 +23,8 @@ SOURCE = AUDIT/'p6b-real-ai-dev-kit-20261201T150227Z-p6c'
 KIT_SHA = '5ac8b7fedcbe329ffdd75d0e3e6c8213812248627f41e38c71a1d82f1a729a86'
 SETS = ('set_01','set_02','set_03')
 PROCEDURAL = AUDIT/'p6b-table-brace-slice-20261201T092047Z'/'development-locked'
+HARNESS_CODE = ('p6d_pilot.py','p6d_observations.py')
+P6E_RUN_PREFIX = 'p6e-real-ai-reregister-'
 
 
 def stamp():
@@ -226,7 +228,8 @@ def postprocess(output, rows):
                 raw = _read(folder/'detector.json')
                 routed_file = folder/'image-observations.json'
                 routed = _read(routed_file)['points'] if routed_file.exists() else None
-                _write(base/'image-consistency.json',image_evidence(cameras,raw,row['gate_views'],cad,routed))
+                view_cameras = effective_cameras(folder, cameras) if row.get('camera_reregister') else cameras
+                _write(base/'image-consistency.json',image_evidence(view_cameras,raw,row['gate_views'],cad,routed))
                 for gate in row['gate_views']:
                     view = gate['view']
                     overlay[view] = dict(overlay=str((folder/f'{view}-gate.png').relative_to(base)),
@@ -263,7 +266,14 @@ def dry_workspace(root):
     _write(root/SETS[2]/'generation_meta.json',meta)
 
 
-def run(root, output):
+def registration_evidence(row):
+    files = [*REGISTRATION_FILES, *(f'{view}-gate.png' for view in VIEWS)]
+    if row.get('selected'):
+        files.append('selected-certificate.json')
+    return files
+
+
+def run(root, output, *, camera_reregister=False):
     started = perf_counter()
     output.mkdir()
     log = snapshot(root,output)
@@ -273,9 +283,12 @@ def run(root, output):
         if item['status']=='ready':
             base = output/name
             p6b_slice.run(base/'p6b-real-ai-dev-kit-input',base/'slice',
-                          pilot_provenance='offline procedural dry run' if simulated else 'real AI development')
+                          pilot_provenance='offline procedural dry run' if simulated else 'real AI development',
+                          camera_reregister=camera_reregister)
             rows[name] = _read(base/'slice'/'run.json')['rows']
     ledger = dict(simulated=simulated,slots=log,**count_groups(rows))
+    if camera_reregister:
+        ledger['camera_reregister'] = True
     _write(output/'delivery.json',ledger)
     frozen = _sha(output/'delivery.json')
     paired_inputs = {}
@@ -285,17 +298,23 @@ def run(root, output):
             for file in [base/'input-lock.json', *base.glob('*/*/runtime.json'), *base.glob('*/*/detector.json'),
                          *base.glob('*/*/scored.json')]:
                 paired_inputs[str(file.relative_to(output))] = _sha(file)
+            if camera_reregister:
+                for row in rows[name]:
+                    folder = base/row['shape']/row['arm']
+                    for filename in registration_evidence(row):
+                        file = folder/filename
+                        paired_inputs[str(file.relative_to(output))] = _sha(file)
     postprocess(output,rows)
     if _sha(output/'delivery.json')!=frozen:
         raise RuntimeError('Formal delivery receipt changed during shadow observation.')
     _write(output/'completion.json',dict(delivery_sha256=frozen,paired_input_sha256=paired_inputs,
                                         registration_sha256=_sha(output/'input-registration.json'),
                                         head=check_output(['git','rev-parse','HEAD'],cwd=Path(__file__).parent,text=True).strip(),
-                                        harness_sha256={p:_sha(Path(__file__).with_name(p)) for p in
-                                                        ('p6d_pilot.py','p6d_observations.py')},
+                                        harness_sha256={p:_sha(Path(__file__).with_name(p)) for p in HARNESS_CODE},
                                         wall_s=perf_counter()-started,
                                         p5f_switches=vars(OFF),frontend='DWPose'))
-    lines = ['# P6D '+('程序化干跑' if simulated else '真实 AI 开发首测'),'',
+    title = '# P6E 相机重配准 ' if camera_reregister else '# P6D '
+    lines = [title+('程序化干跑' if simulated else '真实 AI 开发首测'),'',
              f"登记 3 组，图像门通过 {ledger['gate_pass']}/3。A_clean_multi 两种体型均联合交付，"
              f"严格产品轨 {ledger['a_joint_both_shapes']}/3，观感产品轨 {ledger['b_joint_both_shapes']}/3。",'',
              '| 槽位 | 采集 | 体型与方法 | 图像门 | 首次失败层 | 联合 A/B |',
@@ -309,7 +328,7 @@ def run(root, output):
     (output/'REPORT.md').write_text('\n'.join(lines)+'\n',encoding='utf-8')
 
 
-def diagnose(root, output, baseline, labels):
+def diagnose(root, output, baseline, labels, *, camera_reregister=False):
     """Replay exactly one failed shape/method from the original sealed inputs."""
     config = _read(labels)
     name,shape,arm = (config[k] for k in ('set','shape','arm'))
@@ -328,6 +347,13 @@ def diagnose(root, output, baseline, labels):
     kit = slot/'p6b-real-ai-dev-kit-input'
     official = slot/'slice'
     lock = _read(official/'input-lock.json')
+    if lock.get('camera_reregister', False) != camera_reregister:
+        raise ValueError('Diagnostic camera mode differs from its formal run.')
+    if camera_reregister:
+        if seal['harness_sha256'] != {p:_sha(Path(__file__).with_name(p)) for p in HARNESS_CODE}:
+            raise ValueError('Paired diagnostic harness changed.')
+        if not set(p6b_slice.REGISTRATION_CODE).issubset(lock['code']):
+            raise ValueError('Missing paired camera registration dependencies.')
     for file,digest in lock['code'].items():
         if _sha(Path(__file__).with_name(file))!=digest:
             raise ValueError('Paired runtime source changed.')
@@ -335,8 +361,9 @@ def diagnose(root, output, baseline, labels):
     images = dict(zip(VIEWS,map(_sha,paths),strict=True))
     if config['rgb_sha256']!=images or any(lock['images'][str(p)]!=_sha(p) for p in paths):
         raise ValueError('Independent pixels must be bound to the same RGB.')
-    row = _read(official/shape/arm/'runtime.json')
-    old_score = _read(official/shape/arm/'scored.json')
+    folder = official/shape/arm
+    row = _read(folder/'runtime.json')
+    old_score = _read(folder/'scored.json')
     if row['image_gate']!='pass' or not row.get('runtime_contacts') or old_score['a_joint'] and old_score['b_joint']:
         raise ValueError('Use a gate-passed failed arm with an inferred baseline contact graph.')
     model,cad,source = table_inputs()
@@ -347,9 +374,22 @@ def diagnose(root, output, baseline, labels):
             or vars(OFF)!=lock['p5f_switches'] or
             {k:_sha(ASSETS/k) for k in (DETECTOR_NAME,POSE_NAME)}!=lock['detector_sha256']):
         raise ValueError('Paired asset or research switch mismatch.')
-    diagnostic = PixelReplay(row,_read(official/shape/arm/'detector.json'),config['edits'])
+    registered = None
+    camera_proof = {}
+    if camera_reregister:
+        files = [official/'input-lock.json', folder/'runtime.json', folder/'detector.json', folder/'scored.json',
+                 *(folder/file for file in registration_evidence(row))]
+        if not row.get('camera_reregister') or any(
+                str(path.relative_to(baseline)) not in seal['paired_input_sha256'] for path in files):
+            raise ValueError('Missing sealed P6E camera or arm evidence.')
+        registered = RegisteredViews.from_arm(folder, row)
+        camera_proof['baseline_camera_evidence_sha256'] = {
+            file: seal['paired_input_sha256'][str((folder/file).relative_to(baseline))]
+            for file in registration_evidence(row)}
+    diagnostic = PixelReplay(row,_read(folder/'detector.json'),config['edits'])
     output.mkdir()
-    result,selected = search_arm(model,cad,kit,manifest,paths,shape,arm,output/'trial',diagnostic=diagnostic)
+    result,selected = search_arm(model,cad,kit,manifest,paths,shape,arm,output/'trial',diagnostic=diagnostic,
+                                 camera_reregister=camera_reregister, registered=registered)
     scorer,_ = _load_scorer()
     readings,digest = p6b_slice._read_intent(kit/'intent.json',scorer)
     if digest!=registration['slots'][name]['sealed_intent_sha256']:
@@ -358,7 +398,7 @@ def diagnose(root, output, baseline, labels):
     _write(output/'diagnostic.json',dict(included_in_delivery=False, set=name,shape=shape,arm=arm,
         baseline=str(official),baseline_delivery_sha256=_sha(receipt),input=config,
         baseline_failure=row['first_failed_layer'],paired_failure=result['first_failed_layer'],
-        original_contacts=diagnostic.contacts, paired_score=score,original_score=old_score))
+        original_contacts=diagnostic.contacts, paired_score=score,original_score=old_score, **camera_proof))
 
 
 def main(argv=None):
@@ -368,6 +408,7 @@ def main(argv=None):
     parser.add_argument('--output',type=Path)
     parser.add_argument('--diagnostic-keypoints',type=Path)
     parser.add_argument('--baseline',type=Path)
+    parser.add_argument('--camera-reregister', action='store_true', help='Use registered CAD cameras and gates.')
     args = parser.parse_args(argv)
     if any(vars(OFF).values()):
         raise ValueError('P6D requires all four P5F switches OFF.')
@@ -376,6 +417,8 @@ def main(argv=None):
     cv2.setRNGSeed(1103)
     if args.command!='run' and (args.diagnostic_keypoints or args.baseline):
         parser.error('Diagnostic replay requires run.')
+    if args.camera_reregister and args.command == 'init-workspace':
+        parser.error('--camera-reregister requires run or dry-run.')
     if args.command=='init-workspace':
         root = checked_folder(args.workspace or AUDIT/('p6d-real-ai-workspace-'+stamp()),
                               'p6d-real-ai-workspace-',False)
@@ -396,11 +439,15 @@ def main(argv=None):
         parser.error('Diagnostic replay requires both --diagnostic-keypoints and --baseline.')
     run_prefix = 'p6d-dry-run-' if is_dry else 'p6d-real-ai-run-'
     prefix = 'p6d-keypoint-diagnostic-' if args.diagnostic_keypoints else run_prefix
+    if args.camera_reregister:
+        run_prefix = 'p6e-dry-run-' if is_dry else P6E_RUN_PREFIX
+        prefix = 'p6e-keypoint-diagnostic-' if args.diagnostic_keypoints else run_prefix
     output = checked_folder(args.output or AUDIT/(prefix+stamp()),prefix,False)
     if args.diagnostic_keypoints:
-        diagnose(root,output,checked_folder(args.baseline,run_prefix,True),args.diagnostic_keypoints)
+        diagnose(root,output,checked_folder(args.baseline,run_prefix,True),args.diagnostic_keypoints,
+                 camera_reregister=args.camera_reregister)
     else:
-        run(root,output)
+        run(root,output,camera_reregister=args.camera_reregister)
     print(output)
 
 

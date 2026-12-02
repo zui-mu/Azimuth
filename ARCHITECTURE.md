@@ -56,6 +56,8 @@ flowchart LR
 
 P6D 的三组开发首测由 `research/interaction_generation/p6d_pilot.py` 编排。P6C 路线 A 在同输入上完成选姿与独立意图评分后，`p6d_observations.py` 读取选定终态并形成 P7B 影子收据。人工二维点仅进入独立配对诊断运行。
 
+P6E 通过 `--camera-reregister` 在相同 RGB 上估计每视图有效针孔相机。配准使用人物掩膜外的桌腿轮廓，保留交互桌沿独立检查。每组图共用一套有效相机投影 CAD、三角化人体、计算重投影与生成叠加图。默认入口仍读取开发包标定；独立意图和 P7B 影子读数仅在选定终态后使用。
+
 Core Mainline 表示主线拟用的职责及已有可复用组件。冻结权重的历史归属见 Legacy Baseline。
 
 | 归类 | 路径与组件 | 当前职责 |

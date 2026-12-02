@@ -1,6 +1,8 @@
 """P6B runtime. This module receives no reference poses or sealed intent."""
 
-from dataclasses import asdict
+from dataclasses import asdict, dataclass
+from pathlib import Path
+from shutil import copyfile
 import subprocess
 from time import perf_counter
 
@@ -16,7 +18,7 @@ from .camera_registration import project
 from .dual_track_evaluator import evaluate
 from .hand_seed import dress_hands
 from .p4_joint_search import run_joint
-from .p4_stage2_pilot import Case, _load_scorer, _pose_sha, _write
+from .p4_stage2_pilot import Case, _load_scorer, _pose_sha, _read, _write
 from .p5b_route_a import COCO, body_seed, filtered, limb_pairs, primary_observations, read_camera, retarget, triangulated
 from .p5b_route_b import RouteB
 from .p5c_batch_yield import AXES, CASE_SECONDS, ITERATIONS, OPTIONS, _readings, load_body
@@ -33,6 +35,37 @@ SHAPES = ('neutral', 'short_slender')
 ARM_JOINTS = (18, 19, 20, 21)
 SPEC = BoundarySpec('standing_brace')
 OFF = ResearchOptions(False, False, False, False)
+REGISTRATION_FILES = ('effective-cameras.json', 'camera-registration.json')
+
+
+def effective_cameras(folder, calibrated):
+    cameras = _read(folder/'effective-cameras.json')
+    frames = [(c['id'], c['width'], c['height']) for c in cameras]
+    if frames != [(c['id'], c['width'], c['height']) for c in calibrated]:
+        raise ValueError('Effective cameras must preserve the calibrated view order and pixel frames.')
+    return cameras
+
+
+@dataclass(frozen=True)
+class RegisteredViews:
+    """Camera and gate evidence shared by arms with the same original RGB and CAD."""
+    folder: Path
+    gates: list
+    gate_seconds: float
+
+    @classmethod
+    def from_arm(cls, folder, row):
+        gate_seconds = row['cost']['image_gate_s'] + row.get('shared_registration_reserved_s', 0.)
+        return cls(folder, row['gate_views'], gate_seconds)
+
+    def copy_to(self, folder, calibrated):
+        cameras = effective_cameras(self.folder, calibrated)
+        views = [c['id'] for c in cameras]
+        if views != [gate['view'] for gate in self.gates]:
+            raise ValueError('Registered gates and cameras refer to different views.')
+        for file in (*REGISTRATION_FILES, *(f'{view}-gate.png' for view in views)):
+            copyfile(self.folder/file, folder/file)
+        return cameras
 
 
 def grouped_gate(results):
@@ -120,10 +153,11 @@ def _outline(mask):
     return mask & ~cv2.erode(mask.astype(np.uint8), None).astype(bool)
 
 
-def _images(kit, paths, cameras, detector, folder):
+def _images(kit, paths, cameras, detector, folder, *, cad, camera_reregister, registered):
     raw, results = {}, []
+    receipts, effective = {}, []
     infer_s = gate_s = 0.
-    for camera, path in zip(cameras, paths, strict=True):
+    for index, (camera, path) in enumerate(zip(cameras, paths, strict=True)):
         view = camera['id']
         mark = perf_counter()
         rgb = _image(path)
@@ -131,11 +165,23 @@ def _images(kit, paths, cameras, detector, folder):
             raise ValueError(f'Native camera dimensions differ for {view}.')
         raw[view] = detector.infer(cv2.cvtColor(rgb, cv2.COLOR_RGB2BGR))
         infer_s += perf_counter()-mark
+        if registered is not None:
+            continue
         mark = perf_counter()
+        if camera_reregister:
+            # GrabCut uses OpenCV's thread-local RNG during foreground estimation.
+            cv2.setRNGSeed(1103 + index)
         person = foreground(rgb, _image(kit/'calibration'/f'{view}-empty.png'), raw[view])
         with np.load(kit/'calibration'/f'{view}-cad.npz', allow_pickle=False) as a:
             expected, rim = a['silhouette'], a['rim']
-        result = measure(rgb, expected, rim, person)
+        if camera_reregister:
+            from .cad_reregistration import register_view
+
+            camera, expected, rim, result, receipts[view] = register_view(
+                rgb, person, cad, camera, expected.astype(bool, copy=False), rim.astype(bool, copy=False))
+        else:
+            result = measure(rgb, expected, rim, person)
+        effective.append(camera)
         overlay = rgb.copy()
         overlay[_outline(expected)] = [0, 232, 222]
         overlay[rim] = [236, 81, 212]
@@ -144,7 +190,14 @@ def _images(kit, paths, cameras, detector, folder):
         Image.fromarray(overlay).save(folder/f'{view}-gate.png')
         results.append(dict(view=view, **result))
         gate_s += perf_counter()-mark
-    return raw, results, infer_s, gate_s
+    if registered is not None:
+        mark = perf_counter()
+        effective = registered.copy_to(folder, cameras)
+        return raw, registered.gates, effective, infer_s, perf_counter()-mark
+    if camera_reregister:
+        _write(folder/'effective-cameras.json', effective)
+        _write(folder/'camera-registration.json', receipts)
+    return raw, results, effective, infer_s, gate_s
 
 
 def _b_prior(model, folder, cameras, paths, raw, source, q, t):
@@ -245,11 +298,16 @@ def _runtime_trial(name, pose, body, cad, verifier, graph, cameras, observations
     return score, dict(pose=tail, proof=proof, decision=decision, anchor=pose, evaluation=evaluation)
 
 
-def search_arm(model, cad, kit, manifest, images, shape, arm, folder, *, diagnostic=None, capture_raw=False):
+def search_arm(model, cad, kit, manifest, images, shape, arm, folder, *, diagnostic=None, capture_raw=False,
+               camera_reregister=False, registered=None):
     """Run one cold-budget arm and return a locked selection before independent scoring."""
     from unified_v1._core.dwpose import DWPose
     from unified_v1.runtime import ASSETS
 
+    if registered is not None and not camera_reregister:
+        raise ValueError('Replaying registered cameras requires camera_reregister.')
+    if camera_reregister and diagnostic is not None and registered is None:
+        raise ValueError('Keypoint diagnostics require the baseline camera registration.')
     begin = perf_counter()
     deadline = begin+GROUP_SECONDS
     folder.mkdir()
@@ -260,7 +318,15 @@ def search_arm(model, cad, kit, manifest, images, shape, arm, folder, *, diagnos
     detector = DWPose(ASSETS)
     data = dict(shape=shape, arm=arm, candidate_limit=ARM_COUNTS[arm], equal_group_cap=4,
                 search_group_seconds=GROUP_SECONDS, baseline_p5f=asdict(OFF), candidates=[])
-    raw, gates, infer_s, gate_s = _images(kit,images,cameras,detector,folder)
+    raw, gates, cameras, infer_s, gate_s = _images(
+        kit, images, cameras, detector, folder, cad=cad, camera_reregister=camera_reregister, registered=registered)
+    if camera_reregister:
+        data['camera_reregister'] = True
+    if registered is not None:
+        # Reusing the fit must not buy another arm extra search time.
+        reserved = max(0., registered.gate_seconds - gate_s)
+        deadline -= reserved
+        data['shared_registration_reserved_s'] = reserved
     if capture_raw:
         _write(folder/'detector.json', raw)
     data.update(image_gate=grouped_gate(gates), gate_views=gates,
