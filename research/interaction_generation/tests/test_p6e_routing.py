@@ -131,6 +131,8 @@ class RegistrationRoutingTests(unittest.TestCase):
         self.assertTrue(pilot._read(self.formal/'delivery.json')['camera_reregister'])
 
     def test_replay_uses_original_registration_gates_and_contacts(self):
+        self.formal = self.audit/'p6f-real-ai-backend-test-run'
+        self.method = self.formal/'set_01'/'slice'/'neutral'/'A_single'
         self.run_formal()
         config = pilot._read(self.formal/'set_01'/'diagnostic-keypoints.template.json')
         config['edits'] = {'01_main': {'right_elbow': [26,24]}}

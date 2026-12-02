@@ -25,6 +25,7 @@ SETS = ('set_01','set_02','set_03')
 PROCEDURAL = AUDIT/'p6b-table-brace-slice-20261201T092047Z'/'development-locked'
 HARNESS_CODE = ('p6d_pilot.py','p6d_observations.py')
 P6E_RUN_PREFIX = 'p6e-real-ai-reregister-'
+P6F_RUN_PREFIX = 'p6f-real-ai-backend-'
 
 
 def stamp():
@@ -314,6 +315,8 @@ def run(root, output, *, camera_reregister=False):
                                         wall_s=perf_counter()-started,
                                         p5f_switches=vars(OFF),frontend='DWPose'))
     title = '# P6E 相机重配准 ' if camera_reregister else '# P6D '
+    if camera_reregister and output.name.startswith(P6F_RUN_PREFIX):
+        title = '# P6F 人桌交界边复核 '
     lines = [title+('程序化干跑' if simulated else '真实 AI 开发首测'),'',
              f"登记 3 组，图像门通过 {ledger['gate_pass']}/3。A_clean_multi 两种体型均联合交付，"
              f"严格产品轨 {ledger['a_joint_both_shapes']}/3，观感产品轨 {ledger['b_joint_both_shapes']}/3。",'',
@@ -442,9 +445,11 @@ def main(argv=None):
     if args.camera_reregister:
         run_prefix = 'p6e-dry-run-' if is_dry else P6E_RUN_PREFIX
         prefix = 'p6e-keypoint-diagnostic-' if args.diagnostic_keypoints else run_prefix
-    output = checked_folder(args.output or AUDIT/(prefix+stamp()),prefix,False)
+    run_prefixes = (run_prefix, P6F_RUN_PREFIX) if run_prefix == P6E_RUN_PREFIX else run_prefix
+    output_prefix = prefix if args.diagnostic_keypoints else run_prefixes
+    output = checked_folder(args.output or AUDIT/(prefix+stamp()),output_prefix,False)
     if args.diagnostic_keypoints:
-        diagnose(root,output,checked_folder(args.baseline,run_prefix,True),args.diagnostic_keypoints,
+        diagnose(root,output,checked_folder(args.baseline,run_prefixes,True),args.diagnostic_keypoints,
                  camera_reregister=args.camera_reregister)
     else:
         run(root,output,camera_reregister=args.camera_reregister)
