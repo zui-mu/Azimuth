@@ -39,13 +39,14 @@ class RegistrationRoutingTests(unittest.TestCase):
         self.rim = np.zeros_like(self.mask)
         self.rim[7, 5:14] = True
 
-        def register(rgb, person, cad, camera, mask, rim):
+        def register(rgb, person, cad, camera, mask, rim, *, detection):
             self.assertIs(cad, self.cad)
             self.assertIs(person, self.foreground)
             np.testing.assert_array_equal(mask, self.mask)
             np.testing.assert_array_equal(rim, self.rim)
             self.assertEqual((mask.dtype, rim.dtype), (bool, bool))
             index = pilot.VIEWS.index(camera['id'])
+            self.assertEqual(detection[0].shape, (133, 2))
             self.assertEqual(camera, self.original[index])
             return (self.effective[index], np.roll(mask, 10, axis=0), np.roll(rim, 10, axis=0),
                     dict(status='pass', global_metrics={'iou': 1}), self.receipts[camera['id']])

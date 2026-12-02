@@ -8,8 +8,8 @@ from scipy.spatial.transform import Rotation
 from .batch_conditions import _raster
 from .camera_registration import project
 from .p6b_image_gate import _shell
-from .p6b_kit import _rim
-from .p6e_rim import measure_rim
+from .p6b_kit import REGION, _rim
+from .p6e_rim import arm_occlusion, measure_rim
 
 
 SCALE_BOUNDS = (.75, 1.25)
@@ -130,7 +130,7 @@ def _fit_similarity(mask, observed, visible):
     return scale,delta,float(base),score
 
 
-def _raster_camera(cad, camera):
+def _cad_frame(cad, camera):
     k,r,t = (np.asarray(camera[key]) for key in ('K','R','t'))
     if (not np.isclose(k[0, 0], k[1, 1]) or not np.allclose(k[[0, 1], [1, 0]], 0)
             or not np.allclose(k[2], [0, 0, 1])):
@@ -138,8 +138,12 @@ def _raster_camera(cad, camera):
     # The shared CAD rasterizer expects the look-at representation of the same R,t.
     distance = t[2]
     target = -r.T@(t-np.array([0.,0.,distance]))
-    _,depth,mask = _raster(cad.vertices,cad.faces,(camera['width'],camera['height']),
-                           (k,r,t,target,distance,None))
+    return _raster(cad.vertices,cad.faces,(camera['width'],camera['height']),
+                   (k,r,t,target,distance,None))
+
+
+def _raster_camera(cad, camera):
+    _,depth,mask = _cad_frame(cad, camera)
     return mask,depth
 
 
@@ -217,7 +221,7 @@ def _bounded_pose(cad,camera,mask,observed,visible):
     return current,candidate,MAX_ANGLE_DEG*np.linalg.norm(params[:3]),1000*travel*np.linalg.norm(params[3:])
 
 
-def register_view(rgb, person, cad, camera, mask, rim):
+def register_view(rgb, person, cad, camera, mask, rim, *, detection=None):
     """Return effective camera, its CAD mask/rim, strict view verdict and fit receipt."""
     effective = camera
     final_mask, final_rim = mask, rim
@@ -236,7 +240,12 @@ def register_view(rgb, person, cad, camera, mask, rim):
             cad, effective, final_mask, observed, visible)
         if effective is not camera:
             final_rim, _ = _rim(cad, effective)
-    gate = measure_rim(rgb, final_mask, final_rim, person)
+    tabletop = limb = None
+    if person is not None and final_mask.any():
+        face_ids, _, _ = _cad_frame(cad, effective)
+        tabletop = np.isin(face_ids, list(cad.regions[REGION]))
+        limb = arm_occlusion(detection, final_mask.shape)
+    gate = measure_rim(rgb, final_mask, final_rim, person, tabletop=tabletop, limb=limb)
     receipt = dict(scale=scale, translation_px=delta.tolist(), rotation_deg=rot_deg,
                    centre_travel_mm=travel_mm, leg_fit_initial_iou=original_fit,
                    leg_fit_best_iou=best_fit, effective_camera=effective, original_camera=camera)

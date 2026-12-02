@@ -9,6 +9,7 @@ from interaction_generation.camera_registration import project
 from interaction_generation.p4_stage2_pilot import AUDIT, _read
 from interaction_generation.p5b_route_a import read_camera, triangulated
 from interaction_generation.p6b_kit import SIZE, _image, table_inputs
+from interaction_generation.p6b_runtime import grouped_gate
 
 
 class CalibratedTableControls(unittest.TestCase):
@@ -50,10 +51,11 @@ class CalibratedTableControls(unittest.TestCase):
 
     def test_similarity_recovers_camera_and_metric_point(self):
         point = np.array([.12,-.22,.86])
-        cams, observations = [], {}
+        cams, observations, gates = [], {}, []
         for i, camera in enumerate(self.cameras):
             matrix = np.array([[.88,0.,35.+3*i],[0.,.88,25.-4*i],[0.,0.,1.]])
             eff, gate, rec = self.evaluate(index=i,transform=matrix)
+            gates.append(gate)
             if i==0:
                 self.assertEqual(gate['status'],'pass',gate)
             self.assertAlmostEqual(rec['scale'],.88,delta=.012)
@@ -65,6 +67,8 @@ class CalibratedTableControls(unittest.TestCase):
         result=triangulated(cams, observations, [0])[0]['point_m']
         self.assertIsNotNone(result)
         self.assertLess(np.linalg.norm(point-result),.01)
+        self.assertEqual(grouped_gate(gates), 'pass',
+                         [(g['status'], g['reasons']) for g in gates])
 
     def test_similarity_preserves_local_warp_rejection(self):
         m=np.array([[.88,0.,35.],[0.,.88,25.],[0.,0.,1.]])

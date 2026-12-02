@@ -178,7 +178,8 @@ def _images(kit, paths, cameras, detector, folder, *, cad, camera_reregister, re
             from .cad_reregistration import register_view
 
             camera, expected, rim, result, receipts[view] = register_view(
-                rgb, person, cad, camera, expected.astype(bool, copy=False), rim.astype(bool, copy=False))
+                rgb, person, cad, camera, expected.astype(bool, copy=False),
+                rim.astype(bool, copy=False), detection=raw[view])
         else:
             result = measure(rgb, expected, rim, person)
         effective.append(camera)
@@ -187,6 +188,12 @@ def _images(kit, paths, cameras, detector, folder, *, cad, camera_reregister, re
         overlay[rim] = [236, 81, 212]
         if person is not None:
             overlay[_outline(person)] = [255, 218, 65]
+        if camera_reregister:
+            stations = (result.get('local') or {}).get('correspondence_xy', {})
+            for key, color in (('inlier', (55, 235, 83)), ('offset', (255, 92, 44)),
+                               ('missing_station', (255, 70, 65))):
+                for xy in stations.get(key, ()):
+                    cv2.circle(overlay, tuple(xy), 1, color, -1)
         Image.fromarray(overlay).save(folder/f'{view}-gate.png')
         results.append(dict(view=view, **result))
         gate_s += perf_counter()-mark
