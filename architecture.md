@@ -16,9 +16,10 @@
 | [Blender](code/blender/SPEC.md) | code | 通过 JSON 与 NPZ 与重建交换数据 |
 | [测试](code/tests/SPEC.md) | code | 验证声明接口、已知微型样本和冻结不变量 |
 | [model](model/SPEC.md) | Azimuth | CAD 与许可资产，经文件契约流入两套运行时 |
-| [research](research/SPEC.md) | Azimuth | 目前保留两个独立研究入口 |
+| [research](research/SPEC.md) | Azimuth | 维护隔离的研究入口 |
 | [Unified v1](research/unified_v1/SPEC.md) | research | 冻结三图模型与自包含读图、校准、网格输出 |
 | [Geometry Refiner](research/geometry_refiner/SPEC.md) | research | 从 Unified v1 的公开接口和核心 CAD 几何得到可选修整结果 |
+| [Video-guided pose](research/video_guided_pose/SPEC.md) | research | E1 交付可编辑人体并核验本地资产回读 |
 
 ```mermaid
 flowchart LR
@@ -97,6 +98,12 @@ Unified v1 以冻结 `decoder_30` 打包，275 例封装与前向等价。直接
 原有裸缓存依赖调用方自行匹配案例，形状相同的错配可能悄然改变动作。需用原图重新生成带身份的缓存。
 精修交付独立的姿态、平移、网格和关节副本。决策 JSON 保留来源、坐标、阶段和 NPZ 哈希。
 入口校验与结果拷贝按原合法输入逐例验收，模型、搜索与物理评分沿用冻结版本。
+
+### E1 本地资产回读
+
+首例保留原生 Blender 骨架和蒙皮，家具固定在原 OBJ 的米制坐标。放置变换由 Armature 世界矩阵持有。
+原生 SMPL-X 姿态及平移作为独立前向的参考快照。新 Blender 进程从磁盘回读全部关节和顶点，
+并核验左肘局部旋转前后及恢复时的坐标。详细契约与复跑入口见 [E1 资产](research/video_guided_pose/assets/SPEC.md)。
 
 ## 证据和下一阶段
 
