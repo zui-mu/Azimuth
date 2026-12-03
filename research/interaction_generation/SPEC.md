@@ -15,6 +15,7 @@ owns: [research/interaction_generation]
 
 ## 对外公开入口（Public Surface）
 
+- 单图人体—家具接触研究依次调用 `anchor_perception_data`、`anchor_perception_features`、`anchor_perception_train` 和 `anchor_perception_eval`。它用标定 RGB、冻结 Multi-HMR/DINO 与 DWPose、原 CAD 投影预测部位可见性、贴合/留空/未知、有限面和多峰皮肤接触热图。目标形体由几何适配显式接收。合成姿态、二维可观察关系及热图监督掩膜随独立底姿分区归档。正式权重要求预登记四个动作族均达到物理合格的动作对配额。
 - `ShapeBodyModel` 对指定的十维形体做同一 SMPL-X 骨架与蒙皮，支持稀疏顶点供后续求解使用。形体姿态 NPZ 保留项目的原生轴约定、字面手指旋转、十维 `betas` 和零表情。
 - 单图级草图按来源记录可见性、二维方向和候选关联。只有 CAD 绑定端能提供原网格哈希、有限区域和米制落点。互斥解释与未知观测原样保留。
 - 几何验收从姿态重算整网格，使用 Python 进程内的原三角表面索引。原网格实体相交、包围、全人体自交、有限面接触及负接触分别报告。人体部位由明确的索引和蒙皮区域映射。动作名称属于展示字段。

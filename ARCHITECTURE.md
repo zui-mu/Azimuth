@@ -16,6 +16,8 @@
 
 [架构决策](docs/adr/ADR-001-mv-recon-plus-node-b-mainline.md) · [独立验收](docs/EVALUATION_SPEC.md) · [研发路线](docs/ROADMAP.md) · [分支与门禁](docs/BRANCHING_AND_WORKFLOW.md) · [旧架构与实验证据](docs/ARCHITECTURE_HISTORY.md)
 
+单图接触观测作为独立研究入口。冻结视觉模块从一张 AI 主图生成初姿和图像特征，接触头识别皮肤部位与有限家具区域。三维适配使用同一初姿，依次估计位移、水平旋转和有界关节修正。冻结几何证书负责终验。样本按底姿来源分区，理想锚点仅用于合成诊断。入口及数据契约见[家具交互模块规范](research/interaction_generation/SPEC.md)。
+
 ## 目标数据流
 
 ```mermaid
