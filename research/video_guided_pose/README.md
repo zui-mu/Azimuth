@@ -84,3 +84,15 @@ python -B -m video_guided_pose video-import --kit $kit --video $pairedBlenderVid
 手工交接用空镜、站姿尺度照和通用提示词。生成后交回原视频和已填的元数据，保留原码流。
 库存片用 `--kind stock`，按实际来源标明预画交互图或站姿尺度照。手工或库存导入出具原始时轴与联系表，
 待独立核实家具相机后进入粗摆。合成配对凭来源收据和原帧验证固定相机后，可直接复验四拟合一留出的 G1。
+
+## L4 四姿自训接线
+
+先按 [M06](dataset/README.md) 准备四个独立训练底姿和一份固定回归，再按 [M08](training/README.md)
+训练并锁定权重。[M07](model/README.md) 在只含运行时文件的新进程中预测。
+指标以未经精修的输出与 G1 比较。四姿同属开发集。
+
+```powershell
+& $py -B -m video_guided_pose asset-export-pose --prediction "$prediction/prediction.json" --assets $assets --output "$run/editable"
+```
+
+在新 Blender 进程里以模型预测为参考，对比根变换、55 个关节和原皮肤顶点，并检查左肘编辑与恢复。

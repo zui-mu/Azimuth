@@ -17,6 +17,7 @@ owns: [research/SPEC.md]
 - [Unified v1](unified_v1/SPEC.md) 从标定 RGB、CAD 与三图证据直接生成姿态和网格。
 - [Geometry Refiner v2](geometry_refiner/SPEC.md) 独立接受冻结输出并做受限 CAD 修整。
 - [Video-guided pose](video_guided_pose/SPEC.md) 的 E1 提供指定绑定人体的本地写出与回读。
+- 同一研究模块的 L4 提供隔离的已见四姿自训、运行时独立重载和可编辑输出。
 
 ## 依赖与越界禁令（Allowed Dependencies & Forbidden Reaches）
 

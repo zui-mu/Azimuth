@@ -117,6 +117,13 @@ G0 与 G1 使用相同的四个拟合机位及纯图像几何拟合，第五机�
 视频归档保留原始码流、真实时轴和素材来源。合成配对以原相机验证视频入口，外部生成视频需独立核验家具与人物。
 见 [E4 本地视频导入](research/video_guided_pose/video/SPEC.md)。
 
+### L4 全身残差接线
+
+四视角运行时包复用冻结 DWPose 和 G1。另两视角及原网格真值归数据监督和评分。
+模型固定人体参数，在原生局部轴中右乘身体旋转，在家具系修正根朝向和平移后一次换轴。
+预测以原生参数封存，再经 E1 绑定写出和新进程回读。四个已见底姿的改进用于验证学习接线。
+见 [L4 数据](research/video_guided_pose/dataset/SPEC.md)、[模型](research/video_guided_pose/model/SPEC.md) 与 [训练](research/video_guided_pose/training/SPEC.md)。
+
 ## 证据和下一阶段
 
 | 评估 | 裸 Unified v1 | Refiner v1 | Refiner v2 |

@@ -19,6 +19,7 @@ owns: [research/video_guided_pose/SPEC.md, research/video_guided_pose/__init__.p
 - [E2 标定素材](camera/SPEC.md) 从有序轨迹生成米制逐帧相机、空视频和同机位尺度照。
 - [E3 人体观测](observations/SPEC.md) 与 [E3 几何粗摆](geometry/SPEC.md) 提供已知姿态的 G0/G1 隔离对照。
 - [E4 视频交接](video/SPEC.md) 导入本地原片并核对来源和时轴。
+- [L4 数据](dataset/SPEC.md)、[全身粗摆](model/SPEC.md) 与 [短训和独立评分](training/SPEC.md) 提供显式研究入口。
 
 ## 依赖与越界禁令（Allowed Dependencies & Forbidden Reaches）
 
@@ -31,6 +32,7 @@ owns: [research/video_guided_pose/SPEC.md, research/video_guided_pose/__init__.p
 - 版本、格式、SHA-256、根变换归属和列向量矩阵约定随资产清单交付。
 - 家具系 `+X` 向右，`+Y` 向前，`+Z` 向上。长度为米，地面 `z=0`。
 - 原生 SMPL-X 角度为弧度，平移保留原生轴序。几何验收报告使用毫米。
+- L4 推理只消费运行时观测和 G1。正式入口与冻结评估不依赖 L4。
 
 ## 关键取舍与已知边界（Decisions & Known Limits）
 

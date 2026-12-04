@@ -16,6 +16,7 @@ owns: [research/video_guided_pose/assets/]
 - [复跑与文件说明](README.md) 给出本机输入、运行命令和诊断。
 - 产物为 `posed_body.blend`、`reference_pose.npz`、`asset_manifest.json`、回读报告与同机位前后图。
 - E3 可在 E1 绑定人体副本上应用已封存的 G1 姿态。输出以 G1 为回读参考。
+- `python -m video_guided_pose asset-export-pose` 应用经哈希核验的 L4 预测，以预测网格为独立回读参考。
 
 ## 依赖与越界禁令（Allowed Dependencies & Forbidden Reaches）
 
