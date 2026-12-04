@@ -31,6 +31,20 @@ def camera_row(index):
     }
 
 
+def write_pair_manifest(source):
+    path = source / "pair_manifest.json"
+    write_json(path, {
+        "source_kind": "paired_synthetic_blender_render",
+        "scene": "paired-table-test",
+        "camera_convention": "furniture_to_opencv",
+        "source_artifacts": {name: sha256(source / name)
+                             for name in ("empty_orbit.mp4", "camera_track.json")},
+        "rendered_video_sha256": "a" * 64,
+        "frames": [{"id": "source_0", "pts": 0, "time_base": "1/48"}],
+    })
+    return path
+
+
 class FurnitureFrameTests(unittest.TestCase):
     def test_timeline_disallows_ambiguous_correspondence(self):
         cases = (
@@ -92,6 +106,7 @@ class FurnitureFrameTests(unittest.TestCase):
             "schema_version": "e2-camera-track/1",
             "video_sha256": sha256(empty), "frames": [camera_row(i) for i in range(4)],
         })
+        pair_manifest = write_pair_manifest(source)
         images = [np.full((100, 100, 3), (i, i * 2, i * 3), dtype=np.uint8) for i in range(6)]
         candidate_media = media(range(6), time_base="1/36", avg_frame_rate="36/1")
         statuses = {0: "mismatch", 3: "consistent"}
@@ -122,6 +137,8 @@ class FurnitureFrameTests(unittest.TestCase):
         self.assertEqual([row["source_camera"]["frame_index"] for row in report["selected"]], [2])
         self.assertEqual([row["generated_frame_index"] for row in report["selected"]], [3])
         self.assertEqual(report["matched_frame_count"], 2)
+        self.assertEqual(report["source_pair_manifest"], str(pair_manifest))
+        self.assertEqual(report["source_pair_manifest_sha256"], sha256(pair_manifest))
         self.assertEqual([row["camera_geometry_status"] for row in report["selected"]], ["consistent"])
         self.assertEqual(report["alignment_status_counts"], {
             "consistent": 1, "mismatch": 1, "insufficient_evidence": 0,
@@ -130,6 +147,62 @@ class FurnitureFrameTests(unittest.TestCase):
             png = out / row["image"]
             np.testing.assert_array_equal(cv2.imread(str(png)), images[row["generated_frame_index"]])
             self.assertEqual(row["image_sha256"], sha256(png))
+
+    def legacy_track(self, root):
+        empty, clip = root / "empty_orbit.mp4", root / "posed.mp4"
+        empty.write_bytes(b"empty fixture")
+        clip.write_bytes(b"posed fixture")
+        track_path = root / "camera_track.json"
+        track = {"schema_version": "e2-camera-track/1", "video_sha256": sha256(empty),
+                 "frames": [camera_row(i) for i in range(4)]}
+        write_json(track_path, track)
+        return clip, track_path, track
+
+    def test_legacy_track_requires_a_provenance_receipt(self):
+        root = Path(self.enterContext(TemporaryDirectory()))
+        clip, _, _ = self.legacy_track(root)
+        with self.assertRaisesRegex(ValueError, r"pair_manifest\.json is required"):
+            frames.select_frames(root, clip, root / "result", ffprobe=Path("ffprobe"), weights=root)
+        self.assertFalse((root / "result").exists())
+
+    def test_legacy_pair_rejects_permuted_valid_extrinsics(self):
+        root = Path(self.enterContext(TemporaryDirectory()))
+        clip, track_path, track = self.legacy_track(root)
+        first, second = track["frames"][:2]
+        second["t"] = [0.2, 0.0, 3.0]
+        write_json(track_path, track)
+        write_pair_manifest(root)
+        for field in ("R", "t"):
+            first[field], second[field] = second[field], first[field]
+        self.assertEqual(len(frames.source_cameras(track, media())), 4)
+        write_json(track_path, track)
+        with self.assertRaisesRegex(ValueError, r"pair_manifest\.json checksum"):
+            frames.select_frames(root, clip, root / "result", ffprobe=Path("ffprobe"), weights=root)
+        self.assertFalse((root / "result").exists())
+
+    def test_legacy_pair_checks_the_source_video_digest(self):
+        root = Path(self.enterContext(TemporaryDirectory()))
+        clip, _, _ = self.legacy_track(root)
+        pair = root / "pair_manifest.json"
+        write_json(pair, {"source_artifacts": {
+            "camera_track.json": sha256(root / "camera_track.json"),
+            "empty_orbit.mp4": "f" * 64,
+        }})
+        with self.assertRaisesRegex(ValueError, r"pair_manifest\.json checksum"):
+            frames.select_frames(root, clip, root / "result", ffprobe=Path("ffprobe"), weights=root)
+
+    def test_legacy_track_accepts_a_standard_handoff(self):
+        root = Path(self.enterContext(TemporaryDirectory()))
+        clip, _, _ = self.legacy_track(root)
+        handoff = root / "handoff.json"
+        write_json(handoff, {"schema": "azimuth-furniture-video-handoff/1", "files_sha256": {
+            name: sha256(root / name) for name in ("empty_orbit.mp4", "camera_track.json")
+        }})
+        self.enterContext(patch.object(frames, "probe_media", return_value=media(rotation=90)))
+        report = frames.select_frames(root, clip, root / "result", ffprobe=Path("ffprobe"), weights=root)
+        self.assertEqual(report["status"], "incompatible_timeline")
+        self.assertEqual(report["source_handoff_sha256"], sha256(handoff))
+        self.assertIsNone(report["source_pair_manifest"])
 
     def test_handoff_checksum_rejects_a_replaced_camera_track(self):
         root = Path(self.enterContext(TemporaryDirectory()))

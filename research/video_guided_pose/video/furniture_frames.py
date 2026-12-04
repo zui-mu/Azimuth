@@ -3,6 +3,8 @@
 from collections import Counter
 from datetime import datetime, timezone
 from fractions import Fraction
+import hashlib
+import json
 from itertools import combinations
 from pathlib import Path
 import sys
@@ -228,23 +230,32 @@ def select_frames(source: Path, video: Path, output: Path, *, ffprobe: Path, wei
     empty, track_path = source / "empty_orbit.mp4", source / "camera_track.json"
     if video.suffix.lower() not in (".mp4", ".mov", ".mkv", ".webm"):
         raise ValueError("Expected the original video container")
-    track = read_json(track_path)
+    track_data = track_path.read_bytes()
+    track = json.loads(track_data)
     track_schema = track.get("schema_version")
     if track_schema not in (LEGACY_TRACK_SCHEMA, FURNITURE_TRACK_SCHEMA):
         raise ValueError("Unsupported source camera track schema")
-    empty_hash, track_hash = sha256(empty), sha256(track_path)
+    empty_hash = sha256(empty)
+    track_hash = hashlib.sha256(track_data).hexdigest()
     if track.get("video_sha256") != empty_hash:
         raise ValueError("Source video does not match its camera track checksum")
-    handoff_path = source / "handoff.json"
-    handoff_hash = None
-    if track_schema == FURNITURE_TRACK_SCHEMA and not handoff_path.is_file():
-        raise ValueError("handoff.json is required for a furniture orbit camera track")
-    if handoff_path.exists():
-        handoff = read_json(handoff_path)
-        expected = {"empty_orbit.mp4": empty_hash, "camera_track.json": track_hash}
-        if any(handoff.get("files_sha256", {}).get(name) != value for name, value in expected.items()):
-            raise ValueError("Source video or camera track failed the handoff checksum")
-        handoff_hash = sha256(handoff_path)
+    receipt_path = source / "handoff.json"
+    hashes_field, receipt_label = "files_sha256", "handoff"
+    if not receipt_path.exists():
+        if track_schema == FURNITURE_TRACK_SCHEMA:
+            raise ValueError("handoff.json is required for a furniture orbit camera track")
+        receipt_path = source / "pair_manifest.json"
+        hashes_field, receipt_label = "source_artifacts", receipt_path.name
+        if not receipt_path.is_file():
+            raise ValueError("pair_manifest.json is required for a legacy E2 camera track without handoff.json")
+    receipt_data = receipt_path.read_bytes()
+    receipt = json.loads(receipt_data)
+    hashes = receipt.get(hashes_field) if isinstance(receipt, dict) else None
+    expected = {"empty_orbit.mp4": empty_hash, "camera_track.json": track_hash}
+    if not isinstance(hashes, dict) or any(hashes.get(name) != value for name, value in expected.items()):
+        raise ValueError(f"Source video or camera track failed the {receipt_label} checksum")
+    receipt_hash = hashlib.sha256(receipt_data).hexdigest()
+    uses_legacy_pair = hashes_field == "source_artifacts"
     video_hash = sha256(video)
     output.mkdir(parents=True, exist_ok=False)
     source_media = probe_media(empty, ffprobe, output, "empty_ffprobe")
@@ -254,7 +265,9 @@ def select_frames(source: Path, video: Path, output: Path, *, ffprobe: Path, wei
         "source_video": str(empty), "source_video_sha256": empty_hash,
         "source_track": str(track_path), "source_track_sha256": track_hash,
         "source_track_schema": track_schema,
-        "source_handoff_sha256": handoff_hash,
+        "source_handoff_sha256": None if uses_legacy_pair else receipt_hash,
+        "source_pair_manifest": str(receipt_path) if uses_legacy_pair else None,
+        "source_pair_manifest_sha256": receipt_hash if uses_legacy_pair else None,
         "generated_video": str(video), "generated_video_sha256": video_hash,
         "requested_count": count, "sample_stride": sample_stride,
         "min_view_angle_degrees": min_view_angle_degrees, "min_baseline_m": MIN_BASELINE_M,
@@ -319,8 +332,8 @@ def select_frames(source: Path, video: Path, output: Path, *, ffprobe: Path, wei
             path.write_bytes(encoded.tobytes())
             row.update(image=path.relative_to(output).as_posix(), image_sha256=sha256(path))
     if (empty_hash != sha256(empty) or video_hash != sha256(video) or track_hash != sha256(track_path)
-            or (handoff_hash is not None and handoff_hash != sha256(handoff_path))):
-        raise ValueError("Input video, camera track or handoff changed during selection")
+            or receipt_hash != sha256(receipt_path)):
+        raise ValueError("Input video, camera track or source receipt changed during selection")
 
     counts = Counter(row["camera_geometry_status"] for row in checks)
     report.update(
