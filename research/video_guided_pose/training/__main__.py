@@ -17,7 +17,13 @@ def main():
     child = sub.add_parser("evaluate")
     for name in ("dataset", "predictions", "zero", "output", "physics"):
         child.add_argument(f"--{name}", required=name != "physics", type=lambda v: Path(v).resolve())
+    child = sub.add_parser("verify-protocol")
+    for name in ("dataset", "protocol", "output"):
+        child.add_argument(f"--{name}", required=True, type=lambda v: Path(v).resolve())
     args = root.parse_args()
+    if args.command == "verify-protocol":
+        from .l5 import verify_protocol
+        return 0 if verify_protocol(args.protocol,args.dataset,args.output) else 1
     if args.command == "fit":
         assets = load_asset_paths(args.assets, ("cad", "template"))
         return 0 if fit(args.dataset, assets, args.protocol, args.output) else 1

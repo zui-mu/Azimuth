@@ -96,3 +96,18 @@ python -B -m video_guided_pose video-import --kit $kit --video $pairedBlenderVid
 ```
 
 在新 Blender 进程里以模型预测为参考，对比根变换、55 个关节和原皮肤顶点，并检查左肘编辑与恢复。
+
+## L5 四家具预检
+
+用同一零初始化模型预检开发桌和扶手椅。全量数据需通过逐家具原 CAD、相机、动作谱系和标签核验。
+运行目录缺少合格姿态时，核验命令保留缺额收据并返回未就绪。
+
+```powershell
+& $py -B -m video_guided_pose.dataset preflight --protocol $draft --fixtures $twoFixtures --output $preflightOut
+& $py -B -m video_guided_pose.dataset compile-l5 --scope development --sources $sources --output $development
+& $py -B -m video_guided_pose.dataset verify --protocol $protocol --dataset $dataset --output $datasetReceipt
+& $py -B -m video_guided_pose.training verify-protocol --protocol $protocol --dataset $dataset --output $gateReceipt
+```
+
+独立授权和制样由单独的 `compile-l5 --scope independent` 进程执行，开发清单只引用封存收据。
+使用 `model predict-l5` 复验运行时的逐家具绑定。

@@ -20,6 +20,7 @@ owns: [research/video_guided_pose/SPEC.md, research/video_guided_pose/__init__.p
 - [E3 人体观测](observations/SPEC.md) 与 [E3 几何粗摆](geometry/SPEC.md) 提供已知姿态的 G0/G1 隔离对照。
 - [E4 视频交接](video/SPEC.md) 导入本地原片并核对来源和时轴。
 - [L4 数据](dataset/SPEC.md)、[全身粗摆](model/SPEC.md) 与 [短训和独立评分](training/SPEC.md) 提供显式研究入口。
+- L5 由相同三个子模块提供四家具数据核验、逐案例绑定推理和启动预检。
 
 ## 依赖与越界禁令（Allowed Dependencies & Forbidden Reaches）
 
@@ -33,6 +34,7 @@ owns: [research/video_guided_pose/SPEC.md, research/video_guided_pose/__init__.p
 - 家具系 `+X` 向右，`+Y` 向前，`+Z` 向上。长度为米，地面 `z=0`。
 - 原生 SMPL-X 角度为弧度，平移保留原生轴序。几何验收报告使用毫米。
 - L4 推理只消费运行时观测和 G1。正式入口与冻结评估不依赖 L4。
+- L5 逐姿绑定 CAD、有限面、相机、观测和 G1。开发进程以独立收据核对第四件家具的分母。
 
 ## 关键取舍与已知边界（Decisions & Known Limits）
 

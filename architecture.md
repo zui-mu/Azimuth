@@ -124,6 +124,12 @@ G0 与 G1 使用相同的四个拟合机位及纯图像几何拟合，第五机�
 预测以原生参数封存，再经 E1 绑定写出和新进程回读。四个已见底姿的改进用于验证学习接线。
 见 [L4 数据](research/video_guided_pose/dataset/SPEC.md)、[模型](research/video_guided_pose/model/SPEC.md) 与 [训练](research/video_guided_pose/training/SPEC.md)。
 
+### L5 四家具接线
+
+L5 按案例校验原 CAD、有限面、相机及检测输入。L5 权重绑定模板和特征契约，家具同源性在每次加载样本时验证。
+独立制样、训练和评分使用不同读入范围。开发门禁仅读取第四件家具的封存收据。
+预检用零增量核验多家具接线，正式两臂训练由单独授权启动。
+
 ## 证据和下一阶段
 
 | 评估 | 裸 Unified v1 | Refiner v1 | Refiner v2 |

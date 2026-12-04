@@ -26,6 +26,10 @@ def closest_features(vertices, faces, joints):
 
 def make_features(body, observation, initial, cad, template):
     doc, packet, tri = load_observation(observation, initial, cad, template)
+    return encode_features(body, doc, packet, tri, initial, cad)
+
+
+def encode_features(body, doc, packet, tri, initial, cad):
     q_np, t_np = load_pose(initial)
     q, t = torch.from_numpy(q_np), torch.from_numpy(t_np)
     with torch.no_grad():

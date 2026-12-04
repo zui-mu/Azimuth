@@ -26,3 +26,7 @@ owns: [research/video_guided_pose/model/]
 ## 关键取舍与已知边界（Decisions & Known Limits）
 
 三层骨架双向传播。输入不含姿态身份特征。体型、尺度、骨长、蒙皮和拓扑固定。
+
+L5 `predict-l5` 通过 /2 checkpoint 校验人体模板、55 关节父子关系和特征契约。
+每次推理核对该姿的 CAD、有限面、相机和 G1 哈希。checkpoint 的开发家具身份用于追溯。
+L4 `predict` 继续使用 /1 的单 CAD 校验。
