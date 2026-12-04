@@ -12,6 +12,7 @@ owns: [research/video_guided_pose/camera/]
 
 ## 对外公开入口（Public Surface）
 
+- `furniture-capture` 接受家具坐标系中的公制 Z-up OBJ，在空场景中环拍一圈，同一条片可复用到多次本地视频编辑。按实际渲染相机和编码后各帧的显示时间输出 `camera_track.json`。新入口直接在 Azimuth 中构造轨迹。默认纵向容纳地面以上 1.8 m 和家具全高，以较高者为准。该值是可调整的取景范围，不预设人物姿态。
 - `camera-assets` 消费固定版本的规划器输出，交付 `camera_track.json`、`empty_orbit.mp4`、无损源帧和 `scale_reference.png`。
 
 ## 依赖与越界禁令（Allowed Dependencies & Forbidden Reaches）

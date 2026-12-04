@@ -18,6 +18,7 @@ owns: [research/video_guided_pose/SPEC.md, research/video_guided_pose/__init__.p
 - [E1 资产规范](assets/SPEC.md) 定义首例格式、依赖与量测。
 - [E2 标定素材](camera/SPEC.md) 从有序轨迹生成米制逐帧相机、空视频和同机位尺度照。
 - [E3 人体观测](observations/SPEC.md) 与 [E3 几何粗摆](geometry/SPEC.md) 提供已知姿态的 G0/G1 隔离对照。
+- `furniture-capture` 从米制单家具 OBJ 生成定时空镜，`furniture-select` 从生成工具返回的本地原片中抽取可见人物视角、回查相机。见 [相机规范](camera/SPEC.md) 和 [视频规范](video/SPEC.md)。
 - [E4 视频交接](video/SPEC.md) 导入本地原片并核对来源和时轴。
 - [L4 数据](dataset/SPEC.md)、[全身粗摆](model/SPEC.md) 与 [短训和独立评分](training/SPEC.md) 提供显式研究入口。
 - L5 由相同三个子模块提供四家具数据核验、逐案例绑定推理和启动预检。

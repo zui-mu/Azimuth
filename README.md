@@ -4,6 +4,8 @@
 
 目前从同一动作的三张标定 RGB 图预测全身 SMPL-X 姿态，用几何精修检查座面、椅子和地面。组合动作扩充版在36个留出姿势、两种外观上将组合动作关节误差从42.24降至39.54 mm，72次精修结果均通过碰撞检查，68次同时通过座面接触检查。每脚抬起判定约66%，仍需改善。[最新实验报告](outputs/training/combined_motion_study/report.md) · [三图推理入口](outputs/training/combined_motion_study/predict.py)
 
+研究分支可从单件家具生成定时空镜与逐帧相机，再从本地返回的含人视频抽取多视角图像。[单家具视频与本地 MP4 交接](research/video_guided_pose/README.md#单家具视频与本地-mp4-交接)
+
 ## 三图直接预测的研究进度
 
 研究分支使用三张标定图和公制家具，一次预测 69 个 SMPL-X 参数。原 C 组在长凳和床沿的 24 个留出姿势、两种外观上有 19/48 组同时通过动作、碰撞和座面检查。局部家具几何和多机位抽样经过了独立对照；最新多机位试验在换家具、动作和机位后有 5/48 条记录联合通过，分母是 16 个姿势和三个训练种子，输入使用 Blender 提供的支撑状态与脚高。[三图直接预测](outputs/training/direct_pose_geometry_study/report.md) · [局部家具与接触](outputs/training/local_contact_study/report.md) · [机位组合实验](outputs/training/multiview_triplet_study/report.md)

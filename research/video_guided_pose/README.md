@@ -4,6 +4,25 @@
 工作目录下准备一个新的本地忽略输出目录。Blender、FFmpeg 和 FFprobe 通过绝对路径传入。
 本轮用 Blender 5.2.3 LTS 与支持 `libx264rgb` 的 FFmpeg。
 
+## 单家具视频与本地 MP4 交接
+
+从本分支根目录使用 Azimuth Python。输入为公制、Z 轴向上的单件 OBJ；地面为 `z=0`。把 Blender、FFmpeg 和 FFprobe 加入 PATH，或使用下面的显式路径变量。先设好 `$mesh`、`$source`、`$blender`、`$ffmpeg`、`$ffprobe`。输出使用新目录。
+
+```powershell
+$env:PYTHONPATH = 'research;code'
+python -B -m video_guided_pose furniture-capture --mesh $mesh --output $source --blender $blender --ffmpeg $ffmpeg --ffprobe $ffprobe
+```
+
+将 `empty_orbit.mp4` 和 `PROMPT.md` 里的本次动作交给支持整段视频编辑的工具。同一件家具的多个动作复用同一条空片，保存返回的原始 MP4。默认空片 6 秒、24 fps、1280×720。相机会环绕家具一圈并平滑变换高度。默认取景纵向覆盖地面以上至少 1.8 m 并容纳家具全高，`--framing-height-m` 可按项目尺度调整。提示词要求同一个人在家具旁保持同一个静态姿态，原相机连续绕行。每个返回片使用单独的结果目录。
+
+```powershell
+python -B -m video_guided_pose furniture-select --source $source --video $returnedMP4 --weights $dwposeWeights --ffprobe $ffprobe --count 3 --output $selection
+```
+
+`--weights` 指向含两份冻结 ONNX 的目录。当返回片与原片等长且均为恒定帧率，按两片中精确重合的相对时间筛选。默认每四个重合时刻评估一次，`--sample-stride 1` 可遍历所有重合时刻。不同帧率的返回片可对应不同的源帧号。打开 `selection.json` 查看抽出的原尺寸 PNG、源帧 ID、显示时间、K、R 和公制 t，连同人体可见度与家具对齐诊断。相机使用 OpenCV 坐标，`X_camera = R @ X_furniture + t`，K 以原分辨率像素为单位。返回码 0 表示取足所需视角，2 表示筛选结束但数量或时轴未达到要求，1 表示运行或输入错误。
+
+家具在可见区域对齐后，仍要核验不同帧中的人物是否为同一个静态姿态，才能用它们重建同一套 SMPL-X。第一版场景只包含地面和一件家具，输出采用统一的摄影棚材质。
+
 ## 本地资产准备
 
 独立复验使用已验收的 E1 `asset_manifest.json`、同目录 `posed_body.blend` 和原始四腿桌 `table_variant.obj`。
