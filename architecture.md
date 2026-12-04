@@ -111,6 +111,12 @@ Unified v1 以冻结 `decoder_30` 打包，275 例封装与前向等价。直接
 G0 与 G1 使用相同的四个拟合机位及纯图像几何拟合，第五机位进入独立评分。原生 SMPL-X 参数与家具系网格分工，
 在新进程中复核原始尺度和首次落位。见 [E2 相机](research/video_guided_pose/camera/SPEC.md) 和 [E3 粗摆](research/video_guided_pose/geometry/SPEC.md)。
 
+### E3 人体交接与 E4 视频归档
+
+锁定首次 G1 后，末端诊断与指定人体的骨架写出独立执行。G1 的原生平移与根朝向分别由骨架对象和骨盆局部旋转持有。
+视频归档保留原始码流、真实时轴和素材来源。合成配对以原相机验证视频入口，外部生成视频需独立核验家具与人物。
+见 [E4 本地视频导入](research/video_guided_pose/video/SPEC.md)。
+
 ## 证据和下一阶段
 
 | 评估 | 裸 Unified v1 | Refiner v1 | Refiner v2 |

@@ -18,6 +18,7 @@ owns: [research/video_guided_pose/SPEC.md, research/video_guided_pose/__init__.p
 - [E1 资产规范](assets/SPEC.md) 定义首例格式、依赖与量测。
 - [E2 标定素材](camera/SPEC.md) 从有序轨迹生成米制逐帧相机、空视频和同机位尺度照。
 - [E3 人体观测](observations/SPEC.md) 与 [E3 几何粗摆](geometry/SPEC.md) 提供已知姿态的 G0/G1 隔离对照。
+- [E4 视频交接](video/SPEC.md) 导入本地原片并核对来源和时轴。
 
 ## 依赖与越界禁令（Allowed Dependencies & Forbidden Reaches）
 
@@ -33,4 +34,4 @@ owns: [research/video_guided_pose/SPEC.md, research/video_guided_pose/__init__.p
 
 ## 关键取舍与已知边界（Decisions & Known Limits）
 
-- E2–E3 复用 E1 的同一件家具和人体。E3 只使用本地合成同姿观测，输出首次几何姿态。
+- E2–E3 复用 E1 的同一件家具和人体。E3 输出首次几何姿态及可编辑交接。E4 对明确已标定的本地对照片复用 G1。

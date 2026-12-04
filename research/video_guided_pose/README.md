@@ -60,3 +60,27 @@ python -B -m unittest discover -s research/video_guided_pose/geometry/tests -v
 | 骨盆误差 | 第 0 号骨盆关节的三轴与欧氏误差。它独立于 12 点统计，也不等同于左右髋中点。 |
 
 留出帧像素分数使用画幅和正深度判定。真实视频缺少独立三维真值时，MPJPE、PVE 和骨盆真值误差记为不适用。
+
+## E3 末端与可编辑人体交接
+
+```powershell
+python -B -m video_guided_pose geometry-handoff --e3 $e3Out --manifest $e1Manifest --cad $cad --template $neutralTemplate --blender $blender --output $handoffOut
+```
+
+该入口读取已经通过验收的四帧缓存和 G1 初姿。读取、重建和输出文件各自以哈希核对。
+`distal_evidence.json` 区分腕关节、足部表面代理、手部关节代理与缺失对应。可见性用冻结检测置信度和原 CAD 射线证据记录，
+人体自遮挡另记未核实。掌平面要求相同两帧支持不共线的腕和 MCP。
+`handoff.json` 分开记录交付副本的误差和原 G1 相对合成真值的误差。用 Blender 单独打开 `posed_body.blend` 即可在 Pose Mode 编辑。
+保存时计算完整起姿的姿态修形，动态修形的独立新进程验证覆盖左肘。
+
+## E4 本地视频导入
+
+```powershell
+python -B -m video_guided_pose video-kit --e2 $e2Out --manifest $e1Manifest --cad $cad --output $kit
+python -B -m video_guided_pose video-import --kit $kit --video $originalVideo --kind manual --generation-meta $generationMeta --ffprobe $ffprobe --output $videoAudit
+python -B -m video_guided_pose video-import --kit $kit --video $pairedBlenderVideo --kind paired_synthetic --pair-manifest $renderReceipt --template $neutralTemplate --weights $dwposeWeights --ffprobe $ffprobe --output $pairedAudit
+```
+
+手工交接用空镜、站姿尺度照和通用提示词。生成后交回原视频和已填的元数据，保留原码流。
+库存片用 `--kind stock`，按实际来源标明预画交互图或站姿尺度照。手工或库存导入出具原始时轴与联系表，
+待独立核实家具相机后进入粗摆。合成配对凭来源收据和原帧验证固定相机后，可直接复验四拟合一留出的 G1。

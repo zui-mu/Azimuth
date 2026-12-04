@@ -14,6 +14,7 @@ owns: [research/video_guided_pose/geometry/]
 
 - `geometry-compare` 生成同姿夹具、两臂初姿、独立回读和留出评分。
 - `geometry-fit` 只消费拟合观测及模板，单独复跑一臂。
+- `geometry-handoff` 核对已封存 G1，输出末端诊断和绑定人体回读。
 
 ## 依赖与越界禁令（Allowed Dependencies & Forbidden Reaches）
 
@@ -28,3 +29,4 @@ owns: [research/video_guided_pose/geometry/]
 
 - 理想同名点需全部可三角化，中位误差小于 1 mm。整身误差和 G1 缺点独立报告。
 - 本轮交付首次几何姿态，物理精修和真实视频配准由后续阶段负责。
+- 末端诊断从四帧缓存计算，保留点义、视角、视差及残差。它与 G1 拟合分离。

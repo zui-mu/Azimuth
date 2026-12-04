@@ -15,6 +15,7 @@ owns: [research/video_guided_pose/assets/]
 
 - [复跑与文件说明](README.md) 给出本机输入、运行命令和诊断。
 - 产物为 `posed_body.blend`、`reference_pose.npz`、`asset_manifest.json`、回读报告与同机位前后图。
+- E3 可在 E1 绑定人体副本上应用已封存的 G1 姿态。输出以 G1 为回读参考。
 
 ## 依赖与越界禁令（Allowed Dependencies & Forbidden Reaches）
 
@@ -33,4 +34,5 @@ owns: [research/video_guided_pose/assets/]
 ## 关键取舍与已知边界（Decisions & Known Limits）
 
 - 静态参考修形随文件交付，左肘附带绑定于局部四元数的原生驱动修形。其他关节保留原绑定，姿态修形仅验证左肘。
+- G1 的骨盆朝向在骨架局部旋转，原生根平移以轴变换写入骨架对象一次。E1 样件放置量不进入 G1。
 - 该夹具用于验证文件和坐标契约。L1 收据与后续交互碰撞、接触、支撑判定各自独立。

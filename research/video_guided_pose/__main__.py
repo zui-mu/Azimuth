@@ -1,4 +1,4 @@
-"""Run local E1–E3 research workflows."""
+"""Run local E1–E4 research workflows."""
 
 import argparse
 from datetime import datetime, timezone
@@ -17,7 +17,8 @@ from .assets.roundtrip import (
 
 def arguments():
     root = argparse.ArgumentParser(description=__doc__, epilog=(
-        "Additional workflows: camera-assets (E2), geometry-compare and geometry-fit (E3). "
+        "Additional workflows: camera-assets (E2), geometry-compare, geometry-fit and geometry-handoff (E3), "
+        "video-kit and video-import (E4). "
         "Run each workflow with --help to see its inputs."
     ))
     commands = root.add_subparsers(dest="command", required=True)
@@ -106,6 +107,12 @@ def write_report(output, report, negatives):
 
 
 def main():
+    if sys.argv[1:2] in (["video-kit"], ["video-import"]):
+        from .video.ingest import main as video_main
+        return video_main(sys.argv[1], sys.argv[2:])
+    if sys.argv[1:2] == ["geometry-handoff"]:
+        from .geometry.handoff import main as geometry_handoff
+        return geometry_handoff(sys.argv[2:])
     if sys.argv[1:2] == ["camera-assets"]:
         from .camera.media import main as build_camera_assets
         return build_camera_assets(sys.argv[2:])
