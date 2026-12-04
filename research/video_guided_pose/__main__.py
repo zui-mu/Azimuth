@@ -1,4 +1,4 @@
-"""Run the local E1 asset roundtrip in isolated headless Blender processes."""
+"""Run local E1–E3 research workflows."""
 
 import argparse
 from datetime import datetime, timezone
@@ -16,7 +16,10 @@ from .assets.roundtrip import (
 
 
 def arguments():
-    root = argparse.ArgumentParser(description=__doc__)
+    root = argparse.ArgumentParser(description=__doc__, epilog=(
+        "Additional workflows: camera-assets (E2), geometry-compare and geometry-fit (E3). "
+        "Run each workflow with --help to see its inputs."
+    ))
     commands = root.add_subparsers(dest="command", required=True)
     for name in ("asset-roundtrip", "asset-verify"):
         parser = commands.add_parser(name)
@@ -103,6 +106,12 @@ def write_report(output, report, negatives):
 
 
 def main():
+    if sys.argv[1:2] == ["camera-assets"]:
+        from .camera.media import main as build_camera_assets
+        return build_camera_assets(sys.argv[2:])
+    if sys.argv[1:2] in (["geometry-fit"], ["geometry-compare"]):
+        from .geometry.pilot import main as geometry_main
+        return geometry_main(sys.argv[1], sys.argv[2:])
     args = arguments()
     try:
         args.output.mkdir(parents=True, exist_ok=False)

@@ -105,6 +105,12 @@ Unified v1 以冻结 `decoder_30` 打包，275 例封装与前向等价。直接
 原生 SMPL-X 姿态及平移作为独立前向的参考快照。新 Blender 进程从磁盘回读全部关节和顶点，
 并核验左肘局部旋转前后及恢复时的坐标。详细契约与复跑入口见 [E1 资产](research/video_guided_pose/assets/SPEC.md)。
 
+### E2 与 E3 的标定和粗摆
+
+外部规划器交付五个机位及开放路径。Azimuth 记录 Blender 实际渲染相机，再用原始 CAD、空帧和解码时间戳核验逐帧标定。
+G0 与 G1 使用相同的四个拟合机位及纯图像几何拟合，第五机位进入独立评分。原生 SMPL-X 参数与家具系网格分工，
+在新进程中复核原始尺度和首次落位。见 [E2 相机](research/video_guided_pose/camera/SPEC.md) 和 [E3 粗摆](research/video_guided_pose/geometry/SPEC.md)。
+
 ## 证据和下一阶段
 
 | 评估 | 裸 Unified v1 | Refiner v1 | Refiner v2 |

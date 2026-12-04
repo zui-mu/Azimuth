@@ -9,19 +9,21 @@ owns: [research/video_guided_pose/SPEC.md, research/video_guided_pose/__init__.p
 
 ## 职责（Responsibility）
 
-E1 提供指定人体和家具的本地资产契约。证明一份非零姿态可写出、回读并继续编辑。模块归属见 [研究运行时](../SPEC.md)。
+提供指定人体的本地资产回读、家具标定素材和首次几何粗摆。模块归属见 [研究运行时](../SPEC.md)。
 
 ## 对外公开入口（Public Surface）
 
 - `python -m video_guided_pose asset-roundtrip` 写出资产并执行新进程验收。
 - `python -m video_guided_pose asset-verify` 对已写出的副本单独执行验收。
 - [E1 资产规范](assets/SPEC.md) 定义首例格式、依赖与量测。
+- [E2 标定素材](camera/SPEC.md) 从有序轨迹生成米制逐帧相机、空视频和同机位尺度照。
+- [E3 人体观测](observations/SPEC.md) 与 [E3 几何粗摆](geometry/SPEC.md) 提供已知姿态的 G0/G1 隔离对照。
 
 ## 依赖与越界禁令（Allowed Dependencies & Forbidden Reaches）
 
 - 允许使用 [Azimuth 人体契约](../../code/azimuth/SPEC.md)、NumPy、PyTorch 和本机 Blender。
 - 输入由调用者显式提供。许可模板与实验产物保留在本地。
-- E1 的两个入口独立于正式默认、视频和推理管线。
+- E1–E3 的研究入口独立于正式默认。许可资产以显式路径和哈希接入。
 
 ## 数据契约与不变量（Data Contract & Invariants）
 
@@ -31,4 +33,4 @@ E1 提供指定人体和家具的本地资产契约。证明一份非零姿态�
 
 ## 关键取舍与已知边界（Decisions & Known Limits）
 
-- E1 覆盖一件真实家具和指定原生绑定人体。视频观测、模型预测与交互物理解算留给后续里程碑。
+- E2–E3 复用 E1 的同一件家具和人体。E3 只使用本地合成同姿观测，输出首次几何姿态。
