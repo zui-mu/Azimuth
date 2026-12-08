@@ -18,6 +18,7 @@ owns: [research/SPEC.md]
 - [Geometry Refiner v2](geometry_refiner/SPEC.md) 独立接受冻结输出并做受限 CAD 修整。
 - [Video-guided pose](video_guided_pose/SPEC.md) 的 E1 提供指定绑定人体的本地写出与回读。
 - 同一研究模块的 L4 提供隔离的已见四姿自训、运行时独立重载和可编辑输出。
+- [Calibrated pose](calibrated_pose/SPEC.md) 提供冻结几何基线的验证入口，供共享二维观测校准研究使用。
 
 ## 依赖与越界禁令（Allowed Dependencies & Forbidden Reaches）
 

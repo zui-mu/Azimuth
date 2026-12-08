@@ -92,12 +92,12 @@ def save_observations(output, rows, data, source, *, raw=None, weights=None):
     return path
 
 
-def load_observations(path):
+def load_observations(path, *, expected_views=4):
     metadata = read_json(path)
     rows = metadata["cameras"]
     ids = [row["id"] for row in rows]
     if (metadata["schema_version"] != OBSERVATION_VERSION or metadata["point_names"] != list(POINT_NAMES)
-            or metadata["frame_ids"] != ids or len(set(ids)) != 4 or len(ids) != 4):
+            or metadata["frame_ids"] != ids or len(set(ids)) != expected_views or len(ids) != expected_views):
         raise ValueError("Unexpected observation schema, frames or point order")
     data = path.with_suffix(".npz")
     if sha256(data) != metadata["npz_sha256"]:

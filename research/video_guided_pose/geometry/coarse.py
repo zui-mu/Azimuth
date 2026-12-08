@@ -107,9 +107,28 @@ def initial_pose(body, results):
     return pose, (NATIVE_AXIS.T @ offset).astype(np.float32)
 
 
-def fit_arm(observations, template, output):
-    cameras, xy, confidence, valid = load_observations(observations)
-    results = triangulate(cameras, xy, confidence, valid)
+def fit_arm(observations, template, output, *, weight_views=None):
+    return fit_calibrated(observations, template, output, load_observations(observations),
+                          weight_views=weight_views)
+
+
+def fitting_targets(cameras, xy, confidence, results):
+    views = {cam.id: {name: {"valid": cam.id in results[name]["support"],
+                            "pixel": xy[i, j].tolist() if cam.id in results[name]["support"] else None,
+                            "visibility": float(confidence[i, j])}
+                      for j, name in enumerate(POINT_NAMES)}
+             for i, cam in enumerate(cameras)}
+    return FittingInputs.from_observations(cameras, {"views": views}, results, MAPPING)
+
+
+def fit_calibrated(observations, template, output, camera_observations, *, weight_views=None):
+    """Fit once from validated camera-aligned 2D coordinates and detector confidences."""
+    cameras, xy, confidence, valid = camera_observations
+    weights = confidence
+    if weight_views is not None:
+        weights, trace = weight_views(cameras, xy, confidence, valid)
+        write_json(output / "triangulation-weights.json", trace)
+    results = triangulate(cameras, xy, weights, valid)
     write_json(output / "triangulation.json", results)
     body = BodyModel(template)
     q, t = initial_pose(body, results)
@@ -120,12 +139,7 @@ def fit_arm(observations, template, output):
     if q is None:
         write_json(output / "fit.json", receipt)
         return receipt
-    views = {cam.id: {name: {"valid": cam.id in results[name]["support"],
-                            "pixel": xy[i, j].tolist() if cam.id in results[name]["support"] else None,
-                            "visibility": float(confidence[i, j])}
-                      for j, name in enumerate(POINT_NAMES)}
-             for i, cam in enumerate(cameras)}
-    target = FittingInputs.from_observations(cameras, {"views": views}, results, MAPPING)
+    target = fitting_targets(cameras, xy, confidence, results)
     pose, translation = optimize(body, target, torch.from_numpy(q), torch.from_numpy(t), mode="image_only")
     pose, translation = pose.numpy(), translation.numpy()
     save_pose(output / "coarse_pose.npz", pose, translation)

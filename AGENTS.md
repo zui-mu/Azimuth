@@ -10,6 +10,7 @@
 ## 本地资产与验证
 
 - 只跟踪 Unified v1 清单中四份项目训练的轻量 `.pt`。第三方 ONNX、获许可的 SMPL-X 模板和实验产物由本地保存。同步位置与清单校验见 [Unified v1 使用说明](research/unified_v1/README.md)。
+- 另跟踪一份 6 KB 的 M1 在线校准权重 `research/calibrated_pose/assets/calibrator_cp2_final.pt`（SHA-256 `f2faaac3a673761c54e87e25b813db6217aaa1cc076ff870b77265bd80eaca0b`，963 参数），哈希见同目录 `manifest.json`。该资产独立于 Unified v1，加入或移除都不得改动 `research/unified_v1/` 的清单与校验结果。
 - `outputs/`、本地缓存、许可模板和大模型文件均按忽略规则管理。新提交不添加 `outputs/` 文件，不得包含超过 50 MiB 的文件、密钥或包含私人身份的数据。已有追踪的旧实验源码及报告属于兼容性依赖。
 - 使用 Python 3.12 的 Azimuth 环境。安装版依赖可直接通过解释器导入。额外依赖目录仅在本机设置 `AZIMUTH_DEPS`。解释器、第三方依赖和最小复跑命令见 [运行说明](README.md#里程碑研究入口)。
 

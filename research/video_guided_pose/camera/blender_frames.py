@@ -176,8 +176,17 @@ def capture(config, output):
 
 
 def render_pose(config, output):
+    return render_calibrated(config, output, body=True)
+
+
+def render_empty(config, output):
+    return render_calibrated(config, output, body=False)
+
+
+def render_calibrated(config, output, *, body):
     scene, camera, vertices = setup(config["cad_mesh"], False)
-    actor(config["body_mesh"], "Neutral SMPL-X")
+    if body:
+        actor(config["body_mesh"], "Neutral SMPL-X")
     receipts = []
     for row in config["frames"]:
         r = Matrix(row["R"])
@@ -194,5 +203,5 @@ if __name__ == "__main__":
     command, filename, output_path = sys.argv[sys.argv.index("--") + 1:]
     output = Path(output_path)
     config = json.loads(Path(filename).read_text(encoding="utf-8"))
-    result = {"capture": capture, "render_pose": render_pose}[command](config, output)
+    result = {"capture": capture, "render_pose": render_pose, "render_empty": render_empty}[command](config, output)
     (output / "blender_receipt.json").write_text(json.dumps(result, indent=2, allow_nan=False), encoding="utf-8")

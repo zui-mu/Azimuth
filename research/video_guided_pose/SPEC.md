@@ -20,7 +20,7 @@ owns: [research/video_guided_pose/SPEC.md, research/video_guided_pose/__init__.p
 - [E3 人体观测](observations/SPEC.md) 与 [E3 几何粗摆](geometry/SPEC.md) 提供已知姿态的 G0/G1 隔离对照。
 - [E4 视频交接](video/SPEC.md) 导入本地原片并核对来源和时轴。
 - [L4 数据](dataset/SPEC.md)、[全身粗摆](model/SPEC.md) 与 [短训和独立评分](training/SPEC.md) 提供显式研究入口。
-- L5 由相同三个子模块提供四家具数据核验、逐案例绑定推理和启动预检。
+- L5 由相同三个子模块提供四家具数据核验、逐案例绑定推理、配对训练和独立评分。
 
 ## 依赖与越界禁令（Allowed Dependencies & Forbidden Reaches）
 
@@ -39,3 +39,9 @@ owns: [research/video_guided_pose/SPEC.md, research/video_guided_pose/__init__.p
 ## 关键取舍与已知边界（Decisions & Known Limits）
 
 - E2–E3 复用 E1 的同一件家具和人体。E3 输出首次几何姿态及可编辑交接。E4 对明确已标定的本地对照片复用 G1。
+
+### L5 三视图整身重建
+
+`geometry.wholebody` 编译原登记前三个拟合机位。`training.wholebody` 训练并在开发集选权。
+`training.wholebody_eval` 提供标定 RGB 到 SMPL-X 与运行时物理收据的独立推理，以及封存后的 A/B 评分。
+默认发布入口保持 `expanded`。

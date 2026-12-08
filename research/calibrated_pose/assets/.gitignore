@@ -1,0 +1,4 @@
+# The repository-wide rule ignores *.pt. This directory tracks exactly one
+# lightweight trained checkpoint; everything else stays local.
+*.pt
+!calibrator_cp2_final.pt

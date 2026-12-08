@@ -99,6 +99,8 @@ python -B -m video_guided_pose video-import --kit $kit --video $pairedBlenderVid
 
 ## L5 四家具预检
 
+正式配对执行入口、零更新验收与独立评分见 [L5 训练说明](training/README.md#l5-配对启动与评分)。
+
 用同一零初始化模型预检开发桌和扶手椅。全量数据需通过逐家具原 CAD、相机、动作谱系和标签核验。
 运行目录缺少合格姿态时，核验命令保留缺额收据并返回未就绪。
 
@@ -111,3 +113,46 @@ python -B -m video_guided_pose video-import --kit $kit --video $pairedBlenderVid
 
 独立授权和制样由单独的 `compile-l5 --scope independent` 进程执行，开发清单只引用封存收据。
 使用 `model predict-l5` 复验运行时的逐家具绑定。
+
+## L5 四视角观测权重研究
+
+显式入口只试验三角化观测权重。相机、人体、检测有效掩码和原 G1 拟合配置沿用冻结版本。没有足够特征时使用原置信度。
+完整配对在独立运行目录登记，开发集评分只在粗摆结果封存后读取。需要复验已保存的研究权重时运行
+
+```powershell
+& $py -B -m video_guided_pose.geometry.reliability --observations $fourViewObservations --template $neutralTemplate --checkpoint $researchWeights --output $coarseOut
+```
+
+结果含 `triangulation-weights.json`、`triangulation.json` 和原 G1 格式的姿态、网格及收据。训练、评分真值与权重留在本地运行目录。
+正式粗摆继续使用 `geometry-fit`。
+
+## 标准三视图几何基线
+
+按前视、左侧视、正上视提供三张相机锁绑定的原始图。固定 DWPose 与 G1 只进行一次检测和几何拟合。三维点、首姿和后处理按各自收据验收。
+
+```powershell
+& $py -B -m video_guided_pose.geometry.standard_views --camera-lock $cameraLock --rgb $standardRgb --template $neutralTemplate --dwpose-weights $dwposeWeights --output $standardFitOut
+```
+
+锁清单的 `cameras` 按 `front`、`left_side`、`top` 排列，`rgb_sha256` 同序。RGB 文件名为对应相机 ID 加 `.png`。仍用原 12 点映射、置信度门、2.5° 视差和 9 px 内点窗。原四视图接口不变。
+
+### 可见轮廓研究
+
+用同机位、同棚拍光照的空桌 RGB 提取可见人体，先复核掩码叠图。掩码依赖受控的中性黏土人物和灰蓝背景配色。用原桌三角面算候选可见深度，保留封存 G1 的全部关键点及其支持视图。
+
+```powershell
+& $py -B -m video_guided_pose.geometry.visible_silhouette extract --baseline $standardRun --empty-rgb $emptyRgb --output $maskDir
+& $py -B -m video_guided_pose.geometry.visible_silhouette fit --baseline $standardRun --mask-dir $maskDir --cad-mesh $cadArrays --cad-sha256 $cadArraysSha --template $neutralTemplate --output $silhouetteOut
+```
+
+附加阶段默认使用已有的四轮轮廓配对，每轮最多 25 个优化步。候选单独封存，沿用原 P5D 接触候选、预算和冻结终验。
+
+### 冻结 local.pt 配对验收
+
+本地运行目录里的 `fit_pair.py` 复用 Unified v1 原始三视角 22 点观测、三角化和冻结校准。两臂共用同一 G1 起点和原二维点，
+只改变进入 `geometry/local_targets.py` 的腕掌、法向和足点值。地面和座高来自原注册 CAD。查看两臂的 `fit-receipt.json` 复核皮肤目标及前后残差。
+原姿、声明接触、配对评分与 Blender 导出在封存后执行，复跑见本地 `run.md`。
+
+## L5 标定三视图整身重建
+
+研究入口覆盖批量编译、一次整身残差训练、独立重载、六姿 P5D 与冻结评分。命令和输入格式见 [训练复跑](training/README.md#l5-三视图整身候选)。

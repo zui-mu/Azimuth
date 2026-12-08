@@ -1,0 +1,89 @@
+{
+  "schema": "calibrated_pose/protocol/1",
+  "registered_at_utc": "2026-12-07",
+  "baseline": {
+    "branch": "feat/video-guided-smplx-pilot",
+    "head_at_registration": "664d285",
+    "arm": "expanded",
+    "template_sha256": "376021446ddc86e99acacd795182bbef903e61d33b76b9d8b359c2b0865bd992",
+    "dataset": "outputs/local_audit/l5-launch-acceptance-20261206T174212Z/roster/dataset.json",
+    "case_count": 26,
+    "split_train": 20,
+    "split_validation": 6,
+    "fit_views": "first three registered fit cameras of each case",
+    "threads": {"torch": 2, "opencv": 2}
+  },
+  "arm_a": {
+    "definition": "research/video_guided_pose/geometry/coarse.py triangulate + initial_pose + azimuth.fit.optimize(image_only)",
+    "triangulation": {
+      "min_effective_angle_deg": 2.5,
+      "inlier_reprojection_px": 9.0,
+      "weights": "raw detector confidence",
+      "ranking": "lexicographic: vote count, confidence sum, -weighted squared residual, effective angle"
+    },
+    "contour_stage": "azimuth.silhouette.SilhouetteFitter, image_only start, four rounds of 25 steps at width 320"
+  },
+  "arm_b": {
+    "change_scope": "pair-consensus tie-break only; triangulation pair enumeration, inlier rule, refit and G1 fit are inherited from A",
+    "pixel_noise_px": 5.0,
+    "sigma3d": {
+      "formula": "sigma3d_mm = pixel_noise_px * sqrt(trace(inv(J^T J))) * 1000, J = stacked 2x3 pixel-projection Jacobians of the pair at the triangulated point",
+      "units": "millimetres",
+      "cap_mm": 400.0,
+      "degenerate_when": {
+        "effective_angle_deg_below": 2.5,
+        "condition_number_above": 1000000.0,
+        "point_behind_camera": true
+      },
+      "degenerate_cost": 1.0,
+      "note": "sigma3d ranks pairs; it is not a calibrated absolute error bound (observed healthy-pair errors are 2-5x sigma)"
+    },
+    "third_view": {
+      "residual_definition": "reprojection residual of the candidate point in every valid view outside the pair; take the minimum",
+      "cap_px": 150.0,
+      "missing_policy": "if no valid view outside the pair, the term contributes 0"
+    },
+    "cost": "sigma_cost + 0.5 * min(third_residual_px, 150) / 150 - 0.001 * confidence_sum / 3",
+    "selection": "lowest cost; tie-break by larger effective angle, then larger confidence sum, then camera ids ascending",
+    "two_view_only_policy": "when fewer than three valid observations or fewer than two eligible candidates, return the A choice unchanged",
+    "missing_policy": "B never introduces a missing point that A restored; coverage denominator is identical to A",
+    "determinism": "no randomness; all inputs are frozen observations and calibrated cameras"
+  },
+  "observation_contract": {
+    "fields_per_view_per_joint": ["uv_px", "valid", "raw_confidence", "final_reliability"],
+    "consumers": ["triangulation observation_weights", "fitting_targets joint_weights"],
+    "hip_factor": {"value": 0.12, "application_count": 1, "applied_in": "azimuth.fit.image_targets"},
+    "round1_values": {"final_reliability": "raw detector confidence", "2d_correction": 0.0}
+  },
+  "scoring": {
+    "frame": "furniture frame, metres reported as millimetres",
+    "no_alignment": "no rotation, scale or translation alignment before comparison",
+    "primary": {
+      "pelvis_mm": "absolute error of joint 0",
+      "joints21_mm": "mean absolute error of joints 1..21",
+      "joints21_root_relative_mm": "mean error of joints 1..21 after subtracting each pose's own pelvis error"
+    },
+    "auxiliary": ["mpjpe12_mm (fitted body points)", "mpjpe55_mm", "max joint error"],
+    "observation_layer": {
+      "restored": "joints with a triangulated point",
+      "outlier_mm": 100.0,
+      "reported": ["restored", "missing", "error_gt_100mm", "missing_or_gt_100mm"]
+    }
+  },
+  "judgement_rule": {
+    "adopt_b_for_next_round_iff_all": [
+      "observation layer: missing_or_gt_100mm_total(B) < missing_or_gt_100mm_total(A) over all 26 poses",
+      "observation layer: restored_total(B) >= restored_total(A) (no coverage loss)",
+      "whole body: median joints21_mm(B) <= median joints21_mm(A) in both splits, and mean joints21_mm(B) < mean joints21_mm(A) over all 26",
+      "known failures: at least 3 of the 4 documented joints improve by >20% on the 3-D observation error, and none regresses by >10%",
+      "no new severe outliers: no joint with A error <= 50 mm and B error > 100 mm"
+    ],
+    "on_failure": "keep A; report which layer carried the cost (observation, G1 placement, contour stage, coverage)",
+    "tie_or_partial": "keep A unless the whole-body criterion and the known-failure criterion both pass"
+  },
+  "out_of_scope": [
+    "no training or weight updates",
+    "no change to expanded entry point, released weights, physical thresholds or the sofa holdout",
+    "no threshold tuning against the six validation poses after this file is sealed"
+  ]
+}

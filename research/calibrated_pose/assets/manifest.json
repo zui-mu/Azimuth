@@ -1,0 +1,25 @@
+{
+  "schema": "calibrated_pose/assets/1",
+  "role": "M1 online calibrator (single registered final model)",
+  "note": "Not part of the Unified v1 manifest; research/unified_v1 is untouched.",
+  "files": [
+    {
+      "path": "calibrator_cp2_final.pt",
+      "bytes": 6307,
+      "sha256": "f2faaac3a673761c54e87e25b813db6217aaa1cc076ff870b77265bd80eaca0b",
+      "parameters": 963,
+      "architecture": "shared MLP 26->32->3, GELU, Dropout(0.25)",
+      "source_provenance": {
+        "path": "outputs/local_audit/l6-cp2-20261207T145700Z/weights/final-selected.pt",
+        "selected_step": 300,
+        "protocol_sha256": "202324ec8908b6b18c7ff19dc03f8b408ddb8513727a7d14f618e7a729b22120",
+        "sha256": "f2faaac3a673761c54e87e25b813db6217aaa1cc076ff870b77265bd80eaca0b",
+        "bytes": 6307
+      }
+    }
+  ],
+  "excluded": {
+    "l6-cp2-fidelity-20261207T235323Z/weights/final-selected.pt": "zero-update identity weights (0cd2c176...), not a trained model",
+    "fold*-step*.pt": "5-fold OOF models; evaluation only, never online inference"
+  }
+}
