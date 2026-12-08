@@ -87,16 +87,87 @@ def finish(scene, pose_path, output, graph, axes, *, refine):
         certification_scope="runtime inferred contact graph",solver=receipt,seconds=perf_counter()-started))
 
 
-def infer(job,weights,output,refine):
+class InferencePolicyError(ValueError):
+    """Invalid research policy combination."""
+
+
+def _infer_policies(weights, refine, output_stage, pose_policy, physics_policy):
+    import os
+    from calibrated_pose.m1_runtime import resolve_policy
+
+    try:
+        pose = resolve_policy(pose_policy, contour=True)
+    except ValueError as error:
+        raise InferencePolicyError(str(error)) from error
+    physics = physics_policy if physics_policy is not None else os.getenv("AZIMUTH_PHYSICS_POLICY") or "off"
+    if physics not in ("off", "b1_v2"):
+        raise InferencePolicyError("Unknown physics policy. Choose off or b1_v2.")
+    if output_stage not in ("baseline", "full"):
+        raise InferencePolicyError("Unknown output stage")
+    if physics == "b1_v2" and output_stage != "baseline":
+        raise InferencePolicyError("B1 v2 requires --output-stage baseline or select --physics-policy off.")
+    if output_stage == "baseline":
+        if refine:
+            raise InferencePolicyError("--refine requires --output-stage full and --physics-policy off.")
+        if weights is not None:
+            raise InferencePolicyError("Use '-' in place of weights with --output-stage baseline.")
+        if physics == "b1_v2" and pose != "m1":
+            raise InferencePolicyError("--physics-policy b1_v2 requires --pose-policy m1.")
+    elif weights is None:
+        raise InferencePolicyError("--output-stage full requires a weights file.")
+    return pose, physics
+
+
+def _baseline_preflight(job, output):
+    surfaces = job.get("surfaces")
+    reason = None
+    if not surfaces or not Path(surfaces).is_file():
+        reason = "missing_surfaces"
+    elif (sha256(Path(surfaces)) != job.get("surface_sha256")
+          or not Path(job["cad"]).is_file() or sha256(Path(job["cad"])) != job.get("cad_sha256")):
+        reason = "asset_contract_mismatch"
+    if reason is not None:
+        output.mkdir(parents=True, exist_ok=False)
+        write_json(output/"inference.json", dict(status="rejected_input", b1_applied=False,
+                  b1_fallback_reason=reason, projection_applied=False))
+        raise ValueError(f"Baseline input rejected: {reason}")
+
+
+def infer(job, weights, output, refine, *, output_stage="full", pose_policy=None, physics_policy=None):
+    started = perf_counter()
+    pose_policy, physics_policy = _infer_policies(weights, refine, output_stage, pose_policy, physics_policy)
+    if output_stage == "baseline":
+        _baseline_preflight(job, output)
     runtime=output/"runtime"
     empty_cache=None
     if "empty_rgb" not in job:
         empty_cache=output/"empty"
         render_backgrounds([job],empty_cache)
-    from calibrated_pose import m1_runtime
-    compile_runtime(job,runtime,cache=empty_cache,
-                    pose_policy=m1_runtime.resolve_policy(None,contour=True))
+    prepared = perf_counter()
+    compile_runtime(job,runtime,cache=empty_cache,pose_policy=pose_policy)
+    compiled = perf_counter()
     sample,receipt=load_sample(runtime)
+    if output_stage == "baseline":
+        checked = perf_counter()
+        details = None
+        if physics_policy == "b1_v2":
+            from calibrated_pose.b1_runtime import apply_runtime
+
+            details = apply_runtime(runtime, output/"b1", sample, receipt)
+        selected = output/"b1/pose.npz" if details is not None and details["b1_applied"] else runtime/"baseline.npz"
+        done = perf_counter()
+        write_json(output/"inference.json", dict(status="ok", output_stage=output_stage,
+            pose_policy_requested=pose_policy, selected_branch=receipt["contour"]["selected_branch"],
+            physics_policy=physics_policy, b1_applied=bool(details and details["b1_applied"]),
+            b1_fallback_reason=details["b1_fallback_reason"] if details else None,
+            projection_applied=bool(details and details["projection_applied"]),
+            projection_rejected_reason=details["projection_rejected_reason"] if details else None,
+            runtime_sha256=sha256(runtime/"runtime.json"), uses_labels=False,
+            pose_path=selected.relative_to(output).as_posix(), pose_sha256=sha256(selected),
+            timings_s=dict(preflight_and_empty=prepared-started, compile_runtime=compiled-prepared,
+                           verify_runtime=checked-compiled, b1_and_output=done-checked)))
+        return
+
     template=Path(job["template"])
     body=BodyModel(template)
     from ..geometry.wholebody_parts import compile_parts
@@ -274,10 +345,18 @@ def main():
     p.add_argument("weights",type=Path)
     p.add_argument("output",type=Path)
     p.add_argument("--refine",action="store_true")
+    p.add_argument("--output-stage", choices=("baseline", "full"), default="full")
+    p.add_argument("--pose-policy", choices=("raw_a", "m1"))
+    p.add_argument("--physics-policy", choices=("off", "b1_v2"))
     args=parser.parse_args()
     torch.set_num_threads(2)
     if args.command=="infer":
-        infer(read_json(args.job),args.weights,args.output.resolve(),args.refine)
+        try:
+            infer(read_json(args.job), None if args.weights == Path("-") else args.weights,
+                  args.output.resolve(), args.refine, output_stage=args.output_stage,
+                  pose_policy=args.pose_policy, physics_policy=args.physics_policy)
+        except InferencePolicyError as error:
+            parser.error(str(error))
     elif args.command=="backend":
         backend(args.dataset.resolve(),args.run.resolve())
     else:

@@ -45,3 +45,4 @@ owns: [research/video_guided_pose/SPEC.md, research/video_guided_pose/__init__.p
 `geometry.wholebody` 编译原登记前三个拟合机位。`training.wholebody` 训练并在开发集选权。
 `training.wholebody_eval` 提供标定 RGB 到 SMPL-X 与运行时物理收据的独立推理，以及封存后的 A/B 评分。
 默认发布入口保持 `expanded`。
+wholebody_eval infer 支持独立 baseline 阶段，默认物理策略为 off。显式 m1 与 b1_v2 组合在冻结首摆后独立写出位姿、网格和收据，保留首摆及特征封印。
