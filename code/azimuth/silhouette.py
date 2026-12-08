@@ -129,9 +129,9 @@ class _Matches:
 
 
 class SilhouetteFitter:
-    """Fit a pose to image masks while respecting occlusion by the known chair."""
+    """Fit a pose to image masks while respecting known furniture depth."""
 
-    def __init__(self, cameras, masks, faces, chair, scaled_width=320):
+    def __init__(self, cameras, masks, faces, chair=None, scaled_width=320, *, cad_mesh=None):
         self.cameras = tuple(cameras)
         if not self.cameras or {camera.id for camera in self.cameras} != set(masks):
             raise ValueError("Expected one silhouette mask per camera")
@@ -143,11 +143,22 @@ class SilhouetteFitter:
         self.faces = np.asarray(faces, dtype=np.int64)
         if self.faces.ndim != 2 or self.faces.shape[1] != 3 or not len(self.faces) or self.faces.min() < 0:
             raise ValueError("Expected nonempty triangular body topology")
-        boxes = np.asarray([(box["min"], box["max"]) for box in chair["collision_boxes"]],
-                           dtype=float).reshape(-1, 2, 3)
-        self.chair_vertices = (boxes[:, :1] +
-                               BOX_CORNERS[None] * (boxes[:, 1:] - boxes[:, :1])).reshape(-1, 3)
-        self.chair_faces = (BOX_FACES + 8*np.arange(len(boxes))[:, None, None]).reshape(-1, 3)
+        if (chair is None) == (cad_mesh is None):
+            raise ValueError("Provide either original CAD triangles or the legacy chair boxes")
+        if cad_mesh is not None:
+            vertices, triangles = map(np.asarray, cad_mesh)
+            if (vertices.ndim != 2 or vertices.shape[1] != 3 or not np.isfinite(vertices).all()
+                    or triangles.ndim != 2 or triangles.shape[1] != 3 or not len(triangles)
+                    or triangles.dtype.kind not in "iu" or triangles.min() < 0 or triangles.max() >= len(vertices)):
+                raise ValueError("Invalid original CAD triangle arrays")
+            self.chair_vertices = vertices.astype(float)
+            self.chair_faces = triangles.astype(np.int64)
+        else:
+            boxes = np.asarray([(box["min"], box["max"]) for box in chair["collision_boxes"]],
+                               dtype=float).reshape(-1, 2, 3)
+            self.chair_vertices = (boxes[:, :1] +
+                                   BOX_CORNERS[None] * (boxes[:, 1:] - boxes[:, :1])).reshape(-1, 3)
+            self.chair_faces = (BOX_FACES + 8*np.arange(len(boxes))[:, None, None]).reshape(-1, 3)
         self.scaled_width = scaled_width
         self._chair_cache = {}
         self._matches = None

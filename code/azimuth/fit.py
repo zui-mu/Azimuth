@@ -93,12 +93,16 @@ def initial_guess(model, triangulated, joint_map, model_to_chair):
 
 
 def optimize(model, targets, pose, transl, chair_constraints=None, mode="image_only", *, head=None, silhouette=None,
-             silhouette_weight=1.0):
+             silhouette_weight=1.0, silhouette_only=False, silhouette_trace=None, distal=None, distal_trace=None):
     import torch
 
     if mode not in ("image_only", "collision", "contact"):
         raise ValueError(f"Unknown fitting mode: {mode}")
     constrained = mode != "image_only"
+    if silhouette_only and (silhouette is None or constrained):
+        raise ValueError("A sealed silhouette start requires masks and image-only mode")
+    if distal is not None and (constrained or head is not None or silhouette is not None):
+        raise ValueError("Distal refinement uses a sealed G1 start and the original body observations")
     if constrained and chair_constraints is None:
         raise ValueError("Expected chair constraints")
     pose_start = pose.clone()
@@ -109,6 +113,8 @@ def optimize(model, targets, pose, transl, chair_constraints=None, mode="image_o
     active[[4,5,7,8,10,11], 0] = 1.
     if head is not None:
         active[[12, 15]] = 1.
+    if distal is not None:
+        active[[20, 21]] = 1.
     delta = torch.zeros_like(pose, requires_grad=True)
     t = transl_start.clone().requires_grad_()
 
@@ -119,6 +125,8 @@ def optimize(model, targets, pose, transl, chair_constraints=None, mode="image_o
             v, j = model.forward(p, t)
         elif head is not None:
             v, j = model.forward(p, t, vertex_indices=head.vertex_indices)
+        elif distal is not None:
+            v, j = model.forward(p, t, vertex_indices=distal.vertex_indices)
         else:
             v, j = model.forward(p, t, mesh=False)
         prior = delta.square().sum() if include_pose else 0.
@@ -126,6 +134,8 @@ def optimize(model, targets, pose, transl, chair_constraints=None, mode="image_o
         if head is not None:
             points = v[head.vertex_indices] if full_mesh else v
             loss = loss + head.loss(points)
+        if distal is not None:
+            loss = loss + distal.loss(v, j)
         if include_silhouette:
             loss = loss + silhouette_weight * silhouette.loss(v)
         if include_constraints and constrained:
@@ -146,9 +156,17 @@ def optimize(model, targets, pose, transl, chair_constraints=None, mode="image_o
             return loss
 
         solver.step(closure)
+        if (include_silhouette and silhouette_trace is not None) or (distal is not None and distal_trace is not None):
+            state = solver.state[parameters[0]]
+            return dict(iterations=int(state["n_iter"]), evaluations=int(state["func_evals"]))
 
-    step([t], False, False, 30)
-    step([delta, t], True, False, 80)
+    if distal is not None:
+        stats = step([delta, t], True, False, 80)
+        if distal_trace is not None:
+            distal_trace.update(stats)
+    elif not silhouette_only:
+        step([t], False, False, 30)
+        step([delta, t], True, False, 80)
     if constrained:
         with torch.no_grad():
             before_constraints, _ = model.forward(pose_start + delta * active, t)
@@ -159,8 +177,10 @@ def optimize(model, targets, pose, transl, chair_constraints=None, mode="image_o
         for _ in range(4):
             with torch.no_grad():
                 mesh, _ = model.forward(pose_start + delta * active, t)
-            silhouette.refresh(mesh.numpy())
-            step([delta, t], True, constrained, 25, include_silhouette=True)
+            matches = silhouette.refresh(mesh.numpy())
+            stats = step([delta, t], True, constrained, 25, include_silhouette=True)
+            if silhouette_trace is not None:
+                silhouette_trace.append(dict(matches=matches, **stats))
     fitted = pose_start + delta.detach() * active
     return fitted, t.detach()
 

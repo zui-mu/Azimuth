@@ -1,9 +1,11 @@
 import unittest
+from unittest.mock import patch
 
 import numpy as np
 import torch
 
 from azimuth.geometry import Camera
+from azimuth.fit import optimize
 from azimuth.silhouette import SilhouetteFitter
 
 
@@ -42,3 +44,35 @@ class SilhouetteTests(unittest.TestCase):
         self.assertGreater(verts.grad[:, 0].sum().item(), 0)
         self.assertGreater(loss.item(), 0)
         self.assertAlmostEqual(fit.metrics(self.vertices, width=80)["front"]["iou"], 1.0)
+
+    def test_original_triangles_hide_only_body_behind_them(self):
+        overlay = self.vertices.copy()
+        overlay[:, :2] *= .25
+        for distance, expect in ((1.5, False), (2.5, True)):
+            overlay[:, 2] = distance
+            fit = SilhouetteFitter([self.camera], self.masks, self.faces,
+                                   cad_mesh=(overlay, self.faces))
+            visible = fit.render_masks(self.vertices, width=80)["front"]
+            self.assertEqual(bool(visible[30, 40]), expect)
+            self.assertTrue(visible[30, 26])
+
+    def test_sealed_start_runs_only_existing_silhouette_budget(self):
+        fit = SilhouetteFitter([self.camera], self.masks, self.faces, {"collision_boxes": []},
+                               scaled_width=80)
+        vertices = torch.tensor(self.vertices, dtype=torch.float32)
+
+        class Body:
+            def forward(self, pose, t, mesh=True):
+                return vertices + t, pose + t
+
+        class Targets:
+            def loss(self, joints):
+                return joints.square().mean()
+
+        with patch("torch.optim.LBFGS", wraps=torch.optim.LBFGS) as optimizer:
+            trace = []
+            optimize(Body(), Targets(), torch.zeros((55, 3)), torch.zeros(3), silhouette=fit,
+                     silhouette_only=True, silhouette_trace=trace)
+        self.assertEqual([job.kwargs["max_iter"] for job in optimizer.call_args_list], [25]*4)
+        self.assertEqual(len(trace), 4)
+        self.assertTrue(all(row["iterations"] <= 25 and row["matches"] > 0 for row in trace))

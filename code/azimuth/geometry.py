@@ -66,8 +66,14 @@ def dlt(observations, weights=None):
 
 
 def reconstruct_joint(cameras, pixels, min_parallax_deg=1.0, max_error_px=3.0, *,
-                      observation_weights=None):
-    """Triangulate with pair consensus, then refit on supporting views."""
+                      observation_weights=None, pair_policy=None):
+    """Triangulate with pair consensus, then refit on supporting views.
+
+    ``pair_policy`` is an optional, default-off hook used by the calibrated
+    observation study. When it is None the procedure is exactly the historical
+    baseline. A policy receives the eligible candidate list and may return an
+    index to override the historical ranking, or None to keep it.
+    """
     observations = [
         (camera, pixels[camera.id]) for camera in cameras
         if camera.id in pixels and np.isfinite(pixels[camera.id]).all()
@@ -97,6 +103,7 @@ def reconstruct_joint(cameras, pixels, min_parallax_deg=1.0, max_error_px=3.0, *
         return result
     result["status"] = "low_parallax"
     best = None
+    candidates = [] if pair_policy is not None else None
     for pair in combinations(observations, 2):
         angle = angle_between(pair)
         if angle < min_parallax_deg:
@@ -110,10 +117,18 @@ def reconstruct_joint(cameras, pixels, min_parallax_deg=1.0, max_error_px=3.0, *
             continue
         score = (len(votes), sum(weights[camera.id] for camera, _, _ in votes),
                  -sum(weights[camera.id] * error**2 for camera, _, error in votes), angle)
+        if candidates is not None:
+            candidates.append({"pair": pair, "point": point, "votes": votes,
+                               "angle": angle, "score": score})
         if best is None or score > best[0]:
             best = (score, point, votes)
     if best is None:
         return result
+    if pair_policy is not None and candidates:
+        chosen = pair_policy(candidates, observations, weights)
+        if chosen is not None:
+            best = (candidates[chosen]["score"], candidates[chosen]["point"],
+                    candidates[chosen]["votes"])
     _, point, votes = best
     used = [(camera, pixel) for camera, pixel, _ in votes]
     refined = dlt(used, weights)
