@@ -24,3 +24,15 @@ class InferencePolicyTests(unittest.TestCase):
                 _infer_policies(None, refine, "baseline", pose, "b1_v2")
         self.assertEqual(_infer_policies(None, False, "baseline", "m1", "b1_v2"), ("m1", "b1_v2"))
         self.assertEqual(_infer_policies(None, False, "baseline", "raw_a", "off"), ("raw_a", "off"))
+
+    @patch.dict(os.environ, {"AZIMUTH_PHYSICS_POLICY": "b1_b2"}, clear=True)
+    def test_b2_environment_opt_in_and_conflicts(self):
+        self.assertEqual(_infer_policies(None, False, "baseline", "m1", None), ("m1", "b1_b2"))
+        self.assertEqual(_infer_policies(Path("old.pt"), False, "full", None, "off"), ("m1", "off"))
+        for args, message in (
+            ((Path("old.pt"), False, "full", "m1", None), "--output-stage baseline"),
+            ((None, True, "baseline", "m1", "b1_b2"), "--refine requires"),
+            ((None, False, "baseline", "raw_a", "b1_b2"), "--pose-policy m1"),
+        ):
+            with self.subTest(args=args), self.assertRaisesRegex(ValueError, message):
+                _infer_policies(*args)

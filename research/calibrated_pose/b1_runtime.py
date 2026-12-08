@@ -51,6 +51,18 @@ def _fallback(q, t, reason, **details):
                        projection_applied=False, projection_rejected_reason=None, **details)
 
 
+def load_runtime_fitter(runtime, quality, body, scene):
+    cams, *_ = load_observations(runtime/"observations/observations.json", expected_views=3)
+    masks = {}
+    for cam in cams:
+        if quality[cam.id]["included"]:
+            with Image.open(runtime/"masks"/f"{cam.id}.png") as image:
+                masks[cam.id] = np.asarray(image.convert("L")) > 0
+    fitter = SilhouetteFitter([c for c in cams if c.id in masks], masks, body.faces,
+                              cad_mesh=(scene.cad.vertices, scene.cad.faces)) if masks else None
+    return cams, fitter
+
+
 def solve_runtime(runtime, receipt, body, q, t):
     """Run B1 on native pose arrays and runtime evidence. Use one CPU thread."""
     validate_native(q, t)
@@ -66,14 +78,7 @@ def solve_runtime(runtime, receipt, body, q, t):
     if scene is None:
         return _fallback(q, t, "invalid_cad_topology")
 
-    cams, *_ = load_observations(runtime/"observations/observations.json", expected_views=3)
-    masks = {}
-    for cam in cams:
-        if quality[cam.id]["included"]:
-            with Image.open(runtime/"masks"/f"{cam.id}.png") as image:
-                masks[cam.id] = np.asarray(image.convert("L")) > 0
-    fitter = SilhouetteFitter([c for c in cams if c.id in masks], masks, body.faces,
-                              cad_mesh=(scene.cad.vertices, scene.cad.faces))
+    _, fitter = load_runtime_fitter(runtime, quality, body, scene)
     policy, policy_hash = runtime_policy()
     q1, t1, details = refine(scene, q, t, fitter, policy)
     validate_native(q1, t1)

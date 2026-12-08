@@ -88,7 +88,6 @@ owns: [research/calibrated_pose/]
   有轮廓与无轮廓 G1 共用同一次校准后的 `ObservationContract`，候选 B 与正式默认入口保持禁用。
 
 ## 关键取舍与已知边界（Decisions & Known Limits）
-
 - 检查点 1 已发现旧 B 越界改动一处 3 票共识。修复后 26 姿观测缺测或 >100 mm 由 64 降至 46，
   但 `manual_table_numbered_04` 的 B 侧 G1 入场失败；在修正的相对 21 主指标和完整 26 姿分母下，
   当前建议保留 A，等待用户最终裁决。旧版“冻结 B”说法不再有效。
@@ -118,3 +117,4 @@ owns: [research/calibrated_pose/]
   任何护栏/仲裁/选择读取真值即取消资格。
 - 当前结果限于标准合成图、指定中性体型与登记机位。
 - `b1_physics.refine` 是接在冻结 M1 首摆后的可选入口。联动调整根高与下肢，以地面、原 CAD、可见掩码与抬脚保护约束候选。声明接触和参考姿态只进入独立评分。B1 使用包内的原三角面与包裹检查，收据绑定内核和冻结策略的哈希。原始物理阈值、默认入口和 M1 原档保持冻结。 v2 可按显式协议追加一次受保护的纯垂直根平移，失败时保留 v1 位姿。
+- `b2_physics.refine` 通过 `wholebody_eval infer --output-stage baseline --pose-policy m1 --physics-policy b1_b2` 接在 B1 v2 后，独立输出 `b2/` 位姿、网格与收据。缺少手部观测时使用冻结的 10° 上限。只搜索目标碰撞涉事侧的前臂轴旋与腕三轴。固定候选数与单 CPU 线程，维持原 CAD、地面、支撑、抬脚和轮廓护栏。真值与声明接触仅进入独立评分。

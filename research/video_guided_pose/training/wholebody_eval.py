@@ -87,6 +87,9 @@ def finish(scene, pose_path, output, graph, axes, *, refine):
         certification_scope="runtime inferred contact graph",solver=receipt,seconds=perf_counter()-started))
 
 
+PHYSICS_POLICIES = ("off", "b1_v2", "b1_b2")
+
+
 class InferencePolicyError(ValueError):
     """Invalid research policy combination."""
 
@@ -100,19 +103,19 @@ def _infer_policies(weights, refine, output_stage, pose_policy, physics_policy):
     except ValueError as error:
         raise InferencePolicyError(str(error)) from error
     physics = physics_policy if physics_policy is not None else os.getenv("AZIMUTH_PHYSICS_POLICY") or "off"
-    if physics not in ("off", "b1_v2"):
-        raise InferencePolicyError("Unknown physics policy. Choose off or b1_v2.")
+    if physics not in PHYSICS_POLICIES:
+        raise InferencePolicyError("Unknown physics policy. Choose off, b1_v2 or b1_b2.")
     if output_stage not in ("baseline", "full"):
         raise InferencePolicyError("Unknown output stage")
-    if physics == "b1_v2" and output_stage != "baseline":
-        raise InferencePolicyError("B1 v2 requires --output-stage baseline or select --physics-policy off.")
+    if physics != "off" and output_stage != "baseline":
+        raise InferencePolicyError(f"{physics} requires --output-stage baseline or select --physics-policy off.")
     if output_stage == "baseline":
         if refine:
             raise InferencePolicyError("--refine requires --output-stage full and --physics-policy off.")
         if weights is not None:
             raise InferencePolicyError("Use '-' in place of weights with --output-stage baseline.")
-        if physics == "b1_v2" and pose != "m1":
-            raise InferencePolicyError("--physics-policy b1_v2 requires --pose-policy m1.")
+        if physics != "off" and pose != "m1":
+            raise InferencePolicyError(f"--physics-policy {physics} requires --pose-policy m1.")
     elif weights is None:
         raise InferencePolicyError("--output-stage full requires a weights file.")
     return pose, physics
@@ -150,12 +153,21 @@ def infer(job, weights, output, refine, *, output_stage="full", pose_policy=None
     if output_stage == "baseline":
         checked = perf_counter()
         details = None
-        if physics_policy == "b1_v2":
+        if physics_policy != "off":
             from calibrated_pose.b1_runtime import apply_runtime
 
             details = apply_runtime(runtime, output/"b1", sample, receipt)
         selected = output/"b1/pose.npz" if details is not None and details["b1_applied"] else runtime/"baseline.npz"
-        done = perf_counter()
+        b1_done = perf_counter()
+        b2_fields = {}
+        b2_timing = {}
+        if physics_policy == "b1_b2":
+            from calibrated_pose.b2_runtime import apply_runtime as apply_b2
+
+            upper = apply_b2(runtime, output/"b1", output/"b2", receipt)
+            selected = output/"b2/pose.npz"
+            b2_fields = {key: upper[key] for key in ("b2_applied", "b2_fallback_reason")}
+            b2_timing = {"b2_and_output": perf_counter()-b1_done}
         write_json(output/"inference.json", dict(status="ok", output_stage=output_stage,
             pose_policy_requested=pose_policy, selected_branch=receipt["contour"]["selected_branch"],
             physics_policy=physics_policy, b1_applied=bool(details and details["b1_applied"]),
@@ -165,7 +177,8 @@ def infer(job, weights, output, refine, *, output_stage="full", pose_policy=None
             runtime_sha256=sha256(runtime/"runtime.json"), uses_labels=False,
             pose_path=selected.relative_to(output).as_posix(), pose_sha256=sha256(selected),
             timings_s=dict(preflight_and_empty=prepared-started, compile_runtime=compiled-prepared,
-                           verify_runtime=checked-compiled, b1_and_output=done-checked)))
+                           verify_runtime=checked-compiled, b1_and_output=b1_done-checked, **b2_timing),
+            **b2_fields))
         return
 
     template=Path(job["template"])
@@ -347,7 +360,7 @@ def main():
     p.add_argument("--refine",action="store_true")
     p.add_argument("--output-stage", choices=("baseline", "full"), default="full")
     p.add_argument("--pose-policy", choices=("raw_a", "m1"))
-    p.add_argument("--physics-policy", choices=("off", "b1_v2"))
+    p.add_argument("--physics-policy", choices=PHYSICS_POLICIES)
     args=parser.parse_args()
     torch.set_num_threads(2)
     if args.command=="infer":
