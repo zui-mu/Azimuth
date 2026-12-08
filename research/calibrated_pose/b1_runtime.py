@@ -52,14 +52,36 @@ def _fallback(q, t, reason, **details):
 
 
 def load_runtime_fitter(runtime, quality, body, scene):
-    cams, *_ = load_observations(runtime/"observations/observations.json", expected_views=3)
+    static = runtime/"optics.json"
+    work = None
+    obs_path = runtime/"observations/observations.json"
+    if static.is_file():
+        from video_guided_pose.geometry.static_optics import WorkView, camera_from_static_record
+
+        bindings = read_json(static)["bindings"]
+        work = [WorkView.create(row["native"]) for row in bindings]
+        if (any(view.receipt() != {key:row[key] for key in ("native","work","H")}
+                for view,row in zip(work,bindings,strict=True))
+                or read_json(obs_path)["cameras"] != [view.work for view in work]):
+            raise ValueError("Static optics receipt disagrees with observed cameras")
+        cams, *_ = load_observations(obs_path, expected_views=3, camera_reader=camera_from_static_record)
+    else:
+        cams, *_ = load_observations(obs_path, expected_views=3)
     masks = {}
     for cam in cams:
         if quality[cam.id]["included"]:
             with Image.open(runtime/"masks"/f"{cam.id}.png") as image:
                 masks[cam.id] = np.asarray(image.convert("L")) > 0
-    fitter = SilhouetteFitter([c for c in cams if c.id in masks], masks, body.faces,
-                              cad_mesh=(scene.cad.vertices, scene.cad.faces)) if masks else None
+    fitter = None
+    if masks:
+        selected = [camera for camera in cams if camera.id in masks]
+        cad = (scene.cad.vertices, scene.cad.faces)
+        if work is None:
+            fitter = SilhouetteFitter(selected, masks, body.faces, cad_mesh=cad)
+        else:
+            from video_guided_pose.geometry.static_optics import StaticSilhouetteFitter
+
+            fitter = StaticSilhouetteFitter(selected, masks, body.faces, cad, work)
     return cams, fitter
 
 

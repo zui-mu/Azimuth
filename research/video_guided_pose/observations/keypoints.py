@@ -92,7 +92,7 @@ def save_observations(output, rows, data, source, *, raw=None, weights=None):
     return path
 
 
-def load_observations(path, *, expected_views=4):
+def load_observations(path, *, expected_views=4, camera_reader=camera_from_record):
     metadata = read_json(path)
     rows = metadata["cameras"]
     ids = [row["id"] for row in rows]
@@ -102,7 +102,7 @@ def load_observations(path, *, expected_views=4):
     data = path.with_suffix(".npz")
     if sha256(data) != metadata["npz_sha256"]:
         raise ValueError("Observation NPZ hash mismatch")
-    cameras = [camera_from_record(row) for row in rows]
+    cameras = [camera_reader(row) for row in rows]
     with np.load(data, allow_pickle=False) as arrays:
         if any(not np.array_equal(arrays[key], [row[field] for row in rows])
                for key, field in (("K", "K"), ("R", "R"), ("t_m", "t"))):

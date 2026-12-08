@@ -13,7 +13,9 @@ from azimuth.body import BodyModel, load_pose, save_pose
 from ..asset_contract import sha256
 from ..assets.roundtrip import read_json, write_json
 from ..dataset.contracts import check_hash
+from ..dataset.l5_contract import verify_camera_digest
 from ..geometry.wholebody import compile_runtime, render_backgrounds, roster
+from ..geometry.static_optics import camera_from_static_record, legacy_optics, validate_static_job
 from ..model.wholebody import load_model, load_sample, save_prediction
 from .evaluate import measurements
 from .l5_physics import frozen_scene, refine_pose
@@ -139,15 +141,28 @@ def _baseline_preflight(job, output):
 def infer(job, weights, output, refine, *, output_stage="full", pose_policy=None, physics_policy=None):
     started = perf_counter()
     pose_policy, physics_policy = _infer_policies(weights, refine, output_stage, pose_policy, physics_policy)
+    static_views = None
     if output_stage == "baseline":
         _baseline_preflight(job, output)
+        if not legacy_optics(job.get("cameras", ())):
+            try:
+                static_views = validate_static_job(job)
+                verify_camera_digest(job,3,camera_reader=camera_from_static_record)
+            except (KeyError, ValueError, TypeError) as error:
+                output.mkdir(parents=True, exist_ok=False)
+                write_json(output/"inference.json",dict(status="rejected_input", optics="static",
+                    reason=str(error), b1_applied=False, b2_applied=False))
+                raise InferencePolicyError(f"Invalid static optics: {error}") from error
     runtime=output/"runtime"
     empty_cache=None
     if "empty_rgb" not in job:
         empty_cache=output/"empty"
         render_backgrounds([job],empty_cache)
     prepared = perf_counter()
-    compile_runtime(job,runtime,cache=empty_cache,pose_policy=pose_policy)
+    if static_views is None:
+        compile_runtime(job,runtime,cache=empty_cache,pose_policy=pose_policy)
+    else:
+        compile_runtime(job,runtime,pose_policy=pose_policy,static_views=static_views)
     compiled = perf_counter()
     sample,receipt=load_sample(runtime)
     if output_stage == "baseline":
@@ -178,7 +193,7 @@ def infer(job, weights, output, refine, *, output_stage="full", pose_policy=None
             pose_path=selected.relative_to(output).as_posix(), pose_sha256=sha256(selected),
             timings_s=dict(preflight_and_empty=prepared-started, compile_runtime=compiled-prepared,
                            verify_runtime=checked-compiled, b1_and_output=b1_done-checked, **b2_timing),
-            **b2_fields))
+            **b2_fields, **({"optics_sha256":sha256(runtime/"optics.json")} if static_views else {})))
         return
 
     template=Path(job["template"])

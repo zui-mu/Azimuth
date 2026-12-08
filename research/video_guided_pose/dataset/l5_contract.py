@@ -54,14 +54,14 @@ def validate_camera_lock(doc):
     verify_camera_digest(doc, len(ids))
 
 
-def verify_camera_digest(doc, count):
+def verify_camera_digest(doc, count, *, camera_reader=camera_from_record):
     hashes = doc["rgb_sha256"]
     if len(hashes) != count or not all(hex_sha(s) for s in hashes) or not hex_sha(doc["cad_sha256"]):
         raise ValueError("Invalid per-frame or CAD hashes")
     if digest({k: doc[k] for k in ("cameras", "cad_sha256", "rgb_sha256")}) != doc["camera_sha256"]:
         raise ValueError("Invalid camera and CAD binding hash")
     for row in doc["cameras"]:
-        camera_from_record(row)
+        camera_reader(row)
 
 
 def check_partition(cases):

@@ -1,5 +1,6 @@
 """Three-view runtime compilation, RGB-only silhouette fitting and feature assembly."""
 from collections import Counter
+from math import ceil
 from pathlib import Path
 from shutil import copytree
 from time import perf_counter
@@ -11,10 +12,11 @@ from PIL import Image
 
 from azimuth.body import BodyModel, load_pose, save_pose
 from azimuth.fit import optimize
-from azimuth.silhouette import SilhouetteFitter, _visible_boundary
+from azimuth.silhouette import SilhouetteFitter, _resize_mask, _visible_boundary
 from ..asset_contract import sha256
 from ..assets.roundtrip import forward, read_json, write_json
 from ..camera.media import read_bgr, render_worker
+from ..camera.track import WIDTH, HEIGHT
 from ..dataset.contracts import check_hash
 from ..dataset.l5 import get_catalogue, resolve
 from ..dataset.l5_contract import check_partition, digest, surface_regions, validate_camera_lock, verify_camera_digest
@@ -22,6 +24,7 @@ from ..model.features import closest_features
 from ..observations.keypoints import JOINT_IDS, POINT_NAMES, load_detector, load_observations, save_observations
 from .coarse import fit_calibrated, fitting_targets
 from .visible_silhouette import MASK_POLICY, rgb_array, visible_clay_mask
+from .static_optics import StaticSilhouetteFitter, camera_from_static_record, mask_quality
 
 
 def roster(dataset):
@@ -87,8 +90,11 @@ def render_backgrounds(jobs, root):
             print(identity[:12],"empty RGB",len(pending),flush=True)
 
 
-def bind(job, cache):
-    verify_camera_digest(job,3)
+def bind(job, cache, *, static_views=None):
+    if static_views is None:
+        verify_camera_digest(job,3)
+    else:
+        verify_camera_digest(job,3,camera_reader=camera_from_static_record)
     if len({row["id"] for row in job["cameras"]}) != 3 or len(job["rgb"]) != 3:
         raise ValueError("Three distinct calibrated views required")
     for path,h in zip(job["rgb"],job["rgb_sha256"],strict=True):
@@ -108,7 +114,7 @@ def bind(job, cache):
     return empty, hashes
 
 
-def g1_data(job, output, cached):
+def g1_data(job, output, cached, static_views=None):
     if cached is not None:
         runtime,sidecar = cached
         check_hash(runtime/"runtime.json",sidecar["runtime_sha256"])
@@ -130,22 +136,38 @@ def g1_data(job, output, cached):
     cameras = local_cameras(job["cameras"],{"world_from_furniture":np.eye(4).tolist()})
     observed = []
     for camera,path,h in zip(cameras,job["rgb"],job["rgb_sha256"],strict=True):
-        result = detector.infer(read_bgr(Path(path)))
+        image = (read_bgr(Path(path)) if static_views is None else
+                 read_bgr(Path(path), width=camera["width"], height=camera["height"]))
+        result = detector.infer(image)
         xy,conf = result[:2] if result is not None else (None,None)
         points = {name:observation(xy,conf,index,camera,.3)
                   for name,index in zip(NAMES,POINT_INDICES,strict=True)}
         observed.append(dict(camera_id=camera["id"],points=points,rgb_sha256=h))
+    native_observed = None
+    work_rows = job["cameras"]
+    if static_views is not None:
+        native_observed = observed
+        work_rows = [view.work for view in static_views]
+        observed = [dict(raw, points={
+            name: dict(point, pixel=view.pixels(point["pixel"]).tolist()) if point["pixel"] is not None else point
+            for name, point in raw["points"].items()})
+            for raw, view in zip(native_observed, static_views, strict=True)]
+        cameras = local_cameras(work_rows,{"world_from_furniture":np.eye(4).tolist()})
     fused = group(cameras,observed,NAMES)
     names = [n.replace("_wrist","_body_wrist") if n.endswith("_wrist") else n for n in POINT_NAMES]
     rows = [[view["points"][n] for n in names] for view in observed]
     packets = (np.asarray([[r["pixel"] or [np.nan,np.nan] for r in row] for row in rows]),
                np.asarray([[r["visibility"] or 0. for r in row] for row in rows]),
                np.asarray([[r["valid"] for r in row] for row in rows]))
-    path = save_observations(output/"observations",job["cameras"],packets,"DWPose",weights=weights)
+    path = save_observations(output/"observations",work_rows,packets,"DWPose",weights=weights)
     (output/"g1").mkdir()
-    fit_calibrated(path,Path(job["template"]),output/"g1",load_observations(path,expected_views=3))
-    write_json(output/"views.json",dict(observed=observed,triangulation=fused,cameras=job["cameras"],
-                                       rgb_hashes=job["rgb_sha256"]))
+    data = (load_observations(path,expected_views=3) if static_views is None else
+            load_observations(path,expected_views=3,camera_reader=camera_from_static_record))
+    fit_calibrated(path,Path(job["template"]),output/"g1",data)
+    packet = dict(observed=observed,triangulation=fused,cameras=work_rows,rgb_hashes=job["rgb_sha256"])
+    if native_observed is not None:
+        packet.update(native_observed=native_observed, native_cameras=job["cameras"])
+    write_json(output/"views.json",packet)
 
 
 def contour_feature(camera, predicted, expected):
@@ -197,7 +219,8 @@ def encode(body, q, t, vertices, joints, cad, observations, tri, fitter, masks, 
         if cam.id in rendered:
             predicted = rendered[cam.id]
             h,w = predicted.shape
-            expected = cv2.resize(masks[cam.id].astype(np.uint8),(w,h),interpolation=cv2.INTER_NEAREST)>0
+            expected = (_resize_mask(masks[cam.id],w,h) if isinstance(fitter, StaticSilhouetteFitter) else
+                        cv2.resize(masks[cam.id].astype(np.uint8),(w,h),interpolation=cv2.INTER_NEAREST)>0)
             contour[i] = contour_feature(cam,predicted,expected)
     distal = []
     for side in ("left","right"):
@@ -208,14 +231,17 @@ def encode(body, q, t, vertices, joints, cad, observations, tri, fitter, masks, 
                 points=points.astype(np.float32),support=support,distal=np.asarray(distal,dtype=bool))
 
 
-def compile_runtime(job, output, *, cache=None, cached=None, pose_policy=None):
+def compile_runtime(job, output, *, cache=None, cached=None, pose_policy=None, static_views=None):
     """Low-level primitive. ``pose_policy=None`` keeps the frozen Raw_A branch."""
-    empty, hashes = bind(job,cache)
+    if static_views is not None and (cache is not None or cached is not None):
+        raise ValueError("Static optics requires matched, explicitly bound source images")
+    empty, hashes = bind(job,cache,static_views=static_views)
     output.mkdir(parents=True,exist_ok=False)
     started = perf_counter()
-    g1_data(job,output,cached)
+    g1_data(job,output,cached,static_views)
     obs = output/"observations/observations.json"
-    data = load_observations(obs,expected_views=3)
+    data = (load_observations(obs,expected_views=3) if static_views is None else
+            load_observations(obs,expected_views=3,camera_reader=camera_from_static_record))
     if read_json(output/"g1/fit.json")["status"] != "fit":
         raise ValueError("Not enough calibrated G1 evidence")
     cams,xy,confidence,_ = data
@@ -227,27 +253,40 @@ def compile_runtime(job, output, *, cache=None, cached=None, pose_policy=None):
     masks,quality = {},{}
     mask_dir = output/"masks"
     mask_dir.mkdir()
-    for cam,path,bg in zip(cams,job["rgb"],empty,strict=True):
+    for index,(cam,path,bg) in enumerate(zip(cams,job["rgb"],empty,strict=True)):
         rgb,bkg = rgb_array(path),rgb_array(bg)
-        if rgb.shape[:2] != (cam.height,cam.width):
-            raise ValueError("Invalid calibrated RGB dimensions")
-        mask = visible_clay_mask(rgb,bkg)
-        count = int(mask.sum())
-        # Require local person evidence from RGB together with an independently
-        # valid detection near the patch. Occluded views may fall back to G1.
-        near = cv2.dilate(mask.astype(np.uint8),np.ones((29,29),dtype=np.uint8))
-        kp = xy[len(quality),data[3][len(quality)]]
-        kp = np.clip(np.rint(kp).astype(int),[0,0],[cam.width-1,cam.height-1])
-        overlap = int(near[kp[:,1],kp[:,0]].sum())
-        included = count>=250 and mask.mean()<=.35 and overlap>=2
-        quality[cam.id] = dict(included=included,pixels=count,valid_keypoints_near_mask=overlap)
-        Image.fromarray(mask.astype(np.uint8)*255).save(mask_dir/f"{cam.id}.png")
+        kp = xy[index,data[3][index]]
+        if static_views is None:
+            if rgb.shape[:2] != (cam.height,cam.width):
+                raise ValueError("Invalid calibrated RGB dimensions")
+            mask = visible_clay_mask(rgb,bkg)
+            count = int(mask.sum())
+            near = cv2.dilate(mask.astype(np.uint8),np.ones((29,29),dtype=np.uint8))
+            kp = np.clip(np.rint(kp).astype(int),[0,0],[cam.width-1,cam.height-1])
+            overlap = int(near[kp[:,1],kp[:,0]].sum())
+            quality[cam.id] = dict(included=count>=250 and mask.mean()<=.35 and overlap>=2,
+                                   pixels=count,valid_keypoints_near_mask=overlap)
+            work_mask = mask
+        else:
+            view = static_views[index]
+            minimum = max(1,ceil(MASK_POLICY["min_component"]*rgb.shape[0]*rgb.shape[1]/(WIDTH*HEIGHT)))
+            mask = visible_clay_mask(rgb,bkg,min_component=minimum)
+            quality[cam.id] = mask_quality(view,mask,kp)
+            work_mask = view.mask_to_work(mask)
+            if not work_mask.any():
+                quality[cam.id]["included"] = False
+            Image.fromarray(mask.astype(np.uint8)*255).save(mask_dir/f"{cam.id}-native.png")
+        Image.fromarray(work_mask.astype(np.uint8)*255).save(mask_dir/f"{cam.id}.png")
         overlay = rgb.copy()
         overlay[mask] = (.7*rgb[mask]+.3*np.asarray([0,250,160])).astype(np.uint8)
         Image.fromarray(overlay).save(mask_dir/f"{cam.id}-overlay.png")
-        if included:
-            masks[cam.id] = mask
-    fitter = SilhouetteFitter([c for c in cams if c.id in masks],masks,body.faces,cad_mesh=cad) if masks else None
+        if quality[cam.id]["included"]:
+            masks[cam.id] = work_mask
+    fitter = None
+    if masks:
+        selected = [camera for camera in cams if camera.id in masks]
+        fitter = (SilhouetteFitter(selected,masks,body.faces,cad_mesh=cad) if static_views is None else
+                  StaticSilhouetteFitter(selected,masks,body.faces,cad,static_views))
     trace = []
     prior = forward(body,q,t,np.eye(4))
     before = fitter.metrics(prior["vertices"],width=320) if fitter else {}
@@ -265,7 +304,7 @@ def compile_runtime(job, output, *, cache=None, cached=None, pose_policy=None):
         state,digest = m1_runtime.load_calibrator()
         contract = ObservationContract.identity(cams,xy,confidence,data[3])
         solved = m1_runtime.solve(contract,masks,cad,body,policy=pose_policy,state=state,
-                                  weights_sha256=digest)
+                                  weights_sha256=digest, fitter=fitter if static_views is not None else None)
         q,t = solved["q"],solved["t"]
         contour_out = m1_runtime.jsonable(solved["receipt"])
     result = forward(body,q,t,np.eye(4))
@@ -276,6 +315,10 @@ def compile_runtime(job, output, *, cache=None, cached=None, pose_policy=None):
     if not all(np.isfinite(v).all() for v in features.values()):
         raise ValueError("Nonfinite whole-body features")
     np.savez_compressed(output/"features.npz",**features)
+    if static_views is not None:
+        write_json(output/"optics.json",dict(schema="azimuth-static-optics/1",
+            bindings=[dict(view.receipt(), rgb_sha256=rgb, empty_sha256=empty_sha)
+                      for view,rgb,empty_sha in zip(static_views,job["rgb_sha256"],hashes,strict=True)]))
     write_json(output/"runtime.json",dict(schema="azimuth-three-view-wholebody/1",inputs=job,
         empty_rgb=[str(p) for p in empty],empty_sha256=hashes,mask_policy=MASK_POLICY,quality=quality,
         detector_sha256=read_json(obs)["weights_sha256"],silhouette_before=before,

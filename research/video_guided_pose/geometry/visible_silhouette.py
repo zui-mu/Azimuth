@@ -23,7 +23,7 @@ MASK_POLICY = dict(min_r_minus_b=6, min_r_minus_g=3, min_rgb_change=5,
 SILHOUETTE_WEIGHT = 1.
 
 
-def visible_clay_mask(rgb, empty):
+def visible_clay_mask(rgb, empty, *, min_component=None):
     """Separate warm neutral-clay foreground from the matched grey/blue studio."""
     if rgb.shape != empty.shape or rgb.ndim != 3 or rgb.shape[2] != 3:
         raise ValueError("RGB and empty reference must be co-registered RGB arrays")
@@ -36,7 +36,8 @@ def visible_clay_mask(rgb, empty):
                   & (np.abs(current-background).max(axis=-1) >= cfg["min_rgb_change"])
                   & (warmth-background_warmth >= cfg["min_warmth_gain"]))
     _, labels, stats, _ = cv2.connectedComponentsWithStats(foreground.astype(np.uint8), connectivity=8)
-    keep = stats[:, cv2.CC_STAT_AREA] >= cfg["min_component"]
+    minimum = cfg["min_component"] if min_component is None else min_component
+    keep = stats[:, cv2.CC_STAT_AREA] >= minimum
     keep[0] = False
     return keep[labels]
 

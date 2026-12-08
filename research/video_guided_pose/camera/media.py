@@ -70,10 +70,10 @@ def standing_reference(template, target, first, output):
     return destination, placed, placement
 
 
-def read_bgr(path):
+def read_bgr(path, *, width=WIDTH, height=HEIGHT):
     # imdecode supports Windows paths containing non-ASCII characters.
     frame = cv2.imdecode(np.fromfile(path, dtype=np.uint8), cv2.IMREAD_COLOR)
-    if frame is None or frame.shape != (HEIGHT, WIDTH, 3):
+    if frame is None or frame.shape != (height, width, 3):
         raise ValueError(f"Unexpected image dimensions at {path}")
     return frame
 
