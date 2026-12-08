@@ -111,10 +111,14 @@ def _vertices(body, q, t):
 
 
 def _package(body, branch, q, t, receipt):
-    geom = forward(body, np.asarray(q, np.float32), np.asarray(t, np.float32), np.eye(4))
+    # float32 matches the pipeline: optimiser output, save_pose and forward()
+    # all work in float32, and BodyModel rejects a float64 pose.
+    q32 = np.asarray(q, dtype=np.float32)
+    t32 = np.asarray(t, dtype=np.float32)
+    geom = forward(body, q32, t32, np.eye(4))
     return {"branch": branch,
-            "q": np.asarray(q, dtype=np.float64),
-            "t": np.asarray(t, dtype=np.float64),
+            "q": q32.copy(),
+            "t": t32.copy(),
             "vertices": np.asarray(geom["vertices"]),
             "joints": np.asarray(geom["joints"]),
             "receipt": receipt}

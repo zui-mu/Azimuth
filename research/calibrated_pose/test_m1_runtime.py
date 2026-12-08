@@ -103,5 +103,38 @@ class ReceiptTests(unittest.TestCase):
             self.assertIn(f'"{field}"', source)
 
 
+class PackagingTests(unittest.TestCase):
+    """solve() must hand downstream code the same dtypes the pipeline uses."""
+
+    class _StrictBody:
+        """Mimics BodyModel: rejects float64, returns float32 tensors."""
+
+        def __call__(self, pose, transl):
+            import torch
+            if pose.dtype != torch.float32 or transl.dtype != torch.float32:
+                raise RuntimeError("addmv input tensors must have the same dtype")
+            count = pose.shape[0]
+            return torch.zeros((count, 3), dtype=torch.float32), \
+                torch.zeros((count, 3), dtype=torch.float32)
+
+    def test_package_returns_float32_and_survives_forward(self):
+        from calibrated_pose.m1_runtime import _package
+        q = np.zeros((55, 3), dtype=np.float64)
+        t = np.zeros(3, dtype=np.float64)
+        out = _package(self._StrictBody(), "raw_a", q, t, {"x": 1})
+        self.assertEqual(out["q"].dtype, np.float32)
+        self.assertEqual(out["t"].dtype, np.float32)
+        self.assertEqual(out["vertices"].shape, (55, 3))
+
+    def test_package_preserves_values(self):
+        from calibrated_pose.m1_runtime import _package
+        q = np.full((55, 3), 0.25, dtype=np.float32)
+        t = np.array([1.0, 2.0, 3.0], dtype=np.float32)
+        out = _package(self._StrictBody(), "raw_a", q.astype(np.float64),
+                       t.astype(np.float64), {})
+        np.testing.assert_array_equal(out["q"], q)
+        np.testing.assert_array_equal(out["t"], t)
+
+
 if __name__ == "__main__":
     unittest.main()
