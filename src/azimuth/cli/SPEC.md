@@ -33,4 +33,4 @@ owns: [src/azimuth/cli/, src/azimuth/cli/README.md, src/azimuth/cli/SPEC.md]
 
 ## 关键取舍与已知边界（Decisions & Known Limits）
 
-统一 `azimuth assets/...` 未来命令仍未实现，保留声明；R3-C/R3-D 只维护 expanded 独立入口与薄 legacy 包装（R3-D 已实际隔离运行两者 8/8），不切换默认入口、未进入 R4。见 [R3 计划](../../../docs/migration/r3_runtime_extraction.md)、[R3-D 记录](../../../docs/migration/r3d_history_classification.md) 与 [依赖规则](../../../docs/architecture/dependencies.md)。
+统一 `azimuth assets/...` 未来命令仍未实现，保留声明；R3-C/R3-D 只维护 expanded 独立入口与薄 legacy 包装（R3-D 已实际隔离运行两者 8/8），不切换默认入口；后续 R4 阶段与当前状态见 [当前状态](../../../docs/overview/current_status.md)。见 [R3 计划](../../../docs/migration/r3_runtime_extraction.md)、[R3-D 记录](../../../docs/migration/r3d_history_classification.md) 与 [依赖规则](../../../docs/architecture/dependencies.md)。

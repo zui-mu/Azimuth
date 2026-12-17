@@ -1,6 +1,7 @@
 import hashlib
 import importlib.util
 import json
+import re
 import subprocess
 import tempfile
 import unittest
@@ -168,6 +169,20 @@ class ArchitectureGuardFixtures(unittest.TestCase):
         self.tmp = tmp
         fails = guard.check_docs_machine_paths(tmp)
         self.assertTrue(any("docs/bad.md" in f for f in fails))
+
+    def test_development_rules_adoption(self):
+        rules_path = ROOT / "docs" / "guides" / "development_rules.md"
+        self.assertTrue(rules_path.is_file())
+        rules = rules_path.read_text(encoding="utf-8")
+        self.assertIn("已纳入仓库", rules)
+        for number in range(1, 10):
+            self.assertRegex(rules, rf"(?m)^## {number}\. ")
+        self.assertIn("第 9 节作为变更交接模板的唯一来源", rules)
+        agents = (ROOT / "AGENTS.md").read_text(encoding="utf-8")
+        self.assertIn("docs/guides/development_rules.md", agents)
+        self.assertIn("按变更类型确定证据", agents)
+        for rel in ("README.md", "SPEC.md", "architecture.md", "docs/overview/current_status.md", "docs/overview/roadmap.md"):
+            self.assertIn("development_rules.md", (ROOT / rel).read_text(encoding="utf-8"), rel)
 
     def test_actual_repository_guard_passes(self):
         result = guard.run_checks(ROOT)

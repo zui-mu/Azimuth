@@ -30,7 +30,7 @@
 | `mainline/mv-recon-refiner` | `094413d7763f85c610e1e726caf37bdb17902e51` | `fd32eb4e...` | 13 / 0 | 历史复现 | 保留里程碑；与冻结 Refiner v2 同夹具比对后归档 |
 | `wip/unreviewed-training-and-notes` | `5260465a1c15d4333bb214bb7dd10be3b49cf555` | `f38189cf90ff6678a26835f410c375d42a0b8d39` | 1 / 1 | 尚未核验 | 保留快照，不接默认入口 |
 
-说明：本表分支提交 SHA 与共同祖先、领先/落后数按本地 Git 引用计算；“领先/落后”为本地 main 与分支的 `git rev-list --left-right --count` 结果。worktree 未提交状态与逐分支能力明细见本地审计 `branch_capabilities.csv` 与 R0 审计索引。`origin/*` 是本地保存的远端跟踪引用（`origin/main` 与 `main` 同为 `fd32eb4e...`），本轮不主动同步远端。
+说明：本表分支提交 SHA 与共同祖先、领先/落后数按本地 Git 引用计算；“领先/落后”为本地 main 与分支的 `git rev-list --left-right --count` 结果。worktree 未提交状态与逐分支能力明细见本地审计 `branch_capabilities.csv` 与 R0 审计索引。R4-B.2 已完成授权分支 `refactor/architecture-foundation`、`fix/placement-self-intersection`、`feat/furniture-video-frames` 的版本保护、提交/普通推送和独立克隆恢复；最新提交 SHA、远端引用与剩余本地文件以 [当前状态](../overview/current_status.md) 及本轮审计为准，历史指纹表保留原时间。
 
 ## 后续分支命名与职责
 
@@ -54,5 +54,5 @@
 
 - R2 不实际删除分支、不创建历史归档标签；保留所有当前分支及引用。
 - 历史复现分支（`eval/p4-intent-scoring`、`mainline/mv-recon-refiner`、`research/03`、`research/04`）在 R6 迁移完成、证据哈希核对后按授权评审归档。
-- `fix/placement-self-intersection` 的 R1 成果先以快照保护（见本地审计 `r1_snapshot_manifest.json`）；其源码提交不在本轮授权范围。
+- `fix/placement-self-intersection` 的 R1 成果先以快照保护；R4-B.2 已按该分支门禁独立提交并保存到同名远端分支，仍未合并到 main 或架构分支。
 - `wip/unreviewed-training-and-notes` 保持快照，不接默认入口，未核验前不晋升。

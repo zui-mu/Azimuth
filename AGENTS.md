@@ -2,6 +2,7 @@
 
 ## Spec-First 与文档权威
 
+- 开工先读 [开发、验证与成果管理规则](docs/guides/development_rules.md)，按变更类型确定证据。交接时逐项说明适用检查、缺失证据与恢复方式。
 - 先读 [根 SPEC](SPEC.md)、[架构与决策](architecture.md) 与 [项目目标](docs/overview/project_goals.md)。涉及模块边界、字段、坐标、物理阈值或不变量时，先读模块及其父级 SPEC 与对应唯一权威契约（[坐标](docs/contracts/coordinates.md)、[相机](docs/contracts/camera.md)、[SMPL-X](docs/contracts/smplx.md)、[家具](docs/contracts/furniture.md)、[观测](docs/contracts/observation.md)、[交互](docs/contracts/interaction.md)、[验证](docs/contracts/verification.md)、[实验](docs/contracts/experiment.md)），再改代码。边界或决策变化时，同一变更更新对应 SPEC、契约、`architecture.md` 与 ADR。
 - 目标目录、模块职责、依赖方向、迁移阶段与晋升条件见 [模块地图](docs/architecture/module_map.md)、[依赖规则](docs/architecture/dependencies.md)、[迁移总览](docs/migration/overview.md)、[晋升政策](docs/architecture/promotion_policy.md)。
 - 正式默认入口仍是 `expanded`。默认入口、选择结果、配置、权重或 `outcome.json`/`decision.json` 的变更需单独授权。研究入口独立运行，历史 `outputs/training/agent_runs/`、冻结模型资产与 R0–R1 审计证据作为只读证据；不要修改其他工作树或用户未提交的工作。

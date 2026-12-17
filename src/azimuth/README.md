@@ -1,6 +1,6 @@
 # `src/azimuth` 目标包结构
 
-> R3-C 完成独立 expanded 运行时抽取后的逐项消融与精简资产布局：优化 C5/C6 路径每 run 仅 3 次 `torch.load`、10 项运行资产，兼容旧 13 项清单。R3-D 完成历史 403 个 outputs Python 分类/迁移登记、通用安全层/便携八例清单与 A/B/C 独立隔离回归（本包运行时未加入实验损失/训练代码）。R4-A 完成公共 `core.{coordinates,rotations,transforms}` 与 `camera.{model,calibration,rays,crop}` 接口统一并实际接入本包 expanded 路径，A/B/C 八例最终与语义中间阶段 `max_abs_diff=0`，独立 `synth_001` 80 条 Blender 参考验证通过；未切换正式默认入口、停在 R4-A 未进入 R4-B。规范导航见 [独立运行时 SPEC](SPEC.md)、[R3 计划](../../docs/migration/r3_runtime_extraction.md)、[R3-D 记录](../../docs/migration/r3d_history_classification.md)、[ADR-002](../../docs/decisions/ADR-002-coordinates-and-camera.md)、[R4 计划](../../docs/migration/r4_core_interfaces.md) 与 [依赖规则](../../docs/architecture/dependencies.md)。
+> R3-C 完成独立 expanded 运行时抽取后的逐项消融与精简资产布局：优化 C5/C6 路径每 run 仅 3 次 `torch.load`、10 项运行资产，兼容旧 13 项清单。R3-D 完成历史 403 个 outputs Python 分类/迁移登记、通用安全层/便携八例清单与 A/B/C 独立隔离回归（本包运行时未加入实验损失/训练代码）。R4-A 完成公共 `core.{coordinates,rotations,transforms}` 与 `camera.{model,calibration,rays,crop}` 接口统一并实际接入本包 expanded 路径，`synth_001` 80 条 Blender 参考验证通过；其后 R4-A.1/R4-B/R4-B.1/R4-B.2 分别完成相机定点修复、人体接口/Blender 回读、索引/资产身份/手指回读及开发规则/版本收口，未切换正式默认入口；当前状态见 [当前状态](../../docs/overview/current_status.md)，停在 R4-B.2、未进入 R4-C。规范导航见 [独立运行时 SPEC](SPEC.md)、[R3 计划](../../docs/migration/r3_runtime_extraction.md)、[R3-D 记录](../../docs/migration/r3d_history_classification.md)、[ADR-002](../../docs/decisions/ADR-002-coordinates-and-camera.md)、[R4 计划](../../docs/migration/r4_core_interfaces.md) 与 [依赖规则](../../docs/architecture/dependencies.md)。
 
 模块 SPEC 与职责：
 

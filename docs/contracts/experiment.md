@@ -1,6 +1,6 @@
 # 实验、资产版本与复现契约
 
-本页定义模型版本、资产版本、实验协议、分母、输出目录与可追溯要求。坐标/接触/验收语义引用各自契约文档；本页只定义实验/版本管理。
+本页定义模型版本、资产版本、实验协议、分母、输出目录与可追溯要求。坐标/接触/验收语义引用各自契约文档；本页只定义实验/版本管理。变更分类、证据最低要求、影响范围审计与交接模板遵循 [开发、验证与成果管理规则](../guides/development_rules.md)。
 
 ## 版本与身份定义
 
@@ -34,4 +34,4 @@
 ## 运行与校验命令边界
 
 - 现有正式 CLI（仅 `python -m azimuth` 旧重建 CLI 与各研究 `python -B -m unified_v1`、`python -B -m geometry_refiner`、摆放研究 `python -B -m furniture_placement`）与未来统一 `azimuth` CLI 必须分开列出；`azimuth generate`、`azimuth reconstruct` 等尚未实现，只出现在规划文档。
-- 提交门禁：`python -B code/verify_specs.py`；`research/` 下 `python -B -m unified_v1 --verify-only`；Refiner v2 冻结回归；架构守卫；`git diff --check`；受保护文件和 32 个 R1 快照/原工作树不变。
+- 提交门禁按所在分支的 `AGENTS.md` 与 [开发、验证与成果管理规则](../guides/development_rules.md) 执行：`python -B code/verify_specs.py`；`scripts/check_architecture.py`；相关契约/回归测试；`research/` 下 `python -B -m unified_v1 --verify-only`；Refiner v2 冻结回归；架构守卫；`git diff --check`；受保护文件与历史证据核对；R4-B.2 已对 R1 进场快照及原工作树完成独立保存与恢复验收，历史保护和本地内部登记边界见本轮审计。
