@@ -2,9 +2,9 @@
 research/unified_v1/** -text
 
 # Frozen runtime/asset manifests verified by raw SHA-256 (RuntimeAssets and architecture guard).
-src/azimuth/runtime_assets.json -text
-configs/architecture/expanded_runtime_assets.json -text
-configs/architecture/expanded_runtime_sources.json -text
+src/azimuth/runtime_assets.json -text whitespace=cr-at-eol
+configs/architecture/expanded_runtime_assets.json -text whitespace=cr-at-eol
+configs/architecture/expanded_runtime_sources.json -text whitespace=cr-at-eol
 configs/architecture/expanded_runtime_compact_v1.json -text
 configs/architecture/legacy_baseline.json -text
 
