@@ -13,6 +13,8 @@ owns: [code/tests]
 
 ## 对外公开入口（Public Surface）
 
+- 摆放专项覆盖有限面方向、接触集合、镜像、原生平移与家具系映射。分别断言接触子结果和整姿验收。生成回归覆盖无参考输入隔离、计划版本、随机状态、有限面梯度、正负结果和独立复验。
+
 - 在仓库根目录将 `code` 和 `research` 加入 Python 模块搜索路径，运行 `python -m unittest discover -s code/tests`。
 - 修改特定功能时可指定对应测试文件。规范图检查见 [code](../SPEC.md)。
 

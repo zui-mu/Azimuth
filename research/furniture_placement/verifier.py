@@ -14,7 +14,7 @@ from azimuth.geometry import box_signed_distance
 
 from . import thresholds as th
 from .regions import body_regions
-from .signature import mirror_class, role_gaps, signature
+from .signature import CONTACT_VERSION, measure_surfaces, mirror_class, signature
 
 
 @dataclass(frozen=True)
@@ -62,14 +62,7 @@ def _closest_furniture_gap(vertices, furniture):
     for box in furniture.cad["collision_boxes"]:
         gap = float(box_signed_distance(vertices, box).min())
         best = gap if best is None else min(best, gap)
-    return None if best is None else round(1000.0 * best, 3)
-
-
-def _require_contact(gaps_per_region, role, names):
-    """Smallest gap of the named body regions to one furniture role."""
-    measured = [gaps_per_region.get(role, {}).get(name) for name in names]
-    usable = [value for value in measured if value is not None]
-    return None if not usable else min(usable)
+    return None if best is None else 1000.0 * best
 
 
 def verify(pose, translation, body, furniture, limits, spec):
@@ -86,7 +79,8 @@ def verify(pose, translation, body, furniture, limits, spec):
     if deepest > th.MAX_PENETRATION_MM:
         reasons.append(f"furniture_penetration:{deepest:.3f}mm")
 
-    self_hits = self_intersection_pairs(vertices, faces)
+    regions = body_regions(body)
+    self_hits = self_intersection_pairs(vertices, faces, vertex_regions=regions)
     self_total = sum(self_hits.values())
     if self_total:
         worst = max(self_hits.items(), key=lambda item: item[1])
@@ -102,11 +96,11 @@ def verify(pose, translation, body, furniture, limits, spec):
     if ground["penetration_mm"] > th.MAX_GROUND_PENETRATION_MM:
         reasons.append(f"ground_penetration:{ground['penetration_mm']:.3f}mm")
 
-    gaps = role_gaps(vertices, body, furniture)
+    evidence = measure_surfaces(vertices, regions, furniture)
     nearest = _closest_furniture_gap(vertices, furniture)
-    _class_checks(spec, gaps, nearest, reasons)
+    checks = _class_checks(spec, evidence, nearest, reasons)
 
-    sig = signature(vertices, degrees, body, furniture, spec["m"])
+    sig = signature(vertices, degrees, body, furniture, spec["m"], evidence=evidence)
     if spec["m"] == "load" and sig["a"] == "below":
         reasons.append("load_but_positioned_below")
 
@@ -118,11 +112,14 @@ def verify(pose, translation, body, furniture, limits, spec):
         "furniture": {"intersecting_triangles": hits,
                       "sampled_penetration_mm": {name: round(value, 3)
                                                  for name, value in depth.items()},
-                      "nearest_gap_mm": nearest},
+                      "nearest_gap_mm": round(nearest, 3) if nearest is not None else None},
         "self_intersection": {"total_pairs": self_total, "by_pair": self_hits},
         "joint_limits": {"violations": violations, "margin_deg": th.JOINT_LIMIT_MARGIN_DEG},
         "ground": ground,
-        "gaps_mm_by_role": gaps,
+        "gaps_mm_by_role": sig["detail"]["all_gaps_mm"],
+        "contact_version": CONTACT_VERSION,
+        "surface_evidence": evidence,
+        "contact_checks": checks,
         "signature": {"m": sig["m"], "c": [list(pair) for pair in sig["c"]],
                       "a": sig["a"], "p": sig["p"], "detail": sig["detail"]},
         "mirror_class": list(mirror_class(sig)),
@@ -130,41 +127,77 @@ def verify(pose, translation, body, furniture, limits, spec):
     return Verdict(not reasons, tuple(reasons), report)
 
 
-def _class_checks(spec, gaps, nearest, reasons):
-    """Apply the acceptance rule for one interaction class."""
-    if spec["m"] == "load":
-        role = spec["contact"]
-        best = _require_contact(gaps, role, spec["required"])
-        if best is None:
-            reasons.append(f"no_{role}_contact_candidate")
-        elif not th.CONTACT_GAP_LOW_MM <= best <= th.CONTACT_GAP_HIGH_MM:
-            reasons.append(f"{role}_gap_out_of_band:{best:.3f}mm")
-        if spec["id"] == "lean_back":
-            seat = _require_contact(gaps, "support", th.LOAD_REGIONS["seat"])
-            if seat is None or seat > th.CONTACT_GAP_HIGH_MM:
-                reasons.append("not_supported_by_seat")
-            if best is not None and best > th.BACK_LOAD_MAX_MM:
-                reasons.append(f"back_not_loaded:{best:.3f}mm")
-        if spec["id"] == "squat_seat":
-            support = _require_contact(gaps, "support", ("left_foot", "right_foot"))
-            if support is None or support > th.CONTACT_GAP_HIGH_MM:
-                reasons.append("feet_not_on_support")
-    elif spec["m"] == "incidental":
-        role = spec["contact"]
-        hands = _require_contact(gaps, role, spec["required"])
-        if hands is None:
-            reasons.append(f"no_{role}_contact_candidate")
-        elif hands > th.INCIDENTAL_MAX_MM:
-            reasons.append(f"incidental_gap_too_large:{hands:.3f}mm")
-        seat = _require_contact(gaps, "support", th.LOAD_REGIONS["seat"])
-        if seat is not None and seat <= th.CONTACT_GAP_HIGH_MM:
-            reasons.append("incidental_but_seat_is_loaded")
+def _require_contact(evidence, mode, surfaces, parts, high_mm):
+    """Quantify over parts, allowing any listed face for each individual part."""
+    observations = {}
+    for part in parts:
+        rows = [evidence[surface].get(part) for surface in surfaces]
+        usable = [row for row in rows if row and row["sample_count"]]
+        valid = [row for row in usable if row["gap_mm"] is not None]
+        best = min(valid, key=lambda row: row["gap_mm"], default=None)
+        observations[part] = {
+            "sampled": bool(usable),
+            "surface": best["surface_id"] if best else None,
+            "gap_mm": best["gap_mm"] if best else None,
+            "met": bool(best and best["contact"] and best["gap_mm"] <= high_mm),
+        }
+    hits = [row["met"] for row in observations.values()]
+    if mode == "ALL":
+        passed = all(hits)
+    elif mode == "ANY":
+        passed = any(hits)
+    elif mode == "FORBIDDEN":
+        passed = not any(hits) and all(row["sampled"] for row in observations.values())
     else:
-        if nearest is None:
-            reasons.append("no_furniture_geometry")
-        elif not th.PROXIMITY_MIN_MM < nearest <= th.PROXIMITY_MAX_MM:
-            reasons.append(f"proximity_gap_out_of_band:{nearest:.3f}mm")
-        if spec.get("aside") and "side" in gaps:
-            side = _require_contact(gaps, "side", tuple(gaps["side"]))
-            if side is None or not th.PROXIMITY_MIN_MM < side <= th.PROXIMITY_MAX_MM:
-                reasons.append("not_beside_the_furniture")
+        raise ValueError(f"Unknown contact mode {mode}")
+    return {"mode": mode, "surfaces": list(surfaces), "parts": observations, "passed": passed}
+
+
+def _class_checks(spec, evidence, nearest, reasons):
+    """Geometric evidence only. Collision and joint-limit vetoes are independent."""
+    checks = []
+    name = spec["id"]
+    if name in ("sit_seat", "lean_back", "touch_back"):
+        mode = "FORBIDDEN" if name == "touch_back" else "ALL"
+        seat = _require_contact(evidence, mode, ("seat_top",), th.LOAD_REGIONS["seat"],
+                                th.CONTACT_GAP_HIGH_MM)
+        checks.append(seat)
+        if not seat["passed"]:
+            if mode == "FORBIDDEN":
+                loaded = any(row["met"] for row in seat["parts"].values())
+                reasons.append("incidental_but_seat_is_loaded" if loaded else "seat_support_unverifiable")
+            else:
+                reasons.append("not_supported_by_seat")
+
+    if name == "lean_back":
+        back = _require_contact(evidence, "ALL", ("backrest_front",), spec["required"],
+                                min(th.CONTACT_GAP_HIGH_MM, th.BACK_LOAD_MAX_MM))
+        checks.append(back)
+        if not back["passed"]:
+            reasons.append("backrest_front_contact_required")
+    elif name == "touch_back":
+        hands = _require_contact(evidence, "ANY", ("backrest_front", "backrest_top"),
+                                 spec["required"], th.INCIDENTAL_MAX_MM)
+        checks.append(hands)
+        if not hands["passed"]:
+            if any(row["gap_mm"] is not None for row in hands["parts"].values()):
+                reasons.append("incidental_gap_too_large")
+            else:
+                reasons.append("no_back_contact_candidate")
+    elif name == "stand_beside":
+        sides = ("lateral_outside", "lateral_outside_mirror")
+        side_gap = min((row["gap_mm"] for side in sides for row in evidence[side].values()
+                        if row["gap_mm"] is not None), default=None)
+        for target, gap in (("whole_mesh", nearest), ("side", side_gap)):
+            passed = gap is not None and th.PROXIMITY_MIN_MM < gap <= th.PROXIMITY_MAX_MM
+            checks.append({"mode": "PROXIMITY", "target": target, "gap_mm": gap, "passed": passed})
+            if not passed:
+                if target == "side":
+                    reasons.append("not_beside_the_furniture")
+                elif gap is None:
+                    reasons.append("no_furniture_geometry")
+                else:
+                    reasons.append(f"proximity_gap_out_of_band:{gap:.3f}mm")
+    elif name != "sit_seat":
+        raise ValueError(f"Unknown interaction {name}")
+    return checks

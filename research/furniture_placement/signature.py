@@ -8,21 +8,24 @@ stay apart. That is only self-consistent if front/back and left/right live in
 the contact set rather than in a yaw angle.
 """
 
+from dataclasses import replace
+
 import numpy as np
 
+from azimuth.collision import surface_clearance
 from azimuth.geometry import box_signed_distance
 
 from .regions import body_regions
+from . import thresholds as th
 
 MODALITIES = ("load", "incidental", "proximity")
 ORIENTATIONS = ("above", "beside", "below")
 POSTURES = ("upright", "squat", "reclined", "inverted", "kneeling")
 
-# Gap band, in millimetres, that counts as contact with a furniture role.
-CONTACT_BAND_MM = 5.0
+CONTACT_VERSION = "placement-contact/2"
 # Centroid offset from the support plane that separates above from below.
 ABOVE_BELOW_MM = 100.0
-CONTACT_ROLES = ("support", "back", "side")
+CONTACT_ROLES = ("support", "back")
 
 MIRROR_REGION = {
     "torso": "torso", "head": "head",
@@ -35,40 +38,113 @@ MIRROR_REGION = {
 }
 
 
-def role_gaps(vertices, body, furniture):
-    """Smallest signed gap, in millimetres, per body region and furniture role.
+def in_contact(gap_mm):
+    return gap_mm is not None and th.CONTACT_GAP_LOW_MM <= gap_mm <= th.CONTACT_GAP_HIGH_MM
 
-    A role made of several boxes takes the minimum over those boxes, so a part
-    overlapping any component of that role counts as meeting the role.
-    """
-    regions = body_regions(body)
+
+def measure_surface(vertices, ids, surface, part, furniture):
+    """Select the minimum admissible normal gap. Keep a witness even for misses."""
+    points = vertices[ids]
+    samples = surface_clearance(points, surface.surface())
+    normal = points[:, surface.axis]
+    gap_m = (normal - surface.offset) * surface.normal_sign
+    # Recognize points exactly on translated boundaries before subtraction
+    # loses precision. No epsilon is added to either acceptance interval.
+    side = surface.role == "side"
+    limits = ((th.PROXIMITY_MIN_MM, th.PROXIMITY_MAX_MM) if side else
+              (th.CONTACT_GAP_LOW_MM, th.CONTACT_GAP_HIGH_MM))
+    for limit in limits:
+        boundary = surface.offset + surface.normal_sign * (limit / 1000)
+        gap_m[normal == boundary] = limit / 1000
+    inside = samples["inside"]
+    allowed = gap_m >= (0 if side else th.CONTACT_GAP_LOW_MM / 1000)
+    valid = inside & allowed
+    eligible = np.flatnonzero(valid)
+    row = {
+        "part": part, "component": surface.component, "surface_id": surface.name,
+        "role": surface.role, "normal_sign": surface.normal_sign,
+        "sample_count": len(ids), "inside_count": int(inside.sum()),
+        "valid_ids": ids[eligible].tolist(), "gap_mm": None,
+        "contact": False, "proximity": False, "reason": "no_samples",
+        "vertex_id": None, "skin_m": None, "landing_m": None,
+        "normal_gap_mm": None, "inside": False, "allowed_side": False,
+        "in_window": False, "rectangle_mm": None, "box_signed_mm": None,
+        "projection_m": None, "witness_rectangle_mm": None,
+    }
+    if not len(ids):
+        return row
+    landing = points.copy()
+    landing[:, surface.axis] = surface.offset
+    for axis, interval in (surface.bounds or {}).items():
+        index = "xyz".index(axis)
+        landing[:, index] = np.clip(points[:, index], *interval)
+    distance = np.linalg.norm(points - landing, axis=1)
+    row["rectangle_mm"] = float(distance.min() * 1000)
+    if len(eligible):
+        index = eligible[np.argmin(gap_m[eligible])]
+        gap = float(gap_m[index] * 1000)
+        row["gap_mm"] = gap
+        row["contact"] = surface.role in CONTACT_ROLES and in_contact(gap)
+        row["proximity"] = side and th.PROXIMITY_MIN_MM < gap <= th.PROXIMITY_MAX_MM
+        row["in_window"] = row["proximity"] if side else in_contact(gap)
+        row["reason"] = "in_window" if row["in_window"] else "outside_window"
+    else:
+        index = np.argmin(distance)
+        row["reason"] = "reverse_side" if inside.any() else "outside_bounds"
+        if inside.any():
+            index = np.argmin(np.where(inside, distance, np.inf))
+    if surface.component:
+        box = furniture.box(surface.component)
+        row["box_signed_mm"] = float(box_signed_distance(points[index], box) * 1000)
+    projection = points[index].copy()
+    projection[surface.axis] = surface.offset
+    row.update(projection_m=projection.tolist(), witness_rectangle_mm=float(distance[index] * 1000),
+               vertex_id=int(ids[index]), skin_m=points[index].tolist(),
+               landing_m=landing[index].tolist(), inside=bool(inside[index]),
+               allowed_side=bool(allowed[index]), normal_gap_mm=float(gap_m[index] * 1000))
+    return row
+
+
+def interaction_surfaces(furniture):
+    """R1-B registered faces plus the mirrored proximity band."""
+    side = furniture.by_name("lateral_outside")
+    opposite = furniture.box(side.component)["min" if furniture.side_sign == 1 else "max"][0]
+    mirrored = replace(side, name="lateral_outside_mirror", offset=opposite,
+                       normal_sign=-furniture.side_sign)
+    return (*furniture.regions, mirrored)
+
+
+def measure_surfaces(vertices, regions, furniture):
     samples = np.asarray(vertices, dtype=float)
+    return {
+        surface.name: {part: measure_surface(samples, ids, surface, part, furniture)
+                       for part, ids in regions.items()}
+        for surface in interaction_surfaces(furniture)
+    }
+
+
+def gaps_from_evidence(evidence):
     gaps = {}
-    for role in CONTACT_ROLES:
-        members = [region for region in furniture.regions if region.role == role]
-        if not members:
-            continue
-        distances = None
-        for member in members:
-            box = furniture.box(member.component)
-            signed = box_signed_distance(samples, box)
-            distances = signed if distances is None else np.minimum(distances, signed)
-        per_region = {}
-        for name, ids in regions.items():
-            if len(ids):
-                per_region[name] = round(1000.0 * float(distances[ids].min()), 3)
-        gaps[role] = per_region
+    for parts in evidence.values():
+        for part, row in parts.items():
+            role = row["role"]
+            if role == "ground":
+                continue
+            values = gaps.setdefault(role, {})
+            best = values.setdefault(part, None)
+            value = row["gap_mm"]
+            if value is not None and (best is None or value < best):
+                values[part] = value
     return gaps
 
 
+def role_gaps(vertices, body, furniture):
+    return gaps_from_evidence(measure_surfaces(vertices, body_regions(body), furniture))
+
+
 def contact_set(gaps):
-    """Body region / role pairs whose gap falls inside the contact band."""
-    pairs = {}
-    for role, per_region in gaps.items():
-        for name, gap in per_region.items():
-            if -CONTACT_BAND_MM <= gap <= CONTACT_BAND_MM:
-                pairs[(name, role)] = gap
-    return pairs
+    return {(part, role): gap for role in CONTACT_ROLES
+            for part, gap in gaps.get(role, {}).items() if in_contact(gap)}
 
 
 def orientation(vertices, body, furniture):
@@ -101,9 +177,11 @@ def posture(pose_deg):
     return "upright"
 
 
-def signature(vertices, pose_deg, body, furniture, modality):
+def signature(vertices, pose_deg, body, furniture, modality, *, evidence=None):
     """Build the comparable signature. `modality` is supplied by the verifier."""
-    gaps = role_gaps(vertices, body, furniture)
+    if evidence is None:
+        evidence = measure_surfaces(vertices, body_regions(body), furniture)
+    gaps = gaps_from_evidence(evidence)
     pairs = contact_set(gaps)
     direction, offset_mm = orientation(vertices, body, furniture)
     return {

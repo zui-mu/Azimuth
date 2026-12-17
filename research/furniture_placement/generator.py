@@ -1,13 +1,7 @@
-"""Deterministic CPU optimization for one interaction class.
+"""Deterministic placement proposals. Legacy targets require explicit diagnostic mode."""
 
-Design rule: every penalty is expressed in *acceptance units* — a term equals 1
-exactly where the verifier would start rejecting. Nothing here is a tuned
-coefficient, and no acceptance number lives outside thresholds.py, so the
-generator and the arbiter cannot drift apart.
-
-The generator only proposes; the verifier decides.
-"""
-
+from pathlib import Path
+from .finite import finite_interaction, geometry_seed
 from dataclasses import dataclass, field
 from hashlib import sha256
 
@@ -54,6 +48,7 @@ class Budget:
     translation_lr: float = 0.01
     samples_per_region: int = 64
     seed: int = 2026
+    sampling_seed: int = 2026
     # Anchor the joints to the seed. Optimization is a bounded correction, not a
     # free search: the seed is already feasible, and a free pose optimum drifts
     # away from it along the loss's flat directions. The knee and elbow swing
@@ -85,13 +80,16 @@ class Seeds:
 
     seated: np.ndarray
     seated_translation: np.ndarray
+    path: str
+    sha256: str
 
     @classmethod
     def load(cls, path):
         from azimuth.body import load_pose
 
         pose, translation = load_pose(path)
-        return cls(pose.astype(np.float32), translation.astype(np.float32))
+        return cls(pose.astype(np.float32), translation.astype(np.float32),
+                   str(Path(path).resolve()), sha256(Path(path).read_bytes()).hexdigest())
 
 
 def seed_for(spec_id, seeds, body=None):
@@ -106,6 +104,7 @@ def seed_for(spec_id, seeds, body=None):
     stands 1.30 m below the seat plane, so the native lift is 0.852 m, not a
     round number. It also stands clear of the chair, at chair x = +0.40.
     """
+    th.spec_by_id(spec_id)
     if spec_id in ("sit_seat", "touch_back"):
         return seeds.seated.copy(), seeds.seated_translation.copy()
     if spec_id == "lean_back":
@@ -118,7 +117,7 @@ def seed_for(spec_id, seeds, body=None):
     return symmetrize(pose), np.array([-0.40, 0.8518, 0.0], dtype=np.float32)
 
 
-def region_samples(body, count):
+def region_samples(body, count, sampling_seed=2026):
     """Fixed subsample per region.
 
     Every region is sampled fully when it is small, and the sample must keep
@@ -127,7 +126,7 @@ def region_samples(body, count):
     extremes along each axis are forced in.
     """
     regions = body_regions(body)
-    rng = np.random.default_rng(2026)
+    rng = np.random.default_rng(sampling_seed)
     rest = body.template.detach().cpu().numpy()
     chosen = {}
     for name, ids in regions.items():
@@ -162,6 +161,7 @@ def _box_depth_mm(vertices, furniture):
     return deepest * MM
 
 
+# Legacy diagnostic: whole-box distance, never used for finite targets.
 def _signed_gap_mm(vertices, furniture, role, ids):
     """Smallest signed distance from a vertex subset to a furniture role, in mm."""
     points = vertices[ids]
@@ -196,12 +196,7 @@ def _band_units(value_mm, low_mm, high_mm):
 
 
 def _penetration_units(vertices, furniture):
-    """Sampled penetration, with the verifier's own sampling.
-
-    The verifier samples vertices, edge midpoints and face centroids, so the
-    term does too; a vertex-only term can report zero while a face midpoint is
-    still inside the box.
-    """
+    """Vertex proxy only. Triangle SAT and edge/centroid samples belong to verify."""
     scale = max(th.MAX_PENETRATION_MM, 0.1)
     return ((_box_depth_mm(vertices, furniture) - th.MAX_PENETRATION_MM).relu()
             / scale).square() + 1e-3 * ((_box_depth_mm(vertices, furniture)
@@ -209,13 +204,7 @@ def _penetration_units(vertices, furniture):
 
 
 def _ground_units(vertices, furniture):
-    """Squared floor penetration in units of the allowance.
-
-    A plain relu here is exactly 0 at the seed (the reference pose stands on the
-    floor), so its gradient is 0 for the hinge that actually needs to move, and
-    Adam's momentum later turns the first non-zero sample into a 10 m step.
-    A smooth hinge keeps a usable gradient at the boundary.
-    """
+    """Squared floor penetration, even inside the acceptance tolerance."""
     lowest_mm = vertices[:, 2].amin() * MM
     penetration = (furniture.floor_z * MM - lowest_mm).relu()
     scale = max(th.MAX_GROUND_PENETRATION_MM, 0.1)
@@ -296,12 +285,7 @@ def _symmetry_units(pose):
 
 
 def _posture_units(degrees, spec):
-    """Encourage the class bucket, as a tie-break rather than a target.
-
-    The seed already satisfies its class; this term only discourages drifting
-    into a posture the class would not read as, so it is scaled below the
-    feasibility terms and has no gradient at a posture that is already right.
-    """
+    """Legacy soft prior, including hip flexion on standing proposals."""
     knee = 0.5 * (degrees[4, 0] + degrees[5, 0])
     hip = -0.5 * (degrees[1, 0] + degrees[2, 0])
     if spec["posture"] == "squat":
@@ -365,31 +349,62 @@ def _anchor_units(degrees, seed_degrees, anchor_deg, translation, seed_translati
     return joint + shift
 
 
-def run(spec, body, furniture, limits, seeds, *, budget=None):
-    """Optimize one class. Returns a Result; acceptance is the verifier's call.
+def array_hash(value):
+    return sha256(np.asarray(value, dtype=np.float32).tobytes()).hexdigest()
 
-    If the seed already satisfies the class, it is returned unchanged. The seed
-    is a geometric starting point with no label attached, so accepting it is not
-    cheating; running the optimizer from a feasible point only gave it a chance
-    to leave the feasible set, which it repeatedly did.
-    """
+
+def _gradients(terms, pose, translation):
+    out = {}
+    for name, term in terms.items():
+        dq, dt = torch.autograd.grad(term, (pose, translation), retain_graph=True, allow_unused=True)
+        out[name] = {"root_per_m": dt.tolist() if dt is not None else [0.] * 3,
+                     "joint_per_rad": dq.tolist() if dq is not None else [[0.] * 3] * 55}
+    return out
+
+
+def run(spec, body, furniture, limits, seeds=None, *, budget=None,
+        mode="geometry_only", objective="finite"):
+    """Propose one candidate and restore the caller's deterministic settings."""
+    if th.spec_by_id(spec["id"]) != spec:
+        raise ValueError("Spec differs from registered definition")
+    if mode == "geometry_only":
+        if seeds is not None or objective != "finite":
+            raise ValueError("Geometry-only forbids reference seeds and legacy targets")
+        q, t = geometry_seed(spec["id"], body, furniture, limits)
+        source = {"kind": "neutral_fk/" + spec["id"]}
+    elif mode == "reference_seed_diagnostic" and objective in ("finite", "legacy"):
+        if seeds is None or not seeds.sha256:
+            raise ValueError("Explicit reference file required")
+        q, t = seed_for(spec["id"], seeds)
+        source = {"kind": "preset_standing" if spec["id"] == "stand_beside" else "reference",
+                  "path": seeds.path, "sha256": seeds.sha256}
+    else:
+        raise ValueError("Invalid initialization or objective")
     budget = Budget() if budget is None else budget
-    torch.manual_seed(budget.seed)
-    torch.use_deterministic_algorithms(True)
+    previous = torch.are_deterministic_algorithms_enabled()
+    warn = torch.is_deterministic_algorithms_warn_only_enabled()
+    try:
+        torch.use_deterministic_algorithms(True)
+        return _optimize(spec, body, furniture, limits, q, t, budget, mode, source, objective)
+    finally:
+        torch.use_deterministic_algorithms(previous, warn_only=warn)
 
-    pose0, translate0 = seed_for(spec["id"], seeds)
+
+def _optimize(spec, body, furniture, limits, pose0, translate0, budget, mode, source, objective):
     seed_verdict = verify(pose0, translate0, body, furniture, limits, spec)
+    trace = dict(budget=vars(budget).copy(), initialization_mode=mode, initialization_source=source,
+                 independent=mode == "geometry_only", objective=objective, initial_pose=pose0.tolist(),
+                 initial_translation=translate0.tolist(), initial_report=seed_verdict.report,
+                 accepted_at_initialization=seed_verdict.ok, actual_steps=0, history=[], gradients={},
+                 randomness="run seed is an identifier; only fixed local NumPy sampling uses sampling_seed")
     if seed_verdict.ok:
-        return Result(spec["id"], True, None, pose0.astype(np.float32),
-                      translate0.astype(np.float32), seed_verdict.report,
-                      {"budget": budget.__dict__, "history": [],
-                       "accepted": "seed", "pose_sha256":
-                           sha256(np.asarray(pose0, dtype=np.float32).tobytes()).hexdigest()})
+        trace["pose_sha256"] = array_hash(pose0)
+        return Result(spec["id"], True, None, pose0, translate0, seed_verdict.report, trace)
 
     pose = torch.tensor(pose0, dtype=torch.float32, requires_grad=True)
     translation = torch.tensor(translate0, dtype=torch.float32, requires_grad=True)
-
-    samples = region_samples(body, budget.samples_per_region)
+    samples = region_samples(body, budget.samples_per_region, budget.sampling_seed)
+    parts = {k: torch.as_tensor(v, dtype=torch.long) for k, v in body_regions(body).items()}
     seed_degrees = torch.as_tensor(pose0 * (180.0 / np.pi))
     seed_translation = torch.as_tensor(translate0)
     optimiser = torch.optim.Adam([
@@ -398,12 +413,12 @@ def run(spec, body, furniture, limits, seeds, *, budget=None):
     ])
     scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(
         optimiser, T_max=max(budget.steps, 1), eta_min=budget.pose_lr * 0.05)
-    history = []
-    for step in range(budget.steps):
+    for step in range(budget.steps + 1):
         optimiser.zero_grad(set_to_none=True)
         vertices, _ = body(pose, translation, mesh=True)
         degrees = pose * (180.0 / np.pi)
-
+        interaction = (_interaction_units(spec, vertices, furniture, samples) if objective == "legacy"
+                       else finite_interaction(spec, vertices, furniture, parts))
         terms = {
             "penetration": _penetration_units(vertices, furniture),
             "ground": _ground_units(vertices, furniture),
@@ -413,26 +428,27 @@ def run(spec, body, furniture, limits, seeds, *, budget=None):
                                     translation, seed_translation, budget.anchor_m),
             "symmetry": _symmetry_units(pose) * 0.01,
             "posture": _posture_units(degrees, spec) * 0.01,
-            "interaction": _interaction_units(spec, vertices, furniture, samples),
+            "interaction": interaction,
         }
         loss = sum(terms.values())
+        if not torch.isfinite(loss):
+            raise FloatingPointError(f"Non-finite objective at step {step}")
+        trace["history"].append(dict(step=step, loss=loss.item(),
+                                     **{k: v.item() for k, v in terms.items()}))
+        if step in (0, budget.steps):
+            trace["gradients"][str(step)] = _gradients(terms, pose, translation)
+        if step == budget.steps:
+            break  # post-update diagnostic, not an additional optimizer step
         loss.backward()
-        torch.nn.utils.clip_grad_norm_([pose, translation], budget.grad_clip)
+        torch.nn.utils.clip_grad_norm_([pose, translation], budget.grad_clip, error_if_nonfinite=True)
         optimiser.step()
         scheduler.step()
-
         with torch.no_grad():
-            pose[0, 1] = 0.0
-            pose[0, 2] = 0.0
-        if step % 25 == 0 or step == budget.steps - 1:
-            history.append({"step": step, "loss": round(float(loss.item()), 6),
-                            **{name: round(float(value.item()), 4)
-                               for name, value in terms.items()}})
+            pose[0, 1:] = 0.0
+        trace["actual_steps"] += 1
 
-    pose_np = pose.detach().numpy().astype(np.float32)
-    translation_np = translation.detach().numpy().astype(np.float32)
-    verdict = verify(pose_np, translation_np, body, furniture, limits, spec)
+    q, t = pose.detach().numpy().copy(), translation.detach().numpy().copy()
+    verdict = verify(q, t, body, furniture, limits, spec)
+    trace["pose_sha256"] = array_hash(q)
     return Result(spec["id"], verdict.ok, None if verdict.ok else ";".join(verdict.reasons),
-                  pose_np, translation_np, verdict.report,
-                  {"budget": budget.__dict__, "history": history,
-                   "pose_sha256": sha256(pose_np.tobytes()).hexdigest()})
+                  q, t, verdict.report, trace)

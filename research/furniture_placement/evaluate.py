@@ -1,19 +1,23 @@
-"""Batch one run over every class and seed, then write the registry and report.
-
-Nothing here decides acceptance: each verdict comes from `verifier.verify`. This
-module only runs, records, deduplicates and summarizes.
-"""
-
-from dataclasses import dataclass, field
+"""Versioned placement plan, independent forward receipts and mirror selection."""
+from dataclasses import asdict, dataclass
 from datetime import datetime, timezone
 from hashlib import sha256
 import json
+import math
 from pathlib import Path
+import time
 
 import numpy as np
 
 from . import thresholds as th
-from .generator import Budget, Result, Seeds, run
+from .generator import Budget, array_hash, run
+from .signature import CONTACT_VERSION
+from .verifier import forward_mesh, verify
+
+CLASSES = tuple(s["id"] for s in th.SPECS)
+VERSIONS = dict(registry_schema="azimuth.placement_registry/2", generator_version="placement/2",
+                verifier_version="placement-r1b/2", contact_version=CONTACT_VERSION,
+                thresholds_version=th.THRESHOLDS_VERSION)
 
 
 def _digest(path):
@@ -22,102 +26,148 @@ def _digest(path):
 
 @dataclass(frozen=True)
 class Plan:
-    """Pre-registered before any run: what enters the registry and what is held out."""
-
     seeds: tuple = (2026, 2027)
     holdout_specs: tuple = ("touch_back",)
     steps: int = 400
+    mode: str = "geometry_only"
+    objective: str = "finite"
+    sampling_seed: int = 2026
+    pose_lr: float = .004
+    translation_lr: float = .01
+    samples_per_region: int = 64
+    anchor_deg: float = 1.
+    anchor_m: float = .010
+    grad_clip: float = 50.
+
+    def __post_init__(self):
+        if self.mode not in ("geometry_only", "reference_seed_diagnostic"):
+            raise ValueError("Unknown initialization")
+        if self.objective != "finite" and (self.mode, self.objective) != ("reference_seed_diagnostic", "legacy"):
+            raise ValueError("Legacy targets require explicit diagnostic mode")
+        if self.holdout_specs != ("touch_back",) or not self.seeds or len(set(self.seeds)) != len(self.seeds):
+            raise ValueError("Invalid holdout or run identities")
+        if any(type(x) is not int or x < 0 for x in (*self.seeds, self.sampling_seed, self.steps,
+                                                       self.samples_per_region)):
+            raise ValueError("Expected nonnegative integer seeds and budgets")
+        if not self.samples_per_region or self.steps > 400:
+            raise ValueError("Invalid placement budget")
+        for x in (self.pose_lr, self.translation_lr, self.anchor_deg, self.anchor_m, self.grad_clip):
+            if type(x) not in (int, float) or not math.isfinite(x) or x <= 0:
+                raise ValueError("Invalid optimizer setting")
+
+    def budget(self, seed):
+        return Budget(seed=seed, **{k: getattr(self, k) for k in vars(Budget()) if k != "seed"})
+
+    def document(self):
+        return dict(schema="azimuth.placement_plan/2", class_ids=list(CLASSES), **VERSIONS,
+                    **{k: list(v) if isinstance(v, tuple) else v for k, v in asdict(self).items()})
 
     @classmethod
     def load(cls, path):
-        saved = json.loads(Path(path).read_text(encoding="utf-8"))
-        if saved.get("schema") != "azimuth.placement_plan/1":
-            raise ValueError("Unexpected plan schema")
-        return cls(tuple(saved["seeds"]), tuple(saved["holdout_specs"]), int(saved["steps"]))
+        saved = json.loads(Path(path).read_bytes())
+        if not isinstance(saved, dict) or set(saved) != set(cls().document()):
+            raise ValueError("Missing or unknown plan fields")
+        values = {k: saved[k] for k in vars(cls())}
+        for k in ("seeds", "holdout_specs"):
+            if not isinstance(values[k], list):
+                raise ValueError("Invalid list in plan")
+            values[k] = tuple(values[k])
+        out = cls(**values)
+        if saved != out.document():
+            raise ValueError("Mismatched class list, schema or algorithm version")
+        return out
 
     def save(self, path):
-        Path(path).write_text(json.dumps({
-            "schema": "azimuth.placement_plan/1",
-            "seeds": list(self.seeds),
-            "holdout_specs": list(self.holdout_specs),
-            "steps": self.steps,
-            "class_ids": [spec["id"] for spec in th.SPECS],
-            "thresholds_version": th.THRESHOLDS_VERSION,
-        }, indent=2) + "\n", encoding="utf-8")
+        Path(path).write_text(json.dumps(self.document(), indent=2) + "\n", encoding="utf-8")
 
 
-def _record(result, spec_id, seed, budget):
-    return {
-        "spec_id": spec_id,
-        "seed": seed,
-        "signature": result.report["signature"] if result.report else None,
-        "mirror_class": result.report["mirror_class"] if result.report else None,
-        "pose": None if result.pose is None else np.asarray(result.pose).tolist(),
-        "translation": None if result.translation is None else np.asarray(result.translation).tolist(),
-        "budget": budget.__dict__,
-        "verifier_report": result.report,
-        "accepted": bool(result.accepted),
-        "reasons": [] if result.accepted else list((result.reason or "").split(";")),
-        "trace": result.trace,
-    }
+def _record(result, spec, budget, identity, elapsed, body, furniture, limits):
+    trace = result.trace
+    q, t = result.pose, result.translation
+    if trace["budget"] != vars(budget) or not (np.isfinite(q).all() and np.isfinite(t).all()):
+        raise ValueError("Inconsistent execution receipt")
+    verdict = verify(q, t, body, furniture, limits, spec)
+    if verdict.ok != result.accepted or verdict.report != result.report:
+        raise RuntimeError("Independent forward verification mismatch")
+    mesh, _ = forward_mesh(body, q, t)
+    return dict(**identity, spec_id=spec["id"], seed=budget.seed, budget=asdict(budget),
+                actual_budget=asdict(budget), sampling_seed=budget.sampling_seed,
+                actual_steps=trace["actual_steps"], accepted_at_initialization=trace["accepted_at_initialization"],
+                initialization_source=trace["initialization_source"], elapsed_time=elapsed,
+                initial_pose_sha256=array_hash(trace["initial_pose"]),
+                initial_translation_sha256=array_hash(trace["initial_translation"]),
+                final_pose_sha256=array_hash(q), final_translation_sha256=array_hash(t),
+                final_mesh_sha256=array_hash(mesh), pose=q.tolist(), translation=t.tolist(),
+                signature=verdict.report["signature"], mirror_class=verdict.report["mirror_class"],
+                verifier_report=verdict.report, accepted=verdict.ok, reasons=list(verdict.reasons), trace=trace)
 
 
 def _representatives(records):
-    """One accepted representative per mirror class, first by seed order."""
-    chosen, seen = [], {}
-    for record in records:
-        if not record["accepted"]:
-            continue
-        key = json.dumps(record["mirror_class"], sort_keys=True)
-        if key in seen:
-            seen[key]["duplicates"] += 1
-            continue
-        entry = dict(record)
-        entry["duplicates"] = 0
-        seen[key] = entry
-        chosen.append(entry)
-    return chosen
+    chosen = {}
+    for r in records:
+        if r["accepted"]:
+            key = json.dumps(r["mirror_class"], sort_keys=True)
+            if key in chosen:
+                chosen[key]["duplicates"] += 1
+            else:
+                chosen[key] = dict(r, duplicates=0)
+    return list(chosen.values())
 
 
-def run_plan(plan, body, furniture, limits, seeds, template_path, command):
-    """Run every class and seed. Returns the full registry in memory."""
-    budget = Budget(steps=plan.steps)
+def run_plan(plan, body, furniture, limits, seeds, template_path, command, *, limits_path, on_record=None):
+    if (seeds is None) != (plan.mode == "geometry_only"):
+        raise ValueError("Reference input inconsistent with plan")
+    paths = dict(furniture_asset=furniture.cad_path, regions_asset=furniture.regions_path,
+                 body_template=template_path, joint_limits=limits_path)
+    if seeds is not None:
+        paths["reference"] = seeds.path
+    hashes = {k: _digest(p) for k, p in paths.items()}
+    if seeds is not None and hashes["reference"] != seeds.sha256:
+        raise ValueError("Reference asset changed")
+    identity = dict(**VERSIONS, initialization_mode=plan.mode, objective=plan.objective,
+                    input_asset_hashes=hashes, input_paths={k: str(Path(p).resolve()) for k, p in paths.items()},
+                    **{k + "_sha256": v for k, v in hashes.items()}, executed_command=command,
+                    command=command, utc=datetime.now(timezone.utc).isoformat())
     records = []
     for spec in th.SPECS:
         for seed in plan.seeds:
-            result = run(spec, body, furniture, limits, seeds,
-                         budget=Budget(**{**budget.__dict__, "seed": seed}))
-            records.append(_record(result, spec["id"], seed, budget))
-    identity = {
-        "furniture_asset_sha256": _digest(furniture.cad_path),
-        "regions_asset_sha256": _digest(furniture.regions_path),
-        "body_template_sha256": _digest(template_path),
-        "thresholds_version": th.THRESHOLDS_VERSION,
-        "command": command,
-        "utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
-    }
-    return {"identity": identity, "plan": plan.__dict__, "records": records,
-            "representatives": _representatives(records)}
+            budget = plan.budget(seed)
+            start = time.perf_counter()
+            result = run(spec, body, furniture, limits, seeds, budget=budget,
+                         mode=plan.mode, objective=plan.objective)
+            row = _record(result, spec, budget, identity, time.perf_counter() - start, body, furniture, limits)
+            records.append(row)
+            if on_record:
+                on_record(row)
+    return dict(**VERSIONS, identity=identity, plan=plan.document(), records=records,
+                representatives=_representatives(records))
+
+
+def load_registry(path):
+    data = json.loads(Path(path).read_bytes())
+    if data.get("registry_schema") not in (None, VERSIONS["registry_schema"]):
+        raise ValueError("Unknown registry schema")
+    if not {"records", "identity", "representatives", "plan"} <= data.keys():
+        raise ValueError("Incomplete registry")
+    return data
 
 
 def summarize(registry):
     records = registry["records"]
     accepted = [r for r in records if r["accepted"]]
     per_class = {}
-    for spec in th.SPECS:
-        rows = [r for r in records if r["spec_id"] == spec["id"]]
-        good = [r for r in rows if r["accepted"]]
-        per_class[spec["id"]] = {
-            "runs": len(rows), "accepted": len(good),
-            "reasons": sorted({reason.split(":")[0]
-                               for row in rows for reason in row["reasons"]}),
-            "holdout": spec["id"] in registry["plan"]["holdout_specs"],
-        }
-    return {
-        "runs": len(records),
-        "accepted": len(accepted),
-        "acceptance_rate": round(len(accepted) / max(len(records), 1), 4),
-        "per_class": per_class,
-        "mirror_classes": len(registry["representatives"]),
-        "thresholds_version": registry["identity"]["thresholds_version"],
-    }
+    for name in CLASSES:
+        rows = [r for r in records if r["spec_id"] == name]
+        per_class[name] = dict(runs=len(rows), accepted=sum(r["accepted"] for r in rows),
+                               holdout=name in registry["plan"]["holdout_specs"],
+                               reasons=sorted({x.split(":")[0] for r in rows for x in r["reasons"]}))
+    versioned = registry.get("registry_schema") == VERSIONS["registry_schema"]
+    mode = registry["identity"]["initialization_mode"] if versioned else "historical_diagnostic"
+    direct = sum(r.get("accepted_at_initialization", r["trace"].get("accepted") == "seed") for r in accepted)
+    return dict(initialization_mode=mode, runs=len(records), accepted=len(accepted),
+                acceptance_rate=len(accepted)/max(len(records), 1), per_class=per_class,
+                direct=direct, repaired=len(accepted)-direct, failed=len(records)-len(accepted),
+                independent_runs=len(records) if mode == "geometry_only" else 0,
+                independent_accepted=len(accepted) if mode == "geometry_only" else 0,
+                mirror_classes=len(registry["representatives"]),
+                thresholds_version=registry["identity"]["thresholds_version"])

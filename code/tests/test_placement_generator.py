@@ -60,9 +60,9 @@ class DeterminismTest(unittest.TestCase):
     def test_same_seed_gives_identical_output(self):
         spec = th.spec_by_id("stand_beside")
         first = run(spec, self.fixture.body, self.fixture.furniture, self.fixture.limits,
-                    self.fixture.seeds, budget=Budget(steps=3, seed=7))
+                    self.fixture.seeds, mode="reference_seed_diagnostic", budget=Budget(steps=3, seed=7))
         second = run(spec, self.fixture.body, self.fixture.furniture, self.fixture.limits,
-                     self.fixture.seeds, budget=Budget(steps=3, seed=7))
+                     self.fixture.seeds, mode="reference_seed_diagnostic", budget=Budget(steps=3, seed=7))
         np.testing.assert_array_equal(first.pose, second.pose)
         np.testing.assert_array_equal(first.translation, second.translation)
         self.assertEqual(first.accepted, second.accepted)
@@ -78,13 +78,14 @@ class VerifierGateTest(unittest.TestCase):
         for spec in th.SPECS:
             result = run(spec, self.fixture.body, self.fixture.furniture,
                          self.fixture.limits, self.fixture.seeds,
+                         mode="reference_seed_diagnostic",
                          budget=Budget(steps=5, seed=2026))
             if not result.accepted:
                 self.assertIsNotNone(result.reason)
-                continue
             verdict = verify(result.pose, result.translation, self.fixture.body,
                              self.fixture.furniture, self.fixture.limits, spec)
-            self.assertTrue(verdict.ok, f"{spec['id']} accepted but rejected: {verdict.reasons}")
+            self.assertEqual(result.accepted, verdict.ok)
+            self.assertEqual(result.report, verdict.report)
             self.assertEqual(result.report["spec_id"], spec["id"])
 
     def test_seeds_without_a_feasible_pose_fail_loudly(self):

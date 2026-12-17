@@ -59,12 +59,7 @@ class SelfIntersectionTest(unittest.TestCase):
         self.assertEqual(len(region_face_ids(faces, [1, 2])), 0)
 
     def test_shared_vertices_are_adjacency_not_intersection(self):
-        """Reusing a vertex between two regions is adjacency, not a hit.
-
-        A real mesh is needed because the region table indexes vertices of the
-        neutral template; a toy mesh would reuse those indices for unrelated
-        geometry and the guard would (correctly) refuse it.
-        """
+        """Check the registered pairs on a complete licensed body mesh."""
         from pathlib import Path
 
         from azimuth.body import BodyModel
@@ -75,7 +70,9 @@ class SelfIntersectionTest(unittest.TestCase):
         body = BodyModel(model)
         vertices, _ = body(torch.zeros(55, 3), torch.zeros(3), mesh=True)
         vertices = vertices.detach().numpy()
-        self_intersection_pairs(vertices, body.faces)  # must not raise
+        from furniture_placement.regions import body_regions
+
+        self_intersection_pairs(vertices, body.faces, vertex_regions=body_regions(body))
         self.assertTrue(np.isfinite(vertices).all())
 
 

@@ -25,9 +25,61 @@ class Region:
     axis: int
     offset: float
     bounds: dict | None
+    normal_sign: int = 1
 
     def surface(self):
         return {"axis": self.axis, "offset": self.offset, "bounds": self.bounds}
+
+
+def _finite_number(value):
+    return type(value) in (int, float) and np.isfinite(value)
+
+
+def _region(item, boxes, floor_z):
+    role, name, component = item["role"], item["name"], item["component"]
+    axis, offset, bounds = item["axis"], item["offset"], item.get("bounds")
+    if type(axis) is not int or axis not in AXES.values() or not _finite_number(offset):
+        raise ValueError(f"Invalid plane for {name}")
+    if role == "ground":
+        if component is not None or axis != 2 or bounds is not None or offset != floor_z:
+            raise ValueError("Invalid floor plane")
+        sign = 1
+    else:
+        if component not in boxes:
+            raise ValueError(f"Unknown component for {name}")
+        box = boxes[component]
+        if offset == box["max"][axis]:
+            sign = 1
+        elif offset == box["min"][axis]:
+            sign = -1
+        else:
+            raise ValueError(f"{name} must lie on a component boundary")
+        tangent = {key for key, index in AXES.items() if index != axis}
+        if not isinstance(bounds, dict) or set(bounds) != tangent:
+            raise ValueError(f"Invalid tangent axes for {name}")
+        for key, interval in bounds.items():
+            if (not isinstance(interval, list) or len(interval) != 2
+                    or not all(map(_finite_number, interval)) or interval[0] >= interval[1]):
+                raise ValueError(f"Invalid interval for {name}")
+            index = AXES[key]
+            if role == "side" and key == "z":
+                continue  # Human-height band extends above the seat slab.
+            if interval[0] < box["min"][index] or interval[1] > box["max"][index]:
+                raise ValueError(f"{name} extends outside {component}")
+    if "normal_sign" in item and (type(item["normal_sign"]) is not int or item["normal_sign"] != sign):
+        raise ValueError(f"Inconsistent outward normal for {name}")
+    return Region(role, name, component, axis, float(offset), bounds, sign)
+
+
+# The v1 annotations omit explicit normals. Bind the roles used by the four
+# registered classes to their named CAD faces, including the derived side band.
+CHAIR_FACES = {
+    "seat_top": ("support", "seat", 2, 1),
+    "backrest_front": ("back", "backrest", 1, 1),
+    "backrest_top": ("back", "backrest", 2, 1),
+    "floor": ("ground", None, 2, 1),
+    "lateral_outside": ("side", "seat", 0, None),
+}
 
 
 @dataclass(frozen=True)
@@ -52,27 +104,29 @@ class FurnitureAsset:
             raise ValueError("Region roles must be the declared vocabulary")
         if annotated["floor_z"] != cad["floor_z"]:
             raise ValueError("Region annotation and CAD disagree on floor_z")
-        components = {box["name"]: box for box in cad["collision_boxes"]}
-        regions = []
-        for item in annotated["regions"]:
-            role, component = item["role"], item["component"]
-            if role not in ROLES:
-                raise ValueError(f"Unknown role {role!r}")
-            # `side` is a derived human-height band beside the furniture, not a
-            # face of a collision box, so it is not checked against one.
-            if component is not None and role != "side":
-                box = components.get(component)
-                if box is None:
-                    raise ValueError(f"Region {item['name']} names a missing component")
-                axis = item["axis"]
-                if not box["min"][axis] <= item["offset"] <= box["max"][axis]:
-                    raise ValueError(f"Region {item['name']} offset is outside {component}")
-            regions.append(Region(role, item["name"], component, item["axis"],
-                                  float(item["offset"]), item.get("bounds")))
-        if not any(region.role == "support" for region in regions):
-            raise ValueError("A furniture asset needs a support region")
-        return cls(cad_path, regions_path, cad, tuple(regions),
-                   int(annotated.get("side_sign", 1)))
+        sign = annotated.get("side_sign", 1)
+        if type(sign) is not int or sign not in (-1, 1) or not _finite_number(cad["floor_z"]):
+            raise ValueError("Invalid side_sign or floor height")
+        boxes = {box["name"]: box for box in cad["collision_boxes"]}
+        if len(boxes) != len(cad["collision_boxes"]):
+            raise ValueError("Duplicate CAD component")
+        for box in boxes.values():
+            low, high = box["min"], box["max"]
+            if (len(low) != 3 or len(high) != 3 or not all(map(_finite_number, low + high))
+                    or any(a >= b for a, b in zip(low, high))):
+                raise ValueError("Invalid CAD box")
+        regions = tuple(_region(item, boxes, cad["floor_z"]) for item in annotated["regions"])
+        if len(regions) != len(CHAIR_FACES) or {r.name for r in regions} != set(CHAIR_FACES):
+            raise ValueError("Expected each registered chair region exactly once")
+        for region in regions:
+            role, component, axis, normal = CHAIR_FACES[region.name]
+            if (region.role, region.component, region.axis, region.normal_sign) != (
+                    role, component, axis, normal if normal is not None else sign):
+                raise ValueError(f"Wrong component, role or direction for {region.name}")
+        outer = annotated["outer_components"]
+        if len(set(outer)) != len(outer) or set(outer) != set(boxes) - {"seat", "backrest"}:
+            raise ValueError("Incorrect structural components")
+        return cls(cad_path, regions_path, cad, regions, sign)
 
     def by_role(self, role):
         return tuple(region for region in self.regions if region.role == role)

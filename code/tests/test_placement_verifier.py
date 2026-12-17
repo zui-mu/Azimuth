@@ -1,7 +1,7 @@
-"""Verifier behaviour: the reference pose is the only known-good sample.
+"""Verifier behavior against the sealed reference and perturbations.
 
-Every rejection here is produced by damaging that sample in a way the protocol
-is supposed to catch, so a passing implementation cannot be a no-op.
+The seated reference satisfies its class checks. Full region coverage exposes
+a real self-intersection in that fixture, and the verifier must report it.
 """
 
 import sys
@@ -48,11 +48,14 @@ def verdict(spec_id, pose=None, translation=None):
     return verify(pose, translation, fixture.body, fixture.furniture, fixture.limits, spec)
 
 
-class PositiveCaseTest(unittest.TestCase):
-    def test_reference_seated_pose_satisfies_the_seated_class(self):
+class SeatedReferenceTest(unittest.TestCase):
+    def test_reference_seated_pose_meets_the_class_but_is_rejected_for_self_intersection(self):
         result = verdict("sit_seat")
-        self.assertTrue(result.ok, result.reasons)
-        self.assertEqual(result.report["verdict"], "pass")
+        self.assertFalse(result.ok)
+        self.assertEqual(result.report["verdict"], "reject")
+        self.assertEqual(len(result.reasons), 1)
+        self.assertTrue(result.reasons[0].startswith("self_intersection:"), result.reasons)
+        self.assertGreater(result.report["self_intersection"]["by_pair"]["right_forearm|torso"], 0)
         self.assertEqual(result.report["signature"]["p"], "upright")
         self.assertEqual(result.report["signature"]["a"], "above")
 
@@ -71,12 +74,15 @@ class NegativeCaseTest(unittest.TestCase):
     def test_body_pushed_into_the_seat_is_a_penetration(self):
         fixture = Fixture.load()
         translation = fixture.translation.copy()
-        translation[2] -= 0.028  # native Z is the chair's up axis after the map
+        translation[1] -= 0.028  # Native Y maps to chair Z.
         result = verdict("sit_seat", translation=translation)
         self.assertFalse(result.ok)
         joined = " ".join(result.reasons)
         self.assertIn("furniture_intersection", joined)
         self.assertIn("furniture_penetration", joined)
+        self.assertGreater(result.report["furniture"]["intersecting_triangles"]["seat"], 0)
+        self.assertGreater(result.report["furniture"]["sampled_penetration_mm"]["seat"],
+                           th.MAX_PENETRATION_MM)
 
     def test_hyperextended_knee_is_a_limit_violation(self):
         fixture = Fixture.load()
@@ -110,14 +116,16 @@ class NegativeCaseTest(unittest.TestCase):
 
     def test_ground_penetration_is_detected(self):
         fixture = Fixture.load()
-        # Push the whole body up so it clears the seat, then lower the feet
-        # below the floor. Moving down would hit the chair first.
-        pose = fixture.pose.copy()
-        pose[1, 0] = pose[2, 0] = np.radians(-20.0)
-        pose[4, 0] = pose[5, 0] = np.radians(20.0)
+        # Isolate vertical displacement with the original pose, clear of furniture.
         translation = fixture.translation.copy()
-        translation[2] += 0.15
-        result = verdict("sit_seat", pose=pose, translation=translation)
+        translation[0] += 2.0
+        before = verdict("sit_seat", translation=translation)
+        translation[1] -= 0.015
+        result = verdict("sit_seat", translation=translation)
+        self.assertAlmostEqual(result.report["ground"]["minimum_gap_mm"],
+                               before.report["ground"]["minimum_gap_mm"] - 15, delta=.002)
+        self.assertTrue(any(r.startswith("ground_penetration:") for r in result.reasons))
+        self.assertFalse(any(result.report["furniture"]["intersecting_triangles"].values()))
         self.assertGreater(result.report["ground"]["penetration_mm"], 0.0,
                            "the sample should now reach below the floor")
 
@@ -140,9 +148,18 @@ class BystandingTest(unittest.TestCase):
         return verify(pose, translation, fixture.body, fixture.furniture,
                       fixture.limits, th.spec_by_id("stand_beside"))
 
-    def test_a_bystander_at_arm_length_passes(self):
+    def test_bystander_clears_solid_but_is_inside_the_side_band_lower_limit(self):
+        # Same legacy fixture. The torso has a valid lateral projection near
+        # the derived plane even though the nearest solid is over 17 mm away.
         result = self._standing(0.40)
-        self.assertTrue(result.ok, result.reasons)
+        solid, lateral = result.report["contact_checks"]
+        self.assertTrue(solid["passed"])
+        self.assertAlmostEqual(solid["gap_mm"], 17.375, delta=.001)
+        self.assertFalse(lateral["passed"])
+        self.assertAlmostEqual(lateral["gap_mm"], .190, delta=.001)
+        self.assertEqual(result.reasons, ("not_beside_the_furniture",))
+        self.assertFalse(result.ok)
+        self.assertEqual(result.report["signature"]["c"], [])
 
     def test_standing_too_far_is_not_interaction(self):
         result = self._standing(0.60)

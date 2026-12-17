@@ -1,5 +1,7 @@
 """Collision and seat-contact calculations for the metric chair scene."""
 
+from collections.abc import Mapping
+
 import numpy as np
 
 from .geometry import box_signed_distance
@@ -64,41 +66,60 @@ def checked_region_pairs():
     return pairs
 
 
-def region_face_ids(faces, region_ids):
-    """Triangles whose three vertices all belong to one region, as index triples.
+def region_face_ids(faces, region_ids, *, vertex_count=None):
+    """Return index triples whose three vertices all belong to a mesh region.
 
-    `region_ids` must be vertex ids. `REGIONS` holds skinning-joint columns, so
-    callers have to convert with the joint-to-vertex map before calling; the
-    guard in `regions.py` is what enforces that, not this function.
+    The vertex count defaults to the face index range. Callers with the complete
+    mesh may supply its vertex count to include vertices absent from the faces.
     """
     faces = np.asarray(faces)
-    region_ids = np.asarray(region_ids, dtype=np.int64)
-    if not len(region_ids):
+    region_ids = np.asarray(region_ids)
+    if (faces.ndim != 2 or faces.shape[1] != 3
+            or not np.issubdtype(faces.dtype, np.integer)):
+        raise ValueError("Expected integer triangle indexes with shape (F, 3)")
+    if region_ids.ndim != 1 or (region_ids.size and not np.issubdtype(region_ids.dtype, np.integer)):
+        raise ValueError("Expected one-dimensional integer region vertex ids")
+    if vertex_count is None:
+        vertex_count = int(faces.max()) + 1 if faces.size else 0
+    if (isinstance(vertex_count, (bool, np.bool_))
+            or not isinstance(vertex_count, (int, np.integer)) or vertex_count < 0):
+        raise ValueError("Expected a non-negative mesh vertex count")
+    if faces.size and (faces.min() < 0 or faces.max() >= vertex_count):
+        raise ValueError("Triangle vertex ids exceed the mesh")
+    if not region_ids.size:
         return faces[:0]
-    if region_ids.max() >= faces.max():
+    if region_ids.min() < 0 or region_ids.max() >= vertex_count:
         raise ValueError("Region vertex ids exceed the mesh")
-    mask = np.zeros(int(faces.max()) + 1, dtype=bool)
+    mask = np.zeros(vertex_count, dtype=bool)
     mask[region_ids] = True
     return faces[mask[faces].all(axis=1)]
 
 
-def self_intersection_pairs(vertices, faces, pairs=None):
-    """Count intersecting triangle pairs between the checked body regions.
+def self_intersection_pairs(vertices, faces, *, vertex_regions, pairs=None):
+    """Count intersecting triangle pairs in explicitly supplied mesh regions.
 
-    Each pair is broad-phased by triangle bounding boxes, then resolved with the
-    exact separating-axis predicate. Triangles that share a vertex are mesh
-    adjacency, not an intersection, and are excluded. Counts are per region
-    pair so a caller can attribute a violation to a body part.
+    Reject missing or empty checked regions. Triangles sharing a vertex are
+    mesh adjacency and are excluded before the exact separating-axis test.
     """
     vertices = np.asarray(vertices, dtype=float)
-    pairs = checked_region_pairs() if pairs is None else pairs
-    ids = {name: region_face_ids(faces, region_ids) for name, region_ids in REGIONS.items()}
+    if vertices.ndim != 2 or vertices.shape[1] != 3 or not len(vertices) or not np.isfinite(vertices).all():
+        raise ValueError("Expected finite mesh vertices with shape (V, 3)")
+    if not isinstance(vertex_regions, Mapping) or vertex_regions is REGIONS:
+        raise ValueError("Expected mesh region vertex ids, not SMPL-X joint columns")
+    pairs = sorted(checked_region_pairs() if pairs is None else pairs)
+    if not pairs:
+        raise ValueError("Expected at least one checked region pair")
+    ids = {}
+    for name in sorted({name for pair in pairs for name in pair}):
+        if name not in vertex_regions:
+            raise ValueError(f"Missing checked vertex region: {name}")
+        triangles = region_face_ids(faces, vertex_regions[name], vertex_count=len(vertices))
+        if not len(triangles):
+            raise ValueError(f"No complete triangles for checked vertex region: {name}")
+        ids[name] = triangles
     counts = {}
-    for first, second in sorted(pairs):
+    for first, second in pairs:
         a_ids, b_ids = ids[first], ids[second]
-        if not len(a_ids) or not len(b_ids):
-            counts[f"{first}|{second}"] = 0
-            continue
         a, b = vertices[a_ids], vertices[b_ids]
         lo_a, hi_a = a.min(axis=1), a.max(axis=1)
         lo_b, hi_b = b.min(axis=1), b.max(axis=1)

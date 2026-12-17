@@ -16,7 +16,7 @@ owns: [research/SPEC.md]
 
 - [Unified v1](unified_v1/SPEC.md) 从标定 RGB、CAD 与三图证据直接生成姿态和网格。
 - [Geometry Refiner v2](geometry_refiner/SPEC.md) 独立接受冻结输出并做受限 CAD 修整。
-- [家具摆放](furniture_placement/SPEC.md) 只读家具几何与中性人体模板，生成合法静态交互姿态。
+- [家具摆放](furniture_placement/SPEC.md) 只读家具几何与中性人体模板，提出静态交互候选。显式参考热启动仅作诊断，分开登记。
 
 ## 依赖与越界禁令（Allowed Dependencies & Forbidden Reaches）
 
