@@ -1,2 +1,13 @@
 # Unified v1 checks exact SHA-256 bytes, including source, documentation and weights.
 research/unified_v1/** -text
+
+# Frozen runtime/asset manifests verified by raw SHA-256 (RuntimeAssets and architecture guard).
+src/azimuth/runtime_assets.json -text
+configs/architecture/expanded_runtime_assets.json -text
+configs/architecture/expanded_runtime_sources.json -text
+configs/architecture/expanded_runtime_compact_v1.json -text
+configs/architecture/legacy_baseline.json -text
+
+# Historical licensed chair JSON is checked by normalized-LF guard and raw-CRLF RuntimeAssets;
+# force CRLF checkout while keeping its existing Git blob unchanged.
+model/chair.json text eol=crlf
