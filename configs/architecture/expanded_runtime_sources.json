@@ -1,0 +1,351 @@
+{
+  "schema_version": 1,
+  "stage": "R3-A",
+  "entry": "outputs/training/combined_motion_study/predict.py",
+  "source_count": 49,
+  "sources": [
+    {
+      "path": "code/azimuth/__init__.py",
+      "worktree_sha256": "657b1cf27eaa8ca5e6977a338d1d7ea7a0bf9875c5a9d4cfe33e69af86f96a58",
+      "lf_sha256": "6b0497c37004573f0e7d95d6d7b018f4c00c4140d15887144d0cace9ebf6e6ab",
+      "git_blob": "c4c7ca93de09d8a71a8f863d609abb5bc7ae8049",
+      "git_head_sha256": "6b0497c37004573f0e7d95d6d7b018f4c00c4140d15887144d0cace9ebf6e6ab"
+    },
+    {
+      "path": "code/azimuth/body.py",
+      "worktree_sha256": "48bb27688f94d3d73c6fccbcf7c76da996bf8fed4bd96a36cfb0082bf780652d",
+      "lf_sha256": "5cbed7bb6887dc44b390fe30583472729edb15db8395ded37b9a55f55e668fde",
+      "git_blob": "1038875436f02411c2479b29511cfe66bc7aa354",
+      "git_head_sha256": "5cbed7bb6887dc44b390fe30583472729edb15db8395ded37b9a55f55e668fde"
+    },
+    {
+      "path": "code/azimuth/case.py",
+      "worktree_sha256": "addfa70432d2dae2276c290b883194f7b9f59da929df23b7f3b3daa51e67f06d",
+      "lf_sha256": "7874ac6cdc21b732f0dc5ecd3f949581b682262ab14f4b30c53af8caa3493e62",
+      "git_blob": "2de6971bffe21b91034b65e790662dbcb36971a5",
+      "git_head_sha256": "7874ac6cdc21b732f0dc5ecd3f949581b682262ab14f4b30c53af8caa3493e62"
+    },
+    {
+      "path": "code/azimuth/collision.py",
+      "worktree_sha256": "86d6f21deab728a05d8306e9e3b560eac88a4db3f1d4376178edf775b8027519",
+      "lf_sha256": "5259244c00fa721d65b47f2bed37a922d07b4d963739745d8cf171367581a9a2",
+      "git_blob": "f81b092658889dbcbf7383df49b35bfa480b2e95",
+      "git_head_sha256": "5259244c00fa721d65b47f2bed37a922d07b4d963739745d8cf171367581a9a2"
+    },
+    {
+      "path": "code/azimuth/detect.py",
+      "worktree_sha256": "b5f6587604ef9c06e5b5087370ce82eb95cb016f7b59f25dc03f7650c9ab0672",
+      "lf_sha256": "103a2201573819982a12d2a4b590e8bb111414579fdb43383341e70001c690a9",
+      "git_blob": "2eaffddfeb8bda2c7d5450746895a2385a372391",
+      "git_head_sha256": "103a2201573819982a12d2a4b590e8bb111414579fdb43383341e70001c690a9"
+    },
+    {
+      "path": "code/azimuth/evaluate.py",
+      "worktree_sha256": "d68a3c62a611da7821f9f2487869df6d81b8ffc28c8dc928cb560284a50b75a8",
+      "lf_sha256": "31c5b9f09847a153549141e8b64479aa3767e1323f7dba372b5791296828b6f7",
+      "git_blob": "1190fc403179647f244569ad1f6d893d7fdc4360",
+      "git_head_sha256": "31c5b9f09847a153549141e8b64479aa3767e1323f7dba372b5791296828b6f7"
+    },
+    {
+      "path": "code/azimuth/fit.py",
+      "worktree_sha256": "c417212d08640f11c5c3a1a4124f90861f31954bb4c748469628adb6e1581ab5",
+      "lf_sha256": "14cae37b2fa10ebb63f3429a256b639c5ef13a6e01a5383832d314c3ba55d357",
+      "git_blob": "618cca502eaa1daa405cac93ce825007d8a4b21e",
+      "git_head_sha256": "14cae37b2fa10ebb63f3429a256b639c5ef13a6e01a5383832d314c3ba55d357"
+    },
+    {
+      "path": "code/azimuth/geometry.py",
+      "worktree_sha256": "8c09e31d9ef501464d037217adbae74cb4b0daa1fa5453f81de9083566f7bdea",
+      "lf_sha256": "9393780a4a155726298b9a478048465d3866e97f430ec64aa55bfcacb78e4f40",
+      "git_blob": "5dffa69e68d58f33cb9382a710a05969150c6b3a",
+      "git_head_sha256": "9393780a4a155726298b9a478048465d3866e97f430ec64aa55bfcacb78e4f40"
+    },
+    {
+      "path": "code/azimuth/head.py",
+      "worktree_sha256": "628f449daf5035dd25c4387b249bd21f96b43daa155b63f9ff057e3e162d15f2",
+      "lf_sha256": "6e860eeac40a1f3039d653a0a45bcd5a22471733e91eaef3e5bdf7fd9549392a",
+      "git_blob": "bff5851518631bf6b312a5b2d3b4c7ddd934e5ce",
+      "git_head_sha256": "6e860eeac40a1f3039d653a0a45bcd5a22471733e91eaef3e5bdf7fd9549392a"
+    },
+    {
+      "path": "code/azimuth/pose_evidence.py",
+      "worktree_sha256": "986e23c0dd2faba702d83c84bdc0bd3ee40d31d4ef1d3dae3d1db3533db7fdc3",
+      "lf_sha256": "aeca0c475b461d925b6c48def40bc506043426ddea48e036d4ecb2003bc66de3",
+      "git_blob": "3e128f613d1ace941feb6e9d0159e338b15685f0",
+      "git_head_sha256": "aeca0c475b461d925b6c48def40bc506043426ddea48e036d4ecb2003bc66de3"
+    },
+    {
+      "path": "code/azimuth/reconstruct.py",
+      "worktree_sha256": "92ef90cecfcc5bfc742f457e0c9106069dc54029adeb6e6f3da2c324629d193b",
+      "lf_sha256": "3cb06d00054301a6212d61165abf700dbc9b401e447ed5cf5d48cf09bde17d72",
+      "git_blob": "6d4ef3cba4365671b33b476988d43fa0a24d6f3a",
+      "git_head_sha256": "3cb06d00054301a6212d61165abf700dbc9b401e447ed5cf5d48cf09bde17d72"
+    },
+    {
+      "path": "code/azimuth/silhouette.py",
+      "worktree_sha256": "bbe723e7d8f9a9b5b96d86b822e3676d362e1418d33b384e93564330e0809638",
+      "lf_sha256": "9e4cd8379a26509cf5492e6199fa2daf1df5f16afa9c96b9ddce58cdc2781694",
+      "git_blob": "84ce5b0ed7a502bb9ff118bda75dfbf3cae58147",
+      "git_head_sha256": "9e4cd8379a26509cf5492e6199fa2daf1df5f16afa9c96b9ddce58cdc2781694"
+    },
+    {
+      "path": "code/azimuth/training/__init__.py",
+      "worktree_sha256": "37f0a2f40d1d117c78ead9617f177f27eaab3520c10c6ab762cc233118cb195f",
+      "lf_sha256": "e9020be82d6fed9de3c85a6c0b21d207b45cf4b1e437c37a331e71b531ba9233",
+      "git_blob": "8bc1eb58fc4ae15f28931e5d997a108327cc2859",
+      "git_head_sha256": "e9020be82d6fed9de3c85a6c0b21d207b45cf4b1e437c37a331e71b531ba9233"
+    },
+    {
+      "path": "code/azimuth/training/arm_pose_fusion.py",
+      "worktree_sha256": "feaa6ed5de303e0414512727409374ab12224d12c8772c3e9aa8d2516bc4fa8c",
+      "lf_sha256": "9d8765c8e8ac282ae802870bf3fe51a7c7a8b0512083e292255d96170ef3ba43",
+      "git_blob": "3eab2ef3b8649c294e7cee1eed870da0d91a2f4e",
+      "git_head_sha256": "9d8765c8e8ac282ae802870bf3fe51a7c7a8b0512083e292255d96170ef3ba43"
+    },
+    {
+      "path": "code/azimuth/training/camera_curriculum.py",
+      "worktree_sha256": "f1a4e323b29f24d54fe988340d645b2e71c0299de2a3d22ad69ea371350b017a",
+      "lf_sha256": "3b19e9470ceea076ee253792f5e3fb437c7909590db078a7fc577d4c9334c062",
+      "git_blob": "e700639f7b0962ce47fdff4d4c3535c4573c5a58",
+      "git_head_sha256": "3b19e9470ceea076ee253792f5e3fb437c7909590db078a7fc577d4c9334c062"
+    },
+    {
+      "path": "code/azimuth/training/contact_corrector.py",
+      "worktree_sha256": "eb3b54bd51a56e020da882598b56deabaaaaff1cc849cc80c207f7747b925758",
+      "lf_sha256": "e2b00283a7de7a9b3a1392dd5a1e3f551280541a068c43479f198a814c2f3e21",
+      "git_blob": "3d8a5dd5cd7f4d329d1c49c4973298da4397ee84",
+      "git_head_sha256": "e2b00283a7de7a9b3a1392dd5a1e3f551280541a068c43479f198a814c2f3e21"
+    },
+    {
+      "path": "code/azimuth/training/contact_optimization.py",
+      "worktree_sha256": "21e47ade70a61e321f31c31cb4657c11e49911ac5dc999f2b445df95c9c648b1",
+      "lf_sha256": "cdff92b6aaaaba20a1aad20c641960a814129c3e9c4b278bdaed2b383cc3501b",
+      "git_blob": "49467bb91db362221597ba1d992015bc3797859b",
+      "git_head_sha256": "cdff92b6aaaaba20a1aad20c641960a814129c3e9c4b278bdaed2b383cc3501b"
+    },
+    {
+      "path": "code/azimuth/training/geometry_labels.py",
+      "worktree_sha256": "00e2d888a37090b5b590df6b05e25dc613f19cc029acdc35122ac3f2fa7943ca",
+      "lf_sha256": "499e75ca66327ae3a154d0ca279e2e4e89f747cd5cf1ceada127822711662779",
+      "git_blob": "7cd2c4cc67f185110e8a2e462d20b104b79e3383",
+      "git_head_sha256": "499e75ca66327ae3a154d0ca279e2e4e89f747cd5cf1ceada127822711662779"
+    },
+    {
+      "path": "code/azimuth/training/geometry_pilot.py",
+      "worktree_sha256": "95c68e8a15fcec75084de6c60ee1fad21fa73f889f3bfe6ba9bb662f1561d8a0",
+      "lf_sha256": "21a4d4dee4ce0f678bdc4bc64e54ec5e1933093d2a529e4d6735beb095638fe9",
+      "git_blob": "6a54b6d160c8c4bc5797e2d743fb25547774c497",
+      "git_head_sha256": "21a4d4dee4ce0f678bdc4bc64e54ec5e1933093d2a529e4d6735beb095638fe9"
+    },
+    {
+      "path": "code/azimuth/training/geometry_pose_net.py",
+      "worktree_sha256": "0075b957354ed8b8b3942d5caae9274eaddb0bbfe3125ff75ebdcf4d7c0254ef",
+      "lf_sha256": "a29553567a75734d88e35089515a9d02542159e3379b46bddd51ad49a2aa0796",
+      "git_blob": "9b024e82f9f679a4ddb6965ba4d99061c2bc2bc5",
+      "git_head_sha256": "a29553567a75734d88e35089515a9d02542159e3379b46bddd51ad49a2aa0796"
+    },
+    {
+      "path": "code/azimuth/training/hip_contact_corrector.py",
+      "worktree_sha256": "a47a2a61d81ed77d58f7ca82d78709fda328ddc73d776ef0408b61fb8e3f1543",
+      "lf_sha256": "8abf14c3cf6d8a7a0ed2bacc151fe6a9e6bb77959dab8d8aeaae0d5db82a9f6b",
+      "git_blob": "a4a838a379548ce6a60c2a6915f0d9eb913c3a80",
+      "git_head_sha256": "8abf14c3cf6d8a7a0ed2bacc151fe6a9e6bb77959dab8d8aeaae0d5db82a9f6b"
+    },
+    {
+      "path": "code/azimuth/training/image_diagnostic.py",
+      "worktree_sha256": "109cd75da1d39092e187f28061a3e7c540bf8abde3da48d1777dcd05c4e38f3c",
+      "lf_sha256": "b797b6142a4682a6072310228f2d3eb720f2ee930afb42aafacd49d418ab4415",
+      "git_blob": "07aff90301c40d11941c46110ae7051298360b86",
+      "git_head_sha256": "b797b6142a4682a6072310228f2d3eb720f2ee930afb42aafacd49d418ab4415"
+    },
+    {
+      "path": "code/azimuth/training/mesh_training.py",
+      "worktree_sha256": "9d9e1c3b29e086501fd3d0b770bce53f5d00b1659622ab6104e923b436d2f66d",
+      "lf_sha256": "62b4d4ef6c9cd7f29bc98536ec5f26cc8fd56b532ce7ffd807b7b9919823639d",
+      "git_blob": "d11e834e674681faf45c0af672b80c7ffdd1e403",
+      "git_head_sha256": "62b4d4ef6c9cd7f29bc98536ec5f26cc8fd56b532ce7ffd807b7b9919823639d"
+    },
+    {
+      "path": "code/azimuth/training/phase45_eval.py",
+      "worktree_sha256": "63c8e91ca0023f38fd6f5e0cce5a920ac347ade204c0e8e80efc1c601100d980",
+      "lf_sha256": "6fcf1f47fe6f151bf024c1d8563babb5628d64838f67d0786e1655b046aeb64b",
+      "git_blob": "7119bb48f8ab7d47012f6f0fa406faa3fe8e5021",
+      "git_head_sha256": "6fcf1f47fe6f151bf024c1d8563babb5628d64838f67d0786e1655b046aeb64b"
+    },
+    {
+      "path": "code/azimuth/training/phase45_study.py",
+      "worktree_sha256": "182cd28ad1f099b3958af7c3258a68cff7b08d7fdbda1c5b336ad63f882167aa",
+      "lf_sha256": "cbe4504d261253f039d628e612dd2bdf1fc71d6a8edac85536f096a58a023807",
+      "git_blob": "ad24c8063bd53567fc52999527600926ac5123e8",
+      "git_head_sha256": "cbe4504d261253f039d628e612dd2bdf1fc71d6a8edac85536f096a58a023807"
+    },
+    {
+      "path": "code/azimuth/training/pose_data.py",
+      "worktree_sha256": "fdeb5193e61ab83c69f4d999375ecce28aff51c9d70561cd869efcff3cb0a91c",
+      "lf_sha256": "8642688a86d4e3d619bfb59d2ffc64400204d49125fb00ebc14634bf2205646e",
+      "git_blob": "561fd780fde7b7824cdc4e78b09af34dc098c5f0",
+      "git_head_sha256": "8642688a86d4e3d619bfb59d2ffc64400204d49125fb00ebc14634bf2205646e"
+    },
+    {
+      "path": "code/azimuth/training/pose_eval.py",
+      "worktree_sha256": "efb80e47e62493e84866ca8afcb7cf2f76279e95f245ce68427d3fec4dc6e2d9",
+      "lf_sha256": "7435c40a8ed5523401a40e89de03a28a6f9d53e976d44703aafe2878c3742fd3",
+      "git_blob": "00ab47a9e7312a078136c785048f9910710194d3",
+      "git_head_sha256": "7435c40a8ed5523401a40e89de03a28a6f9d53e976d44703aafe2878c3742fd3"
+    },
+    {
+      "path": "code/azimuth/training/pose_net.py",
+      "worktree_sha256": "6762ca3a1134c7a40a91789aac35571c6e96f4b7d1b7cafa35e7ece97038c44f",
+      "lf_sha256": "2dd365bfe887f73d39021ee53b0c6aa801ddf07345c74080b9bb20752d2bb315",
+      "git_blob": "90b802b7d6d0a36214b760112887447c2fd28687",
+      "git_head_sha256": "2dd365bfe887f73d39021ee53b0c6aa801ddf07345c74080b9bb20752d2bb315"
+    },
+    {
+      "path": "code/azimuth/training/pose_train.py",
+      "worktree_sha256": "9b2d442b359300ee69827241512dd941d32ce728bd46c6547f851d537e8cb61d",
+      "lf_sha256": "e60f1cb760f0c093f6ef77fad3fc1688396ad605e7ba37dcdf27e3dd73fbd246",
+      "git_blob": "0d6282ba64d6327b7b46715d1376353af133815c",
+      "git_head_sha256": "e60f1cb760f0c093f6ef77fad3fc1688396ad605e7ba37dcdf27e3dd73fbd246"
+    },
+    {
+      "path": "code/azimuth/training/train_views.py",
+      "worktree_sha256": "c731934f4486341e8aacf77d8b7d88d2ec9531459f317089de362a813b36e71b",
+      "lf_sha256": "9062262e19f963b29b5647e82958e30a57f8292d5be61dd72c8fb3189a04b2f3",
+      "git_blob": "5928b89846d11bb6f0c98998e85acfdf276386d2",
+      "git_head_sha256": "9062262e19f963b29b5647e82958e30a57f8292d5be61dd72c8fb3189a04b2f3"
+    },
+    {
+      "path": "code/azimuth/training/upper_body_metrics.py",
+      "worktree_sha256": "359c5315ff5091bcd0043923c9e83ce1e897fd7398aa9cc9ad28e0f097d28d87",
+      "lf_sha256": "03c37a79019a3c87cff3754b313dd7435957325bf4a46eb4dd20ce36c90bf5a8",
+      "git_blob": "79b3268a4883926d8cc4aaa263a2dd749258df6a",
+      "git_head_sha256": "03c37a79019a3c87cff3754b313dd7435957325bf4a46eb4dd20ce36c90bf5a8"
+    },
+    {
+      "path": "code/azimuth/training/upper_body_net.py",
+      "worktree_sha256": "11e4ea88259e240ccda7393c6f99d718a99ad1dc73cc4d59dae89366cb393e77",
+      "lf_sha256": "dee46200716429eb9e9fba34788c37096da1934cd19cc1916b8be1b11cc17ba0",
+      "git_blob": "496fb712bd544780f3da9b886ce30c3c3571c4fc",
+      "git_head_sha256": "dee46200716429eb9e9fba34788c37096da1934cd19cc1916b8be1b11cc17ba0"
+    },
+    {
+      "path": "code/azimuth/training/upper_body_study.py",
+      "worktree_sha256": "0556fc0617b1b95948bf584548b923a9e853467061237acee2d575bca5f7fdd7",
+      "lf_sha256": "e15833569ea5b08f1c59424b716ad12745ef6f8aa7ffa8b83326afdbdb8568bb",
+      "git_blob": "a8707ed0c385bd9d60648ecd3ea670f435c0b933",
+      "git_head_sha256": "e15833569ea5b08f1c59424b716ad12745ef6f8aa7ffa8b83326afdbdb8568bb"
+    },
+    {
+      "path": "code/azimuth/training/view_manifest.py",
+      "worktree_sha256": "3726786a789c8c92f57972b455b02a6e0d53888466d07e0cebb48aa6d5653852",
+      "lf_sha256": "5465c3bfbb0d41998c4227869f825aba941545aad2eb686964d142f8098eb132",
+      "git_blob": "e36e671dd608b2eb37c981dce35fba0f48f40208",
+      "git_head_sha256": "5465c3bfbb0d41998c4227869f825aba941545aad2eb686964d142f8098eb132"
+    },
+    {
+      "path": "outputs/training/combined_motion_study/predict.py",
+      "worktree_sha256": "07d8f5e5c9eef8862c700420679dece5c398c1ccbbc0620d108cf457e0bb205a",
+      "lf_sha256": "7764f5096c5860bd42bc85966eb5c4b8b346399c8f67c1898398978d19566766",
+      "git_blob": "16d5470d1ca1c604f387e82736b79983ae22d84d",
+      "git_head_sha256": "7764f5096c5860bd42bc85966eb5c4b8b346399c8f67c1898398978d19566766"
+    },
+    {
+      "path": "outputs/training/combined_motion_study/run_study.py",
+      "worktree_sha256": "cc01f3d7b6ef57b7f532c168e036660e2115fc5b89603a604b3d1f888a700894",
+      "lf_sha256": "032587576aab0e7fd329094436c9b1e6fa444f85572010df5744d7ce60209335",
+      "git_blob": "83c5734d33fe01f9af50849f9440ff2263af92e0",
+      "git_head_sha256": "032587576aab0e7fd329094436c9b1e6fa444f85572010df5744d7ce60209335"
+    },
+    {
+      "path": "outputs/training/direct_arm_pose_study/arm_ik.py",
+      "worktree_sha256": "02b184a3c500414f800f95c7b6a90382872464b2d1f09e75a713500e176c34a3",
+      "lf_sha256": "771d519ac9cbde8c0ef382edf7a6f2be209a9adcc0c28850d026de46841afb5d",
+      "git_blob": "a6c545a276133807bca82acc4a5ea97adfea2781",
+      "git_head_sha256": "771d519ac9cbde8c0ef382edf7a6f2be209a9adcc0c28850d026de46841afb5d"
+    },
+    {
+      "path": "outputs/training/direct_arm_pose_study/direct_arm_study.py",
+      "worktree_sha256": "06986adee8b5c7249e1fa214d8fe52278a6317d4aa67b256a582ea60d471b695",
+      "lf_sha256": "c8f894c89064e55543c3fdb162b4cbb9636612e327a77e7a345889898447cc2b",
+      "git_blob": "819ca8c6a5bd75cb2dc4baa5e79765e7d156cb45",
+      "git_head_sha256": "c8f894c89064e55543c3fdb162b4cbb9636612e327a77e7a345889898447cc2b"
+    },
+    {
+      "path": "outputs/training/full_body_geometry_study/geometry_study.py",
+      "worktree_sha256": "0debd1aba1c0d24d8b9906e5e6c4eca1b4af20f3acbe9d3461268442d9a7135e",
+      "lf_sha256": "9d9ba67d46bba58f9b7a061ede2b745081e3ce460a58638a01b075c816b4b636",
+      "git_blob": "b8b5e96ca6c63a2650aeb0dec5e3c924e2af9a2a",
+      "git_head_sha256": "9d9ba67d46bba58f9b7a061ede2b745081e3ce460a58638a01b075c816b4b636"
+    },
+    {
+      "path": "outputs/training/full_body_pose_study/full_body.py",
+      "worktree_sha256": "e502900edeefd97adfd35c6598bbc7c1f07b4385758b16beeb6213cee087a150",
+      "lf_sha256": "efa58cc001e6783e88865100b9865535f06c83015bcf2a62fb95ed663d8cfe74",
+      "git_blob": "fdd7702d4140c11c400c253fa791862428f03638",
+      "git_head_sha256": "efa58cc001e6783e88865100b9865535f06c83015bcf2a62fb95ed663d8cfe74"
+    },
+    {
+      "path": "outputs/training/full_body_refinement_study/assess.py",
+      "worktree_sha256": "4789a190c2d648ec733f29ecc29398b7cd1b7fd759db7fb02e2d3001ff0e054e",
+      "lf_sha256": "12050566823d27c24b19f226e809af3359f7bde9de526d2f6ca19df48b831011",
+      "git_blob": "180b6d55ff556a28749558c87d26fd2ef84ce4a8",
+      "git_head_sha256": "12050566823d27c24b19f226e809af3359f7bde9de526d2f6ca19df48b831011"
+    },
+    {
+      "path": "outputs/training/full_body_refinement_study/refine.py",
+      "worktree_sha256": "75553910ba21960d0d7e69c6a56fa7bbc0cc25cc7623661b2e03c51da0a2ddf7",
+      "lf_sha256": "3b65b0c8c2ddf72646d08b71ce967efd15a73be6b28687ddbd85be386d297cb5",
+      "git_blob": "9a3e8494bbff35fa6032bdbd41a26350a4742092",
+      "git_head_sha256": "3b65b0c8c2ddf72646d08b71ce967efd15a73be6b28687ddbd85be386d297cb5"
+    },
+    {
+      "path": "outputs/training/lower_body_appearance_study/appearance_study.py",
+      "worktree_sha256": "5ca377416bbbcf6507b6a6991fb7b90ed1f351c6daeb300aa0d533086afe04f5",
+      "lf_sha256": "a0ccfdd1b3027ec5ae2502af2bd35cbc46c5ca382df7cb4ed0c8541bfe930883",
+      "git_blob": "743068172fe7b53a8d0eab6a8a525bcd5097a26f",
+      "git_head_sha256": "a0ccfdd1b3027ec5ae2502af2bd35cbc46c5ca382df7cb4ed0c8541bfe930883"
+    },
+    {
+      "path": "outputs/training/lower_body_lift_study/lift_mesh.py",
+      "worktree_sha256": "b506831c8f5b01a913a0cf268357de97f147b7ac0238d908eb200c6a1200d94a",
+      "lf_sha256": "dc3610750126168221306d6dd49f025b0015881c309873bbea098eb0fbfe50ba",
+      "git_blob": "0b24fcd3128c3a2bbe4b9ed737f98126c05a2610",
+      "git_head_sha256": "dc3610750126168221306d6dd49f025b0015881c309873bbea098eb0fbfe50ba"
+    },
+    {
+      "path": "outputs/training/lower_body_lift_study/lift_study.py",
+      "worktree_sha256": "c623c6701e7fd5c408650891015a7d97aa594c6ac05218c060c62cc94c45de58",
+      "lf_sha256": "22e27ae4b680d8a889b711a7b357781e56f6916290a7a8067a414a110c85b5ae",
+      "git_blob": "b57fbb9bde4e009afcd2d42e031e55ba03a9f4e5",
+      "git_head_sha256": "22e27ae4b680d8a889b711a7b357781e56f6916290a7a8067a414a110c85b5ae"
+    },
+    {
+      "path": "outputs/training/lower_body_material_contact_study/floor_head.py",
+      "worktree_sha256": "9cbfda339272a26a0634aba8daaa78caa3f97b06918b4a16ca073cceea78a96c",
+      "lf_sha256": "7346a6f68bbc030c13683d40bf32352364eed78f7965799dfbfd7fa2b1d9d98e",
+      "git_blob": "0a0d94871177bdee9dadf8e40c38a4506a497f8f",
+      "git_head_sha256": "7346a6f68bbc030c13683d40bf32352364eed78f7965799dfbfd7fa2b1d9d98e"
+    },
+    {
+      "path": "outputs/training/lower_body_resolution_study/resolution_gate.py",
+      "worktree_sha256": "682164bed0d3eee5bf3f0477cb41f03b7b13b0f54744bf4384bd8007d6113915",
+      "lf_sha256": "a75147eda738911d0bd6691d82558880f1a3ada42cd84baee433cae0cd11c3c3",
+      "git_blob": "b69b9afcc2fa4a83c0148ad7e10c0bc76944bccd",
+      "git_head_sha256": "a75147eda738911d0bd6691d82558880f1a3ada42cd84baee433cae0cd11c3c3"
+    },
+    {
+      "path": "outputs/training/lower_body_resolution_study/resolution_study.py",
+      "worktree_sha256": "60badc3c822b9934d11c34aa7c818c61c620ad22e5d8a425755929efecee9fc1",
+      "lf_sha256": "327c0807d433eead8520f7f9fa5bf4ea043d13d8f14566d65b861dc36c2e02cb",
+      "git_blob": "39f10a12541a5b4141854ab9930db3922e4a114f",
+      "git_head_sha256": "327c0807d433eead8520f7f9fa5bf4ea043d13d8f14566d65b861dc36c2e02cb"
+    },
+    {
+      "path": "outputs/training/lower_body_scene_appearance_study/scene_pose_study.py",
+      "worktree_sha256": "d9eff273d4928fef6eb6328aca80d6824bb0ad3dee8d8d9d9776da6b73685523",
+      "lf_sha256": "ae3aabf7522a8edf5d767929f37e77bf1c1157f6f35a961a6d8efe27564dec98",
+      "git_blob": "0356613a5cd0c66ff1cbd378e2e09f0747549ac0",
+      "git_head_sha256": "ae3aabf7522a8edf5d767929f37e77bf1c1157f6f35a961a6d8efe27564dec98"
+    }
+  ]
+}

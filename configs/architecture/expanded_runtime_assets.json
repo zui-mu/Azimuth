@@ -1,0 +1,124 @@
+{
+  "schema_version": 1,
+  "stage": "R3-A",
+  "source": "read-only local asset root passed explicitly at runtime; no hardcoded machine paths",
+  "assets": [
+    {
+      "logical_id": "smplx_neutral_template",
+      "path": "model/smplx/SMPLX_NEUTRAL.npz",
+      "expected_sha256": "376021446ddc86e99acacd795182bbef903e61d33b76b9d8b359c2b0865bd992",
+      "required": true,
+      "role": "licensed_neutral_smplx_template",
+      "tracked_in_git_expected": false,
+      "notes": "read-only asset; exact identity verified before copy into isolated runtime env"
+    },
+    {
+      "logical_id": "chair_cad",
+      "path": "model/chair.json",
+      "expected_sha256": "ee594c7e145a15a6a587d5c35d12321fba2557ad0e02955c886e67922421489a",
+      "required": true,
+      "role": "chair_collision_and_seat_contract",
+      "tracked_in_git_expected": true,
+      "notes": "read-only asset; exact identity verified before copy into isolated runtime env"
+    },
+    {
+      "logical_id": "upper_landmark_weights",
+      "path": "outputs/training/upper_body_landmark_study/results/weights.pt",
+      "expected_sha256": "7656ac49a8112f5613641d381f1757c16e68a253ff31d664f25548dd70602b19",
+      "required": true,
+      "role": "upper_locator_checkpoint_loaded_by_lift_setup_hypothesis",
+      "tracked_in_git_expected": false,
+      "notes": "read-only asset; exact identity verified before copy into isolated runtime env"
+    },
+    {
+      "logical_id": "pose_mesh_contact_stage4",
+      "path": "outputs/training/pose_mesh_contact_study/results/stage4/selected.pt",
+      "expected_sha256": "56a1560c3219d37e99dbf0bb32d116b7182e3304bcbffe8b15fbbf2b6c8756a7",
+      "required": true,
+      "role": "pose_fusion_checkpoint_loaded_by_lift_setup_hypothesis",
+      "tracked_in_git_expected": false,
+      "notes": "read-only asset; exact identity verified before copy into isolated runtime env"
+    },
+    {
+      "logical_id": "upper_encoder",
+      "path": "outputs/training/arm_observation_refinement_study/upper/weights.pt",
+      "expected_sha256": "3478d2652fbe95405d3997c03940a2d7c59a0df7796a449aaa905412c2907f44",
+      "required": true,
+      "role": "upper_visual_encoder_used_by_locator",
+      "tracked_in_git_expected": false,
+      "notes": "read-only asset; exact identity verified before copy into isolated runtime env"
+    },
+    {
+      "logical_id": "lower_encoder",
+      "path": "outputs/training/lower_body_material_contact_study/results/materials/weights.pt",
+      "expected_sha256": "586065e94431bdcd29da678c9f5b990790161441dfe23e49ae0258cce79c0e7d",
+      "required": true,
+      "role": "lower_visual_encoder_loaded_by_encode_lower",
+      "tracked_in_git_expected": false,
+      "notes": "read-only asset; exact identity verified before copy into isolated runtime env"
+    },
+    {
+      "logical_id": "expanded_selection_outcome",
+      "path": "outputs/training/combined_motion_study/results/outcome.json",
+      "expected_sha256": "1151a284a17e1d6c1b88d71603d3bbd9e4d44d93d48a1b13649fc612514e9ce4",
+      "required": true,
+      "role": "expanded_selection_result",
+      "tracked_in_git_expected": false,
+      "notes": "read-only asset; exact identity verified before copy into isolated runtime env"
+    },
+    {
+      "logical_id": "expanded_decision",
+      "path": "outputs/training/combined_motion_study/results/decision.json",
+      "expected_sha256": "c3d711bc91b2c1cc8f05be1a812b0d864ae0e8322238b2123a3b08b81fc98bf5",
+      "required": true,
+      "role": "expanded_decision_sha_anchor",
+      "tracked_in_git_expected": false,
+      "notes": "read-only asset; exact identity verified before copy into isolated runtime env"
+    },
+    {
+      "logical_id": "expanded_weights",
+      "path": "outputs/training/combined_motion_study/results/expanded/weights.pt",
+      "expected_sha256": "5e0cf5686109dabb471f5e70a7d69217e2a484779686976137530186b1f43898",
+      "required": true,
+      "role": "expanded_model_weights",
+      "tracked_in_git_expected": false,
+      "notes": "read-only asset; exact identity verified before copy into isolated runtime env"
+    },
+    {
+      "logical_id": "expanded_training_manifest",
+      "path": "outputs/training/combined_motion_study/results/expanded/training.json",
+      "expected_sha256": "69c6994aadfaf6fc79ae76786acae52783bfb336037333773608ff823c22976c",
+      "required": true,
+      "role": "expanded_weights_hash_manifest",
+      "tracked_in_git_expected": false,
+      "notes": "read-only asset; exact identity verified before copy into isolated runtime env"
+    },
+    {
+      "logical_id": "geometry_decision",
+      "path": "outputs/training/full_body_geometry_study/results/decision.json",
+      "expected_sha256": "732552f3145121a82947a03d82a9347aa83d19ed6e938edd7b2569823d2803ed",
+      "required": true,
+      "role": "geometry_source_model_selection",
+      "tracked_in_git_expected": false,
+      "notes": "read-only asset; exact identity verified before copy into isolated runtime env"
+    },
+    {
+      "logical_id": "geometry_weights",
+      "path": "outputs/training/full_body_geometry_study/results/geometry/weights.pt",
+      "expected_sha256": "cea3bce88378780b13f03897a2c5ccadee70c75747f559fbb52f28e87fb29f31",
+      "required": true,
+      "role": "geometry_source_model_weights",
+      "tracked_in_git_expected": false,
+      "notes": "read-only asset; exact identity verified before copy into isolated runtime env"
+    },
+    {
+      "logical_id": "geometry_training_manifest",
+      "path": "outputs/training/full_body_geometry_study/results/geometry/training.json",
+      "expected_sha256": "6da8e58520cf19498d2f4b9e5aef8953e4e9967567d99b7e333ecb99c2caad02",
+      "required": true,
+      "role": "geometry_weights_encoder_hash_manifest",
+      "tracked_in_git_expected": false,
+      "notes": "read-only asset; exact identity verified before copy into isolated runtime env"
+    }
+  ]
+}

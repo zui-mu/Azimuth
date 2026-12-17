@@ -1,0 +1,170 @@
+{
+  "schema_version": 1,
+  "stage": "R3-D",
+  "description": "Machine-readable classification and migration rules for the 403 tracked historical outputs Python files. Public config uses repository-relative paths and logical identities only.",
+  "taxonomy": {
+    "extracted_formal_runtime": {"description": "Symbols already extracted into the separate src/azimuth expanded runtime (R3-B/R3-C); historical source preserved.", "default_target_directory": "src/azimuth/", "migration_policy": "legacy source retained; new runtime symbols owned and equivalence-tested"},
+    "reproducible_experiment": {"description": "Experiment execution/capture/data-preparation code worth retaining as reproducible historical experiments; no bulk import.", "default_target_directory": "experiments/", "migration_policy": "registered for future symbol/package migration; remains historical unless independently migrated"},
+    "training_research_implementation": {"description": "Training loops, losses, model components or optimization code from historical research; not part of formal runtime.", "default_target_directory": "training/", "migration_policy": "training-side only; pure symbols may migrate to experiments/training with fixed-seed equivalence; no optimizer run"},
+    "independent_scoring": {"description": "Scoring/evaluation/verification code that reads references or labels and is separate from runtime inference.", "default_target_directory": "experiments/", "migration_policy": "kept outside formal runtime; future scoring migration only"},
+    "dev_or_diagnostic_tool": {"description": "Diagnostic, probing, auditing or development-only helper script.", "default_target_directory": "scripts/", "migration_policy": "retain as tool until separately refactored; never bulk import"},
+    "unit_or_regression_test": {"description": "Historical unittest/pytest-style test file or test-containing file.", "default_target_directory": "tests/", "migration_policy": "test semantics may migrate to tests/ with explicit mappings; original file read-only"},
+    "historical_compatibility": {"description": "Legacy compatibility, alias, re-export or no-longer-required static import chain code.", "default_target_directory": "legacy/", "migration_policy": "retain legacy compatibility until explicitly retired; no new dependency allowed"},
+    "one_off_audit_or_archive": {"description": "One-off audit, report, publish, archival or import-time side-effect script.", "default_target_directory": "outputs/", "migration_policy": "archive in place read-only; never auto-import or discover; no new outputs Python"},
+    "pending_runtime_verification": {"description": "Static analysis cannot confirm side-effect-free behavior, necessity or runtime role; requires future controlled verification.", "default_target_directory": "experiments/", "migration_policy": "pending; record exact blocker and safe future verification method; do not bulk execute"}
+  },
+  "allowed_target_directories": ["src/azimuth/", "experiments/", "training/", "tests/", "legacy/", "scripts/", "docs/", "outputs/"],
+  "migration_statuses": {
+    "extracted_r3b": "formal runtime symbols extracted in R3-B",
+    "extracted_r3b_with_legacy_default_entry": "formal runtime symbols extracted in R3-B and historical default entry retained unchanged",
+    "symbols_migrated_r3d": "selected independent symbols migrated in R3-D with tests and equivalence evidence",
+    "test_semantics_migrated_r3d": "historical test semantics migrated to tests/ in R3-D",
+    "retained_in_place_registered": "classified and registered; historical source retained unchanged, not migrated",
+    "retained_legacy_compatibility": "historical compatibility/alias retained unchanged",
+    "archive_in_place": "one-off/archive retained unchanged read-only",
+    "pending_runtime_verification": "pending controlled runtime/source verification; not executed in bulk"
+  },
+  "risk_definitions": {
+    "sys_path_mutation": "file mutates sys.path to import sibling/experiment modules",
+    "top_level_side_effect": "top-level executable call/statement outside __main__ guard",
+    "import_time_render_or_io": "import-time render/write/read/delete/subprocess call detected in AST",
+    "dunder_file_relative": "derives asset/data/result paths relative to __file__ or sibling experiment directories",
+    "duplicate_basename": "module basename collides with another tracked outputs Python file (bare import ambiguity)",
+    "dynamic_import": "importlib/__import__/string module loading detected",
+    "unresolved_local_import": "imports a local module name not resolvable from tracked outputs Python and not a known external/stdlib module",
+    "absolute_path_like": "source contains machine/absolute path literal or cross-worktree path pattern",
+    "mixed_responsibilities": "file contains multiple symbol roles (runtime + training + scoring + render/data)",
+    "side_effect_types": "list of detected calls such as render/io/subprocess/delete/training/model_load"
+  },
+  "curated_overrides": {
+    "outputs/training/arm_local_image_study/render_test.py": {
+      "primary_category": "reproducible_experiment",
+      "roles": ["render_capture", "import_time_side_effect"],
+      "experiment": "arm_local_image_study",
+      "main_purpose": "Capture fresh local arm evaluation images through existing renderer; top-level sys.path insertion and renderer.render call execute at import time; not a unittest despite legacy '测试' label.",
+      "migration_status": "retained_in_place_registered",
+      "target_directory": "experiments/",
+      "reason": "AST shows no unittest TestCase/test function; module top level mutates sys.path and calls renderer.render; must never be imported or auto-discovered as a test.",
+      "blockers": ["import-time render side effect; future migration requires main guard and explicit render entry"],
+      "not_a_test": true
+    },
+    "outputs/training/foot_gradient_study/check_gradient.py": {
+      "primary_category": "unit_or_regression_test",
+      "roles": ["unittest", "gradient_route_test"],
+      "experiment": "foot_gradient_study",
+      "main_purpose": "unittest TestCase GradientRouteTest for SplitLower frozen initial predictions and lifted_leg_only gradient routing (2 tests).",
+      "migration_status": "test_semantics_migrated_r3d",
+      "target_directory": "tests/",
+      "new_module": "experiments.legacy_repro.foot_gradient_study.gradient_components",
+      "new_tests": ["tests/regression/test_legacy_repro_losses.py::GradientRouteMigratedTest::test_split_head_preserves_initial_predictions", "tests/regression/test_legacy_repro_losses.py::GradientRouteMigratedTest::test_forward_stays_equal_and_backward_keeps_only_lifted_leg"],
+      "reason": "AST contains unittest.TestCase with 2 test methods; legacy lifecycle '实验执行程序' was incorrect for tests.",
+      "blockers": []
+    },
+    "outputs/training/support_margin_study/check_margin.py": {
+      "primary_category": "unit_or_regression_test",
+      "roles": ["unittest", "margin_loss_test"],
+      "experiment": "support_margin_study",
+      "main_purpose": "unittest TestCase MarginTests for margin_loss and planted_loss (2 tests).",
+      "migration_status": "test_semantics_migrated_r3d",
+      "target_directory": "tests/",
+      "new_module": "experiments.legacy_repro.support_margin_study.margin_components",
+      "new_tests": ["tests/regression/test_legacy_repro_losses.py::MarginMigratedTest::test_gradient_corrects_low_and_high_with_zero_inside", "tests/regression/test_legacy_repro_losses.py::MarginMigratedTest::test_raised_feet_excluded_without_suppressing_both_planted"],
+      "reason": "AST contains unittest.TestCase with 2 test methods; legacy lifecycle '实验执行程序' was incorrect for tests.",
+      "blockers": []
+    },
+    "outputs/training/support_vertical_study/vertical_loss.py": {
+      "primary_category": "training_research_implementation",
+      "roles": ["loss_function", "independent_symbol_migrated"],
+      "experiment": "support_vertical_study",
+      "main_purpose": "Independent pure support-height loss support_height_loss using only torch and smooth_l1_loss; eligible for symbol migration as historical experiment loss.",
+      "migration_status": "symbols_migrated_r3d",
+      "target_directory": "experiments/legacy_repro/support_vertical_study/",
+      "new_module": "experiments.legacy_repro.support_vertical_study.vertical_loss",
+      "new_symbols": ["support_height_loss"],
+      "new_tests": ["tests/regression/test_legacy_repro_losses.py::SupportHeightLossMigratedTest"],
+      "reason": "Only torch/F imports and one pure loss function with no import-time side effects; verified via static AST symbol extraction and fixed-seed numeric/gradient/boundary equivalence.",
+      "blockers": []
+    },
+    "outputs/training/support_vertical_study/test_vertical_loss.py": {
+      "primary_category": "unit_or_regression_test",
+      "roles": ["unittest", "support_height_loss_test"],
+      "experiment": "support_vertical_study",
+      "main_purpose": "unittest TestCase SupportHeightLossTest for support_height_loss (3 original tests).",
+      "migration_status": "test_semantics_migrated_r3d",
+      "target_directory": "tests/",
+      "new_module": "experiments.legacy_repro.support_vertical_study.vertical_loss",
+      "new_tests": ["tests/regression/test_legacy_repro_losses.py::SupportHeightLossMigratedTest"],
+      "reason": "3 original test methods migrated with identical semantics into tests/regression/test_legacy_repro_losses.py.",
+      "blockers": []
+    },
+    "outputs/training/foot_gradient_study/gradient_model.py": {
+      "primary_category": "training_research_implementation",
+      "roles": ["model_component", "gradient_route", "independent_symbol_migrated", "mixed_responsibilities"],
+      "experiment": "foot_gradient_study",
+      "main_purpose": "SplitLower head and lifted_leg_only gradient route; file also has sys.path insertion, sibling imports, checkpoint lineage and file IO not migrated.",
+      "migration_status": "symbols_migrated_r3d",
+      "target_directory": "experiments/legacy_repro/foot_gradient_study/",
+      "new_module": "experiments.legacy_repro.foot_gradient_study.gradient_components",
+      "new_symbols": ["SplitLower", "lifted_leg_only"],
+      "new_tests": ["tests/regression/test_legacy_repro_losses.py::GradientRouteMigratedTest"],
+      "reason": "Only independent pure SplitLower/lifted_leg_only symbols extracted into new package; sibling imports, sys.path insertion, model loading and file IO remain unmigrated historical code.",
+      "blockers": ["unmigrated model loading/training/sibling IO retained in legacy file"]
+    },
+    "outputs/training/support_margin_study/margin_model.py": {
+      "primary_category": "training_research_implementation",
+      "roles": ["loss_function", "independent_symbol_migrated", "mixed_responsibilities"],
+      "experiment": "support_margin_study",
+      "main_purpose": "margin_loss and planted_loss pure losses; file also contains sys.path insertion, sibling imports and checkpoint loading not migrated.",
+      "migration_status": "symbols_migrated_r3d",
+      "target_directory": "experiments/legacy_repro/support_margin_study/",
+      "new_module": "experiments.legacy_repro.support_margin_study.margin_components",
+      "new_symbols": ["margin_loss", "planted_loss"],
+      "new_tests": ["tests/regression/test_legacy_repro_losses.py::MarginMigratedTest"],
+      "reason": "Only pure loss symbols extracted; sys.path insertion, sibling experiment imports and checkpoint loading remain historical legacy code.",
+      "blockers": ["unmigrated model loading/training/sibling IO retained in legacy file"]
+    },
+    "outputs/training/full_body_refinement_study/assess.py": {
+      "primary_category": "independent_scoring",
+      "roles": ["independent_scoring", "reference_metrics", "report_write"],
+      "experiment": "full_body_refinement_study",
+      "main_purpose": "Independent scoring/evaluation against references; imported in historical closure only for module initialization; scoring functions not executed by fixed expanded inference.",
+      "migration_status": "retained_in_place_registered",
+      "target_directory": "experiments/",
+      "reason": "Scoring/reference-label consumer; non-runtime scoring remains outside formal pipeline.",
+      "blockers": ["requires historical reference/case tree; migrate only with independent scoring framework"]
+    }
+  },
+  "migrated_experiments": [
+    {
+      "experiment": "support_vertical_study",
+      "source_file": "outputs/training/support_vertical_study/vertical_loss.py",
+      "target_module": "experiments/legacy_repro/support_vertical_study/vertical_loss.py",
+      "symbols": ["support_height_loss"],
+      "tests": ["outputs/training/support_vertical_study/test_vertical_loss.py"],
+      "migrated_test_methods": ["test_fixed_heel_and_forefoot_get_vertical_correction_on_both_sides", "test_horizontal_drift_and_motion_of_changing_foot_give_zero_loss", "test_rejects_wrong_pad_shape_or_moving_side_count"]
+    },
+    {
+      "experiment": "foot_gradient_study",
+      "source_file": "outputs/training/foot_gradient_study/gradient_model.py",
+      "target_module": "experiments/legacy_repro/foot_gradient_study/gradient_components.py",
+      "symbols": ["SplitLower", "lifted_leg_only"],
+      "tests": ["outputs/training/foot_gradient_study/check_gradient.py"],
+      "migrated_test_methods": ["test_split_head_preserves_initial_predictions", "test_forward_stays_equal_and_backward_keeps_only_lifted_leg"]
+    },
+    {
+      "experiment": "support_margin_study",
+      "source_file": "outputs/training/support_margin_study/margin_model.py",
+      "target_module": "experiments/legacy_repro/support_margin_study/margin_components.py",
+      "symbols": ["margin_loss", "planted_loss"],
+      "tests": ["outputs/training/support_margin_study/check_margin.py"],
+      "migrated_test_methods": ["test_gradient_corrects_low_and_high_with_zero_inside", "test_raised_feet_excluded_without_suppressing_both_planted"]
+    }
+  ],
+  "target_test_file": "tests/regression/test_legacy_repro_losses.py",
+  "followup_batches": [
+    {"batch": "R3-D-completed", "experiments": ["support_vertical_study", "foot_gradient_study", "support_margin_study"], "rationale": "pure independent losses/head/gradient route with explicit unittest tests"},
+    {"batch": "next-1", "experiments": ["foot_amplitude_study", "support_height_study", "support_landing_study"], "dependency_order": "pure losses/helpers first; strip sibling IO and model loading", "risks": ["sys.path sibling imports", "torch.load checkpoint paths", "training loops must not migrate"]},
+    {"batch": "next-2", "experiments": ["direct_arm_pose_study", "lower_body_material_contact_study", "lower_body_resolution_study"], "dependency_order": "requires R4 core/camera/human projection/triangulation interfaces before moving arm_ik/floor_head/resolution_gate", "risks": ["dependency on code/azimuth old package", "large model modules", "cross-experiment relative imports"]},
+    {"batch": "deferred", "experiments": ["training programs", "independent scoring", "diagnostic tools"], "dependency_order": "after R5 pipeline/experiment separation; scoring must remain outside runtime", "risks": ["reference/label access", "training loops", "external Blender/render dependencies", "one-off archival scripts with top-level side effects"]}
+  ]
+}

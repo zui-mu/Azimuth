@@ -1,0 +1,43 @@
+# 家具契约
+
+本页定义家具资产身份、坐标系、原始/渲染/碰撞代理、有限交互表面与查询语义。坐标/单位引用 [坐标契约](coordinates.md)。家具几何与表面定义属于 `furniture`；交互意图/接触语义属于 `interaction`；候选生成由 `refinement`/`generation` 负责；验收属于 `verification`。
+
+## 资产身份与版本
+
+- 每件家具必须有稳定唯一 ID（如未来 `chair_001`）、来源、许可、版本与 SHA-256；资产注册表/清单位于目标 `assets/furniture/` 与 `assets/registry/`（R6）。
+- 当前 `model/chair.json` + `model/chair.obj` 视为 `chair_001` 的只读基准资产（`model/` 在 R6 前保持路径与哈希不变；迁移关系见 [资产准备指南](../guides/asset_preparation.md)）。
+- 资产合法性自动检查：米制单位、原点/轴声明、有限有序座面/地面、有界非空碰撞盒、唯一组件名、有限表面与对应盒体一致性（如扶手/靠背顶面）。
+- 不得按家具名称硬编码交互逻辑；目标算法通过资产表面/区域 ID 与通用支撑面描述驱动。
+
+## 原始网格、渲染网格与碰撞代理
+
+| 概念 | 含义 | 当前实现 / 契约 |
+| --- | --- | --- |
+| 原始 CAD 网格 | 资产来源几何（OBJ/网格顶点/面）；保存原 CAD 三角面索引与面身份 | `model/chair.obj`；L5 闭合原 CAD/定向三角面/表面分区哈希；R6 资产注册表需记录原面索引 |
+| 渲染网格/场景 | Blender 视角使用的外观网格/场景（视觉、预览、标注），不等于碰撞/验收用几何 | `model/chair.blend` 本地场景（忽略资产）；Blender 空镜/视频渲染；不得将渲染外观作为接触/碰撞代理 |
+| 碰撞代理 | 简化几何（当前为盒体 AABB 列表 `collision_boxes`）用于碰撞/穿入/盒 SDF 与放置算法 | `model/chair.json` 的 `collision_boxes`（12 个部件）；当前椅盒与 `seat_contact` 一并定义；与真实三角面复核（Refiner/碰撞金标准不同）需显式记录 |
+| 有限交互表面 | 从原始 CAD/碰撞代理定义的有限表面区域（surface 名称、角色、法向轴/偏移、切向范围、原面索引） | R1 `chair_regions.json`：`support/back/ground/side` 等；R1 finite surfaces 在 `research/furniture_placement/finite.py`；Refiner/Unified 的座面/扶手有限面；R4 统一 |
+
+## 坐标系与家具系基准
+
+- 当前家具系按 [坐标契约](coordinates.md)：原点座面上表面中心，`+X` 坐者右侧，`+Y` 家具前方，`+Z` 向上；`floor_z` 当前为 −0.45 m；`seat_contact` 定义座面有限矩形（`x:[-0.23,0.23]`, `y:[-0.22,0.22]`, `z:0.0`）。
+- 家具资产可声明不同原点/地面；所有模块必须读取资产声明而不是硬编码 −0.45/0，并记录资产版本/哈希。
+- 家具系与原生人体轴映射见 [SMPL-X 契约](smplx.md) 与坐标契约；地面基准差异（Placement/expanded/Refiner 的椅地面相对资产 vs 历史 L5 地面 0）见 [验证契约](verification.md) 差异表。
+
+## 有限表面与查询语义
+
+- 表面定义字段（目标统一契约）：`surface_id`/`name`、角色（`support/back/side/ground/enclosure/outer` 等，角色是接触语义不是几何）、所属组件、外向法向（轴与方向）、切向边界（矩形/多边形范围）、原 CAD 面索引/集合、是否有限、可达/净空定义、资产版本。
+- 查询输出：点/顶点/采样集的外向法向间隙（有符号，米）、切向投影是否在有限边界内（含边界闭合规则）、最近点、实体盒距离、有限面最近点；无有效采样/无候选时返回 `null` 而不是伪造 0。
+- 接触容差：原始下限 −0.1 mm 数值容差与上限 5 mm 等阈值由版本化阈值文件（`thresholds.py` / 配置）拥有，`furniture` 只提供几何，`verification`/`interaction` 使用阈值。
+
+## 现有实现差异（未统一，不得写成已统一）
+
+- `model/chair.json` 的碰撞盒是简化 AABB 与 `seat_contact` 矩形；Placement R1 `chair_regions.json` 另行定义 `support/back/ground/side` 区域与 `side_sign`（不修改 `model/chair.json` 以保持图像路线 CAD 指纹，见 R1 SPEC）。
+- Geometry Refiner v2 的座面/扶手精修使用盒、有限座面与扶手几何；Placement R1-B 用区域化硬椅盒、有限 surface 与 side band（虚拟侧带 `(5,50]` mm）；历史 L5 用闭合原 CAD、定向三角面、表面分区哈希与显式接触采样。四者不能互相替代或交换通过率。
+- 未知项（R4）：599 个未分配三角面、未注册区域组合含头部、跨区域边界面归属、虚拟侧带与实体净空关系、原 CAD 面索引映射、渲染网格与真实碰撞网格分离；详见 [验证契约](verification.md)。
+
+## 所有者与迁移回归
+
+- 目标所有者：`furniture`（原始/渲染/碰撞代理、有限表面与查询）；`interaction` 只引用表面/区域 ID 定义交互语义；`verification` 只消费几何并独立判定。
+- 当前来源：`model/chair.json`/`chair.obj`、`code/azimuth/geometry.py`/`collision.py`（盒体/SDF）、R1 `research/furniture_placement/{assets,finite,signature,regions}.py`、Unified `_core/cad_contract.py`、Refiner `contact_geometry.py`/`upper_refiner` 有限座面逻辑。
+- 迁移回归（R4/R6）：资产合法性与哈希拒绝；有限面法向/边界/原面索引夹具；与旧实现逐例距离/接触证据等价；不因架构迁移改变碰撞/接触阈值和 R1 历史结论。

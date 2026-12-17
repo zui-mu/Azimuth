@@ -1,129 +1,42 @@
 # Azimuth 架构与决策
 
-## 模块和依赖
+本页是当前程序结构与目标架构概览的总入口；局部职责、契约与迁移细节由各专门文档拥有，不在此重复定义。
 
-本仓库将跨模块决定放在这里，局部职责、公开接口和约束放在代码旁的 `SPEC.md`。
-调整边界时先更新拥有该决定的规范，再修改实现与测试。模块树和公共入口参照 ThinkRail 的规范驱动做法。
-[ThinkRail 贡献指南](https://github.com/JetBrains/thinkrail/blob/main/CONTRIBUTING.md) ·
-[ThinkRail 工作规范](https://github.com/JetBrains/thinkrail/blob/main/AGENTS.md)
+## 当前程序结构（R4-B.1 完成人体接口定点修复与资产身份收口后）
 
-| 模块 | 上级 | 职责和允许流向 |
-| --- | --- | --- |
-| [Azimuth](SPEC.md) | — | 公开状态、资产和跨顶层依赖 |
-| [code](code/SPEC.md) | Azimuth | Python 与 Blender 工具、训练、测试和规范校验 |
-| [核心重建](code/azimuth/SPEC.md) | code | 读取标定输入，输出姿态、网格与几何评价 |
-| [训练](code/azimuth/training/SPEC.md) | 核心重建 | 依赖基础人体、几何与相机契约 |
-| [Blender](code/blender/SPEC.md) | code | 通过 JSON 与 NPZ 与重建交换数据 |
-| [测试](code/tests/SPEC.md) | code | 验证声明接口、已知微型样本和冻结不变量 |
-| [model](model/SPEC.md) | Azimuth | CAD 与许可资产，经文件契约流入两套运行时 |
-| [research](research/SPEC.md) | Azimuth | 目前保留两个独立研究入口 |
-| [Unified v1](research/unified_v1/SPEC.md) | research | 冻结三图模型与自包含读图、校准、网格输出 |
-| [Geometry Refiner](research/geometry_refiner/SPEC.md) | research | 从 Unified v1 的公开接口和核心 CAD 几何得到可选修整结果 |
+- R3-B 已在 `src/azimuth/` 抽取独立可运行的 `expanded` 推理路径（core/camera/furniture/human/perception/reconstruction/refinement/verification/adapters/pipeline/cli），并通过 `legacy/expanded/predict.py` 保留薄兼容包装；R3-C 完成逐项冗余加载消融与严格等价验证：最终 C5/C6 每 run 仅 3 次 `torch.load`（expanded、upper_encoder、lower_encoder），`FullBodyNet` 构造 1/forward 1，`UpperBodyNet` 构造 2/forward 2，`ArmPoseFusion` 构造/forward 0；C1–C6 各 8/8 示例最终结果与语义中间阶段 `max_abs_diff=0`；新建 `azimuth.expanded.compact` v1 10 项独立资产布局与 copy-only 安全复跑入口（`scripts/run_expanded_r3c.py`），原 13 项旧清单字节/SHA 不变并显式兼容。R3-D 完成 403 个历史 outputs Python 的 AST 静态分类与机器登记（`configs/architecture/outputs_python_registry.json`，分类≠全部迁移；仅 3 个源文件 5 符号与 3 个测试文件 7 项语义迁入 `experiments/legacy_repro/` 与 `tests/regression/`）；通用安全层移至 `scripts/replay_safety.py`（无阶段前缀放行，活跃未封存审计根/封存历史拒绝、写保护与便携八例清单）；A 新 CLI、B legacy 包装实际执行均使用 compact 10 项并各 8/8 精确一致（C 旧 13 项兼容路径亦 8/8），隔离环境不含历史 outputs/training、旧 code/azimuth、研究/训练/实验源码或黄金答案。几何与 expanded checkpoint 的 state 参数值不同，而 `normal.fixed/mean/scale` 原始字节及 SHA-256 完全一致（勘误旧记录）。原 `outputs/training/combined_motion_study/predict.py` 字节不变且仍是正式默认入口；未切换默认、未进入 R4。新路径不导入历史 outputs/training、旧 `code/azimuth` 或研究源码；逐模块 SPEC 位于 `src/azimuth/*/SPEC.md`。审计证据位于本地审计目录（忽略路径）；详见 [运行时证据](docs/architecture/runtime_evidence_r3a.md)、[R3 计划](docs/migration/r3_runtime_extraction.md)、[R3-D 分类与迁移](docs/migration/r3d_history_classification.md) 与 [安全复跑登记](docs/migration/r3c_safe_replay.md)。
+- 正式默认入口 `expanded` 仍位于历史 `outputs/training/combined_motion_study/predict.py`（历史完整默认实现，字节不变）；新独立等价入口为 `PYTHONPATH=src python -B -m azimuth.cli.expanded`（候选迁移入口，不是当前默认）；`legacy/expanded/predict.py` 仅薄包装新 CLI 并校验新包来源（不是旧默认副本）。R3-B 动态复核历史入口实际导入 37 个项目 Python（13 个 outputs + 24 个 `code/azimuth`，其中 1 入口、14 非入口函数/类执行文件、20 仅模块初始化；2 个 class-init-only 文件）——这是对 R3-A 报告面积拆分的勘误；R3-C 8 个固定输入结果保持 unchanged 6、image_geometry_fit 2、collision_free 8/8、seat_supported 7/8（座面未通过但碰撞通过案例保持退出码 0），R3-D A/B/C 重新隔离运行保持相同结果。
+- 历史兼容/独立实验复现/正式公共能力边界：403 个历史 outputs Python 原位只读登记（历史兼容/归档/待核验，不等于全部迁移）；`experiments/legacy_repro/` 仅承载可独立验证的历史实验纯符号与对应测试，不得被正式源码导入；`src/azimuth/` 仅承载正式 expanded 公共运行时，不加入历史实验损失/训练模型。
+- R4-B.1 人体接口定点修复与资产身份收口：`human` 公共入口校验完整索引域/骨架/有限性（`BodyModel.forward`/`skinning.skin_vertices` 消费前拒绝负/越界/bool/浮点/非法形状；完整 `kintree_table` 根哨兵/子序/拓扑；非有限姿态/平移拒绝；`require_fields` 明确行为）；`adapters.blender_human`/worker 前置校验模板/源体/目标姿态/绑定/资产阶段/schema/path 并拒绝空/缺/部分资产与已有目标覆盖，按登记骨骼通用化动态 corrective 并完成左肘+左右 index3 独立回读；R4-B.1 新审计以实际数组/文件重算来源清单相等性并分离授权人体/上游 E1/输入副本/目标姿态/输出/回读；hist `reference_pose_values_equal=true` 继承已纠正但 R4-B 原审计未改。**当前停在 R4-B.1，未进入 R4-C，未切换默认入口**；599 未分配三角面归人体区域/自交覆盖，37 区域对与头部覆盖归独立物理验证，家具 CAD 有限表面归 R4-C，交互/承重/虚拟邻近/静力归后续专项。
+- 冻结研究组件：`research/unified_v1/`（自包含三图推理，`_core` 含冻结几何/人体/读图副本）与 `research/geometry_refiner/`（V2 可选 CAD 精修），清单/权重/源哈希受保护。
+- 现有代码目录：`code/azimuth/`（旧重建 CLI、核心人体/几何/训练/评估工具）、`code/blender/`（Blender JSON/NPZ 脚本）、`code/tests/`（main 基线测试）、`code/verify_specs.py`；`model/`（椅子 CAD 与资产规范）；`research/`（冻结与历史研究包按分支）；`outputs/`（历史运行证据与 403 个跟踪 Python 兼容债务）。
+- 当前问题（仅登记，R2/R3-A/R3-B/R3-C 不修）：`video_guided_pose` 与 `calibrated_pose` 双向包依赖；`wholebody_eval` 同时推理/策略/评分；G1/M1 部分重复；Unified/Refiner 冻结几何与公共几何重复；历史跨工作树绝对路径与 `sys.path` 注入；R3-C 已消融/移除 expanded 的 geometry 第 1 次及剩余权重加载、stage4/upper_landmark 丢弃初始化并证明严格等价（历史源码/旧清单兼容保留，未删历史实现）。详见 [依赖规则](docs/architecture/dependencies.md) 与 [当前 vs 目标](docs/architecture/current_vs_target.md)。
 
-```mermaid
-flowchart LR
-    RGB["RGB 三图 + 公制 CAD"] --> ID["固定焦距，家具锚点校正 R/t"]
-    ID --> V1["Unified v1 一次前向"]
-    V1 --> RAW["直接姿态与网格"]
-    RAW --> REF["可选 Geometry Refiner"]
-    ID --> REF
-    RAW --> EVAL["一致口径的投影 / 接触 / 碰撞评分"]
-    REF --> EVAL
-    GT["独立参考或人工标点"] --> EVAL
-```
+## 目标架构概览
 
-`data/` 是本地数据与分区证据；`outputs/` 是运行、权重、网格和日志。已跟踪的旧实验脚本保留原位。
-正式 `expanded` 路线仍使用既有选择文件和本地权重，属于兼容技术债。新研究入口已将运行逻辑从历史路径移出。
-旧报告及其专用评分可以作为复验证据。API 与输出目录的断开由 [根规范](SPEC.md) 管理。
+目标长期目录为 `src/azimuth/{core,camera,furniture,human,perception,reconstruction,interaction,refinement,verification,generation,adapters,pipeline,cli}` 加 `training/`、`research/`、`experiments/`、`tests/`、`configs/`、`scripts/`、`assets/`、`models/`、`data/`、`outputs/`、`cache/`、`docs/`、`legacy/`。R3-B 已使 `src/azimuth` 成为可由显式 `PYTHONPATH=src` 导入的独立运行时包，并将 expanded 推理闭包抽取到对应模块；`code/azimuth` 仍是旧实现与训练/研究依赖，未删除或迁移整体。
 
-## 编号决策
+目标依赖单向无环：`core` 无业务依赖；`camera` 投影/标定、`reconstruction` 三角化/观测校准/姿态重建；`human` SMPL-X 前向、`furniture` 原始/渲染/碰撞代理与有限表面；`interaction` 交互语义/接触候选/承重；`refinement` 可微精修候选、`verification` 独立严格验收；`generation` 候选生成/多样性；`adapters` 隔离 Blender/视频/外部模型；`pipeline`/`cli` 只编排/解析参数；训练与实验可复用正式计算接口，但正式运行时不得反向依赖 training/experiments/历史 outputs/评分标签。完整图与边界见 [目标依赖图](docs/architecture/dependencies.md)、[模块地图](docs/architecture/module_map.md)、[当前 vs 目标](docs/architecture/current_vs_target.md)、[数据流](docs/architecture/data_flow.md)。
 
-### ADR 01 固定公制家具、相机和人体模板
+## 关键取舍与治理
 
-决策采用三张显式标定 RGB、注册的家具 CAD、尺度 1.0 和 `beta=0` 中性 SMPL-X。CAD 及网格用家具系的米。
-评估过只依图估相机或放开焦距。冻结焦距校正外参更符合留出家具点，尺度与姿态的多解会放大绝对接触误差。
+- 坐标、相机、SMPL-X、家具、观测、交互、验证、实验契约各有唯一权威文档（`docs/contracts/`）；历史实验叙述与证据迁入 `docs/experiments/` 并保留原数字/限制/复跑命令与标题对照；术语/历史代号见 [术语表](docs/glossary.md)。
+- 分支治理与成熟度：`main` 为正式默认/长期维护；`fix/*`、`refactor/*`、`feat/*`、`exp/*` 职责与准入见 [分支治理](docs/architecture/branch_strategy.md)；当前各研究路线成熟度与保留建议见 [能力矩阵](docs/architecture/capability_matrix.md)；模块晋升证据等级与条件见 [晋升政策](docs/architecture/promotion_policy.md)（R1-C 工程通过不等于算法晋升）。
+- 迁移路线按 R0–R7 分期；R2 建立目标/契约/清单/守卫，R3-A 完成动态取证、最小隔离环境与黄金回归，R3-B 完成独立 `src/azimuth` 运行抽取、legacy 包装、严格最终/中间等价、分支/负例与隔离验证，R3-C 完成逐项冗余加载消融（7→3 次 `torch.load`）、10 项 compact 资产独立部署、安全复跑、语义中间比较、模块 SPEC、守卫与测试，R3-D 完成 403 历史 Python 登记/分类治理、首批 5 符号与 7 项测试迁移、通用安全层/便携清单、A/B/C 隔离回归和 R3 总验收，R4-A 完成公共坐标/相机统一，R4-A.1 完成相机定点修复，R4-B 完成人体公共接口与 Blender 左肘回读，R4-B.1（当前）完成人体接口/资产身份定点修复与手指末端验收并停在 R4-B.1；后续 R4-C 及 R5–R7 规划见 [迁移总览](docs/migration/overview.md)、[R3](docs/migration/r3_runtime_extraction.md)、[R3-D](docs/migration/r3d_history_classification.md)、[R4](docs/migration/r4_core_interfaces.md)、[R5](docs/migration/r5_pipeline_separation.md)、[R6](docs/migration/r6_asset_registry.md)、[R7](docs/migration/r7_acceptance.md)。
+- 全局边界与不变量（正式默认仍为 `expanded`；默认切换需授权；R1 历史数字/冻结模型/既有工作树保护；本地许可资产与 outputs 不提交）由 [根 SPEC](SPEC.md) 与 [工作规范](AGENTS.md) 约束。
 
-### ADR 02 选择 YOLOX-L 与 DWPose-L
+## ADR 索引
 
-以冻结检测器获得全身观测，使用同一组相机稳健三角化。相比 MediaPipe Lite，硬椅支撑脚成对误差中位数
-由 18.98 降为 2.52 mm，扶手右腕三维误差由 28.62 降为 13.87 mm。Lite 保留为历史诊断基线。
-证据运行 `azimuth-stage0-frontends-20261124T081252-0600`。
+| ADR | 主题 |
+| --- | --- |
+| [ADR-001](docs/decisions/ADR-001-architecture-baseline.md) | 目标目录、单向依赖、文档契约、R2 边界 |
+| [ADR-002](docs/decisions/ADR-002-coordinates-and-camera.md) | R4-A 公共坐标、刚体变换、旋转与相机接口统一 |
+| [ADR-003](docs/decisions/ADR-003-human-smplx-interface.md) | R4-B 统一 SMPL-X 人体公共接口与 Blender 可编辑回读 |
+| [历史 ADR 01–10](docs/decisions/legacy_adr_01_10.md) | 旧架构编号决策（固定家具/相机/模板、YOLOX+DWPose、家具坐标残差、冻结统一回归、镜像门控、有限扶手、两步精修、保持 expanded 默认、放腿手复查、冻结包输入身份）及证据/下一阶段记录 |
 
-### ADR 03 家具坐标输出与肢体局部残差
+## 模块规范与文档索引
 
-保留家具系观测，校准残差按脚和掌的局部基表达，再旋回家具系。已比较固定世界 XYZ 常数和世界坐标学习。
-在 138 条内部留出上局部／世界学习的足点误差为 9.37／9.79 mm。世界学习在固定小验证上略好。
-证据运行 `azimuth-stage1-geometric-20261124T085008-0600`。校准点准确仍须检查解码后网格。
-
-### ADR 04 保留冻结统一回归与显式传导
-
-早期 A 用原视觉，B 同底座接外部线索。B 的腕误差有改善，两者均未达到完整网格指标，回归权重未晋升。
-保留回归 900、足部解析传导和冻结上肢组件。直接拼接线索的全身残差在短预算中曾忽略足部与骨盆信号。
-证据运行 `azimuth-unified-contact-20261124T220408-0600` 和后续座面闭环。
-
-### ADR 05 使用矢状面镜像共享与自由状态锁定
-
-规范左右输入后共用门控与解码参数，保留镜像、悬空负例和原手指转角验收。左右各学一套的替代方案需要
-独立的遮挡和接触覆盖，左手小样本下更不易诊断。门控记录每侧 `rail`、`thigh`、`free`。
-
-### ADR 06 保留自然腕朝向与有限三维扶手
-
-撤除 0.90 强制将掌面压平。旧对照出现指尖先触地或扶手、整掌异常抬高。使用实际掌区、指尖净空和自然腕朝向。
-扶手采用有限 CAD 盒体的 3D Box SDF，并用真实三角面复核。仅查顶面 XY 内顶点曾漏掉拇指跨棱边相交。
-证据运行 `azimuth-upper-wrist-20261125T043017-0600` 与 `azimuth-upper-rail-sdf-20261125T054532-0600`。
-
-### ADR 07 独立两步与上肢 A／B 几何搜索
-
-裸 v1 作为可复跑的一次前向和回退源。精修对已知 CAD 单独执行，下身支撑保护和上身接触均有位移上界。
-A 固定腕部目标只试肘滚转，小擦碰对照将已评估留出从 21/36 提至 23/36，零回退且没有新增前臂–躯干相交。
-因此扶手内壁避让优先使用 A，保留腕落点和掌部接触。联动腕 XY 的 B 仅用于同时有接触失配的病例，须重查两侧净空。
-单靠肘外展在另外两例上能清除自交，第二掌区仍停在距大腿约 23.61／22.41 mm，按原评分保留失败。
-
-### ADR 08 暂保留 expanded 作为正式默认
-
-Unified v1 以冻结 `decoder_30` 打包，275 例封装与前向等价。直接切换到研究包或默认加入精修会改变交付契约。
-当前证据覆盖已审阅的椅、长凳、床沿与三例 AI 图。正式默认仍由历史选择文件持有，后续晋升需单独授权。
-
-### ADR 09 后续使用原评分先复查四只放腿手
-
-四只手共享腕目标、大腿支撑表面和安全的前臂空间约束。回放同时包含两只已通过和两只未通过的手。
-逐手记录腕位置与朝向、肘位、三掌区、整手最低点与前臂碰撞见证。微扰试算按同一候选协议单独改变腕 XY、
-腕朝向和肘滚转，并与联动方案比较。用固定图和绝对像素误差评估整根位移的代价。
-已有接触、悬空、足部、归档和原相机评分持续作为护栏。去根 Z 和去每图共同二维偏移用于拆因。
-
-### ADR 10 冻结包的输入身份与输出所有权
-
-文件夹入口先验证图片与相机顺序、零斜切相机及完整 CAD，再绑定冻结前端的线索缓存。缓存只保存合格张量和来源。
-原有裸缓存依赖调用方自行匹配案例，形状相同的错配可能悄然改变动作。需用原图重新生成带身份的缓存。
-精修交付独立的姿态、平移、网格和关节副本。决策 JSON 保留来源、坐标、阶段和 NPZ 哈希。
-入口校验与结果拷贝按原合法输入逐例验收，模型、搜索与物理评分沿用冻结版本。
-
-## 证据和下一阶段
-
-| 评估 | 裸 Unified v1 | Refiner v1 | Refiner v2 |
-| --- | ---: | ---: | ---: |
-| 开发完整联合 | 35/48 | 39/48 | 39/48 |
-| 已评估基础留出完整联合 | 21/36 | 27/36 | 28/36 |
-| 换外观完整联合 | 8/12 | 10/12 | 10/12 |
-| 归档完整联合 | 138/176 | 168/176 | 168/176 |
-| 历史 AI 完整联合 | 0/3 | 0/3 | 1/3 |
-| 42 个人工标点绝对投影 | 18.19 px | 22.61 px | 21.52 px |
-| AI 去根 Z 后重投影 | 18.19 px | 16.30 px | 15.18 px |
-
-冻结评分与逐例记录位于本地 `azimuth-geometry-refiner-v2-20261125T093414-0600`。v2 归档座面 176/176，
-36 对抬脚均至少 15 mm，严格配对硬椅 7/12、新扶手 18/24。开发和留出各 16 个悬空负例的误接触均为零。
-AI 新精修平均 3.30 s、最长 3.60 s。合成全组平均 0.140 s，扶手椅平均 0.353 s、P95 1.325 s。
-AI 放腿恢复 2/4。下一轮四只手都要进入同一诊断；以下是 v2 的实测起点。
-
-| 已审阅案例 | 放腿目标手 | v2 掌区间隙 |
-| --- | --- | --- |
-| 紫衣双手放腿 | 左手；右手 | 左手 4.95／9.59 mm 入窗；右手最近约 122.55 mm，未过 |
-| 紫衣右搭扶手 | 左手 | 8.18／9.80 mm 入窗 |
-| 橙衣右搭扶手 | 左手 | 最近约 42.28 mm，未过 |
-
-第二阶段目前关闭。进入未见家具和新三图前，已有合成基础留出须至少 29/36，历史 AI 完整联合须 3/3，
-原相机绝对误差须不超过冻结裸 v1，且全部旧护栏通过。单次 AI 附加精修限 5 s，合成平均附加精修限 0.8 s。
-下一分支对照三图顺序、家具坐标变换、缓存绑定与前后两段网格字段，冻结契约后压测相机、观测与位姿的小幅扰动。
-AI 家具自动配准应先核验 CAD 地面及上半部可见锚点，分别记录外参残差和人体多视角不一致。
-达到全部门槛后，先为独立验证自动生成预注册清单，冻结动作家族、家具、视角、输入哈希、评分和预算。
-新家具、空场景渲染和新 AI 图的执行按 [工作规范](AGENTS.md) 与当轮授权启动，预注册清单单独记录。
+- 模块与架构：[模块地图](docs/architecture/module_map.md) · [依赖规则](docs/architecture/dependencies.md) · [数据流](docs/architecture/data_flow.md) · [当前 vs 目标](docs/architecture/current_vs_target.md) · [分支治理](docs/architecture/branch_strategy.md) · [能力矩阵](docs/architecture/capability_matrix.md) · [晋升政策](docs/architecture/promotion_policy.md)
+- 契约：[坐标](docs/contracts/coordinates.md) · [相机](docs/contracts/camera.md) · [SMPL-X](docs/contracts/smplx.md) · [家具](docs/contracts/furniture.md) · [观测](docs/contracts/observation.md) · [交互](docs/contracts/interaction.md) · [验证](docs/contracts/verification.md) · [实验](docs/contracts/experiment.md)
+- 指南：[安装](docs/guides/installation.md) · [资产准备](docs/guides/asset_preparation.md) · [推理](docs/guides/inference.md) · [R3-C 安全复跑](docs/migration/r3c_safe_replay.md) · [R3-D 分类与迁移](docs/migration/r3d_history_classification.md) · [测试](docs/guides/testing.md) · [训练](docs/guides/training.md) · [故障排查](docs/guides/troubleshooting.md)
+- 代码旁 Spec：根 [SPEC](SPEC.md) · [code/SPEC](code/SPEC.md) · [独立运行时](src/azimuth/SPEC.md) · [核心重建](code/azimuth/SPEC.md) · [训练](code/azimuth/training/SPEC.md) · [Blender](code/blender/SPEC.md) · [测试](code/tests/SPEC.md) · [model](model/SPEC.md) · [research](research/SPEC.md) · [Unified v1](research/unified_v1/SPEC.md) · [Geometry Refiner](research/geometry_refiner/SPEC.md)

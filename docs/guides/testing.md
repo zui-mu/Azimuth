@@ -1,0 +1,81 @@
+# 测试与验证指南
+
+本指南区分测试层级、固定命令与资产依赖边界。完整契约见 [实验契约](../contracts/experiment.md)，架构静态守卫见 [依赖规则](../architecture/dependencies.md)。
+
+## 测试层级（目标）
+
+| 目录 | 目的 | 资产要求 |
+| --- | --- | --- |
+| `tests/unit/` | 单元测试（数学、相机、人体、家具、I/O） | 无许可资产优先；小型夹具 |
+| `tests/integration/` | 模块联调 | 小型固定夹具；必要只读资产隔离 |
+| `tests/contracts/` | 输入输出契约、边界与架构守卫 | 无模型/许可资产；固定 schema/夹具 |
+| `tests/regression/` | 历史回归与冻结基线 | 固定只读资产/结果（缺失时记录并跳过标记，不得伪造通过） |
+| `tests/physics/` | 物理验收（碰撞/接触/自交/支撑/静力） | 小型几何；独立模式/静态夹具 |
+| `tests/end_to_end/` | 完整流程 | 需授权环境与资产 |
+| `tests/fixtures/` | 小型固定夹具 | 不存大文件 |
+
+当前 R2/R3-A/R3-B/R3-C/R3-D/R4-A/R4-A.1/R4-B 测试：`tests/contracts/test_architecture.py`（既有守卫单测）、`test_architecture_r3a.py`、`test_expanded_runtime.py`、`test_expanded_runtime_r3b.py`、`test_expanded_runtime_r3c.py`、`test_architecture_r3d.py`、`test_core_camera_r4a.py`（19 项 R4-A）、`test_camera_r4a1.py`（7 项 R4-A.1）、`test_human_r4b.py`（7 项 R4-B 模板/骨架/姿态/序列化/区域/前向/批量/负控）；`tests/regression/test_expanded_equivalence.py`、`test_expanded_equivalence_r3b.py`、`test_expanded_r3c.py`、`test_r3d_replay_safety_and_portable.py`、`test_legacy_repro_losses.py`、`test_r4a_tools_metadata.py`。R4-B 的独立等价/梯度/序列化/Blender 回读收据在本地审计目录。
+
+## R3-A 可执行命令
+
+```powershell
+# 仓库根目录：规范图校验
+& $env:AZIMUTH_PYTHON -B code/verify_specs.py
+
+# 静态架构守卫（目标图 + 历史 403 债务 + 严格正式源码/运行时清单）
+& $env:AZIMUTH_PYTHON -B scripts/check_architecture.py
+
+# 契约/架构/运行时夹具与回归工具单测（不依赖许可资产）
+$env:PYTHONPATH = (Join-Path (Get-Location) 'code')
+& $env:AZIMUTH_PYTHON -B -m unittest discover -v -s tests/contracts -p "test_*.py"
+& $env:AZIMUTH_PYTHON -B -m unittest discover -v -s tests/regression -p "test_*.py"
+
+# main 既有核心测试（141 项；需 PyTorch 等依赖与显式只读本地资产配置）
+& $env:AZIMUTH_PYTHON -B -m unittest discover -s code/tests -p "test_*.py"
+
+# 冻结研究回归（从 research/ 目录执行）
+& $env:AZIMUTH_PYTHON -B -m unified_v1 --verify-only
+& $env:AZIMUTH_PYTHON -B -m geometry_refiner --views <read-only-views> --furniture <read-only-furniture.json> --output <new.npz> --trace <new.json>
+```
+
+- R3-A 资产准备/原入口回放/动态追踪/严格比较命令见 [推理指南](inference.md) 与 [资产准备](asset_preparation.md)；复跑时先冻结协议（输入、资产、源码哈希、版本、线程、比较规则、预算、保护清单）再执行正式推理。
+- R3-B 契约/回归命令（无许可资产依赖）在仓库根目录执行：
+  - `python -B -m unittest -v tests.contracts.test_expanded_runtime_r3b tests.regression.test_expanded_equivalence_r3b`（与既有 R3-A 测试一起运行）；严格比较器 `python -B scripts/compare_expanded_r3b.py --audit-dir <r3b-audit-dir> --r3a-dir <r3a-audit-dir>`；新环境构建/追踪命令见 [推理指南](inference.md)。
+  - 覆盖：`azimuth.__file__` 真实来源、旧包抢占拒绝/legacy bootstrap、资产 resolver 拒绝、相机/验证/编解码数学边界、最终输出逐数组/容器分离、缺失中间字段在最终相等时仍拒绝、合成四分支/候选顺序/tie/预算边界、非法/已存在输出拒绝。真实模型 A/B/C/D/E 与合成新旧对照收据保存在 R3-B 本地审计目录。
+- 负例夹具在隔离临时副本中验证：模板/权重缺失、权重哈希错误、decision/outcome 与资产身份不匹配（新准备工具前置拒绝）；图像缺失/尺寸不符、相机数/ID 错、非法或已存在输出路径、非零畸变（旧入口正确拒绝）；R3-B 扩展新运行时同组负例、decision 语义绑定、旧包抢占、旧训练/实验导入尝试、参考/标签读取及严格比较器缺中间字段拒绝。前置工具/新运行时拒绝不冒充旧入口能力，真实资产/结果不被修改。
+
+## 当前可执行命令
+
+```powershell
+# 仓库根目录：规范图校验
+& $env:AZIMUTH_PYTHON -B code/verify_specs.py
+
+# R2/R3 架构守卫（目标图 + 历史 403 债务 + 严格正式源码 + R3-C/R3-D 登记/迁移/安全层）
+& $env:AZIMUTH_PYTHON -B scripts/check_architecture.py
+
+# 契约/架构/运行时夹具与回归工具单测（不依赖许可资产）
+$env:PYTHONPATH = (Join-Path (Get-Location) 'code')
+& $env:AZIMUTH_PYTHON -B -m unittest discover -v -s tests/contracts -p "test_*.py"
+& $env:AZIMUTH_PYTHON -B -m unittest discover -v -s tests/regression -p "test_*.py"
+# R3-D/R4-A 定向新增/负例、实验迁移与核心/相机测试（仓库根执行，无需 PYTHONPATH=code）
+& $env:AZIMUTH_PYTHON -B -m unittest -v tests.contracts.test_architecture_r3d `
+  tests.contracts.test_core_camera_r4a tests.regression.test_r4a_tools_metadata `
+  tests.regression.test_r3d_replay_safety_and_portable tests.regression.test_legacy_repro_losses
+# 旧端纯符号静态等价验证（只写全新审计 JSON；不导入历史模块）
+& $env:AZIMUTH_PYTHON -B scripts/verify_migrated_legacy_symbols.py `
+  --rules configs/architecture/outputs_python_rules.json --out <new-migration-equivalence.json>
+
+# main 现有测试（需 PyTorch 等依赖；具体通过/缺失资产状态记录在本轮审计 test_results.json）
+$env:PYTHONPATH = (Join-Path (Get-Location) 'code')
+& $env:AZIMUTH_PYTHON -B -m unittest discover -s code/tests -v
+```
+
+## 冻结研究回归
+
+- 从 `research/` 目录执行 `python -B -m unified_v1 --verify-only`（校验包清单与外部资产）。
+- Geometry Refiner v2 冒烟：`research/` 下 `python -B -m geometry_refiner --views ... --furniture ... --output <新 .npz> --trace <新 .json>`；对照封存版本的 11 个数组与 5 个决策字段；需要外部 ONNX/许可模板，缺失时不得宣称通过。
+- 只读许可资产优先通过显式配置/隔离测试环境复用；不得复制其他工作树全部运行产物制造“新工作树已独立运行”的假象；缺失资产记录具体缺失文件、影响范围与重试命令。
+
+## 架构守卫检查内容
+
+`scripts/check_architecture.py` 与单测覆盖：目标依赖图循环检测、职责/归属完整性、禁止依赖、新正式源码禁止引用 outputs/training/历史实验/训练/评分、严格 `src/azimuth/**` 绝对/相对/动态导入与包 `__init__.py` 初始化依赖、无新增 outputs Git 跟踪 Python（含删旧添新/内容变更识别）、403 历史 outputs Python 的路径+blob+内容精确基线、硬编码跨工作树绝对路径、文档本地链接与锚点、历史例外/受保护文件完整性、运行时资产清单哈希与资产/源码身份（受 Git 跟踪状态、哈希、Git blob、包初始化文件）、R3-C compact 10 项清单/旧 13 项兼容与安全工具、R3-D 403 逐文件登记（无重复/遗漏、分类/状态/目标目录、迁移符号归属与测试）、便携八例清单身份/相对路径/哈希、`experiments/legacy_repro` 无旧源码/IO/本机路径、通用安全层无阶段前缀白名单/删除原语及比较器写入保护。目标图、历史债务与运行时诊断分开报告，不通过总数上限或全局忽略 outputs 让检查失效。测试夹具覆盖合法/禁止/循环依赖、相对/动态导入、包初始化、新增历史输出源码、历史例外修改、错误文档链接、硬编码路径、篡改清单哈希、阶段前缀白名单回归、登记副本重复/缺失、封存审计与 junction/穿越/已有输出拒绝、便携输入额外参考文件/哈希篡改、比较器不覆盖已有记录与缺失资产前不创建运行根。

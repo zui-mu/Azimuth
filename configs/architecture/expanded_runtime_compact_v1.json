@@ -1,0 +1,90 @@
+{
+  "schema_version": 1,
+  "manifest_id": "azimuth.expanded.compact",
+  "manifest_version": "R3-C-v1",
+  "stage": "R3-C",
+  "source": "read-only compact expanded runtime asset package; explicit logical ids and protected relative paths; no historical outputs/training hierarchy or machine paths",
+  "asset_count": 10,
+  "assets": [
+    {
+      "logical_id": "human.neutral_template",
+      "path": "human/neutral_template.npz",
+      "expected_sha256": "376021446ddc86e99acacd795182bbef903e61d33b76b9d8b359c2b0865bd992",
+      "role": "human.neutral_template",
+      "required": true,
+      "source_asset_logical_id": "smplx_neutral_template"
+    },
+    {
+      "logical_id": "furniture.chair",
+      "path": "furniture/chair.json",
+      "expected_sha256": "ee594c7e145a15a6a587d5c35d12321fba2557ad0e02955c886e67922421489a",
+      "role": "furniture.chair",
+      "required": true,
+      "source_asset_logical_id": "chair_cad"
+    },
+    {
+      "logical_id": "weights.upper_encoder",
+      "path": "weights/upper_encoder.pt",
+      "expected_sha256": "3478d2652fbe95405d3997c03940a2d7c59a0df7796a449aaa905412c2907f44",
+      "role": "weights.upper_encoder",
+      "required": true,
+      "source_asset_logical_id": "upper_encoder"
+    },
+    {
+      "logical_id": "weights.lower_encoder",
+      "path": "weights/lower_encoder.pt",
+      "expected_sha256": "586065e94431bdcd29da678c9f5b990790161441dfe23e49ae0258cce79c0e7d",
+      "role": "weights.lower_encoder",
+      "required": true,
+      "source_asset_logical_id": "lower_encoder"
+    },
+    {
+      "logical_id": "weights.expanded",
+      "path": "weights/expanded.pt",
+      "expected_sha256": "5e0cf5686109dabb471f5e70a7d69217e2a484779686976137530186b1f43898",
+      "role": "weights.expanded",
+      "required": true,
+      "source_asset_logical_id": "expanded_weights"
+    },
+    {
+      "logical_id": "metadata.expanded_outcome",
+      "path": "metadata/expanded_outcome.json",
+      "expected_sha256": "1151a284a17e1d6c1b88d71603d3bbd9e4d44d93d48a1b13649fc612514e9ce4",
+      "role": "metadata.expanded_outcome",
+      "required": true,
+      "source_asset_logical_id": "expanded_selection_outcome"
+    },
+    {
+      "logical_id": "metadata.expanded_decision",
+      "path": "metadata/expanded_decision.json",
+      "expected_sha256": "c3d711bc91b2c1cc8f05be1a812b0d864ae0e8322238b2123a3b08b81fc98bf5",
+      "role": "metadata.expanded_decision",
+      "required": true,
+      "source_asset_logical_id": "expanded_decision"
+    },
+    {
+      "logical_id": "metadata.expanded_training",
+      "path": "metadata/expanded_training.json",
+      "expected_sha256": "69c6994aadfaf6fc79ae76786acae52783bfb336037333773608ff823c22976c",
+      "role": "metadata.expanded_training",
+      "required": true,
+      "source_asset_logical_id": "expanded_training_manifest"
+    },
+    {
+      "logical_id": "metadata.geometry_decision",
+      "path": "metadata/geometry_decision.json",
+      "expected_sha256": "732552f3145121a82947a03d82a9347aa83d19ed6e938edd7b2569823d2803ed",
+      "role": "metadata.geometry_decision",
+      "required": true,
+      "source_asset_logical_id": "geometry_decision"
+    },
+    {
+      "logical_id": "metadata.geometry_training",
+      "path": "metadata/geometry_training.json",
+      "expected_sha256": "6da8e58520cf19498d2f4b9e5aef8953e4e9967567d99b7e333ecb99c2caad02",
+      "role": "metadata.geometry_training",
+      "required": true,
+      "source_asset_logical_id": "geometry_training_manifest"
+    }
+  ]
+}
