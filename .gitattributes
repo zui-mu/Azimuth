@@ -11,3 +11,7 @@ configs/architecture/legacy_baseline.json -text
 # Historical licensed chair JSON is checked by normalized-LF guard and raw-CRLF RuntimeAssets;
 # force CRLF checkout while keeping its existing Git blob unchanged.
 model/chair.json text eol=crlf
+
+# Historical outputs Python registry binds normalized LF Git blobs and actual CRLF worktree bytes;
+# force the verified working-tree byte representation without changing historical blobs.
+outputs/**/*.py text eol=crlf
