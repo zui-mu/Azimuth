@@ -14,7 +14,7 @@
 | `tests/end_to_end/` | 完整流程 | 需授权环境与资产 |
 | `tests/fixtures/` | 小型固定夹具 | 不存大文件 |
 
-当前 R2/R3-A/R3-B/R3-C/R3-D/R4-A/R4-A.1/R4-B 测试：`tests/contracts/test_architecture.py`（既有守卫单测）、`test_architecture_r3a.py`、`test_expanded_runtime.py`、`test_expanded_runtime_r3b.py`、`test_expanded_runtime_r3c.py`、`test_architecture_r3d.py`、`test_core_camera_r4a.py`（19 项 R4-A）、`test_camera_r4a1.py`（7 项 R4-A.1）、`test_human_r4b.py`（7 项 R4-B 模板/骨架/姿态/序列化/区域/前向/批量/负控）；`tests/regression/test_expanded_equivalence.py`、`test_expanded_equivalence_r3b.py`、`test_expanded_r3c.py`、`test_r3d_replay_safety_and_portable.py`、`test_legacy_repro_losses.py`、`test_r4a_tools_metadata.py`。R4-B 的独立等价/梯度/序列化/Blender 回读收据在本地审计目录。
+当前 R2/R3-A/R3-B/R3-C/R3-D/R4-A/R4-A.1/R4-B/R4-B.1/R4-B.2.1/R4-B.3 测试：`tests/contracts/test_architecture.py`（既有守卫单测）、`test_architecture_r3a.py`、`test_expanded_runtime.py`、`test_expanded_runtime_r3b.py`、`test_expanded_runtime_r3c.py`、`test_architecture_r3d.py`、`test_core_camera_r4a.py`（19 项 R4-A）、`test_camera_r4a1.py`（7 项 R4-A.1）、`test_human_r4b.py`（7 项 R4-B 模板/骨架/姿态/序列化/区域/前向/批量/负控）、`test_human_r4b1.py`（6 项 R4-B.1 索引/有限性/末端皮肤/负控）、`test_human_gradient_r4b21.py`（R4-B.3 修订版：2 项公开夹具契约/负控、6 项公开合成姿态双精度/中心差分/末端皮肤/根平移/比较器与真实计算链负控，以及需显式 `AZIMUTH_HUMAN_GRADIENT_REAL_MANIFEST` 的 2 项本地原始姿态补充回归；公共夹具契约测试不依赖许可模板）；R4-B.2.1 原始姿态夹具仅在本地受保护审计目录保留，R4-B.3 公开夹具为 `tests/fixtures/human_gradient_r4b21_poses.npz`（确定性合成姿态数组，无模板/网格/历史真实姿态，清单只使用逻辑 ID、仓库相对路径、版本、哈希与许可依据）。`tests/regression/test_expanded_equivalence.py`、`test_expanded_equivalence_r3b.py`、`test_expanded_r3c.py`、`test_r3d_replay_safety_and_portable.py`、`test_legacy_repro_losses.py`、`test_r4a_tools_metadata.py`。R4-B/R4-B.1/R4-B.2/R4-B.2.1/R4-B.3 的独立等价/梯度/序列化/Blender 回读收据在各自本地审计目录；历史收据与结果保持不变，新增补验只追加关联证据，公开合成姿态与本地原始姿态回归分别报告且不宣称等价。
 
 ## R3-A 可执行命令
 
@@ -75,6 +75,16 @@ $env:PYTHONPATH = (Join-Path (Get-Location) 'code')
 - 从 `research/` 目录执行 `python -B -m unified_v1 --verify-only`（校验包清单与外部资产）。
 - Geometry Refiner v2 冒烟：`research/` 下 `python -B -m geometry_refiner --views ... --furniture ... --output <新 .npz> --trace <新 .json>`；对照封存版本的 11 个数组与 5 个决策字段；需要外部 ONNX/许可模板，缺失时不得宣称通过。
 - 只读许可资产优先通过显式配置/隔离测试环境复用；不得复制其他工作树全部运行产物制造“新工作树已独立运行”的假象；缺失资产记录具体缺失文件、影响范围与重试命令。
+- 冻结组件回归必须在对应已提交版本的独立检出中执行，并核对 `unified_v1.__file__`/`geometry_refiner.__file__` 来源；仅在旧冻结环境运行只能证明冻结包本身，不能替代当前分支源码绑定。
+
+## 验收状态汇总规则
+
+- 源码保护、本地提交、普通远端推送、独立检出、适用测试实际执行、必要门禁通过、Draft PR 准备条件、正式合并条件、算法/模型发布条件必须分层登记，不得用一个 PASS 涵盖不同层级。
+- 必检项通过才可获得对应层级完整 PASS；`BLOCKED`、`FAIL`、`SKIPPED`、`NOT_APPLICABLE` 分开记录，授权范围外的非适用项写明原因。
+- 测试发现数、实际通过数、失败数、错误数与跳过数分开报告；`OK (skipped=N)` 不是全部实际通过。
+- 研究结果未晋升不妨碍纯工程验收通过；普通推送成功不能替代测试门禁；工程可恢复性不等同物理正确性。
+- 缺少本地许可资产时必须记录 `BLOCKED` 及缺失文件/重试命令，不得用其他分支的旧环境结果冒充本分支通过。
+- 夹具在消费前先校验清单 schema、文件 SHA-256、案例身份、数组键全集、原始 shape/dtype、有限性、左右手与平移字段并禁止 pickle；不得先强制转换 dtype 或 reshape 再判断合法。有限差分新收据需记录名义步长与扰动前后实际存储值/有效步长/舍入或坍缩；向量指标必须来自同一个标量损失，不同标量函数的逐轴导数只能标为逐分量诊断。测试需保存并恢复 `sys.path`、`sys.modules` 与 Torch 线程设置，不污染其他模块。
 
 ## 架构守卫检查内容
 

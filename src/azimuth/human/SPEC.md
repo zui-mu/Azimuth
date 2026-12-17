@@ -5,7 +5,7 @@ status: candidate
 owns: [src/azimuth/human/, src/azimuth/human/README.md, src/azimuth/human/SPEC.md]
 ---
 
-# `human` 模块规范（R4-B / R4-B.1）
+# `human` 模块规范（R4-B / R4-B.1 / R4-B.2.1 / R4-B.3）
 
 父级导航见 [src/azimuth SPEC](../SPEC.md)；唯一权威人体契约见 [SMPL-X 契约](../../../docs/contracts/smplx.md)，坐标/单位见 [坐标契约](../../../docs/contracts/coordinates.md)。
 
@@ -34,8 +34,8 @@ owns: [src/azimuth/human/, src/azimuth/human/README.md, src/azimuth/human/SPEC.m
 - 输入与索引域：公共消费入口在实际索引前校验；`BodyModel.forward`/`skinning.skin_vertices` 仅接受 1D 整数 `vertex_indices`（拒绝负索引、越界、bool、浮点、标量/2D 等非法形状；合法顺序/重复/空集合保持兼容），`54` 仍是合法顶点也仍是合法关节，跨域只经显式域标签/转换，不靠禁止小编号顶点；姿态/根平移及批量输入要求 shape/dtype/device 合法且有限，NaN/Inf 在计算前拒绝；`load_pose_archive(require_fields=True/False)` 有明确布尔语义（严格 13 字段/异常字段拒绝；`False` 为显式放宽核心姿态字段读取并记录 `missing_fields`），非法参数拒绝。
 - 姿态/单位：`pose[55,3]` 原生弧度轴角，`translation[3]` 原生平移；NPZ `transl[1,3]`；`MODEL_TO_CHAIR` 仅应用一次；原生根平移与家具骨盆位置明确区分。
 - 手部：实际与历史输出 `use_pca=False`、`flat_hand_mean=True`（文档勘误）；literal hand axis-angle；`BodyModel.hand_mean` buffer 保留但不额外叠加；恢复 69 维 packed 必须显式 `fixed_pose`。
-- 前向/梯度：`BodyModel.forward` 返回家具系米制 `(vertices, joints)`，`mesh=False`/`vertex_indices`/批量语义明确；Torch float32 冻结路径逐字节等价，局部子集与完整同索引误差保留既有 ~6e-8 m 量级；梯度有限且形状正确。
-- 验收：`tests/contracts/test_human_r4b.py`（7 项，清理全部 `if False` 死分支）与 `tests/contracts/test_human_r4b1.py`（6 项 R4-B.1 修复/负控），以及独立 `human_contract_matrix.csv`/`forward_equivalence.csv`/`gradient_equivalence.csv`/`serialization_equivalence.csv`/`blender_roundtrip`；A/B/C expanded 八例与冻结 C0 最终/中间 `max_abs_diff=0`；R4-B.1 审计另保存 `index_domain_negative_controls.json`、`skeleton_structure_negative_controls.json`、`hand_pose_diversity.json`、`terminal_joint_skinning.json`、`human_gradient_equivalence.csv`。
+- 前向/梯度：`BodyModel.forward` 返回家具系米制 `(vertices, joints)`，`mesh=False`/`vertex_indices`/批量语义明确；Torch float32 冻结路径逐字节等价，局部子集与完整同索引误差保留既有 ~6e-8 m 量级；梯度有限且形状正确。R4-B.2.1 以测试侧 `BodyModel.double()` 完整双精度路径（模型 buffer、姿态、旋转、蒙皮与输出均为 float64）核对末端手指皮肤梯度：E1_reference 与 R4B_target 的关节 25/27/42、三轴角分量、非手部 knee.L 对照、根平移对照及关节中心不动但皮肤移动均与中心有限差分一致；双精度主判据最大绝对误差约 3.1e-10（步长 1e-4），float32 仅作生产路径诊断且不得替代双精度验证。R4-B.3 将公开测试夹具改为确定性合成姿态（逻辑 ID/仓库相对路径/哈希/许可依据，无本机路径、无历史真实姿态、无许可模板或网格），并新增夹具清单/原始 shape/dtype/有限性/左右手与平移/pickle 拒绝负控；原始两份真实姿态仅保留在本地受保护审计目录，经显式 `AZIMUTH_HUMAN_GRADIENT_REAL_MANIFEST` 单独执行补充回归并与公开合成回归分别报告，不虚构等价。双精度向量指标均来自同一标量损失，有限差分记录名义步长、实际扰动值/有效步长及舍入/坍缩诊断；测试运行保存并恢复 `sys.path`/`sys.modules`/Torch 线程设置。
+- 验收：`tests/contracts/test_human_r4b.py`（7 项，清理全部 `if False` 死分支）、`tests/contracts/test_human_r4b1.py`（6 项 R4-B.1 修复/负控）与 `tests/contracts/test_human_gradient_r4b21.py`（R4-B.3 修订版：公开夹具契约/负控 2 项、公开合成姿态双精度/中心差分/负控 6 项；需 `AZIMUTH_MODEL_DIR` 或 `AZIMUTH_SMPLX_TEMPLATE` 指向本地许可模板；可选本地原始姿态补充回归 2 项需显式 `AZIMUTH_HUMAN_GRADIENT_REAL_MANIFEST`，缺失时明确跳过），以及独立 `human_contract_matrix.csv`/`forward_equivalence.csv`/`gradient_equivalence.csv`/`serialization_equivalence.csv`/`blender_roundtrip`；A/B/C expanded 八例与冻结 C0 最终/中间 `max_abs_diff=0`；R4-B.1 审计另保存 `index_domain_negative_controls.json`、`skeleton_structure_negative_controls.json`、`hand_pose_diversity.json`、`terminal_joint_skinning.json`、`human_gradient_equivalence.csv`；R4-B.2.1 审计保存历史梯度证据；R4-B.3 审计保存 `fixture_provenance.json`、`fixture_negative_controls.json`、`gradient_regression.json` 与 `gradient_perturbation_diagnostics.csv`。
 
 ## 关键取舍与已知边界（Decisions & Known Limits）
 

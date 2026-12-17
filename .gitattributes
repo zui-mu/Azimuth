@@ -7,6 +7,7 @@ configs/architecture/expanded_runtime_assets.json -text whitespace=cr-at-eol
 configs/architecture/expanded_runtime_sources.json -text whitespace=cr-at-eol
 configs/architecture/expanded_runtime_compact_v1.json -text
 configs/architecture/legacy_baseline.json -text
+tests/fixtures/human_gradient_r4b21.json -text
 
 # Historical licensed chair JSON is checked by normalized-LF guard and raw-CRLF RuntimeAssets;
 # force CRLF checkout while keeping its existing Git blob unchanged.
