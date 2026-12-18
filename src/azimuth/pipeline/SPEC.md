@@ -5,7 +5,7 @@ status: candidate
 owns: [src/azimuth/pipeline/, src/azimuth/pipeline/README.md, src/azimuth/pipeline/SPEC.md]
 ---
 
-# `pipeline` 模块规范（R3-C / R4-B.5）
+# `pipeline` 模块规范（R3-C / R4-B.5 / R4-B.6.1）
 
 父级导航见 [src/azimuth SPEC](../SPEC.md)；流程/输出契约见 [实验契约](../../../docs/contracts/experiment.md) 与 [推理指南](../../../docs/guides/inference.md)。
 
@@ -27,11 +27,11 @@ owns: [src/azimuth/pipeline/, src/azimuth/pipeline/README.md, src/azimuth/pipeli
 
 ## 数据契约与不变量（Data Contract & Invariants）
 
-- 输入：三图案例目录、显式新输出目录、`asset_root` 与显式 manifest；资产由 `RuntimeAssets` fail-closed 解析；资产/输出路径分离，不读取当前工作目录猜测。R4-A 相机读取/特征经 `camera.io` 兼容入口委托共享 `camera.calibration`（legacy expanded 3 相机按 id 排序/16 维特征字节保持）。
+- 输入：三图案例目录、显式新输出目录、`asset_root` 与显式 manifest；资产由 `RuntimeAssets` fail-closed 解析；资产/输出路径分离，不读取当前工作目录猜测。R4-A 相机读取/特征经 `camera.io`/`camera.calibration` 委托共享实现（legacy expanded 3 相机按 id 排序/16 维特征字节保持）。R4-B.6.1：expanded 相机输入必须为 loader 签发 `CalibratedViewSet`（三相机、唯一 ID/图像、按 id 排序、furniture、零畸变、联合身份一致）；`predict_case(case_bundle=...)`/`encode_tokens(images=...)` 只接受该类型，拒绝任意 tuple/list/伪造/旧新/跨案例混用；直接 records 路径先新建联合快照再受 expanded 约束验证。
 - 输出：`pose.npz` 13 数组、`mesh.npz` 3 数组、`checks.json` 完整字段，返回 checks/name；退出码由 CLI 按 `collision_free` 产生（`0`/`2`），`seat_supported=false` 不单独改码。
 - 不变量（最终 C5/C6）：每 run `torch.load` 恰为 3 次（expanded、upper_encoder、lower_encoder）；`FullBodyNet` 构造 1/forward 1；`UpperBodyNet` 构造 2/forward 2；`ArmPoseFusion` 构造 0/forward 0；`BodyModel` 1、`Refiner` 1；不保留实验开关/编号判断/重复重建实现；兼容旧 13 项与 compact 10 项 manifest 共用同一逻辑；R4-A 公共 camera/core 接入后最终与语义中间阶段仍与冻结 C0 `max_abs_diff=0`。
-- 顺序：R4-B.5 起 `run_expanded` 在资产/模型构建前先通过 `load_case_camera_bundle` 验证案例相机契约与图片路径/内容，随后资产解析 → outcome/decision 绑定 → 模型/输入严格检查 → 运行时构建 → 感知 tokens（复用已验证绑定）→ 整身 forward/decode → refine → export/checks；禁止提前读取黄金/参考输出、非法图片读取或输出，严格比较不改变 RNG/输出。直接 `predict_case` 未提供 bundle 时自行验证，提供内部 bundle 时校验记录/绑定一致性。
-- 验收：C0–C6 及迁移路径 8/8 最终与语义中间阶段 `max_abs_diff=0`；C5 legacy 与 C6 compact 同时与旧历史 A 输出精确；`negative_cases` 覆盖绑定/清单/路径错误。
+- 顺序：`run_expanded` 在资产/模型构建前先通过 `load_case_camera_bundle` 读取并验证 `CalibratedViewSet`（含联合身份与 expanded 集合契约），随后资产解析 → outcome/decision 绑定 → 模型/输入严格检查 → 运行时构建 → 感知 tokens（复用同一视图集合，每图只读/解码一次）→ 整身 forward/decode → refine → export/checks；`predict_case`/`encode_tokens`/`frames`/`observations` 在实际消费前验证联合身份/集合，非法输入在图片张量化/裁剪、locator forward、decode、refine、export 前拒绝且不产生输出；禁止提前读取黄金/参考输出，严格比较不改变 RNG/输出。`case_bundle=None` 时 loader 重新加载生成新快照；合法重标定经修改 `cameras.json` 后重新加载得到新集合身份，旧快照不可与新记录混用。
+- 验收：C0–C6 及迁移路径 8/8 最终与语义中间阶段 `max_abs_diff=0`；C5 legacy 与 C6 compact 同时与旧历史 A 输出精确；`negative_cases` 覆盖联合身份/集合/清单/路径错误；`scripts/compare_expanded_r3b.py`/`compare_expanded_r3c.py` 比较字段与 `trace_expanded_src.py` 观测点保持。
 
 ## 关键取舍与已知边界（Decisions & Known Limits）
 

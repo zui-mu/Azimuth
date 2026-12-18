@@ -5,7 +5,7 @@ status: candidate
 owns: [src/azimuth/perception/, src/azimuth/perception/README.md, src/azimuth/perception/SPEC.md]
 ---
 
-# `perception` 模块规范（R3-C / R4-B.5）
+# `perception` 模块规范（R3-C / R4-B.5 / R4-B.6.1）
 
 父级导航见 [src/azimuth SPEC](../SPEC.md)；输入观测契约见 [观测契约](../../../docs/contracts/observation.md)。
 
@@ -15,7 +15,7 @@ owns: [src/azimuth/perception/, src/azimuth/perception/README.md, src/azimuth/pe
 
 ## 对外公开入口（Public Surface）
 
-- `azimuth.perception.images`：`frames(folder, records, *, images=None)`、`image_tensor`、`observations(folder, records, *, images=None)`、`normalize(images)`。`frames`/`observations` 在未提供已验证绑定时调用 `camera.calibration.load_calibrated_images` 重新校验记录/路径/内容；传入 `CalibratedImage` 绑定时通过 `validate_calibrated_images_bindings` 校验身份、路径、宽高、格式与 RGB 内容哈希，拒绝记录变更或伪造内容，不依赖布尔标记，且不重复打开原图片。
+- `azimuth.perception.images`：`frames(folder, records, *, images=None)`、`image_tensor`、`observations(folder, records, *, images=None)`、`normalize(images)`。`frames`/`observations` 在未提供视图集合时从当前 records 经 `camera.calibration.load_calibrated_view_set` 新建通用联合快照（读取/解码一次）；传入 `images` 时只接受 loader 签发 `CalibratedViewSet`，通过 `validate_calibrated_images_bindings` 校验完整联合身份/集合身份，拒绝记录修改、旧新/跨案例混用、裸 tuple/list 与伪造内容，不依赖布尔标记且不重复打开原图片；`observations` 仍强制合法家具系裁剪。expanded 三视角/排序/畸变约束不在通用感知函数硬编码，由 pipeline 的 expanded validator 在调用前统一执行。
 - `azimuth.perception.upper_body_net`：`UpperBodyNet`、`decode_pixels`、`expectation_pixels`、`JOINT_NAMES`。
 - `azimuth.perception.locators`：`load_locator(path, device)`（冻结校验 `joint_names` / `IMAGE_SIZE`）；`load_pose_weights` 兼容定义不进入优化路径。
 - `azimuth.perception.lower_body`：`lower_locator`、`encode_lower(pictures, camera, lower_encoder_path)`。

@@ -1,6 +1,6 @@
 # `camera` 目标模块
 
-> 状态：R4-A / R4-A.1 / R4-B.5（模块 SPEC：[SPEC.md](SPEC.md)）。R4-B.5 在 `validate_calibrated_image`/`load_camera_records`/`load_case_cameras`/`load_calibrated_images` 与 `CalibratedImage` 内容绑定中统一强制图片相对路径 containment、盘符/UNC/反斜杠/点段拒绝、符号链接/junction/`cameras.json` 重定向拒绝、PNG 解码/实际宽高/唯一 ID 与图像绑定；`frames`/`observations` 直调与记录变更也校验，合法历史三视角/缺 distortion/排序/16维特征/裁剪数值保持。R4-A 新增公共 `model.py`、`calibration.py`、`rays.py` 和通用 `crop.py` 几何，并让 `io.py`/`projection.py` 兼容入口委托共享实现。R4-A.1 修复三个边界漏洞：`input_frame` 在 `to_record`/读取/裁剪/缩放/配准中保留并阻止世界系记录绕过 expanded 家具系适配器；`near_clip` 严格有限非负标量，NumPy/Torch 统一 Z>0/Z>near_clip/有限像素有效性，非法点不污染有效梯度；裁剪边界在转换前校验整数（拒绝 bool/浮点包含 1.0）并统一 scale 校验。R4-A.1 新增 `tests/contracts/test_camera_r4a1.py` 7 项；R4-A 原测试 19 项；expanded 的 16 维特征、`project_joints` 数值与裁剪边界保持字节/数值一致（A/B/C 八例最终与语义中间阶段 `max_abs_diff=0`）。
+> 状态：R4-A / R4-A.1 / R4-B.5 / R4-B.6.1（模块 SPEC：[SPEC.md](SPEC.md)）。R4-B.6.1 将 `CalibratedImage` 扩展为 loader 签发的不可变单视图联合快照（ID/case root/相对路径/文件与 RGB 哈希/宽高/格式/K/R/t/distortion/input_frame/额外字段及规范化摘要），并新增显式集合身份 `CalibratedViewSet`；`load_calibrated_view_set`/`load_camera_records` 保留通用多视角，`load_case_camera_bundle`/`validate_expanded_camera_view_set` 强制 expanded 三视角/排序/furniture/零畸变；`frames`/`observations`/`encode_tokens`/`predict_case` 只接受 loader 签发视图集合并在消费前拒绝身份/集合错误；旧快照与新标定混用拒绝，合法重标定经重新加载产生新身份；构造器受可信加载器限制，不依赖布尔 `validated` 标志。R4-B.5 统一强制图片相对路径 containment、盘符/UNC/反斜杠/点段拒绝、符号链接/junction/`cameras.json` 重定向拒绝、PNG 解码/实际宽高/唯一 ID 与图像绑定；合法历史三视角/缺 distortion/排序/16维特征/裁剪数值保持。R4-A 新增公共 `model.py`、`calibration.py`、`rays.py` 和通用 `crop.py` 几何，并让 `io.py`/`projection.py` 兼容入口委托共享实现。R4-A.1 修复三个边界漏洞：`input_frame` 在 `to_record`/读取/裁剪/缩放/配准中保留并阻止世界系记录绕过 expanded 家具系适配器；`near_clip` 严格有限非负标量，NumPy/Torch 统一 Z>0/Z>near_clip/有限像素有效性，非法点不污染有效梯度；裁剪边界在转换前校验整数（拒绝 bool/浮点包含 1.0）并统一 scale 校验。R4-A.1 新增 `tests/contracts/test_camera_r4a1.py` 7 项；R4-A 原测试 19 项；expanded 的 16 维特征、`project_joints` 数值与裁剪边界保持字节/数值一致（A/B/C 八例最终与语义中间阶段 `max_abs_diff=0`）。
 
 ## 职责
 
@@ -31,7 +31,7 @@
 
 ## 晋升前回归要求
 
-投影/反投影/射线/深度边界/像素归一化/裁剪缩放/斜切与畸变/严格与历史加载/顺序与图像绑定/退化 look_at/世界配准夹具；只读 `synth_001` 80 条 Blender 参考独立验证（float64 <0.001 px、float32 <0.01 px、roundtrip 门槛）；expanded A/B/C 八例最终/中间阶段精确等价。见 [tests/contracts/test_core_camera_r4a.py](../../../tests/contracts/test_core_camera_r4a.py) 与 [R4 计划](../../../docs/migration/r4_core_interfaces.md)。
+投影/反投影/射线/深度边界/像素归一化/裁剪缩放/斜切与畸变/严格与历史加载/顺序与图像联合身份/通用多视角/显式重标定与旧新混用拒绝/退化 look_at/世界配准夹具；只读 `synth_001` 80 条 Blender 参考独立验证（float64 <0.001 px、float32 <0.01 px、roundtrip 门槛）；expanded A/B/C 八例最终/中间阶段精确等价。见 [tests/contracts/test_core_camera_r4a.py](../../../tests/contracts/test_core_camera_r4a.py)、[test_camera_identity_binding_r4b61.py](../../../tests/contracts/test_camera_identity_binding_r4b61.py) 与 [R4 计划](../../../docs/migration/r4_core_interfaces.md)。
 
 ## 归属记录
 
