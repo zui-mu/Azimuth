@@ -7,9 +7,9 @@
 - **架构基础 PR #2 已合并**：Merge commit `a619cbb1276b01277ab6a21be04ab15002daa22d`，父提交为原 main `fd32eb4e20484639a27c9b8503bcc7808ff3c718` 与已验收候选 `2d3d6127f0bbb541abc402fc3e181cbcab251f89`；合并结果 Git tree `303f141be2f8e6bdf4aa56d7166ab6a6aa2b4eb5` 与候选完全一致；12 个历史提交、202 个变更文件、+47509/-677 保留。
 - **架构里程碑**：带注释标签 `milestone/architecture-foundation` 已建立并推送；标签对象 `85e5727bde47ef5992f09ea908d0553788419962` 精确指向上述 merge commit。
 - **最终独立复核**：R4-B.6.2 独立复核 PASS；R4B6-P1-01、R4B6-P2-01 已关闭，无新的实质性 P0/P1（审计目录 `outputs/local_audit/architecture-r4b62-20261218T064025Z/`）。
-- **治理规则**：`docs/guides/development_rules.md` 本轮从 1.0 增量更新为 1.1（问题等级、测试等级、最小充分验证、纯架构迁移验收边界、历史证据复用、审计简化与停止条件）；治理分支与 Draft PR 待审核合入，合入状态以本页后续记录为准。
+- **治理规则**：当前版本为 `docs/guides/development_rules.md` v1.1（问题等级、测试等级、最小充分验证、纯架构迁移验收边界、历史证据复用、审计简化与停止条件）；实际分支、提交与合入记录以 Git 历史和 PR 记录为准，本页不重复维护易变合并状态。
 - **正式默认入口**：仍为历史 `expanded`（`outputs/training/combined_motion_study/predict.py`）；默认入口、正式权重、物理阈值与选择结果未切换。新独立入口 `PYTHONPATH=src python -B -m azimuth.cli.expanded` 仍为非默认候选。
-- **后续边界**：R4-C 尚未开始；R4-C–R4-F、R5–R7 及真实视频/多帧路线尚未完成，均需单独授权。本轮仅完成开发治理规则与合并后文档状态同步。
+- **后续边界**：R4-C 尚未开始；R4-C–R4-F、R5–R7 及真实视频/多帧路线尚未完成，均需单独授权。当前范围仅包含开发治理规则与文档状态同步，不包含上述后续阶段。
 
 ## 历史阶段摘要（历史记录）
 
