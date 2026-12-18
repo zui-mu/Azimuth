@@ -1,6 +1,6 @@
 # 测试与验证指南
 
-本指南区分测试层级、固定命令与资产依赖边界。完整契约见 [实验契约](../contracts/experiment.md)，架构静态守卫见 [依赖规则](../architecture/dependencies.md)。
+本指南区分测试层级、固定命令与资产依赖边界。完整契约见 [实验契约](../contracts/experiment.md)，架构静态守卫见 [依赖规则](../architecture/dependencies.md)。测试等级（T0–T3）、问题严重程度（P0–P3）、最小充分验证、历史证据复用与审计停止条件以 [开发、验证与成果管理规则](development_rules.md) 第 10–15 节为唯一权威；本文只列测试层级、命令与验收状态登记边界。测试等级补充而非替代 `AGENTS.md` 强制门禁。
 
 ## 测试层级（目标）
 
@@ -14,7 +14,7 @@
 | `tests/end_to_end/` | 完整流程 | 需授权环境与资产 |
 | `tests/fixtures/` | 小型固定夹具 | 不存大文件 |
 
-当前 R2/R3-A/R3-B/R3-C/R3-D/R4-A/R4-A.1/R4-B/R4-B.1/R4-B.2.1/R4-B.3/R4-B.5/R4-B.6.1 测试：`tests/contracts/test_architecture.py`（既有守卫单测）、`test_architecture_r3a.py`、`test_expanded_runtime.py`、`test_expanded_runtime_r3b.py`、`test_expanded_runtime_r3c.py`、`test_architecture_r3d.py`、`test_core_camera_r4a.py`（19 项 R4-A）、`test_camera_r4a1.py`（7 项 R4-A.1）、`test_camera_image_boundary_r4b5.py`（相机图片路径/身份/格式/尺寸/重复绑定负控，直接 `frames`/`observations`/记录变更/CLI/legacy 入口及正向三视角张量/16维特征/裁剪回归）、`test_camera_identity_binding_r4b61.py`（R4-B.6.1 相机-图像联合身份/视图集合/合法重新标定/伪造与跨案例混用/expanded 前置拒绝/读图复用/原八例）、`test_human_r4b.py`（7 项 R4-B 模板/骨架/姿态/序列化/区域/前向/批量/负控）、`test_human_r4b1.py`（6 项 R4-B.1 索引/有限性/末端皮肤/负控）、`test_human_gradient_r4b21.py`（R4-B.5 修订版：2 项公开夹具契约/负控、6 项公开合成姿态双精度/中心差分/末端皮肤/根平移/比较器与真实计算链负控（含 prediction detach 有限差分非零及与连通前向一致断言），以及需显式 `AZIMUTH_HUMAN_GRADIENT_REAL_MANIFEST` 的 2 项本地原始姿态补充回归；公共夹具契约测试不依赖许可模板）；R4-B.2.1 原始姿态夹具仅在本地受保护审计目录保留，R4-B.3 公开夹具为 `tests/fixtures/human_gradient_r4b21_poses.npz`（确定性合成姿态数组，无模板/网格/历史真实姿态，清单只使用逻辑 ID、仓库相对路径、版本、哈希与许可依据）。`tests/regression/test_expanded_equivalence.py`、`test_expanded_equivalence_r3b.py`、`test_expanded_r3c.py`、`test_r3d_replay_safety_and_portable.py`、`test_legacy_repro_losses.py`、`test_r4a_tools_metadata.py`。R4-B/R4-B.1/R4-B.2/R4-B.2.1/R4-B.3/R4-B.4/R4-B.5 的独立等价/梯度/序列化/Blender 回读/审查证据在各自本地审计目录；历史收据与结果保持不变，新增补验只追加关联证据，公开合成姿态与本地原始姿态回归分别报告且不宣称等价。
+长期测试按实际功能、所属模块与契约组织；当前执行状态与最近收口见 [当前状态](../overview/current_status.md)。现有测试包括：`tests/contracts/test_architecture.py`（既有守卫单测）、`test_architecture_r3a.py`、`test_expanded_runtime.py`、`test_expanded_runtime_r3b.py`、`test_expanded_runtime_r3c.py`、`test_architecture_r3d.py`、`test_core_camera_r4a.py`（19 项 R4-A）、`test_camera_r4a1.py`（7 项 R4-A.1）、`test_camera_image_boundary_r4b5.py`（相机图片路径/身份/格式/尺寸/重复绑定负控，直接 `frames`/`observations`/记录变更/CLI/legacy 入口及正向三视角张量/16维特征/裁剪回归）、`test_camera_identity_binding_r4b61.py`（R4-B.6.1 相机-图像联合身份/视图集合/合法重新标定/伪造与跨案例混用/expanded 前置拒绝/读图复用/原八例）、`test_human_r4b.py`（7 项 R4-B 模板/骨架/姿态/序列化/区域/前向/批量/负控）、`test_human_r4b1.py`（6 项 R4-B.1 索引/有限性/末端皮肤/负控）、`test_human_gradient_r4b21.py`（R4-B.5 修订版：2 项公开夹具契约/负控、6 项公开合成姿态双精度/中心差分/末端皮肤/根平移/比较器与真实计算链负控（含 prediction detach 有限差分非零及与连通前向一致断言），以及需显式 `AZIMUTH_HUMAN_GRADIENT_REAL_MANIFEST` 的 2 项本地原始姿态补充回归；公共夹具契约测试不依赖许可模板）；R4-B.2.1 原始姿态夹具仅在本地受保护审计目录保留，R4-B.3 公开夹具为 `tests/fixtures/human_gradient_r4b21_poses.npz`（确定性合成姿态数组，无模板/网格/历史真实姿态，清单只使用逻辑 ID、仓库相对路径、版本、哈希与许可依据）。`tests/regression/test_expanded_equivalence.py`、`test_expanded_equivalence_r3b.py`、`test_expanded_r3c.py`、`test_r3d_replay_safety_and_portable.py`、`test_legacy_repro_losses.py`、`test_r4a_tools_metadata.py`。R4-B/R4-B.1/R4-B.2/R4-B.2.1/R4-B.3/R4-B.4/R4-B.5/R4-B.6/R4-B.6.1/R4-B.6.2 的独立等价/梯度/序列化/Blender 回读/审查证据在各自本地审计目录；历史收据与结果保持不变，新增补验只追加关联证据，公开合成姿态与本地原始姿态回归分别报告且不宣称等价。
 
 ## R3-A 可执行命令
 
@@ -44,7 +44,7 @@ $env:PYTHONPATH = (Join-Path (Get-Location) 'code')
   - 覆盖：`azimuth.__file__` 真实来源、旧包抢占拒绝/legacy bootstrap、资产 resolver 拒绝、相机/验证/编解码数学边界、最终输出逐数组/容器分离、缺失中间字段在最终相等时仍拒绝、合成四分支/候选顺序/tie/预算边界、非法/已存在输出拒绝。真实模型 A/B/C/D/E 与合成新旧对照收据保存在 R3-B 本地审计目录。
 - 负例夹具在隔离临时副本中验证：模板/权重缺失、权重哈希错误、decision/outcome 与资产身份不匹配（新准备工具前置拒绝）；图像缺失/尺寸不符、相机数/ID 错、非法或已存在输出路径、非零畸变（旧入口正确拒绝）；R3-B 扩展新运行时同组负例、decision 语义绑定、旧包抢占、旧训练/实验导入尝试、参考/标签读取及严格比较器缺中间字段拒绝。前置工具/新运行时拒绝不冒充旧入口能力，真实资产/结果不被修改。
 
-## 当前可执行命令
+## 可执行命令
 
 ```powershell
 # 仓库根目录：规范图校验
@@ -79,7 +79,7 @@ $env:PYTHONPATH = (Join-Path (Get-Location) 'code')
 
 ## 验收状态汇总规则
 
-- 源码保护、本地提交、普通远端推送、独立检出、适用测试实际执行、必要门禁通过、Draft PR 准备条件、正式合并条件、算法/模型发布条件必须分层登记，不得用一个 PASS 涵盖不同层级。
+- 源码保护、本地提交、普通远端推送、独立检出、适用测试实际执行、必要门禁通过、Draft PR 准备条件、正式合并条件、算法/模型发布条件必须分层登记，不得用一个 PASS 涵盖不同层级。交接报告按开发规则第 14 节明确区分本轮独立实测、已核验的历史引用、未执行、平台跳过、失败及阻断。
 - 必检项通过才可获得对应层级完整 PASS；`BLOCKED`、`FAIL`、`SKIPPED`、`NOT_APPLICABLE` 分开记录，授权范围外的非适用项写明原因。
 - 测试发现数、实际通过数、失败数、错误数与跳过数分开报告；`OK (skipped=N)` 不是全部实际通过。
 - 研究结果未晋升不妨碍纯工程验收通过；普通推送成功不能替代测试门禁；工程可恢复性不等同物理正确性。
