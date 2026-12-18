@@ -2,7 +2,7 @@
 
 ## Spec-First 与文档权威
 
-- 开工先读 [开发、验证与成果管理规则](docs/guides/development_rules.md)，按变更类型确定证据。交接时逐项说明适用检查、缺失证据与恢复方式。
+- 开工先读 [开发、验证与成果管理规则](docs/guides/development_rules.md)（v1.1；问题严重程度、测试等级、最小充分验证、纯迁移验收边界、历史证据复用与审计停止见第 10–15 节），按变更类型确定证据，并按真实影响确定问题/测试等级与最小充分验证；测试等级不得绕过下方强制门禁。交接时逐项说明适用检查、缺失证据与恢复方式。
 - 先读 [根 SPEC](SPEC.md)、[架构与决策](architecture.md) 与 [项目目标](docs/overview/project_goals.md)。涉及模块边界、字段、坐标、物理阈值或不变量时，先读模块及其父级 SPEC 与对应唯一权威契约（[坐标](docs/contracts/coordinates.md)、[相机](docs/contracts/camera.md)、[SMPL-X](docs/contracts/smplx.md)、[家具](docs/contracts/furniture.md)、[观测](docs/contracts/observation.md)、[交互](docs/contracts/interaction.md)、[验证](docs/contracts/verification.md)、[实验](docs/contracts/experiment.md)），再改代码。边界或决策变化时，同一变更更新对应 SPEC、契约、`architecture.md` 与 ADR。
 - 目标目录、模块职责、依赖方向、迁移阶段与晋升条件见 [模块地图](docs/architecture/module_map.md)、[依赖规则](docs/architecture/dependencies.md)、[迁移总览](docs/migration/overview.md)、[晋升政策](docs/architecture/promotion_policy.md)。
 - 正式默认入口仍是 `expanded`。默认入口、选择结果、配置、权重或 `outcome.json`/`decision.json` 的变更需单独授权。研究入口独立运行，历史 `outputs/training/agent_runs/`、冻结模型资产与 R0–R1 审计证据作为只读证据；不要修改其他工作树或用户未提交的工作。
@@ -22,7 +22,7 @@
 3. 从 `research/` 执行 `python -B -m unified_v1 --verify-only`。运行 [Refiner v2 冒烟](research/geometry_refiner/README.md)，对照封存版本的姿态、网格和姿势保护字段；缺资产时记录具体缺失与重试命令，不伪造通过。
 4. 核对工作区、暂存区和待发布范围的 `git diff`，确认 `expanded` 入口、配置、`outcome.json`、`decision.json` 与权重无变化；受保护文件与基线哈希一致。忽略资产采用文件哈希基线核对。
 5. 逐项检查暂存文件路径、Git blob 体积和 SHA-256。扫描密钥、敏感标识及运行垃圾，检查所有大文件和忽略文件例外。工作区原有改动需保持原范围；R1 32 个未提交文件不得丢失/覆盖。
-6. 门禁通过后按任务授权提交及普通推送。禁用强推、自动合并和丢弃用户改动的重置。Draft PR 按用户授权准备。任何阶段推进、提交、推送、合并、切换正式默认入口或修改既有冻结基线，都必须有用户本轮的明确授权；未获授权时停在当前授权阶段边界，保留工作现场与历史审计只读。长期边界规则保持有效，当前阶段与历史进度记录在 `docs/overview/current_status.md`、迁移文档和本地审计报告中。
+6. 门禁通过后按任务授权提交及普通推送。禁用强推、自动合并和丢弃用户改动的重置。Draft PR 按用户授权准备。任何阶段推进、提交、推送、合并、切换正式默认入口或修改既有冻结基线，都必须有用户本轮的明确授权；未获授权时停在当前授权阶段边界，保留工作现场与历史审计只读。长期边界规则保持有效；实时当前进度只维护在 [docs/overview/current_status.md](docs/overview/current_status.md)，其他文档描述稳定职责、契约与历史事实并通过链接引用；历史阶段记录与审计证据保持可追溯。
 
 ## Azimuth 自动训练
 
