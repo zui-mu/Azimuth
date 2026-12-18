@@ -30,7 +30,7 @@ flowchart TD
 
 要点：历史正式默认 `expanded` 闭包静态复核为 49 个 Python（15 个历史 outputs + 34 个 `code/azimuth`，其中 22 个在 `training/` 子包）；R3-A/R3-B 动态 B2 8 例实际导入 37 个项目文件（R3-B 勘误：13 个 outputs + 24 个 `code/azimuth`）；训练、评分、评估与推理代码在历史闭包中高度交织，`run_study` 顶层还导入评分模块。上述图是 R3-A/R3-B 抽取前的历史默认入口拓扑；R3-B 已抽取独立新运行时拓扑见本节末尾，默认入口尚未切换。
 
-## A2. R3-C/R3-D/R4-A/R4-A.1/R4-B/R4-B.1/R4-B.2 独立新运行时（候选迁移入口，非默认；当前阶段状态以 [当前状态](../overview/current_status.md) 为准）
+## A2. R3-C/R3-D/R4-A/R4-A.1/R4-B/R4-B.1/R4-B.2/R4-B.4/R4-B.5 独立新运行时（候选迁移入口，非默认；当前阶段状态以 [当前状态](../overview/current_status.md) 为准）
 
 ```mermaid
 flowchart TD
@@ -46,7 +46,7 @@ flowchart TD
     PIPE --> CORE["core (coordinates/rotations/transforms/math/constants)"]
 ```
 
-- R3-C 在 R3-B 独立新路径上完成 C1–C6 逐项消融：最终路径每 run `torch.load`=3（expanded/upper_encoder/lower_encoder），`FullBodyNet` 构造 1/forward 1、`UpperBodyNet` 构造 2/forward 2、`ArmPoseFusion` 构造/forward 0；旧 13 项 manifest 字节/SHA 不变并显式兼容，新 compact 10 项 `azimuth.expanded.compact` v1 使用独立逻辑 ID/相对布局 `human/ furniture/ weights/ metadata/`，最小隔离环境只含新源码+10 项资产+最小输入。新路径完全脱离历史 `outputs/training` 目录结构、旧 `code/azimuth`、`research` 与评分标签；`legacy/expanded/predict.py` 为薄兼容包装；原默认入口 `outputs/training/combined_motion_study/predict.py` 字节不变且仍为正式默认。R3-D 已完成 403 个历史 outputs Python 九类逐文件登记（`configs/architecture/outputs_python_registry.json`；分类≠全部迁移，仅 3 源文件 5 符号/3 测试文件 7 项语义迁入 `experiments/legacy_repro/` 与 `tests/regression/`）、通用安全层 `scripts/replay_safety.py`/便携八例清单/比较写保护，并以 A 新 CLI、B legacy 包装实际执行（compact 10 项）及 C 旧 13 项兼容各 8/8 精确回归（`max_abs_diff=0`，compact 每 run 3 次 `torch.load`）；R4-A/R4-A.1 完成公共坐标/相机统一与定点修复；R4-B/R4-B.1 完成 public human（model/skeleton/pose/serialization/kinematics/skinning/regions/landmarks）、Blender 回读适配及索引/资产身份/手指动态回读修复；R4-B.2 正式纳入 [开发、验证与成果管理规则](../guides/development_rules.md) 并完成版本收口、远端备份与恢复验收；模块 SPEC 位于 `src/azimuth/*/SPEC.md`，当前停在 R4-B.2、未进入 R4-C。
+- R3-C 在 R3-B 独立新路径上完成 C1–C6 逐项消融：最终路径每 run `torch.load`=3（expanded/upper_encoder/lower_encoder），`FullBodyNet` 构造 1/forward 1、`UpperBodyNet` 构造 2/forward 2、`ArmPoseFusion` 构造/forward 0；旧 13 项 manifest 字节/SHA 不变并显式兼容，新 compact 10 项 `azimuth.expanded.compact` v1 使用独立逻辑 ID/相对布局 `human/ furniture/ weights/ metadata/`，最小隔离环境只含新源码+10 项资产+最小输入。新路径完全脱离历史 `outputs/training` 目录结构、旧 `code/azimuth`、`research` 与评分标签；`legacy/expanded/predict.py` 为薄兼容包装；原默认入口 `outputs/training/combined_motion_study/predict.py` 字节不变且仍为正式默认。R3-D 已完成 403 个历史 outputs Python 九类逐文件登记（`configs/architecture/outputs_python_registry.json`；分类≠全部迁移，仅 3 源文件 5 符号/3 测试文件 7 项语义迁入 `experiments/legacy_repro/` 与 `tests/regression/`）、通用安全层 `scripts/replay_safety.py`/便携八例清单/比较写保护，并以 A 新 CLI、B legacy 包装实际执行（compact 10 项）及 C 旧 13 项兼容各 8/8 精确回归（`max_abs_diff=0`，compact 每 run 3 次 `torch.load`）；R4-A/R4-A.1 完成公共坐标/相机统一与定点修复；R4-B/R4-B.1 完成 public human（model/skeleton/pose/serialization/kinematics/skinning/regions/landmarks）、Blender 回读适配及索引/资产身份/手指动态回读修复；R4-B.2 正式纳入 [开发、验证与成果管理规则](../guides/development_rules.md) 并完成版本收口、远端备份与恢复验收；模块 SPEC 位于 `src/azimuth/*/SPEC.md`，R4-B.2 为历史阶段停止点，当前工程状态以 [当前状态](../overview/current_status.md) 为准，R4-C 未进入。
 
 ## B. 各研究分支实际实现架构
 

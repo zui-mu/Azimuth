@@ -14,7 +14,7 @@
 ## 缺少本地资产（常见于新工作树/新机器）
 
 - 症状：`unified_v1 --verify-only` 报 `manifest verification failed`；expanded/Refiner/测试因缺失 `model/smplx/SMPLX_NEUTRAL.npz`、第三方 ONNX（`yolox_l.onnx`、`dw-ll_ucoco_384.onnx`）、历史权重/选择 JSON 而失败。
-- 处理：从本地授权资产库按 [资产准备指南](asset_preparation.md) 放到显式位置并校验 SHA-256；不复制其他工作树全部运行产物，不伪造成功。记录缺失文件、受影响范围与重试命令到本轮审计；R2 新工作树缺失清单见本地审计 `runtime_dependency_closure.json`。
+- 处理：从本地授权资产库按 [资产准备指南](asset_preparation.md) 放到显式位置并校验 SHA-256；不复制其他工作树全部运行产物，不伪造成功。记录缺失文件、受影响范围与重试命令到本轮审计；R2 历史工作树缺失清单见本地审计 `runtime_dependency_closure.json`，当前状态见 [当前状态](../overview/current_status.md)。
 - 只读许可资产可复用现有本机只读资源时，通过明确配置/隔离测试环境完成；不得写入原许可资产或修改其他工作树。
 
 ## Python/Encoding/CRLF 差异
@@ -31,4 +31,4 @@
 ## 历史 R1 工作树与 R2 工作树差异
 
 - R1 修复工作树（`fix/placement-self-intersection`）仍有 32 个未提交文件且保持原状；不要在 R2 工作树假设存在 R1 修复代码/238 项测试。R1 证据与快照位于 R1 工作树与本轮本地审计目录；需要复核 R1 时在原审计环境只读操作。
-- R2 新工作树基于 `main@fd32eb4...`；其测试/回归结果不等同 R1 工作树结果；未执行项记录在 `test_results.json`、`verification.json` 与 `report.md`。
+- R2 历史工作树（基于 `main@fd32eb4...`）阶段记录：其测试/回归结果不等同 R1 工作树结果；未执行项记录在 `test_results.json`、`verification.json` 与 `report.md`；当前工作树状态见 [当前状态](../overview/current_status.md)。

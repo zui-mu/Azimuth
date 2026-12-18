@@ -14,7 +14,7 @@
 | `tests/end_to_end/` | 完整流程 | 需授权环境与资产 |
 | `tests/fixtures/` | 小型固定夹具 | 不存大文件 |
 
-当前 R2/R3-A/R3-B/R3-C/R3-D/R4-A/R4-A.1/R4-B/R4-B.1/R4-B.2.1/R4-B.3 测试：`tests/contracts/test_architecture.py`（既有守卫单测）、`test_architecture_r3a.py`、`test_expanded_runtime.py`、`test_expanded_runtime_r3b.py`、`test_expanded_runtime_r3c.py`、`test_architecture_r3d.py`、`test_core_camera_r4a.py`（19 项 R4-A）、`test_camera_r4a1.py`（7 项 R4-A.1）、`test_human_r4b.py`（7 项 R4-B 模板/骨架/姿态/序列化/区域/前向/批量/负控）、`test_human_r4b1.py`（6 项 R4-B.1 索引/有限性/末端皮肤/负控）、`test_human_gradient_r4b21.py`（R4-B.3 修订版：2 项公开夹具契约/负控、6 项公开合成姿态双精度/中心差分/末端皮肤/根平移/比较器与真实计算链负控，以及需显式 `AZIMUTH_HUMAN_GRADIENT_REAL_MANIFEST` 的 2 项本地原始姿态补充回归；公共夹具契约测试不依赖许可模板）；R4-B.2.1 原始姿态夹具仅在本地受保护审计目录保留，R4-B.3 公开夹具为 `tests/fixtures/human_gradient_r4b21_poses.npz`（确定性合成姿态数组，无模板/网格/历史真实姿态，清单只使用逻辑 ID、仓库相对路径、版本、哈希与许可依据）。`tests/regression/test_expanded_equivalence.py`、`test_expanded_equivalence_r3b.py`、`test_expanded_r3c.py`、`test_r3d_replay_safety_and_portable.py`、`test_legacy_repro_losses.py`、`test_r4a_tools_metadata.py`。R4-B/R4-B.1/R4-B.2/R4-B.2.1/R4-B.3 的独立等价/梯度/序列化/Blender 回读收据在各自本地审计目录；历史收据与结果保持不变，新增补验只追加关联证据，公开合成姿态与本地原始姿态回归分别报告且不宣称等价。
+当前 R2/R3-A/R3-B/R3-C/R3-D/R4-A/R4-A.1/R4-B/R4-B.1/R4-B.2.1/R4-B.3/R4-B.5 测试：`tests/contracts/test_architecture.py`（既有守卫单测）、`test_architecture_r3a.py`、`test_expanded_runtime.py`、`test_expanded_runtime_r3b.py`、`test_expanded_runtime_r3c.py`、`test_architecture_r3d.py`、`test_core_camera_r4a.py`（19 项 R4-A）、`test_camera_r4a1.py`（7 项 R4-A.1）、`test_camera_image_boundary_r4b5.py`（相机图片路径/身份/格式/尺寸/重复绑定负控，直接 `frames`/`observations`/记录变更/CLI/legacy 入口及正向三视角张量/16维特征/裁剪回归）、`test_human_r4b.py`（7 项 R4-B 模板/骨架/姿态/序列化/区域/前向/批量/负控）、`test_human_r4b1.py`（6 项 R4-B.1 索引/有限性/末端皮肤/负控）、`test_human_gradient_r4b21.py`（R4-B.5 修订版：2 项公开夹具契约/负控、6 项公开合成姿态双精度/中心差分/末端皮肤/根平移/比较器与真实计算链负控（含 prediction detach 有限差分非零及与连通前向一致断言），以及需显式 `AZIMUTH_HUMAN_GRADIENT_REAL_MANIFEST` 的 2 项本地原始姿态补充回归；公共夹具契约测试不依赖许可模板）；R4-B.2.1 原始姿态夹具仅在本地受保护审计目录保留，R4-B.3 公开夹具为 `tests/fixtures/human_gradient_r4b21_poses.npz`（确定性合成姿态数组，无模板/网格/历史真实姿态，清单只使用逻辑 ID、仓库相对路径、版本、哈希与许可依据）。`tests/regression/test_expanded_equivalence.py`、`test_expanded_equivalence_r3b.py`、`test_expanded_r3c.py`、`test_r3d_replay_safety_and_portable.py`、`test_legacy_repro_losses.py`、`test_r4a_tools_metadata.py`。R4-B/R4-B.1/R4-B.2/R4-B.2.1/R4-B.3/R4-B.4/R4-B.5 的独立等价/梯度/序列化/Blender 回读/审查证据在各自本地审计目录；历史收据与结果保持不变，新增补验只追加关联证据，公开合成姿态与本地原始姿态回归分别报告且不宣称等价。
 
 ## R3-A 可执行命令
 
@@ -84,7 +84,7 @@ $env:PYTHONPATH = (Join-Path (Get-Location) 'code')
 - 测试发现数、实际通过数、失败数、错误数与跳过数分开报告；`OK (skipped=N)` 不是全部实际通过。
 - 研究结果未晋升不妨碍纯工程验收通过；普通推送成功不能替代测试门禁；工程可恢复性不等同物理正确性。
 - 缺少本地许可资产时必须记录 `BLOCKED` 及缺失文件/重试命令，不得用其他分支的旧环境结果冒充本分支通过。
-- 夹具在消费前先校验清单 schema、文件 SHA-256、案例身份、数组键全集、原始 shape/dtype、有限性、左右手与平移字段并禁止 pickle；不得先强制转换 dtype 或 reshape 再判断合法。有限差分新收据需记录名义步长与扰动前后实际存储值/有效步长/舍入或坍缩；向量指标必须来自同一个标量损失，不同标量函数的逐轴导数只能标为逐分量诊断。测试需保存并恢复 `sys.path`、`sys.modules` 与 Torch 线程设置，不污染其他模块。
+- 夹具在消费前先校验清单 schema、文件 SHA-256、案例身份、数组键全集、原始 shape/dtype、有限性、左右手与平移字段并禁止 pickle；不得先强制转换 dtype 或 reshape 再判断合法。有限差分新收据需记录名义步长与扰动前后实际存储值/有效步长/舍入或坍缩；向量指标必须来自同一个标量损失，不同标量函数的逐轴导数只能标为逐分量诊断。测试需保存并恢复 `sys.path`、项目 `azimuth*` 模块的 `sys.modules` 项、Torch `num_threads`（不强制重建 interop 线程以免触发已启动限制）与 NumPy 全局 RNG；第三方 Torch 懒加载模块可能留在 `sys.modules` 缓存，不能据此要求删除正常依赖模块，也不属于项目主动造成的污染。带模板与无模板环境的实际保证范围见 R4-B.4/R4-B.5 审计证据；既有双精度有限差分主判据与容差保持，不得通过修改准则放宽容差。
 
 ## 架构守卫检查内容
 

@@ -17,7 +17,7 @@
 
 - 许可资产（如中性 SMPL-X 模板）与第三方模型/历史权重不随仓库分发，按 [资产准备指南](asset_preparation.md) 从本地授权资产库放置/登记；不得提交密钥、私人身份数据或大文件。
 - 环境自检：（仓库根目录）`python -B code/verify_specs.py` 校验规范与链接；`python -B scripts/check_architecture.py` 校验架构边界与历史基线（R2 新增）；`research/` 下 `python -B -m unified_v1 --verify-only` 校验研究清单本地资产（需先准备本地资产）。
-- 当前 R2 新工作树基于 `main@fd32eb4e20484639a27c9b8503bcc7808ff3c718`，不包含本地忽略的 `model/smplx/`、实验权重与 `outputs/` 运行产物；缺失资产时按 [故障排查](troubleshooting.md) 记录缺失项与重试命令，不复制其他工作树全部产物伪装独立运行。
+- R2 初始工作树的历史基线为 `main@fd32eb4e20484639a27c9b8503bcc7808ff3c718`，该工作树不包含本地忽略的 `model/smplx/`、实验权重与 `outputs/` 运行产物；当前工作树与阶段状态以 [当前状态](../overview/current_status.md) 为准。缺失资产时按 [故障排查](troubleshooting.md) 记录缺失项与重试命令，不复制其他工作树全部产物伪装独立运行。
 
 ## 最小核对命令（现有，不含未实现 CLI）
 
