@@ -2,8 +2,12 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import os
+import re
+from dataclasses import dataclass
+from io import BytesIO
 from pathlib import Path
 
 import numpy as np
@@ -15,11 +19,55 @@ from azimuth.core.coordinates import FURNITURE, WORLD, validate_frame
 from azimuth.core.transforms import RigidTransform
 
 
+@dataclass(frozen=True)
+class CalibratedImage:
+    """Validated image content bound to a resolved case-relative path and calibration."""
+
+    path: Path
+    relative_path: str
+    width: int
+    height: int
+    format: str
+    rgb_bytes: bytes
+    file_sha256: str
+    rgb_sha256: str
+
+
 def _finite_array(value, shape, name):
     array = np.asarray(value, dtype=float)
     if array.shape != shape or not np.isfinite(array).all():
         raise ValueError(f"Invalid camera {name}")
     return array
+
+
+def _validate_relative_image_path(image, *, camera_id=None, image_directory=None):
+    if not isinstance(image, str) or not image or "\x00" in image:
+        raise ValueError("Invalid camera image path")
+    if "\\" in image or image.startswith("/") or ":" in image or re.match(r"^[A-Za-z]:", image):
+        raise ValueError("Invalid camera image path: relative POSIX path required")
+    parts = image.split("/")
+    if not parts or any(part in ("", ".", "..") for part in parts):
+        raise ValueError("Camera image path must not traverse or contain empty/dot segments")
+    relative = Path(*parts)
+    if relative.is_absolute() or ".." in relative.parts:
+        raise ValueError("Camera image path must stay inside input directory")
+    if image_directory is not None and tuple(parts) != (image_directory, f"{camera_id}.png"):
+        raise ValueError(f"Expected {image_directory}/<camera-id>.png")
+    return relative
+
+
+def _image_record_fields(record):
+    if not isinstance(record, dict):
+        raise ValueError("Each camera must be an object")
+    camera_id = record.get("id")
+    image = record.get("image")
+    width, height = record.get("width"), record.get("height")
+    if not isinstance(camera_id, str) or not camera_id or not isinstance(image, str) or not image:
+        raise ValueError("Invalid camera id or image name")
+    if type(width) is not int or type(height) is not int or width < 1 or height < 1:
+        raise ValueError("Invalid camera dimensions")
+    return camera_id, image, width, height
+
 
 
 def validate_calibration_record(record, *, strict=False, allow_skew=True, allow_distortion=False,
@@ -35,9 +83,7 @@ def validate_calibration_record(record, *, strict=False, allow_skew=True, allow_
     if not isinstance(record["id"], str) or not record["id"] or not isinstance(record["image"], str) or not record["image"]:
         raise ValueError("Invalid camera id or image name")
     if strict:
-        image = record["image"]
-        if "\\" in image or Path(image).is_absolute() or ".." in Path(image).parts:
-            raise ValueError("Invalid camera image path")
+        _validate_relative_image_path(record["image"])
     width, height = record["width"], record["height"]
     if type(width) is not int or type(height) is not int or width < 1 or height < 1:
         raise ValueError("Invalid camera dimensions")
@@ -82,6 +128,13 @@ def _is_link(path):
     path = Path(path)
     if path.is_symlink():
         return True
+    path_junction = getattr(path, "is_junction", None)
+    if path_junction is not None:
+        try:
+            if bool(path_junction()):
+                return True
+        except OSError:
+            pass
     isjunction = getattr(os.path, "isjunction", None)
     if isjunction is not None:
         try:
@@ -91,41 +144,143 @@ def _is_link(path):
     return False
 
 
-def validate_calibrated_image(folder, record, *, image_directory=None):
-    folder = Path(folder).resolve()
-    image = record.get("image")
-    if not isinstance(image, str) or not image or "\\" in image:
-        raise ValueError("Invalid camera image path")
-    relative = Path(image)
-    if relative.is_absolute() or ".." in relative.parts:
-        raise ValueError("Camera image path must stay inside input directory")
-    if image_directory is not None and relative.parts != (image_directory, f"{record.get('id')}.png"):
-        raise ValueError(f"Expected {image_directory}/<camera-id>.png")
-    path = (folder / relative).resolve()
-    if not path.is_relative_to(folder):
-        raise ValueError("Camera image path escapes input directory")
-    current = folder
+def _validated_case_root(folder):
+    raw = Path(folder)
+    if _is_link(raw):
+        raise ValueError("Camera case directory must not be a symlink or junction")
+    resolved = raw.resolve()
+    if resolved.exists() and not resolved.is_dir():
+        raise ValueError(f"Camera case root is not a directory: {raw}")
+    return resolved
+
+
+def _resolve_calibrated_image_path(folder_root, record, *, image_directory=None):
+    camera_id, image, width, height = _image_record_fields(record)
+    relative = _validate_relative_image_path(image, camera_id=camera_id, image_directory=image_directory)
+    current = folder_root
     for part in relative.parts:
         current = current / part
         if _is_link(current):
             raise ValueError(f"Camera image path contains symlink or junction: {image}")
-    if not path.is_file():
+    path = (folder_root / relative).resolve()
+    if not path.is_relative_to(folder_root):
+        raise ValueError("Camera image path escapes input directory")
+    if not path.exists():
         raise ValueError(f"Camera image file missing: {image}")
-    with Image.open(path) as picture:
-        picture.load()
-        if picture.format != "PNG":
-            raise ValueError(f"Camera image must be PNG: {image}")
-        if picture.size != (record["width"], record["height"]):
-            raise ValueError(f"Camera image dimensions differ from calibration: {image}")
-    return path
+    if not path.is_file():
+        raise ValueError(f"Camera image path must be a regular file: {image}")
+    return relative.as_posix(), path, width, height, image
+
+
+def _read_calibrated_image_resolved(relative, path, width, height, image):
+    if _is_link(path) or not path.is_file():
+        raise ValueError(f"Camera image path must be a regular file: {image}")
+    try:
+        data = path.read_bytes()
+    except OSError as exc:
+        raise ValueError(f"Camera image unreadable: {image}") from exc
+    try:
+        with Image.open(BytesIO(data)) as picture:
+            if picture.format != "PNG":
+                raise ValueError(f"Camera image must be PNG: {image}")
+            picture.load()
+            if picture.size != (width, height):
+                raise ValueError(f"Camera image dimensions differ from calibration: {image}")
+            rgb_bytes = picture.convert("RGB").tobytes()
+    except ValueError:
+        raise
+    except Exception as exc:
+        raise ValueError(f"Invalid camera image: {image}: {exc}") from exc
+    expected_bytes = width * height * 3
+    if len(rgb_bytes) != expected_bytes:
+        raise ValueError(f"Invalid camera image decoded size: {image}")
+    return CalibratedImage(
+        path=path,
+        relative_path=relative,
+        width=width,
+        height=height,
+        format="PNG",
+        rgb_bytes=rgb_bytes,
+        file_sha256=hashlib.sha256(data).hexdigest(),
+        rgb_sha256=hashlib.sha256(rgb_bytes).hexdigest(),
+    )
+
+
+def _prepare_calibrated_image_targets(folder_root, records, *, image_directory, record_validator):
+    if not isinstance(records, (list, tuple)) or not records:
+        raise ValueError("Camera records must be a non-empty list")
+    camera_ids, seen_paths, targets = set(), set(), []
+    for record in records:
+        record_validator(record)
+        camera_id, image, _, _ = _image_record_fields(record)
+        if camera_id in camera_ids:
+            raise ValueError("Camera IDs must be unique")
+        camera_ids.add(camera_id)
+        relative, path, width, height, image = _resolve_calibrated_image_path(
+            folder_root, record, image_directory=image_directory)
+        key = os.path.normcase(str(path))
+        if key in seen_paths:
+            raise ValueError(f"Duplicate camera image binding: {image}")
+        seen_paths.add(key)
+        targets.append((relative, path, width, height, image))
+    return targets
+
+
+def _load_calibrated_images(folder_root, records, *, image_directory=None, record_validator=None):
+    if record_validator is None:
+        record_validator = lambda record: validate_calibration_record(record, strict=False)
+    targets = _prepare_calibrated_image_targets(
+        folder_root, records, image_directory=image_directory, record_validator=record_validator)
+    return tuple(_read_calibrated_image_resolved(*target) for target in targets)
+
+
+def validate_calibrated_image(folder, record, *, image_directory=None):
+    folder_root = _validated_case_root(folder)
+    relative, path, width, height, image = _resolve_calibrated_image_path(
+        folder_root, record, image_directory=image_directory)
+    return _read_calibrated_image_resolved(relative, path, width, height, image).path
+
+
+def load_calibrated_images(folder, records, *, image_directory=None):
+    folder_root = _validated_case_root(folder)
+    return _load_calibrated_images(folder_root, records, image_directory=image_directory)
+
+
+def validate_calibrated_images_bindings(folder, records, images, *, image_directory=None):
+    folder_root = _validated_case_root(folder)
+    if not isinstance(images, (list, tuple)) or len(images) != len(records):
+        raise ValueError("Validated camera images must match camera record count")
+    targets = _prepare_calibrated_image_targets(
+        folder_root, records, image_directory=image_directory,
+        record_validator=lambda record: validate_calibration_record(record, strict=False))
+    for target, binding in zip(targets, images, strict=True):
+        relative, path, width, height, image = target
+        if not isinstance(binding, CalibratedImage):
+            raise ValueError("Validated camera image binding has an invalid type")
+        if (binding.relative_path != relative or binding.width != width or binding.height != height
+                or binding.format != "PNG"):
+            raise ValueError(f"Validated camera image binding differs from record: {image}")
+        if Path(binding.path).resolve() != path:
+            raise ValueError(f"Validated camera image path differs from record: {image}")
+        if len(binding.rgb_bytes) != width * height * 3 or hashlib.sha256(binding.rgb_bytes).hexdigest() != binding.rgb_sha256:
+            raise ValueError(f"Validated camera image content integrity mismatch: {image}")
+    return tuple(images)
 
 
 def load_camera_records(folder, *, camera_ids=None, sort_by_id=False, require_count=None,
                         strict=True, check_images=None, legacy_errors=False,
-                        expected_image_directory=None):
-    folder = Path(folder)
+                        expected_image_directory=None, return_images=False):
+    if check_images is False:
+        raise ValueError("Camera image validation cannot be disabled")
+    raw_folder = Path(folder)
+    folder_root = _validated_case_root(raw_folder)
+    cameras_path = folder_root / "cameras.json"
+    if _is_link(cameras_path):
+        raise ValueError("Camera calibration file must not be a symlink or junction")
+    if cameras_path.exists() and not cameras_path.is_file():
+        raise ValueError("Camera calibration file must be a regular file")
     try:
-        raw = json.loads((folder / "cameras.json").read_text(encoding="utf-8"))
+        raw = json.loads(cameras_path.read_text(encoding="utf-8"))
     except FileNotFoundError as exc:
         raise ValueError(f"Missing cameras.json in {folder}") from exc
     except Exception as exc:
@@ -170,15 +325,11 @@ def load_camera_records(folder, *, camera_ids=None, sort_by_id=False, require_co
         raise ValueError(f"Expected {require_count} calibrated cameras, got {len(records)}")
     if not legacy_errors and require_count is not None and len({r["id"] for r in records}) != require_count:
         raise ValueError(f"Expected exactly {require_count} different calibrated cameras")
-    check_images = strict if check_images is None else check_images
-    seen_images = set()
-    for record in records:
-        validate_calibration_record(record, strict=strict)
-        if check_images:
-            image_path = validate_calibrated_image(folder, record, image_directory=expected_image_directory)
-            if image_path in seen_images:
-                raise ValueError(f"Duplicate camera image binding: {record.get('image')}")
-            seen_images.add(image_path)
+    bindings = _load_calibrated_images(
+        folder_root, records, image_directory=expected_image_directory,
+        record_validator=lambda record: validate_calibration_record(record, strict=strict))
+    if return_images:
+        return records, bindings
     return records
 
 
@@ -284,7 +435,8 @@ def look_at_camera(camera_id, position, aim, width=1280, height=720, focal_lengt
 
 
 __all__ = [
-    "validate_calibration_record", "validate_calibrated_image", "load_camera_records",
+    "CalibratedImage", "validate_calibration_record", "validate_calibrated_image", "load_calibrated_images",
+    "validate_calibrated_images_bindings", "load_camera_records",
     "normalized_camera_feature", "crop_camera_feature", "camera_from_record",
     "register_camera", "look_at_camera", "validate_camera_input_frame",
     "require_furniture_camera_frame",

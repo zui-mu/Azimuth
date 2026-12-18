@@ -8,7 +8,7 @@
 
 ### 输入与身份绑定
 
-- **图像与相机**：观测必须绑定有序图像文件（`images/<camera-id>.png` 等）、相机记录（[相机契约](camera.md)）、图像宽高与相机 ID 顺序；身份校验失败或尺寸不一致即拒绝。R4-A 公共严格相机加载默认保留记录顺序、支持显式唯一相机 ID 顺序/排序并校验 PNG/实际宽高/重复缺失错配；历史 expanded 仍按 id 排序三相机；模型输入归一化图像坐标保持像素/宽高定义（非 [-1,1]），下肢裁剪相机与固定椅子工作区域策略由 `camera.crop`/`perception.images` 共享并保持字节一致。
+- **图像与相机**：观测必须绑定有序图像文件（`images/<camera-id>.png` 等）、相机记录（[相机契约](camera.md)）、图像宽高与相机 ID 顺序；身份校验失败或尺寸不一致即拒绝。R4-A 公共严格相机加载默认保留记录顺序、支持显式唯一相机 ID 顺序/排序并校验 PNG/实际宽高/重复缺失错配；R4-B.5 expanded 与公共消费入口的输入边界：`load_case_cameras` 保留恰好三相机按 id 排序、缺少 `distortion` 兼容、缺省 `input_frame=furniture`、显式错误坐标系拒绝、合法 K/R/t/16维特征/裁剪语义，但 `validate_calibrated_image`、`load_camera_records`、`load_case_cameras`、`frames`、`observations`、`predict_case`、CLI 和 legacy 包装均强制验证相对图片路径 containment、拒绝盘符/UNC/反斜杠/点段、符号链接/junction/cameras.json 重定向、缺失/损坏/非 PNG/尺寸不符与重复相机 ID/图像绑定；直接构造 records 或加载后修改引用也不能绕过。经 `camera.CalibratedImage` 绑定的不可变内容字节只用于同次已验证推理且记录/路径/哈希不符即拒绝；`camera` 负责相机与图像身份，`perception` 只做张量化/裁剪/观测。模型输入归一化图像坐标保持像素/宽高定义（非 [-1,1]），下肢裁剪相机与固定椅子工作区域策略由 `camera.crop`/`perception.images` 共享并保持字节一致。
 - **案例与注册**：案例必须携带家具/模板身份与版本身份；三图模型要求同一人物/同一动作的三视图，保留视图顺序、图像尺寸、针孔外参、家具配准记录。
 - **线索缓存（Unified v1）**：文件夹入口先验证图片与相机顺序、零斜切 `K[0,1]`、完整 CAD，再把三图原图内容/相机 ID 顺序/标定/配准摘要/家具 CAD/前端资产版本指纹绑定到线索缓存。缓存只保存合格张量与来源；历史裸张量缓存需从原图重算后重新生成，不能沿用无身份的错配缓存。
 - 观测必须绑定冻结中性 SMPL-X 模板/版本身份；R4-B 起姿态/网格由 `human` 公共前向（`BodyModel`/`kinematics`/`skinning`）计算，`pose[55,3]`/原生 `translation[3]`、`flat_hand_mean=True` literal 手部轴角与 13 字段 NPZ 语义见 [SMPL-X 契约](smplx.md)。观测线索/参考姿态与运行推理的隔离规则不变；手/掌顶点代表点仍待核验。

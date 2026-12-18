@@ -5,7 +5,7 @@ status: candidate
 owns: [src/azimuth/perception/, src/azimuth/perception/README.md, src/azimuth/perception/SPEC.md]
 ---
 
-# `perception` 模块规范（R3-C）
+# `perception` 模块规范（R3-C / R4-B.5）
 
 父级导航见 [src/azimuth SPEC](../SPEC.md)；输入观测契约见 [观测契约](../../../docs/contracts/observation.md)。
 
@@ -15,7 +15,7 @@ owns: [src/azimuth/perception/, src/azimuth/perception/README.md, src/azimuth/pe
 
 ## 对外公开入口（Public Surface）
 
-- `azimuth.perception.images`：`frames(folder, records)`、`image_tensor`、`observations(folder, records)`、`normalize(images)`。
+- `azimuth.perception.images`：`frames(folder, records, *, images=None)`、`image_tensor`、`observations(folder, records, *, images=None)`、`normalize(images)`。`frames`/`observations` 在未提供已验证绑定时调用 `camera.calibration.load_calibrated_images` 重新校验记录/路径/内容；传入 `CalibratedImage` 绑定时通过 `validate_calibrated_images_bindings` 校验身份、路径、宽高、格式与 RGB 内容哈希，拒绝记录变更或伪造内容，不依赖布尔标记，且不重复打开原图片。
 - `azimuth.perception.upper_body_net`：`UpperBodyNet`、`decode_pixels`、`expectation_pixels`、`JOINT_NAMES`。
 - `azimuth.perception.locators`：`load_locator(path, device)`（冻结校验 `joint_names` / `IMAGE_SIZE`）；`load_pose_weights` 兼容定义不进入优化路径。
 - `azimuth.perception.lower_body`：`lower_locator`、`encode_lower(pictures, camera, lower_encoder_path)`。

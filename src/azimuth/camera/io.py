@@ -17,11 +17,16 @@ def validate_camera(record):
     return validate_calibration_record(record, strict=False)
 
 
-def load_case_cameras(folder):
-    records = load_camera_records(folder, sort_by_id=True, require_count=3, strict=False,
-                                  check_images=False, legacy_errors=True)
+def load_case_camera_bundle(folder):
+    records, images = load_camera_records(folder, sort_by_id=True, require_count=3, strict=False,
+                                          check_images=True, legacy_errors=True, return_images=True)
     for record in records:
         require_furniture_camera_frame(record)
+    return records, images
+
+
+def load_case_cameras(folder):
+    records, _ = load_case_camera_bundle(folder)
     return records
 
 

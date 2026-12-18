@@ -5,7 +5,7 @@ status: candidate
 owns: [src/azimuth/pipeline/, src/azimuth/pipeline/README.md, src/azimuth/pipeline/SPEC.md]
 ---
 
-# `pipeline` 模块规范（R3-C）
+# `pipeline` 模块规范（R3-C / R4-B.5）
 
 父级导航见 [src/azimuth SPEC](../SPEC.md)；流程/输出契约见 [实验契约](../../../docs/contracts/experiment.md) 与 [推理指南](../../../docs/guides/inference.md)。
 
@@ -30,7 +30,7 @@ owns: [src/azimuth/pipeline/, src/azimuth/pipeline/README.md, src/azimuth/pipeli
 - 输入：三图案例目录、显式新输出目录、`asset_root` 与显式 manifest；资产由 `RuntimeAssets` fail-closed 解析；资产/输出路径分离，不读取当前工作目录猜测。R4-A 相机读取/特征经 `camera.io` 兼容入口委托共享 `camera.calibration`（legacy expanded 3 相机按 id 排序/16 维特征字节保持）。
 - 输出：`pose.npz` 13 数组、`mesh.npz` 3 数组、`checks.json` 完整字段，返回 checks/name；退出码由 CLI 按 `collision_free` 产生（`0`/`2`），`seat_supported=false` 不单独改码。
 - 不变量（最终 C5/C6）：每 run `torch.load` 恰为 3 次（expanded、upper_encoder、lower_encoder）；`FullBodyNet` 构造 1/forward 1；`UpperBodyNet` 构造 2/forward 2；`ArmPoseFusion` 构造 0/forward 0；`BodyModel` 1、`Refiner` 1；不保留实验开关/编号判断/重复重建实现；兼容旧 13 项与 compact 10 项 manifest 共用同一逻辑；R4-A 公共 camera/core 接入后最终与语义中间阶段仍与冻结 C0 `max_abs_diff=0`。
-- 顺序：资产解析 → outcome/decision 绑定 → 模型/输入严格检查 → 运行时构建 → 感知 tokens → 整身 forward/decode → refine → export/checks；禁止提前读取黄金/参考输出；严格比较不改变 RNG/输出。
+- 顺序：R4-B.5 起 `run_expanded` 在资产/模型构建前先通过 `load_case_camera_bundle` 验证案例相机契约与图片路径/内容，随后资产解析 → outcome/decision 绑定 → 模型/输入严格检查 → 运行时构建 → 感知 tokens（复用已验证绑定）→ 整身 forward/decode → refine → export/checks；禁止提前读取黄金/参考输出、非法图片读取或输出，严格比较不改变 RNG/输出。直接 `predict_case` 未提供 bundle 时自行验证，提供内部 bundle 时校验记录/绑定一致性。
 - 验收：C0–C6 及迁移路径 8/8 最终与语义中间阶段 `max_abs_diff=0`；C5 legacy 与 C6 compact 同时与旧历史 A 输出精确；`negative_cases` 覆盖绑定/清单/路径错误。
 
 ## 关键取舍与已知边界（Decisions & Known Limits）

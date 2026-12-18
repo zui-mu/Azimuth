@@ -6,7 +6,8 @@ import torch
 import torch.nn.functional as F
 
 from azimuth.adapters.assets import RuntimeAssets
-from azimuth.camera.io import camera_vector, load_case_cameras
+from azimuth.camera.calibration import validate_calibrated_images_bindings
+from azimuth.camera.io import camera_vector, load_case_cameras, load_case_camera_bundle
 from azimuth.furniture.chair import load_chair
 from azimuth.human.body import BodyModel
 from azimuth.perception.images import frames, normalize, observations
@@ -42,8 +43,8 @@ def _runtime(assets):
 
 
 @torch.no_grad()
-def encode_tokens(locator, folder, records, lower_encoder_path):
-    pictures = frames(folder, records)
+def encode_tokens(locator, folder, records, lower_encoder_path, *, images=None):
+    pictures = frames(folder, records, images=images)
     spatial = []
     hook = locator.location.register_forward_pre_hook(lambda _, x: spatial.append(x[0][:, :24]))
     try:
@@ -53,7 +54,7 @@ def encode_tokens(locator, folder, records, lower_encoder_path):
     visual = F.adaptive_avg_pool2d(spatial.pop(), (6, 8)).flatten(1)
     camera = torch.stack([camera_vector(r) for r in records])
     upper = torch.cat((visual, decode_pixels(maps).flatten(1) * 2 - 1, confidence.sigmoid(), camera), 1)
-    _, lower, _, crop_camera = observations(folder, records)
+    _, lower, _, crop_camera = observations(folder, records, images=images)
     return torch.cat((upper, encode_lower(lower, crop_camera, lower_encoder_path)), 1)
 
 
@@ -66,9 +67,15 @@ def build_refiner(assets, verification):
     return Refiner(body, chair, locator, mesh, None, None, mode, verification)
 
 
-def predict_case(refiner, folder, output, lower_encoder_path):
-    records = load_case_cameras(folder)
-    tokens = encode_tokens(refiner.locator, folder, records, lower_encoder_path)
+def predict_case(refiner, folder, output, lower_encoder_path, *, case_bundle=None):
+    if case_bundle is None:
+        records, images = load_case_camera_bundle(folder)
+    else:
+        if not isinstance(case_bundle, (tuple, list)) or len(case_bundle) != 2:
+            raise ValueError("Invalid validated camera case bundle")
+        records, images = case_bundle
+        validate_calibrated_images_bindings(folder, records, images)
+    tokens = encode_tokens(refiner.locator, folder, records, lower_encoder_path, images=images)
     with torch.no_grad():
         q, t, _ = decode(refiner.model, tokens[None], refiner.normal)
     pose, translation, checks = refiner.refine(q[0], t[0], tokens)
@@ -78,6 +85,7 @@ def predict_case(refiner, folder, output, lower_encoder_path):
 
 
 def run_expanded(case, destination, asset_root, manifest_path=None):
+    case_bundle = load_case_camera_bundle(case)
     verification = _verification_contract()
     assets = RuntimeAssets(asset_root, manifest_path)
     outcome = validate_decision_binding(assets)
@@ -86,5 +94,5 @@ def run_expanded(case, destination, asset_root, manifest_path=None):
         raise ValueError(f'Unsupported model selection for the optimized expanded runtime: {name!r}')
     refiner = build_refiner(assets, verification)
     refiner.model, refiner.normal = load_model(name, assets)
-    checks = predict_case(refiner, case, destination, assets.path_role('lower_encoder'))
+    checks = predict_case(refiner, case, destination, assets.path_role('lower_encoder'), case_bundle=case_bundle)
     return checks, name

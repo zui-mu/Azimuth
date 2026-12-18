@@ -1,6 +1,6 @@
 # `camera` 目标模块
 
-> 状态：R4-A / R4-A.1（模块 SPEC：[SPEC.md](SPEC.md)）。R4-A 新增公共 `model.py`、`calibration.py`、`rays.py` 和通用 `crop.py` 几何，并让 `io.py`/`projection.py` 兼容入口委托共享实现。R4-A.1 修复三个边界漏洞：`input_frame` 在 `to_record`/读取/裁剪/缩放/配准中保留并阻止世界系记录绕过 expanded 家具系适配器；`near_clip` 严格有限非负标量，NumPy/Torch 统一 Z>0/Z>near_clip/有限像素有效性，非法点不污染有效梯度；裁剪边界在转换前校验整数（拒绝 bool/浮点包含 1.0）并统一 scale 校验。R4-A.1 新增 `tests/contracts/test_camera_r4a1.py` 7 项；R4-A 原测试 19 项；expanded 的 16 维特征、`project_joints` 数值与裁剪边界保持字节/数值一致（A/B/C 八例最终与语义中间阶段 `max_abs_diff=0`）。
+> 状态：R4-A / R4-A.1 / R4-B.5（模块 SPEC：[SPEC.md](SPEC.md)）。R4-B.5 在 `validate_calibrated_image`/`load_camera_records`/`load_case_cameras`/`load_calibrated_images` 与 `CalibratedImage` 内容绑定中统一强制图片相对路径 containment、盘符/UNC/反斜杠/点段拒绝、符号链接/junction/`cameras.json` 重定向拒绝、PNG 解码/实际宽高/唯一 ID 与图像绑定；`frames`/`observations` 直调与记录变更也校验，合法历史三视角/缺 distortion/排序/16维特征/裁剪数值保持。R4-A 新增公共 `model.py`、`calibration.py`、`rays.py` 和通用 `crop.py` 几何，并让 `io.py`/`projection.py` 兼容入口委托共享实现。R4-A.1 修复三个边界漏洞：`input_frame` 在 `to_record`/读取/裁剪/缩放/配准中保留并阻止世界系记录绕过 expanded 家具系适配器；`near_clip` 严格有限非负标量，NumPy/Torch 统一 Z>0/Z>near_clip/有限像素有效性，非法点不污染有效梯度；裁剪边界在转换前校验整数（拒绝 bool/浮点包含 1.0）并统一 scale 校验。R4-A.1 新增 `tests/contracts/test_camera_r4a1.py` 7 项；R4-A 原测试 19 项；expanded 的 16 维特征、`project_joints` 数值与裁剪边界保持字节/数值一致（A/B/C 八例最终与语义中间阶段 `max_abs_diff=0`）。
 
 ## 职责
 
