@@ -303,7 +303,9 @@ class CameraImageBoundaryR4B5Tests(unittest.TestCase):
         self._assert_rejects_without_outside_read(lambda: G["frames"](valid_case, loaded), outside_files)
         self._assert_rejects_without_outside_read(lambda: G["observations"](valid_case, loaded), outside_files)
         third = self._valid_three_case("mutated_bundle")
-        records_bundle, images = G["load_case_camera_bundle"](third[0])
+        case_bundle = G["load_case_camera_bundle"](third[0])
+        records_bundle = case_bundle.to_records()
+        images = case_bundle
         read_paths = []
         real_read = Path.read_bytes
         def read_proxy(path):
@@ -328,18 +330,19 @@ class CameraImageBoundaryR4B5Tests(unittest.TestCase):
         loaded = G["load_case_cameras"](case)
         self.assertEqual([r["id"] for r in loaded], ["cam_a", "cam_b", "cam_c"])
         self.assertTrue(all("distortion" not in r for r in loaded))
-        bundle_records, images = G["load_case_camera_bundle"](case)
-        self.assertEqual(len(bundle_records), 3)
-        self.assertEqual(len(images), 3)
-        self.assertTrue(all(isinstance(binding, G["CalibratedImage"]) for binding in images))
-        self.assertTrue(all(binding.format == "PNG" for binding in images))
         read_paths = []
         real_read = Path.read_bytes
         def read_proxy(path):
             read_paths.append(str(path.resolve()))
             return real_read(path)
         with mock.patch.object(Path, "read_bytes", new=read_proxy):
-            records_bundle, images = G["load_case_camera_bundle"](case)
+            case_bundle = G["load_case_camera_bundle"](case)
+            records_bundle = case_bundle.to_records()
+            images = case_bundle
+        self.assertEqual(len(case_bundle), 3)
+        self.assertEqual(len(records_bundle), 3)
+        self.assertTrue(all(isinstance(binding, G["CalibratedImage"]) for binding in images))
+        self.assertTrue(all(binding.format == "PNG" for binding in images))
         self.assertEqual(len(read_paths), 3)
         self.assertTrue(all(Path(p).is_relative_to(case.resolve()) for p in read_paths))
         with mock.patch.object(Path, "read_bytes", new=read_proxy):

@@ -6,7 +6,9 @@ import torch
 import torch.nn.functional as F
 
 from azimuth.adapters.assets import RuntimeAssets
-from azimuth.camera.calibration import validate_calibrated_images_bindings
+from azimuth.camera.calibration import (
+    CalibratedViewSet, load_calibrated_view_set, validate_expanded_camera_view_set,
+)
 from azimuth.camera.io import camera_vector, load_case_cameras, load_case_camera_bundle
 from azimuth.furniture.chair import load_chair
 from azimuth.human.body import BodyModel
@@ -44,7 +46,16 @@ def _runtime(assets):
 
 @torch.no_grad()
 def encode_tokens(locator, folder, records, lower_encoder_path, *, images=None):
-    pictures = frames(folder, records, images=images)
+    if images is None:
+        view_set = load_calibrated_view_set(
+            folder, records, require_count=3, require_sorted_ids=True,
+            require_furniture=True, require_rectified=True)
+    else:
+        if not isinstance(images, CalibratedViewSet):
+            raise ValueError("A loader-issued CalibratedViewSet is required for expanded camera input")
+        validate_expanded_camera_view_set(folder, records, images)
+        view_set = images
+    pictures = frames(folder, records, images=view_set)
     spatial = []
     hook = locator.location.register_forward_pre_hook(lambda _, x: spatial.append(x[0][:, :24]))
     try:
@@ -54,7 +65,7 @@ def encode_tokens(locator, folder, records, lower_encoder_path, *, images=None):
     visual = F.adaptive_avg_pool2d(spatial.pop(), (6, 8)).flatten(1)
     camera = torch.stack([camera_vector(r) for r in records])
     upper = torch.cat((visual, decode_pixels(maps).flatten(1) * 2 - 1, confidence.sigmoid(), camera), 1)
-    _, lower, _, crop_camera = observations(folder, records, images=images)
+    _, lower, _, crop_camera = observations(folder, records, images=view_set)
     return torch.cat((upper, encode_lower(lower, crop_camera, lower_encoder_path)), 1)
 
 
@@ -69,13 +80,13 @@ def build_refiner(assets, verification):
 
 def predict_case(refiner, folder, output, lower_encoder_path, *, case_bundle=None):
     if case_bundle is None:
-        records, images = load_case_camera_bundle(folder)
+        case_bundle = load_case_camera_bundle(folder)
     else:
-        if not isinstance(case_bundle, (tuple, list)) or len(case_bundle) != 2:
-            raise ValueError("Invalid validated camera case bundle")
-        records, images = case_bundle
-        validate_calibrated_images_bindings(folder, records, images)
-    tokens = encode_tokens(refiner.locator, folder, records, lower_encoder_path, images=images)
+        if not isinstance(case_bundle, CalibratedViewSet):
+            raise ValueError("case_bundle must be a loader-issued CalibratedViewSet")
+    records = case_bundle.to_records()
+    validate_expanded_camera_view_set(folder, records, case_bundle)
+    tokens = encode_tokens(refiner.locator, folder, records, lower_encoder_path, images=case_bundle)
     with torch.no_grad():
         q, t, _ = decode(refiner.model, tokens[None], refiner.normal)
     pose, translation, checks = refiner.refine(q[0], t[0], tokens)

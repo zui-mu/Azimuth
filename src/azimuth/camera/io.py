@@ -4,8 +4,8 @@ import json
 from pathlib import Path
 
 from azimuth.camera.calibration import (
-    crop_camera_feature, load_camera_records, normalized_camera_feature, require_furniture_camera_frame,
-    validate_calibration_record,
+    crop_camera_feature, load_camera_records, normalized_camera_feature,
+    validate_calibration_record, validate_expanded_camera_view_set,
 )
 
 
@@ -18,16 +18,15 @@ def validate_camera(record):
 
 
 def load_case_camera_bundle(folder):
-    records, images = load_camera_records(folder, sort_by_id=True, require_count=3, strict=False,
-                                          check_images=True, legacy_errors=True, return_images=True)
-    for record in records:
-        require_furniture_camera_frame(record)
-    return records, images
+    records, view_set = load_camera_records(
+        folder, sort_by_id=True, require_count=3, strict=False, check_images=True,
+        legacy_errors=True, return_views=True)
+    validate_expanded_camera_view_set(folder, records, view_set)
+    return view_set
 
 
 def load_case_cameras(folder):
-    records, _ = load_case_camera_bundle(folder)
-    return records
+    return load_case_camera_bundle(folder).to_records()
 
 
 def camera_vector(record):

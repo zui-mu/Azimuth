@@ -5,7 +5,8 @@ from PIL import Image
 import torch
 
 from azimuth.camera.calibration import (
-    load_calibrated_images, validate_calibrated_images_bindings, validate_calibration_record,
+    CalibratedViewSet, load_calibrated_view_set, validate_calibrated_images_bindings,
+    validate_calibration_record,
 )
 from azimuth.camera.crop import crop_for_camera
 from azimuth.camera.io import calibrated_crop, camera_vector
@@ -19,11 +20,16 @@ def image_tensor(image):
     return torch.from_numpy(np.array(resized).transpose(2, 0, 1).copy())
 
 
-def _validated_image_list(folder, records, images):
+def _validated_views(folder, records, images):
     records = list(records) if not isinstance(records, (list, tuple)) else records
     if images is None:
-        return records, load_calibrated_images(folder, records)
-    return records, validate_calibrated_images_bindings(folder, records, images)
+        view_set = load_calibrated_view_set(folder, records)
+    else:
+        if not isinstance(images, CalibratedViewSet):
+            raise ValueError("A loader-issued CalibratedViewSet is required for camera views")
+        validate_calibrated_images_bindings(folder, records, images)
+        view_set = images
+    return records, view_set
 
 
 def _image_from_binding(binding):
@@ -40,9 +46,9 @@ def _require_undistorted(records, message):
 def frames(folder, records, *, images=None):
     records = list(records) if not isinstance(records, (list, tuple)) else records
     _require_undistorted(records, "Expected rectified RGB images")
-    records, bindings = _validated_image_list(folder, records, images)
+    records, view_set = _validated_views(folder, records, images)
     photos = []
-    for binding in bindings:
+    for binding in view_set.views:
         photos.append(image_tensor(_image_from_binding(binding)))
     return torch.stack(photos)
 
@@ -50,11 +56,16 @@ def frames(folder, records, *, images=None):
 def observations(folder, records, *, images=None):
     records = list(records) if not isinstance(records, (list, tuple)) else records
     _require_undistorted(records, "This experiment expects undistorted RGB inputs")
-    bounds = [crop_for_camera(record) for record in records]
-    records, bindings = _validated_image_list(folder, records, images)
+    if images is None:
+        bounds = [crop_for_camera(record) for record in records]
+        _, view_set = _validated_views(folder, records, None)
+    else:
+        _, view_set = _validated_views(folder, records, images)
+        bounds = [crop_for_camera(view.to_record()) for view in view_set.views]
     full, lower, cameras, crop_cameras = [], [], [], []
-    for record, binding, crop_bounds in zip(records, bindings, bounds, strict=True):
-        img = _image_from_binding(binding)
+    for view, crop_bounds in zip(view_set.views, bounds, strict=True):
+        record = view.to_record()
+        img = _image_from_binding(view)
         full.append(image_tensor(img))
         lower.append(image_tensor(img.crop(crop_bounds)))
         cameras.append(camera_vector(record))

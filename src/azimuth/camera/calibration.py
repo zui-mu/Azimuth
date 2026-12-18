@@ -6,7 +6,7 @@ import hashlib
 import json
 import os
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from io import BytesIO
 from pathlib import Path
 
@@ -19,9 +19,14 @@ from azimuth.core.coordinates import FURNITURE, WORLD, validate_frame
 from azimuth.core.transforms import RigidTransform
 
 
-@dataclass(frozen=True)
+_TRUSTED_IMAGE_TOKEN = object()
+_TRUSTED_VIEW_SET_TOKEN = object()
+_REQUIRED_RECORD_FIELDS = ("id", "image", "width", "height", "K", "R", "t")
+
+
+@dataclass(frozen=True, init=False)
 class CalibratedImage:
-    """Validated image content bound to a resolved case-relative path and calibration."""
+    """Loader-issued immutable joint snapshot of one camera record and its image."""
 
     path: Path
     relative_path: str
@@ -31,6 +36,89 @@ class CalibratedImage:
     rgb_bytes: bytes
     file_sha256: str
     rgb_sha256: str
+    camera_id: str
+    case_root: str
+    K: tuple
+    R: tuple
+    t: tuple
+    distortion: tuple
+    input_frame: str
+    has_distortion: bool
+    has_input_frame: bool
+    extra_json: str
+    calibration_sha256: str
+    identity_sha256: str
+    _loader_token: object = field(repr=False, compare=False, default=None)
+
+    def __init__(self, *, path=None, relative_path=None, width=None, height=None, format=None,
+                 rgb_bytes=None, file_sha256=None, rgb_sha256=None, camera_id=None, case_root=None,
+                 K=None, R=None, t=None, distortion=None, input_frame=None, has_distortion=None,
+                 has_input_frame=None, extra_json=None, calibration_sha256=None,
+                 identity_sha256=None, _token=None):
+        if _token is not _TRUSTED_IMAGE_TOKEN:
+            raise ValueError("CalibratedImage must be created by the trusted camera loader")
+        for name, value in (
+            ("path", path), ("relative_path", relative_path), ("width", width), ("height", height),
+            ("format", format), ("rgb_bytes", rgb_bytes), ("file_sha256", file_sha256),
+            ("rgb_sha256", rgb_sha256), ("camera_id", camera_id), ("case_root", case_root),
+            ("K", K), ("R", R), ("t", t), ("distortion", distortion), ("input_frame", input_frame),
+            ("has_distortion", has_distortion), ("has_input_frame", has_input_frame),
+            ("extra_json", extra_json), ("calibration_sha256", calibration_sha256),
+            ("identity_sha256", identity_sha256),
+        ):
+            object.__setattr__(self, name, value)
+        object.__setattr__(self, "_loader_token", _token)
+
+    def to_record(self):
+        record = {
+            "id": self.camera_id,
+            "image": self.relative_path,
+            "width": self.width,
+            "height": self.height,
+            "K": [[float(v) for v in row] for row in self.K],
+            "R": [[float(v) for v in row] for row in self.R],
+            "t": [float(v) for v in self.t],
+        }
+        if self.has_distortion:
+            record["distortion"] = [float(v) for v in self.distortion]
+        if self.has_input_frame:
+            record["input_frame"] = self.input_frame
+        record.update(json.loads(self.extra_json))
+        return record
+
+
+@dataclass(frozen=True, init=False)
+class CalibratedViewSet:
+    """Loader-issued immutable ordered view set with an explicit set identity."""
+
+    case_root: str
+    views: tuple
+    identity_sha256: str
+    _loader_token: object = field(repr=False, compare=False, default=None)
+
+    def __init__(self, *, case_root=None, views=None, identity_sha256=None, _token=None):
+        if _token is not _TRUSTED_VIEW_SET_TOKEN:
+            raise ValueError("CalibratedViewSet must be created by the trusted camera loader")
+        object.__setattr__(self, "case_root", case_root)
+        object.__setattr__(self, "views", views)
+        object.__setattr__(self, "identity_sha256", identity_sha256)
+        object.__setattr__(self, "_loader_token", _token)
+
+    def __len__(self):
+        return len(self.views)
+
+    def __iter__(self):
+        return iter(self.views)
+
+    def __getitem__(self, index):
+        return self.views[index]
+
+    def to_records(self):
+        return [view.to_record() for view in self.views]
+
+    @property
+    def records(self):
+        return self.to_records()
 
 
 def _finite_array(value, shape, name):
@@ -67,6 +155,197 @@ def _image_record_fields(record):
     if type(width) is not int or type(height) is not int or width < 1 or height < 1:
         raise ValueError("Invalid camera dimensions")
     return camera_id, image, width, height
+
+
+def _case_root_key(folder_root):
+    return os.path.normcase(str(Path(folder_root).resolve()))
+
+
+def _canonical_float(value):
+    result = float(value)
+    if not np.isfinite(result):
+        raise ValueError("Camera numeric fields must be finite")
+    return 0.0 if result == 0.0 else result
+
+
+def _normalized_array(value, shape, name):
+    array = _finite_array(value, shape, name)
+    if len(shape) == 1:
+        return tuple(_canonical_float(item) for item in array)
+    return tuple(tuple(_canonical_float(item) for item in row) for row in array)
+
+
+def _canonical_extra(record):
+    required = set(_REQUIRED_RECORD_FIELDS) | {"distortion", "input_frame"}
+    extra = {key: value for key, value in record.items() if key not in required}
+    try:
+        return json.dumps(extra, sort_keys=True, separators=(",", ":"), ensure_ascii=False,
+                          allow_nan=False)
+    except (TypeError, ValueError) as exc:
+        raise ValueError("Camera record metadata must be JSON-canonicalizable") from exc
+
+
+def _normalize_record(record, *, image_directory=None):
+    validate_calibration_record(record, strict=False)
+    camera_id, image, width, height = _image_record_fields(record)
+    relative = _validate_relative_image_path(image, camera_id=camera_id,
+                                             image_directory=image_directory)
+    k = _normalized_array(record["K"], (3, 3), "K")
+    rotation = _normalized_array(record["R"], (3, 3), "R")
+    translation = _normalized_array(record["t"], (3,), "t")
+    has_distortion = "distortion" in record
+    distortion = (_normalized_array(record["distortion"], (5,), "distortion")
+                  if has_distortion else (0.0, 0.0, 0.0, 0.0, 0.0))
+    has_input_frame = "input_frame" in record
+    input_frame = validate_camera_input_frame(record)
+    extra_json = _canonical_extra(record)
+    return {
+        "camera_id": camera_id,
+        "relative_path": relative.as_posix(),
+        "width": width,
+        "height": height,
+        "K": k,
+        "R": rotation,
+        "t": translation,
+        "distortion": distortion,
+        "input_frame": input_frame,
+        "has_distortion": has_distortion,
+        "has_input_frame": has_input_frame,
+        "extra_json": extra_json,
+    }
+
+
+def _view_payload(view):
+    return {
+        "camera_id": view.camera_id,
+        "relative_path": view.relative_path,
+        "width": view.width,
+        "height": view.height,
+        "K": view.K,
+        "R": view.R,
+        "t": view.t,
+        "distortion": view.distortion,
+        "input_frame": view.input_frame,
+        "extra_json": view.extra_json,
+    }
+
+
+def _calibration_digest(case_root_key, payload):
+    document = {
+        "schema": "azimuth.camera.calibration.v1",
+        "case_root": case_root_key,
+        "camera_id": payload["camera_id"],
+        "relative_path": payload["relative_path"],
+        "width": payload["width"],
+        "height": payload["height"],
+        "K": payload["K"],
+        "R": payload["R"],
+        "t": payload["t"],
+        "distortion": payload["distortion"],
+        "input_frame": payload["input_frame"],
+        "extra": json.loads(payload["extra_json"]),
+    }
+    encoded = json.dumps(document, sort_keys=True, separators=(",", ":"), ensure_ascii=False,
+                           allow_nan=False).encode("utf-8")
+    return hashlib.sha256(encoded).hexdigest()
+
+
+def _joint_identity_digest(calibration_sha256, file_sha256, rgb_sha256, width, height):
+    document = {
+        "schema": "azimuth.camera.joint_identity.v1",
+        "calibration_sha256": calibration_sha256,
+        "format": "PNG",
+        "width": width,
+        "height": height,
+        "file_sha256": file_sha256,
+        "rgb_sha256": rgb_sha256,
+    }
+    encoded = json.dumps(document, sort_keys=True, separators=(",", ":"), ensure_ascii=False,
+                           allow_nan=False).encode("utf-8")
+    return hashlib.sha256(encoded).hexdigest()
+
+
+def _view_set_identity(case_root_key, views):
+    document = {
+        "schema": "azimuth.camera.view_set.v1",
+        "case_root": case_root_key,
+        "views": [view.identity_sha256 for view in views],
+    }
+    encoded = json.dumps(document, sort_keys=True, separators=(",", ":"), ensure_ascii=False,
+                           allow_nan=False).encode("utf-8")
+    return hashlib.sha256(encoded).hexdigest()
+
+
+def _require_trusted_image(view):
+    if not isinstance(view, CalibratedImage) or getattr(view, "_loader_token", None) is not _TRUSTED_IMAGE_TOKEN:
+        raise ValueError("Validated camera view must be created by the trusted camera loader")
+    if _joint_identity_digest(view.calibration_sha256, view.file_sha256, view.rgb_sha256,
+                              view.width, view.height) != view.identity_sha256:
+        raise ValueError("Validated camera view identity digest mismatch")
+    if _calibration_digest(view.case_root, _view_payload(view)) != view.calibration_sha256:
+        raise ValueError("Validated camera calibration identity digest mismatch")
+
+
+def _require_trusted_view_set(folder_root, view_set):
+    if not isinstance(view_set, CalibratedViewSet) or getattr(view_set, "_loader_token", None) is not _TRUSTED_VIEW_SET_TOKEN:
+        raise ValueError("A loader-issued CalibratedViewSet is required for camera views")
+    root_key = _case_root_key(folder_root)
+    if view_set.case_root != root_key:
+        raise ValueError("Validated camera view set belongs to a different case root")
+    if not isinstance(view_set.views, tuple) or not view_set.views:
+        raise ValueError("Validated camera view set must contain views")
+    for view in view_set.views:
+        _require_trusted_image(view)
+        if view.case_root != root_key:
+            raise ValueError("Validated camera view belongs to a different case root")
+    if _view_set_identity(root_key, view_set.views) != view_set.identity_sha256:
+        raise ValueError("Validated camera view set identity digest mismatch")
+    return view_set
+
+
+def _new_calibrated_image(case_root_key, normalized, relative_path, path, image_content):
+    if normalized["relative_path"] != relative_path:
+        raise ValueError("Camera image path does not match normalized record")
+    calibration_sha = _calibration_digest(case_root_key, normalized)
+    identity_sha = _joint_identity_digest(calibration_sha, image_content["file_sha256"],
+                                          image_content["rgb_sha256"], normalized["width"],
+                                          normalized["height"])
+    return CalibratedImage(
+        path=path,
+        relative_path=relative_path,
+        width=normalized["width"],
+        height=normalized["height"],
+        format=image_content["format"],
+        rgb_bytes=image_content["rgb_bytes"],
+        file_sha256=image_content["file_sha256"],
+        rgb_sha256=image_content["rgb_sha256"],
+        camera_id=normalized["camera_id"],
+        case_root=case_root_key,
+        K=normalized["K"],
+        R=normalized["R"],
+        t=normalized["t"],
+        distortion=normalized["distortion"],
+        input_frame=normalized["input_frame"],
+        has_distortion=normalized["has_distortion"],
+        has_input_frame=normalized["has_input_frame"],
+        extra_json=normalized["extra_json"],
+        calibration_sha256=calibration_sha,
+        identity_sha256=identity_sha,
+        _token=_TRUSTED_IMAGE_TOKEN,
+    )
+
+
+def _new_view_set(case_root_key, views):
+    views = tuple(views)
+    if not views:
+        raise ValueError("Validated camera view set must not be empty")
+    for view in views:
+        _require_trusted_image(view)
+        if view.case_root != case_root_key:
+            raise ValueError("Camera view set contains a view from another case root")
+    identity = _view_set_identity(case_root_key, views)
+    return CalibratedViewSet(case_root=case_root_key, views=views,
+                             identity_sha256=identity, _token=_TRUSTED_VIEW_SET_TOKEN)
 
 
 
@@ -172,7 +451,7 @@ def _resolve_calibrated_image_path(folder_root, record, *, image_directory=None)
     return relative.as_posix(), path, width, height, image
 
 
-def _read_calibrated_image_resolved(relative, path, width, height, image):
+def _read_image_content_resolved(relative, path, width, height, image):
     if _is_link(path) or not path.is_file():
         raise ValueError(f"Camera image path must be a regular file: {image}")
     try:
@@ -194,16 +473,16 @@ def _read_calibrated_image_resolved(relative, path, width, height, image):
     expected_bytes = width * height * 3
     if len(rgb_bytes) != expected_bytes:
         raise ValueError(f"Invalid camera image decoded size: {image}")
-    return CalibratedImage(
-        path=path,
-        relative_path=relative,
-        width=width,
-        height=height,
-        format="PNG",
-        rgb_bytes=rgb_bytes,
-        file_sha256=hashlib.sha256(data).hexdigest(),
-        rgb_sha256=hashlib.sha256(rgb_bytes).hexdigest(),
-    )
+    return {
+        "path": path,
+        "relative_path": relative,
+        "width": width,
+        "height": height,
+        "format": "PNG",
+        "rgb_bytes": rgb_bytes,
+        "file_sha256": hashlib.sha256(data).hexdigest(),
+        "rgb_sha256": hashlib.sha256(rgb_bytes).hexdigest(),
+    }
 
 
 def _prepare_calibrated_image_targets(folder_root, records, *, image_directory, record_validator):
@@ -226,50 +505,112 @@ def _prepare_calibrated_image_targets(folder_root, records, *, image_directory, 
     return targets
 
 
-def _load_calibrated_images(folder_root, records, *, image_directory=None, record_validator=None):
+def _load_calibrated_view_set(folder_root, records, *, image_directory=None, record_validator=None,
+                              require_count=None, require_sorted_ids=False,
+                              require_furniture=False, require_rectified=False):
     if record_validator is None:
         record_validator = lambda record: validate_calibration_record(record, strict=False)
     targets = _prepare_calibrated_image_targets(
         folder_root, records, image_directory=image_directory, record_validator=record_validator)
-    return tuple(_read_calibrated_image_resolved(*target) for target in targets)
+    normalized_records = [_normalize_record(record, image_directory=image_directory)
+                          for record in records]
+    camera_ids = [item["camera_id"] for item in normalized_records]
+    relative_paths = [os.path.normcase(item["relative_path"]) for item in normalized_records]
+    if len(set(camera_ids)) != len(camera_ids):
+        raise ValueError("Camera IDs must be unique")
+    if len(set(relative_paths)) != len(relative_paths):
+        raise ValueError("Duplicate camera image binding")
+    if require_count is not None and len(normalized_records) != require_count:
+        raise ValueError(f"Expected {require_count} calibrated cameras, got {len(normalized_records)}")
+    if require_sorted_ids and camera_ids != sorted(camera_ids):
+        raise ValueError("Expanded camera IDs must be ordered by camera id")
+    if require_furniture and any(item["input_frame"] != FURNITURE for item in normalized_records):
+        raise ValueError("Expanded camera input requires furniture input_frame")
+    if require_rectified and any(any(value != 0.0 for value in item["distortion"])
+                                 for item in normalized_records):
+        raise ValueError("Expanded camera input requires rectified (zero distortion) images")
+    root_key = _case_root_key(folder_root)
+    views = []
+    for target, normalized in zip(targets, normalized_records, strict=True):
+        relative, path, width, height, image = target
+        if normalized["relative_path"] != relative:
+            raise ValueError("Camera image path does not match normalized record")
+        content = _read_image_content_resolved(relative, path, width, height, image)
+        views.append(_new_calibrated_image(root_key, normalized, relative, path, content))
+    return _new_view_set(root_key, tuple(views))
 
 
 def validate_calibrated_image(folder, record, *, image_directory=None):
     folder_root = _validated_case_root(folder)
     relative, path, width, height, image = _resolve_calibrated_image_path(
         folder_root, record, image_directory=image_directory)
-    return _read_calibrated_image_resolved(relative, path, width, height, image).path
+    _read_image_content_resolved(relative, path, width, height, image)
+    return path
+
+
+def load_calibrated_view_set(folder, records, *, image_directory=None, require_count=None,
+                             require_sorted_ids=False, require_furniture=False,
+                             require_rectified=False):
+    folder_root = _validated_case_root(folder)
+    return _load_calibrated_view_set(
+        folder_root, records, image_directory=image_directory,
+        record_validator=lambda record: validate_calibration_record(record, strict=False),
+        require_count=require_count, require_sorted_ids=require_sorted_ids,
+        require_furniture=require_furniture, require_rectified=require_rectified)
 
 
 def load_calibrated_images(folder, records, *, image_directory=None):
-    folder_root = _validated_case_root(folder)
-    return _load_calibrated_images(folder_root, records, image_directory=image_directory)
+    return load_calibrated_view_set(folder, records, image_directory=image_directory)
 
 
-def validate_calibrated_images_bindings(folder, records, images, *, image_directory=None):
+def validate_calibrated_images_bindings(folder, records, images, *, image_directory=None,
+                                        require_count=None, require_sorted_ids=False,
+                                        require_furniture=False, require_rectified=False):
     folder_root = _validated_case_root(folder)
-    if not isinstance(images, (list, tuple)) or len(images) != len(records):
-        raise ValueError("Validated camera images must match camera record count")
-    targets = _prepare_calibrated_image_targets(
-        folder_root, records, image_directory=image_directory,
-        record_validator=lambda record: validate_calibration_record(record, strict=False))
-    for target, binding in zip(targets, images, strict=True):
-        relative, path, width, height, image = target
-        if not isinstance(binding, CalibratedImage):
-            raise ValueError("Validated camera image binding has an invalid type")
-        if (binding.relative_path != relative or binding.width != width or binding.height != height
-                or binding.format != "PNG"):
-            raise ValueError(f"Validated camera image binding differs from record: {image}")
-        if Path(binding.path).resolve() != path:
-            raise ValueError(f"Validated camera image path differs from record: {image}")
-        if len(binding.rgb_bytes) != width * height * 3 or hashlib.sha256(binding.rgb_bytes).hexdigest() != binding.rgb_sha256:
-            raise ValueError(f"Validated camera image content integrity mismatch: {image}")
-    return tuple(images)
+    view_set = _require_trusted_view_set(folder_root, images)
+    if not isinstance(records, (list, tuple)) or not records:
+        raise ValueError("Camera records must be a non-empty list")
+    if len(records) != len(view_set.views):
+        raise ValueError("Validated camera view set must match camera record count")
+    normalized_records = []
+    seen_ids, seen_paths = set(), set()
+    for record, view in zip(records, view_set.views, strict=True):
+        validate_calibration_record(record, strict=False)
+        normalized = _normalize_record(record, image_directory=image_directory)
+        if _calibration_digest(view_set.case_root, normalized) != view.calibration_sha256:
+            raise ValueError(f"Camera record does not match validated camera view: {view.camera_id}")
+        if normalized["camera_id"] in seen_ids:
+            raise ValueError("Camera IDs must be unique")
+        key = os.path.normcase(normalized["relative_path"])
+        if key in seen_paths:
+            raise ValueError("Duplicate camera image binding")
+        seen_ids.add(normalized["camera_id"])
+        seen_paths.add(key)
+        normalized_records.append(normalized)
+    camera_ids = [item["camera_id"] for item in normalized_records]
+    if require_count is not None and len(normalized_records) != require_count:
+        raise ValueError(f"Expected {require_count} calibrated cameras, got {len(normalized_records)}")
+    if require_sorted_ids and camera_ids != sorted(camera_ids):
+        raise ValueError("Expanded camera IDs must be ordered by camera id")
+    if require_furniture and any(item["input_frame"] != FURNITURE for item in normalized_records):
+        raise ValueError("Expanded camera input requires furniture input_frame")
+    if require_rectified and any(any(value != 0.0 for value in item["distortion"])
+                                 for item in normalized_records):
+        raise ValueError("Expanded camera input requires rectified (zero distortion) images")
+    return tuple(view_set.views)
+
+
+def validate_expanded_camera_view_set(folder, records, images, *, image_directory=None):
+    return validate_calibrated_images_bindings(
+        folder, records, images, image_directory=image_directory,
+        require_count=3, require_sorted_ids=True, require_furniture=True,
+        require_rectified=True)
 
 
 def load_camera_records(folder, *, camera_ids=None, sort_by_id=False, require_count=None,
                         strict=True, check_images=None, legacy_errors=False,
-                        expected_image_directory=None, return_images=False):
+                        expected_image_directory=None, return_images=False,
+                        return_views=False):
     if check_images is False:
         raise ValueError("Camera image validation cannot be disabled")
     raw_folder = Path(folder)
@@ -325,11 +666,11 @@ def load_camera_records(folder, *, camera_ids=None, sort_by_id=False, require_co
         raise ValueError(f"Expected {require_count} calibrated cameras, got {len(records)}")
     if not legacy_errors and require_count is not None and len({r["id"] for r in records}) != require_count:
         raise ValueError(f"Expected exactly {require_count} different calibrated cameras")
-    bindings = _load_calibrated_images(
+    view_set = _load_calibrated_view_set(
         folder_root, records, image_directory=expected_image_directory,
         record_validator=lambda record: validate_calibration_record(record, strict=strict))
-    if return_images:
-        return records, bindings
+    if return_images or return_views:
+        return records, view_set
     return records
 
 
@@ -435,8 +776,9 @@ def look_at_camera(camera_id, position, aim, width=1280, height=720, focal_lengt
 
 
 __all__ = [
-    "CalibratedImage", "validate_calibration_record", "validate_calibrated_image", "load_calibrated_images",
-    "validate_calibrated_images_bindings", "load_camera_records",
+    "CalibratedImage", "CalibratedViewSet", "validate_calibration_record", "validate_calibrated_image",
+    "load_calibrated_images", "load_calibrated_view_set", "validate_calibrated_images_bindings",
+    "validate_expanded_camera_view_set", "load_camera_records",
     "normalized_camera_feature", "crop_camera_feature", "camera_from_record",
     "register_camera", "look_at_camera", "validate_camera_input_frame",
     "require_furniture_camera_frame",
