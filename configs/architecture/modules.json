@@ -1,0 +1,437 @@
+{
+  "schema_version": 1,
+  "stage": "R4-B",
+  "description": "Target Azimuth module registry, ownership and dependency rules (R3-B/R3-C expanded runtime; R3-D historical classification/migration and generic replay safety; R4-A/R4-A.1 unified public core coordinates/camera and point fixes; R4-B unified human SMPL-X model/skeleton/pose/serialization/kinematics/skinning/regions and Blender human roundtrip adapter; default formal entry unchanged; R4-C/R5/R6 not entered).",
+  "dependencies_are_acyclic": true,
+  "modules": {
+    "core": {
+      "target_path": "src/azimuth/core/",
+      "doc": "src/azimuth/core/README.md",
+      "responsibilities": "跨领域稳定基础：坐标帧/单位类型与换算、冻结 native→furniture 映射、刚体变换、旋转表示转换/组合/误差、线性代数、射线/AABB/SDF、点-网格与三角面-盒SAT等通用几何原语、通用数据类型与序列化约定；不承载业务策略。",
+      "non_responsibilities": "不实现相机标定、三角化、SMPL-X 前向、家具语义、接触意图、物理阈值、验收判定、训练或实验评分；不读文件资产。",
+      "owned_data_definitions": "SI 单位约定（米、弧度）、空间/图像坐标帧、原生→家具冻结映射、刚体变换与旋转表示语义由 docs/contracts/coordinates.md 定义；通用几何输入输出形状与浮点/整数类型约定由本模块拥有。",
+      "inputs": "纯数组/张量与通用几何描述（点、方向、旋转矩阵、轴角、四元数、齐次/刚体变换）；不直接读取图片、CAD 文件或权重。",
+      "outputs": "稳定的坐标/单位转换、旋转矩阵/轴角/四元数、刚体变换、距离、布尔相交集合等原语结果。",
+      "allowed_dependencies": "标准库、NumPy、PyTorch 等第三方数值库；不依赖其他业务模块。",
+      "forbidden_dependencies": "camera、furniture、human、perception、reconstruction、interaction、refinement、verification、generation、adapters、pipeline、cli、training、research、experiments、outputs。",
+      "current_source_modules": "code/azimuth/geometry.py 中的通用原语；code/azimuth/body.py 旋转/坐标映射；code/azimuth/collision.py 中的 triangle_box_hits、_mesh_winding、box_signed_distance 的几何部分；research/unified_v1/_core 与 pilot 只读参考；R4-A 新公共实现 src/azimuth/core/{coordinates,rotations,transforms,math}.py。",
+      "migration_stage": "R4-A 已统一坐标/单位/刚体变换/基础旋转并接入 human/camera；R4-B+ 继续人体管理/几何/接触/验证原语。",
+      "promotion_regression_requirements": "与旧实现逐例数值等价（dtype、容差、尺度、退化输入）；碰撞/自交/SDF 微型固定夹具；不得以工具函数堆砌 utils/common。",
+      "status": "target",
+      "allowed_edges": [],
+      "forbidden_targets": [
+        "training",
+        "experiments",
+        "outputs",
+        "legacy_scoring"
+      ]
+    },
+    "camera": {
+      "target_path": "src/azimuth/camera/",
+      "doc": "src/azimuth/camera/README.md",
+      "responsibilities": "相机内外参契约、通用针孔 CameraModel（支持非零斜切/显式畸变策略）、严格与历史兼容标定校验、furniture/world→camera 变换、像素/归一化投影、反投影/射线（Z 深度与欧氏距离分离）、通用裁剪/缩放内参与像素映射；expanded 16 维特征/裁剪兼容适配；相机规划与实拍/Blender 机位元数据通过 adapters 接入。",
+      "non_responsibilities": "不负责多视图三角化与观测校准（属于 reconstruction），不负责图像检测/分割（perception），不负责 Blender 渲染或视频编码（adapters），不负责参考姿态/评分。",
+      "owned_data_definitions": "K/R/t（t shape (3,)）、图像宽高、相机 ID/顺序/图像绑定、严格与历史兼容校验范围、像素/归一化/裁剪坐标、深度/退化规则、16 维特征可表示性由 docs/contracts/camera.md 与 coordinates.md 定义。",
+      "inputs": "相机 JSON/配置、图像根/尺寸/格式、可选显式相机顺序/数量、世界→家具刚性变换；由 adapters 或 observation 提供的已校验元数据。",
+      "outputs": "CameraModel、像素/归一化坐标与深度/有效掩码、相机中心/射线/反投影点、配准相机、裁剪/缩放内参、16 维相机特征、标定验收或拒绝结果。",
+      "allowed_dependencies": "core；标准库、NumPy、PyTorch、Pillow（严格图像元数据校验）。",
+      "forbidden_dependencies": "perception、reconstruction、interaction、refinement、verification、generation、training、research、experiments、outputs、scoring。",
+      "current_source_modules": "code/azimuth/geometry.py 的 Camera/look_at/投影部分；Unified v1 _core/case/geometry/contact_data/triangulation；code/blender/render_case.py；各实验读取 cameras.json 的重复校验（均只读参考）；R4-A 新公共实现 src/azimuth/camera/{model,calibration,projection,rays,crop,io}.py。",
+      "migration_stage": "R4-A 已统一相机模型/标定/投影/反投影/射线/裁剪并实际接入 expanded；三角化留 reconstruction，capture 适配留后续 adapters。",
+      "promotion_regression_requirements": "投影/反投影/轴序/内外参夹具；斜切/畸变严格与历史兼容边界；深度/退化输入；与 Blender 导出及历史案例的投影等价。",
+      "status": "target",
+      "allowed_edges": [
+        "core"
+      ],
+      "forbidden_targets": [
+        "training",
+        "experiments",
+        "outputs",
+        "legacy_scoring"
+      ]
+    },
+    "furniture": {
+      "target_path": "src/azimuth/furniture/",
+      "doc": "src/azimuth/furniture/README.md",
+      "responsibilities": "家具唯一 ID、米制 CAD 原始网格/渲染网格/碰撞代理分离、家具系原点/尺度/朝向/地面、有限交互表面定义（surface ID、法向、切向边界、原 CAD 面索引、净空/可达性查询）；家具资产合法性检查与版本化缓存。",
+      "non_responsibilities": "不定义具体交互意图、接触类别或承重语义（interaction），不生成姿态候选（generation/refinement），不做最终验收（verification），不读图像或参考姿态。",
+      "owned_data_definitions": "家具坐标系、原始网格/渲染网格/碰撞代理、有限表面与原 CAD 面索引由 docs/contracts/furniture.md 定义；资产身份与版本由 docs/contracts/experiment.md 约束。",
+      "inputs": "家具资产包（原始 CAD、asset.json、区域/表面定义、碰撞代理）与版本/哈希；查询点或目标区域。",
+      "outputs": "表面几何、法向间隙、切向投影、最近点、有限表面查询结果；资产校验结果。",
+      "allowed_dependencies": "core。",
+      "forbidden_dependencies": "human、perception、reconstruction、interaction、refinement、generation、training、experiments、outputs、scoring；允许读取自身资产文件契约。",
+      "current_source_modules": "model/chair.json、model/chair.obj、model/SPEC.md；code/azimuth/geometry.py 的盒体；research/furniture_placement/assets.py、finite.py、signature.py（R1 候选）；research/unified_v1/cad_contract.py；geometry_refiner 有限座面/扶手逻辑。",
+      "migration_stage": "R4 建立统一表面/碰撞代理接口；R6 资产注册表迁移；R1 有限面逻辑在等价验证后晋升。",
+      "promotion_regression_requirements": "有限面法向/边界/原面索引夹具；资产合法性与哈希拒绝；与旧 chair.json/placement 区域定义逐例距离等价。",
+      "status": "target",
+      "allowed_edges": [
+        "core"
+      ],
+      "forbidden_targets": [
+        "training",
+        "experiments",
+        "outputs",
+        "legacy_scoring"
+      ]
+    },
+    "human": {
+      "target_path": "src/azimuth/human/",
+      "doc": "src/azimuth/human/README.md",
+      "responsibilities": "SMPL-X 中性模板加载与版本校验、关节编号/解剖左右、骨架层级、原生姿态序列化、前向运动学与蒙皮、人体区域与皮肤顶点归属、代表点；为姿态求解提供可微前向接口。",
+      "non_responsibilities": "不负责姿态求解/优化（reconstruction/refinement），不负责 Blender 骨架写出/回读（adapters），不负责接触语义或验收阈值，不训练模型。",
+      "owned_data_definitions": "pose[55,3]、translation[3]、vertex/joint/face 编号、解剖左右与根变换由 docs/contracts/smplx.md 定义。",
+      "inputs": "原生 axis-angle 姿态、原生平移、中性模板资产；顶点子集查询。",
+      "outputs": "家具系米制关节与网格顶点/面、人体区域集合、前向微分结果。",
+      "allowed_dependencies": "core。",
+      "forbidden_dependencies": "perception、reconstruction、interaction、refinement、verification、generation、training、experiments、outputs；不得直接 import bpy。",
+      "current_source_modules": "code/azimuth/body.py；research/unified_v1/_core/body.py（冻结副本）；pilot asset_contract / assets roundtrip 中的 SMPL-X 处理（只读）；R4-B 新公共实现 src/azimuth/human/{model,skeleton,pose,serialization,kinematics,skinning,body,regions,landmarks}.py；Blender 适配 src/azimuth/adapters/blender_human.py + scripts/blender_human_worker.py。",
+      "migration_stage": "R4-B 已统一模板/骨架/姿态序列化/前向蒙皮/区域/代表点接口并实际接入 expanded、通过 E1 历史等价与新 Blender 写出回读；R4-C 继续家具模块，R4 后续处理接触/验证/静力。",
+      "promotion_regression_requirements": "骨长、关节编号、左右、前向顶点与历史冻结网格逐字节/按容差等价；区域顶点归属和边界面统计；模板哈希拒绝。",
+      "status": "target",
+      "allowed_edges": [
+        "core"
+      ],
+      "forbidden_targets": [
+        "training",
+        "experiments",
+        "outputs",
+        "legacy_scoring"
+      ]
+    },
+    "perception": {
+      "target_path": "src/azimuth/perception/",
+      "doc": "src/azimuth/perception/README.md",
+      "responsibilities": "从 RGB/图像获得观测：检测器、关键点、掩膜/轮廓与可见性/置信度门控、图像与相机身份绑定、观测有效性；输出合法观测，不读评分标签。",
+      "non_responsibilities": "不做三角化、观测校准或姿态求解（reconstruction），不定义接触语义（interaction），不定义验收规则（verification），不做训练/评分调度。",
+      "owned_data_definitions": "图像、相机、观测绑定、可见度/有效掩码与运行输入隔离由 docs/contracts/observation.md 定义。",
+      "inputs": "标定 RGB 图像、相机参数、外部检测器权重（通过模型清单显式加载）。",
+      "outputs": "带图像/相机来源身份的二维观测、置信度、有效掩码、轮廓/掩膜证据。",
+      "allowed_dependencies": "core、camera；经显式接口使用外部检测模型（权重由 adapters/models 清单管理）。",
+      "forbidden_dependencies": "reconstruction、interaction、refinement、verification、generation、training、experiments、outputs、评分标签/参考姿态；不得反向导入 training。",
+      "current_source_modules": "code/azimuth/detect.py、silhouette.py；research/unified_v1 前端（DW/YOLOX）与 evidence_contract 的线索读取；pilot observations；interaction_generation anchor_perception/anchor_v11 的检测部分。",
+      "migration_stage": "R4 定义观测契约并迁移检测；R5 拆分 wholebody_eval 中策略与评分。",
+      "promotion_regression_requirements": "检测/掩膜在冻结输入上的逐例对比；缺失/遮挡/低置信度情形；确认推理不读取参考姿态与评分标签。",
+      "status": "target",
+      "allowed_edges": [
+        "core",
+        "camera"
+      ],
+      "forbidden_targets": [
+        "training",
+        "experiments",
+        "outputs",
+        "legacy_scoring"
+      ]
+    },
+    "reconstruction": {
+      "target_path": "src/azimuth/reconstruction/",
+      "doc": "src/azimuth/reconstruction/README.md",
+      "responsibilities": "从合法观测恢复人体：多视图三角化、观测校准（M1 与轮廓仲裁）、粗姿拟合 G1、一步回归/预测运行时、姿态求解；维护观测到姿态/网格的稳定接口。",
+      "non_responsibilities": "不读取参考姿态、评分标签或历史评分模型；不做最终物理验收（verification），不做接触语义定义（interaction），不定义外部适配（adapters），不训练/评估调度。",
+      "owned_data_definitions": "观测契约由 docs/contracts/observation.md 引用；SMPL-X 姿态/网格由 docs/contracts/smplx.md 定义；三角化重投影/多视图输入由本模块接口约束并记录。",
+      "inputs": "合法观测（perception）、相机（camera）、家具/人体接口、模板与显式模型资产。",
+      "outputs": "预测/重建的原生 SMPL-X 姿态与平移、网格/关节、观测与不确定性记录。",
+      "allowed_dependencies": "core、camera、furniture、human、perception。",
+      "forbidden_dependencies": "interaction、refinement、verification、generation、training、experiments、outputs、评分标签；不得把 frozen 研究包私有实现作为运行依赖（迁移后改走公共接口）。",
+      "current_source_modules": "code/azimuth/geometry.py 的 reconstruct_joint 部分、reconstruct.py、fit.py；research/unified_v1/runtime.py 与 _core 的 triangulation/local_calibration/pose_net；pilot 的 G1 与 M1 校准部分。",
+      "migration_stage": "R4 定义稳定三角化/前向/观测校准接口并逐例比对；R5 拆分 wholebody_eval 调度。",
+      "promotion_regression_requirements": "冻结三图/多视图输入的姿态与网格等价；低视差/缺测/错误观测拒绝夹具；无监督标签运行测试。",
+      "status": "target",
+      "allowed_edges": [
+        "core",
+        "camera",
+        "furniture",
+        "human",
+        "perception"
+      ],
+      "forbidden_targets": [
+        "training",
+        "experiments",
+        "outputs",
+        "legacy_scoring"
+      ]
+    },
+    "interaction": {
+      "target_path": "src/azimuth/interaction/",
+      "doc": "src/azimuth/interaction/README.md",
+      "responsibilities": "明确交互语义、接触候选关系与承重类型：交互类别/规格、身体部位到家具有限表面的目标关系、接触候选生成（support/touch/proximity/unknown）、承重与载荷假设、镜像等价与去重语义。",
+      "non_responsibilities": "不定义家具表面几何本身（furniture），不生成/优化最终姿态（refinement/generation），不做最终验收（verification），不把评分真值当运行时输入。",
+      "owned_data_definitions": "接触/承重/轻触/悬空/空间邻近/未知语义与差异表由 docs/contracts/interaction.md 定义；可使用 furniture 的表面 ID 与 human 的区域 ID 作为引用。",
+      "inputs": "家具有限表面/区域、人体区域接口、观测派生的接触证据、交互规格。",
+      "outputs": "交互规格与接触目标/候选集合、角色/承重标注、镜像类别；供 refinement/generation 使用的语义目标。",
+      "allowed_dependencies": "core、furniture、human。",
+      "forbidden_dependencies": "verification、training、experiments、outputs、评分标签；不得读取或修改验收阈值；不得调用 verification 的最终判决。",
+      "current_source_modules": "research/furniture_placement/signature.py、regions.py、thresholds.py 的语义部分；research/interaction_generation/sketch、contract、acceptance 的语义部分；exp expanded 的 seat/contact 规则；refiner 的支撑/接触目标。",
+      "migration_stage": "R4 统一交互/接触契约与候选接口；R5 拆分生成器与验证器。",
+      "promotion_regression_requirements": "四类 placement 语义与 R1-B 有限面规则回归；正例/拒绝例；接触集合与镜像商类等价；不修改验收条件。",
+      "status": "target",
+      "allowed_edges": [
+        "core",
+        "furniture",
+        "human"
+      ],
+      "forbidden_targets": [
+        "training",
+        "experiments",
+        "outputs",
+        "legacy_scoring"
+      ]
+    },
+    "refinement": {
+      "target_path": "src/azimuth/refinement/",
+      "doc": "src/azimuth/refinement/README.md",
+      "responsibilities": "几何及物理引导精修：基于已知 CAD、观测/约束与可微代理损失的候选动作/姿态搜索、受限优化、保护栏与回退记录；输出候选及前后差异，不自行宣布最终合格。",
+      "non_responsibilities": "不定义最终验收阈值或合格判决（verification）；不训练模型（training）；不修改生成/验收目标以提高合格率；不读取参考姿态或评分标签（运行态）。",
+      "owned_data_definitions": "可微代理损失与严格验收的隔离由 docs/contracts/verification.md 约束；输入姿态/网格引用 docs/contracts/smplx.md，家具表面引用 docs/contracts/furniture.md。",
+      "inputs": "已有姿态/网格（reconstruction/generation）、观测与家具/人体接口、显式搜索预算与保护约束。",
+      "outputs": "精修候选姿态/平移/网格、搜索轨迹、回退原因、变化量；可附代理损失值（仅建议）。",
+      "allowed_dependencies": "core、camera、furniture、human、interaction。",
+      "forbidden_dependencies": "verification 的判决、training、experiments、outputs、评分标签；不得导入 generation 的验收条件（可共享 interaction/core）。",
+      "current_source_modules": "outputs/training/full_body_refinement_study/refine.py（拆分）；research/geometry_refiner（冻结）；research/furniture_placement/generator.py 的优化部分；pilot calibrated_pose B1/B2；interaction_generation solver 的物理精修部分。",
+      "migration_stage": "R4 抽取精修公共接口；R5 拆分 expanded/refiner/pilot 编排；冻结研究实现保持到等价验证后。",
+      "promotion_regression_requirements": "与冻结 Refiner v2 逐例等价或批准差异；不新增碰撞/不恶化地面/支撑回归；精修失败回退证据；代理损失与精验分立。",
+      "status": "target",
+      "allowed_edges": [
+        "core",
+        "camera",
+        "furniture",
+        "human",
+        "interaction"
+      ],
+      "forbidden_targets": [
+        "training",
+        "experiments",
+        "outputs",
+        "legacy_scoring"
+      ]
+    },
+    "verification": {
+      "target_path": "src/azimuth/verification/",
+      "doc": "src/azimuth/verification/README.md",
+      "responsibilities": "独立、严格的物理与几何验收：从姿态重新前向得到网格、碰撞/穿入、有限面接触、自交区域、地面、关节限位、支撑/载荷与未来静力；输出逐项数值证据与判决。",
+      "non_responsibilities": "不信任生成器/优化器/训练器自报成功；不修改输入姿态或阈值以通过；不训练模型、不做实验评分调度、不读评分标签作为运行输入；不实现可微代理生成逻辑。",
+      "owned_data_definitions": "严格验收规则、可微代理隔离、逐项证据字段与阈值版本由 docs/contracts/verification.md 定义；接触语义引用 docs/contracts/interaction.md，家具表面引用 docs/contracts/furniture.md。",
+      "inputs": "待验姿态/平移或网格（明确身份与模板）、家具资产、阈值配置；必要时经 human 前向重算。",
+      "outputs": "独立 verifier 判决、逐项数值/布尔、失败原因、有限面/区域见证与版本哈希。",
+      "allowed_dependencies": "core、furniture、human。可读取显式阈值配置，但不得依赖 generation/refinement/training 模块。",
+      "forbidden_dependencies": "generation、refinement、reconstruction、perception、interaction 的候选生成逻辑、training、experiments、outputs、评分标签；不得调用生成器损失作为最终判据。",
+      "current_source_modules": "research/furniture_placement/verifier.py、signature.py、finite.py（R1-B 候选）；code/azimuth/collision.py 的 assess_mesh/场景验收部分；geometry_refiner 的 guard_geometry/upper_quality；L5 StaticVerifier 历史源码（仅对照，静力未运行）。",
+      "migration_stage": "R4 统一验收接口与阈值版本；R5 完成生成器/验证器拆分；R7 全链路验收。",
+      "promotion_regression_requirements": "独立 verifier 与历史冻结阈值/区域对等价；正例/拒绝例/镜像类；R1-A/B/C 历史证据保留；静力明确标注未实现直至 R4+ 专项。",
+      "status": "target",
+      "allowed_edges": [
+        "core",
+        "furniture",
+        "human"
+      ],
+      "forbidden_targets": [
+        "training",
+        "experiments",
+        "outputs",
+        "legacy_scoring"
+      ]
+    },
+    "generation": {
+      "target_path": "src/azimuth/generation/",
+      "doc": "src/azimuth/generation/README.md",
+      "responsibilities": "动作/姿态候选生成与多样性管理：种子与预算、几何条件生成、初始化策略、去重/镜像商类、表达与编辑输出；生成候选必须由独立 verification 判定。",
+      "non_responsibilities": "不定义验收阈值或合格判决（verification），不修改验收条件提高合格率；不读取隐藏参考/留出真值进行生成（显式诊断模式单列）；不训练模型（training）。",
+      "owned_data_definitions": "候选身份/种子/预算/去重与镜像类字段由 docs/contracts/interaction.md 与 docs/contracts/experiment.md 约束；姿态/网格引用 docs/contracts/smplx.md。",
+      "inputs": "交互规格/候选关系（interaction）、家具/人体接口、可复现 seed/预算、已有姿态条件（显式）。",
+      "outputs": "候选姿态/平移/网格、候选签名、失败原因、逐例验收请求（交给 verification）。",
+      "allowed_dependencies": "core、furniture、human、interaction；可调用 refinement 的公共精修接口，但不得修改验收。",
+      "forbidden_dependencies": "verification 的通过声明、training、experiments、outputs、参考姿态/评分标签；不得直接读取历史评分结果。",
+      "current_source_modules": "research/furniture_placement/generator.py、finite.py、evaluate.py（研究层）；research/interaction_generation 的生成/批量提议历史；future motion generation 尚未实现。",
+      "migration_stage": "R5 拆分并稳定 generation 公共接口；R1 生成器及优化算法继续留在 research 层，不晋升。",
+      "promotion_regression_requirements": "同 seed 同输入逐位复现；候选必须通过独立 verifier 才进入注册表；失败例保留原因；与旧生成器等价或明确批准差异；无泛化/发布结论。",
+      "status": "target",
+      "allowed_edges": [
+        "core",
+        "furniture",
+        "human",
+        "interaction",
+        "refinement"
+      ],
+      "forbidden_targets": [
+        "training",
+        "experiments",
+        "outputs",
+        "legacy_scoring"
+      ]
+    },
+    "adapters": {
+      "target_path": "src/azimuth/adapters/",
+      "doc": "src/azimuth/adapters/README.md",
+      "responsibilities": "外部系统与格式适配：Blender 骨架/蒙皮读写与资产回读、无头 Blender 公共人体姿态写出与独立进程回读（R4-B `blender_human` + worker）、相机/视频/空镜捕获元数据、图像/视频/外部模型服务封装、显式格式转换；把外部依赖隔离在适配层。",
+      "non_responsibilities": "不拥有 SMPL-X 核心模型/前向（human），不实现核心几何/算法、接触语义或验收；不读评分标签；不把 Blender 作为运行时必需依赖。",
+      "owned_data_definitions": "外部格式交换使用 docs/contracts/smplx.md、camera.md、observation.md 的稳定字段；适配器不得更改核心语义。",
+      "inputs": "核心模块提供的姿态/网格/相机/资产描述、外部服务响应、Blender 场景。",
+      "outputs": "外部文件/场景、可用观测或资产回读结果、元数据收据。",
+      "allowed_dependencies": "core、camera、furniture、human；可选外部进程 bpy/ffmpeg 等仅在此层。",
+      "forbidden_dependencies": "perception、reconstruction、interaction、refinement、verification、generation 的内部实现、training、experiments、outputs、评分标签；不得反向依赖 pipeline。",
+      "current_source_modules": "code/blender/*.py；research/video_guided_pose/assets、camera 中的 Blender/视频部分；code/azimuth 的导出/读写代码；各实验中的 Blender 启动脚本。",
+      "migration_stage": "R5 建立适配接口；R6 资产/权重/数据清单；Blender 脚本保留 CLI 兼容。",
+      "promotion_regression_requirements": "Blender 写出/重打开逐顶点/关节一致；相机元数据与渲染帧对齐；无核心模块 import bpy 的边界测试。",
+      "status": "target",
+      "allowed_edges": [
+        "core",
+        "camera",
+        "furniture",
+        "human"
+      ],
+      "forbidden_targets": [
+        "training",
+        "experiments",
+        "outputs",
+        "legacy_scoring"
+      ]
+    },
+    "pipeline": {
+      "target_path": "src/azimuth/pipeline/",
+      "doc": "src/azimuth/pipeline/README.md",
+      "responsibilities": "完整流程编排：阶段顺序、状态、输入输出传递、错误处理、重试/断点恢复与进度；调用各模块公开接口，聚合结构化状态。",
+      "non_responsibilities": "不实现算法/模型/几何/验收逻辑，不定义阈值或验收规则；不直接读取历史 outputs 或训练源码；不伪装训练/实验调度；不得自行宣布验收合格（仅引用 verification 结果）。",
+      "owned_data_definitions": "流程阶段输入输出引用各模块契约与 docs/contracts/observation.md、verification.md；运行清单与哈希见 docs/contracts/experiment.md。",
+      "inputs": "CLI/配置提供的案例、资产与模式、显式阶段选择。",
+      "outputs": "阶段状态、运行收据、预测/验收调用结果与错误。",
+      "allowed_dependencies": "core、camera、furniture、human、perception、reconstruction、interaction、refinement、verification、generation、adapters。",
+      "forbidden_dependencies": "training、experiments、历史 outputs 模块、评分标签；不得绕过公开接口直接调用私有实现。",
+      "current_source_modules": "outputs/training/combined_motion_study/predict.py、run_study.py 的编排部分；wholebody_eval 的流程部分；research/unified_v1/__main__ 与 geometry_refiner CLI 的入口外壳。",
+      "migration_stage": "R3 抽取 expanded 推理闭包到正式源码与兼容包装；R5 拆分完整 pipeline 与 experiments 调度。",
+      "promotion_regression_requirements": "与 expanded 同输入输出等价；阶段失败/回退/错误码夹具；离线/无训练源码运行测试；不改变默认选择。",
+      "status": "target",
+      "allowed_edges": [
+        "core",
+        "camera",
+        "furniture",
+        "human",
+        "perception",
+        "reconstruction",
+        "interaction",
+        "refinement",
+        "verification",
+        "generation",
+        "adapters"
+      ],
+      "forbidden_targets": [
+        "training",
+        "experiments",
+        "outputs",
+        "legacy_scoring"
+      ]
+    },
+    "cli": {
+      "target_path": "src/azimuth/cli/",
+      "doc": "src/azimuth/cli/README.md",
+      "responsibilities": "统一命令行入口：参数解析、配置加载与校验、公开命令分派、退出码和用户可见日志；调用 pipeline/公开接口。",
+      "non_responsibilities": "不实现算法、不解析资产内部字段逻辑、不定义阈值、不做实验/训练调度、不直接访问历史 outputs/training 源码。",
+      "owned_data_definitions": "未来命令形式（azimuth generate/reconstruct 等）尚未实现，仅为规划；现有正式 CLI 仍为 python -m azimuth 与各研究研究入口，须在文档中分开列出。",
+      "inputs": "命令行参数、配置文件路径、用户显式输入/输出路径。",
+      "outputs": "标准退出码、结构化日志、帮助/版本信息、调用 pipeline 的结果摘要。",
+      "allowed_dependencies": "pipeline、各公开模块的公共接口、配置模块。",
+      "forbidden_dependencies": "training、experiments、历史 outputs、评分标签；不得导入具体算法私有实现。",
+      "current_source_modules": "code/azimuth/__main__.py（旧重建 CLI）；research/unified_v1/__main__.py、research/geometry_refiner/__main__.py、research/furniture_placement/__main__.py（研究入口）；未来统一 azimuth CLI 尚未实现。",
+      "migration_stage": "R5 建立统一 CLI 与配置；现有 CLI 保留兼容包装；未来命令在实现前保持未实现声明。",
+      "promotion_regression_requirements": "参数校验/错误码/新目录拒绝覆盖测试；旧入口兼容；默认入口切换需单独授权。",
+      "status": "target",
+      "allowed_edges": [
+        "pipeline"
+      ],
+      "forbidden_targets": [
+        "training",
+        "experiments",
+        "outputs",
+        "legacy_scoring"
+      ]
+    }
+  },
+  "top_level_directories": {
+    "training": {
+      "doc": "training/README.md",
+      "responsibility": "训练程序、模型训练循环、数据迭代、检查点保存与候选生成；可复用正式计算接口；不得被正式运行时反向依赖。"
+    },
+    "research": {
+      "doc": "research/README.md",
+      "responsibility": "尚未晋升的研究实现与冻结研究组件；可依赖公开接口与显式资产，正式运行时不得依赖研究私有实现。"
+    },
+    "experiments": {
+      "doc": "experiments/README.md",
+      "responsibility": "实验定义、配置、复现入口与独立评分/对照；可读取真值与冻结结果，不得被运行时导入。"
+    },
+    "tests": {
+      "doc": "tests/README.md",
+      "responsibility": "自动化测试、契约、回归、夹具与静态检查测试；不依赖模型资产优先。"
+    },
+    "configs": {
+      "doc": "configs/README.md",
+      "responsibility": "静态配置、架构模块表、阈值/管线配置；禁止密钥与本机绝对路径；当前架构配置位于 configs/architecture/。"
+    },
+    "scripts": {
+      "doc": "scripts/README.md",
+      "responsibility": "运维、转换与静态检查工具；包含 scripts/check_architecture.py；不承载算法运行。"
+    },
+    "assets": {
+      "doc": "assets/README.md",
+      "responsibility": "原始模型资产与资产注册表：characters、furniture、poses；许可资产不入 Git；与现有 model/ 迁移关系见文档。"
+    },
+    "models": {
+      "doc": "models/README.md",
+      "responsibility": "模型权重与清单：pretrained/released/candidates/manifests；由清单与哈希绑定，禁止按修改时间自动选择。"
+    },
+    "data": {
+      "doc": "data/README.md",
+      "responsibility": "数据集定义、清单、分区与标注；本地大数据/许可数据不入 Git；运行时只读允许输入。"
+    },
+    "outputs": {
+      "doc": "outputs/README.md",
+      "responsibility": "运行结果、实验输出、可视化与本地审计；新提交不添加 outputs 文件；历史 403 个 outputs Python 登记为兼容债务。"
+    },
+    "cache": {
+      "doc": "cache/README.md",
+      "responsibility": "可重新生成的缓存；不入 Git，不作为权威结果；版本化摘要用于复用检查。"
+    },
+    "legacy": {
+      "doc": "legacy/README.md",
+      "responsibility": "历史兼容入口与包装器；只做转发/版本适配，不添加新算法逻辑；迁移完成后按批准归档。"
+    }
+  },
+  "non_goal_modules": [
+    "utils",
+    "common",
+    "misc"
+  ],
+  "formal_source_roots": [
+    "src",
+    "code/azimuth"
+  ],
+  "legacy_source_roots": [
+    "outputs/training",
+    "code/azimuth/training",
+    "research"
+  ],
+  "target_direction": {
+    "core_depends_on_nothing": true,
+    "perception_never_reads_ground_truth_or_scoring": true,
+    "verification_independent_of_generator_trainer_optimizer": true,
+    "formal_runtime_never_depends_on_training_experiments_outputs_labels": true,
+    "blender_only_through_adapters": true,
+    "future_cli_commands": [
+      "azimuth assets validate",
+      "azimuth camera plan",
+      "azimuth render",
+      "azimuth reconstruct",
+      "azimuth refine",
+      "azimuth verify",
+      "azimuth export",
+      "azimuth generate",
+      "azimuth batch"
+    ],
+    "future_cli_implemented": false,
+    "current_formal_cli": [
+      "python -m azimuth",
+      "python -B -m unified_v1",
+      "python -B -m geometry_refiner",
+      "python -B -m furniture_placement (research branch)"
+    ]
+  }
+}

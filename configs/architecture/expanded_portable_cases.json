@@ -1,0 +1,248 @@
+{
+  "schema_version": 1,
+  "stage": "R3-D",
+  "description": "Portable fixed eight expanded cases; relative logical paths and hashes only; no historical outputs hierarchy, reference poses/meshes, answers or labels.",
+  "expected_case_count": 8,
+  "expected_case_ids": [
+    "golden_paired_blind_01_combined_same_varied",
+    "dev_paired_devel_01_base_plain",
+    "dev_paired_devel_01_base_varied",
+    "dev_paired_devel_01_combined_opposite_plain",
+    "dev_paired_devel_01_combined_opposite_varied",
+    "dev_paired_devel_01_left_plain",
+    "dev_paired_devel_01_left_varied",
+    "dev_paired_devel_04_combined_same_plain"
+  ],
+  "logical_case_ids": [
+    "golden_paired_blind_01_combined_same_varied",
+    "dev_paired_devel_01_base_plain",
+    "dev_paired_devel_01_base_varied",
+    "dev_paired_devel_01_combined_opposite_plain",
+    "dev_paired_devel_01_combined_opposite_varied",
+    "dev_paired_devel_01_left_plain",
+    "dev_paired_devel_01_left_varied",
+    "dev_paired_devel_04_combined_same_plain"
+  ],
+  "distinct_action_lineages": [
+    "paired_blind_01_combined_same",
+    "paired_devel_01_base",
+    "paired_devel_01_combined_opposite",
+    "paired_devel_01_left",
+    "paired_devel_04_combined_same"
+  ],
+  "source_manifest_identity": {
+    "kind": "r3a_golden_cases",
+    "sha256": "1800089bacd7487d226cdef1546b889994bc9ffaf8eb74efbd0cdc6ec2dbbb1f"
+  },
+  "reference_or_answer_inputs_allowed": false,
+  "cases": [
+    {
+      "logical_id": "golden_paired_blind_01_combined_same_varied",
+      "kind": "golden",
+      "style": "varied",
+      "action_lineage": "paired_blind_01_combined_same",
+      "relative_directory": "cases/golden_paired_blind_01_combined_same_varied",
+      "cameras_relative_path": "cameras.json",
+      "camera_sha256": "1a44206727a73a527d5bb67e53d4b825b73b89cb8b456d39cbb90670f3cd4432",
+      "images": [
+        {
+          "camera_id": "direct_arm_blind_cam_01",
+          "image": "images/direct_arm_blind_cam_01.png",
+          "sha256": "ea3311117a46171180f13556849c48ec0018754b9f27938ba5b75dca1041a600"
+        },
+        {
+          "camera_id": "direct_arm_blind_cam_02",
+          "image": "images/direct_arm_blind_cam_02.png",
+          "sha256": "6d80b917729c9cfb57acd59b633a7b68e9ff95e675d37a07044af13e24eee7d7"
+        },
+        {
+          "camera_id": "direct_arm_blind_cam_03",
+          "image": "images/direct_arm_blind_cam_03.png",
+          "sha256": "84e9440bb94e66f2284cdd82852af9baaa2fa473954cb38d8d7fb33158894b7d"
+        }
+      ]
+    },
+    {
+      "logical_id": "dev_paired_devel_01_base_plain",
+      "kind": "development",
+      "style": "plain",
+      "action_lineage": "paired_devel_01_base",
+      "relative_directory": "cases/dev_paired_devel_01_base_plain",
+      "cameras_relative_path": "cameras.json",
+      "camera_sha256": "75e99a7b6899ed0a1c938ab6b7d2496bd36b2c46e05a55db023b5481ffb608b0",
+      "images": [
+        {
+          "camera_id": "direct_arm_devel_cam_01",
+          "image": "images/direct_arm_devel_cam_01.png",
+          "sha256": "97206a37b458baaeace80248d4ca21fa917fc9db58023ad8cf44272a01c580fe"
+        },
+        {
+          "camera_id": "direct_arm_devel_cam_02",
+          "image": "images/direct_arm_devel_cam_02.png",
+          "sha256": "b911163cb77fb8e5721fa599d1825fbc4226a907522a1f79b9c511026444b3e3"
+        },
+        {
+          "camera_id": "direct_arm_devel_cam_03",
+          "image": "images/direct_arm_devel_cam_03.png",
+          "sha256": "f428891b02ca56a72b0f230a5fb1de7088af01381318bf3b59840bf59bc535d8"
+        }
+      ]
+    },
+    {
+      "logical_id": "dev_paired_devel_01_base_varied",
+      "kind": "development",
+      "style": "varied",
+      "action_lineage": "paired_devel_01_base",
+      "relative_directory": "cases/dev_paired_devel_01_base_varied",
+      "cameras_relative_path": "cameras.json",
+      "camera_sha256": "75e99a7b6899ed0a1c938ab6b7d2496bd36b2c46e05a55db023b5481ffb608b0",
+      "images": [
+        {
+          "camera_id": "direct_arm_devel_cam_01",
+          "image": "images/direct_arm_devel_cam_01.png",
+          "sha256": "781fd14cb818c110f4d179ed8c69284e0f3be95699e7362e1991d584d908c888"
+        },
+        {
+          "camera_id": "direct_arm_devel_cam_02",
+          "image": "images/direct_arm_devel_cam_02.png",
+          "sha256": "e30103acd3861c1df586f7da5bc78bbb9538518efb1d20c664fd695bdc002a5f"
+        },
+        {
+          "camera_id": "direct_arm_devel_cam_03",
+          "image": "images/direct_arm_devel_cam_03.png",
+          "sha256": "d977cb9031a615509cc074dc3947611e05d62b19e056f61f7d383906cd927f05"
+        }
+      ]
+    },
+    {
+      "logical_id": "dev_paired_devel_01_combined_opposite_plain",
+      "kind": "development",
+      "style": "plain",
+      "action_lineage": "paired_devel_01_combined_opposite",
+      "relative_directory": "cases/dev_paired_devel_01_combined_opposite_plain",
+      "cameras_relative_path": "cameras.json",
+      "camera_sha256": "75e99a7b6899ed0a1c938ab6b7d2496bd36b2c46e05a55db023b5481ffb608b0",
+      "images": [
+        {
+          "camera_id": "direct_arm_devel_cam_01",
+          "image": "images/direct_arm_devel_cam_01.png",
+          "sha256": "71ec63dde47686c9a725ce2621a86b91ceca8a2597d9c885139a5a1bd3689afb"
+        },
+        {
+          "camera_id": "direct_arm_devel_cam_02",
+          "image": "images/direct_arm_devel_cam_02.png",
+          "sha256": "73f792fd5464205d9e12c10809b22207405ec3fcb39d9441eca3a5f19f4c2bdb"
+        },
+        {
+          "camera_id": "direct_arm_devel_cam_03",
+          "image": "images/direct_arm_devel_cam_03.png",
+          "sha256": "afec9d7d456fd5fcdf8fb462ac750c75b12199ddff3ea13ac51304375ee8b7cb"
+        }
+      ]
+    },
+    {
+      "logical_id": "dev_paired_devel_01_combined_opposite_varied",
+      "kind": "development",
+      "style": "varied",
+      "action_lineage": "paired_devel_01_combined_opposite",
+      "relative_directory": "cases/dev_paired_devel_01_combined_opposite_varied",
+      "cameras_relative_path": "cameras.json",
+      "camera_sha256": "75e99a7b6899ed0a1c938ab6b7d2496bd36b2c46e05a55db023b5481ffb608b0",
+      "images": [
+        {
+          "camera_id": "direct_arm_devel_cam_01",
+          "image": "images/direct_arm_devel_cam_01.png",
+          "sha256": "3216d41961444251940194775fd90afd8febbec2652e150d146722a2234901a8"
+        },
+        {
+          "camera_id": "direct_arm_devel_cam_02",
+          "image": "images/direct_arm_devel_cam_02.png",
+          "sha256": "35c49c2eed68aa9aa73cd907327f8a4d1018aa62ef623a077917acc86b2dca9e"
+        },
+        {
+          "camera_id": "direct_arm_devel_cam_03",
+          "image": "images/direct_arm_devel_cam_03.png",
+          "sha256": "a7482a1a4a13ad17f38e6d1e317d3f3a42cc894a4b5866943ded301d38432f2e"
+        }
+      ]
+    },
+    {
+      "logical_id": "dev_paired_devel_01_left_plain",
+      "kind": "development",
+      "style": "plain",
+      "action_lineage": "paired_devel_01_left",
+      "relative_directory": "cases/dev_paired_devel_01_left_plain",
+      "cameras_relative_path": "cameras.json",
+      "camera_sha256": "75e99a7b6899ed0a1c938ab6b7d2496bd36b2c46e05a55db023b5481ffb608b0",
+      "images": [
+        {
+          "camera_id": "direct_arm_devel_cam_01",
+          "image": "images/direct_arm_devel_cam_01.png",
+          "sha256": "11d61e08a47017a47ee8bcf4b445df614222ea15ca2c55713c74f59558fe813a"
+        },
+        {
+          "camera_id": "direct_arm_devel_cam_02",
+          "image": "images/direct_arm_devel_cam_02.png",
+          "sha256": "45be1dc4c572caa994377e7ecbb4e825d2b5268df0552cf27a9cb779e3d0cb10"
+        },
+        {
+          "camera_id": "direct_arm_devel_cam_03",
+          "image": "images/direct_arm_devel_cam_03.png",
+          "sha256": "800a7e55ec8e393785508417c4cc48642a247b04419427b6533605e7636a3277"
+        }
+      ]
+    },
+    {
+      "logical_id": "dev_paired_devel_01_left_varied",
+      "kind": "development",
+      "style": "varied",
+      "action_lineage": "paired_devel_01_left",
+      "relative_directory": "cases/dev_paired_devel_01_left_varied",
+      "cameras_relative_path": "cameras.json",
+      "camera_sha256": "75e99a7b6899ed0a1c938ab6b7d2496bd36b2c46e05a55db023b5481ffb608b0",
+      "images": [
+        {
+          "camera_id": "direct_arm_devel_cam_01",
+          "image": "images/direct_arm_devel_cam_01.png",
+          "sha256": "4219a55500dcfc81020acc68e2a7e1982e77670d9a2a0c4a126adb4b75a5ea6d"
+        },
+        {
+          "camera_id": "direct_arm_devel_cam_02",
+          "image": "images/direct_arm_devel_cam_02.png",
+          "sha256": "6aa98d49155e92a7296b96782d12717805a038c86f4981a91dd7751ef1d4fa0d"
+        },
+        {
+          "camera_id": "direct_arm_devel_cam_03",
+          "image": "images/direct_arm_devel_cam_03.png",
+          "sha256": "bbf3e5d4cb41fdf34da2601c62954bdd8fd64bf7272b82b2a6799b0754b21171"
+        }
+      ]
+    },
+    {
+      "logical_id": "dev_paired_devel_04_combined_same_plain",
+      "kind": "development-supplement",
+      "style": "plain",
+      "action_lineage": "paired_devel_04_combined_same",
+      "relative_directory": "cases/dev_paired_devel_04_combined_same_plain",
+      "cameras_relative_path": "cameras.json",
+      "camera_sha256": "75e99a7b6899ed0a1c938ab6b7d2496bd36b2c46e05a55db023b5481ffb608b0",
+      "images": [
+        {
+          "camera_id": "direct_arm_devel_cam_01",
+          "image": "images/direct_arm_devel_cam_01.png",
+          "sha256": "909d10edd79b21fc727e68e43135e4fccca2fdd68d7351d191ed8651196b31e0"
+        },
+        {
+          "camera_id": "direct_arm_devel_cam_02",
+          "image": "images/direct_arm_devel_cam_02.png",
+          "sha256": "481b1c5799e60b7fe37d0cb0c62f2c05dd2b4d862f046dbd842a399ad6fd4e44"
+        },
+        {
+          "camera_id": "direct_arm_devel_cam_03",
+          "image": "images/direct_arm_devel_cam_03.png",
+          "sha256": "86c0a1c420c72c09946f5c27cb8479be8934b8c212e306694301c48d5ee02a4e"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,133 @@
+{
+  "schema_version": 1,
+  "logical_asset_id": "azimuth.human.gradient_pose_fixture.v1",
+  "fixture": "human_gradient_r4b21_poses.npz",
+  "fixture_sha256": "91681766e6d74a022242e39b75cbc2a027d9a5cfb00d54325f3f420b65c9cbd6",
+  "stage": "R4-B.3",
+  "version": "R4-B.3-v1",
+  "case_ids": [
+    "synthetic_reference",
+    "synthetic_target"
+  ],
+  "array_contract": {
+    "synthetic_reference_body_pose": {
+      "shape": [
+        1,
+        63
+      ],
+      "dtype": "float32"
+    },
+    "synthetic_reference_global_orient": {
+      "shape": [
+        1,
+        3
+      ],
+      "dtype": "float32"
+    },
+    "synthetic_reference_jaw_pose": {
+      "shape": [
+        1,
+        3
+      ],
+      "dtype": "float32"
+    },
+    "synthetic_reference_left_hand_pose": {
+      "shape": [
+        1,
+        45
+      ],
+      "dtype": "float32"
+    },
+    "synthetic_reference_leye_pose": {
+      "shape": [
+        1,
+        3
+      ],
+      "dtype": "float32"
+    },
+    "synthetic_reference_reye_pose": {
+      "shape": [
+        1,
+        3
+      ],
+      "dtype": "float32"
+    },
+    "synthetic_reference_right_hand_pose": {
+      "shape": [
+        1,
+        45
+      ],
+      "dtype": "float32"
+    },
+    "synthetic_reference_transl": {
+      "shape": [
+        1,
+        3
+      ],
+      "dtype": "float32"
+    },
+    "synthetic_target_body_pose": {
+      "shape": [
+        1,
+        63
+      ],
+      "dtype": "float32"
+    },
+    "synthetic_target_global_orient": {
+      "shape": [
+        1,
+        3
+      ],
+      "dtype": "float32"
+    },
+    "synthetic_target_jaw_pose": {
+      "shape": [
+        1,
+        3
+      ],
+      "dtype": "float32"
+    },
+    "synthetic_target_left_hand_pose": {
+      "shape": [
+        1,
+        45
+      ],
+      "dtype": "float32"
+    },
+    "synthetic_target_leye_pose": {
+      "shape": [
+        1,
+        3
+      ],
+      "dtype": "float32"
+    },
+    "synthetic_target_reye_pose": {
+      "shape": [
+        1,
+        3
+      ],
+      "dtype": "float32"
+    },
+    "synthetic_target_right_hand_pose": {
+      "shape": [
+        1,
+        45
+      ],
+      "dtype": "float32"
+    },
+    "synthetic_target_transl": {
+      "shape": [
+        1,
+        3
+      ],
+      "dtype": "float32"
+    }
+  },
+  "usage_scope": "public contract and gradient test fixture; licensed SMPL-X template/weights are external read-only inputs and are not included",
+  "license_basis": "deterministic synthetic pose parameters generated in-repository from seed 20261217 using explicit trigonometric formulas; no licensed SMPL-X template, mesh, weights, or historical pose data included",
+  "generation": {
+    "seed": 20261217,
+    "method": "tests/contracts/test_human_gradient_r4b21.py::synthetic_arrays deterministic trigonometric wave formulas",
+    "arrays": "16 arrays covering global_orient, body_pose, jaw/eye poses, left/right hand poses, root translation for two synthetic cases"
+  }
+}

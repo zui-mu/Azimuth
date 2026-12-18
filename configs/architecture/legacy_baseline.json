@@ -1,0 +1,3548 @@
+{
+  "schema_version": 1,
+  "stage": "R2",
+  "branch": "main",
+  "commit": "fd32eb4e20484639a27c9b8503bcc7808ff3c718",
+  "baseline_file_protection": {
+    "description": "Guard checks all listed files against git blob and sha256; changing an exception/protected historical file requires explicit authorized baseline update.",
+    "protected_files": {
+      "model/SPEC.md": {
+        "source": "frozen_package_or_asset_tracked",
+        "git_blob": "44c86a40459bf33d14e60e63ba8623200a79a329",
+        "sha256": "2c54b8ec68032d4aab6ae56bf201ee644b2acf7f4fc9e2819b0f7e385795ed17",
+        "size_bytes": 1828
+      },
+      "model/chair.json": {
+        "source": "frozen_package_or_asset_tracked",
+        "git_blob": "e35ebde23b03a36ed02e9c876557943dd8f47c34",
+        "sha256": "0c2d0fbd6dd501c4663d3991b6bcaf9306b6cac274fd2eb31754d499e7f01dee",
+        "size_bytes": 2514
+      },
+      "model/chair.obj": {
+        "source": "frozen_package_or_asset_tracked",
+        "git_blob": "e4fa02803079a66692e66cbf9c008d5a97430442",
+        "sha256": "00f605a43cb322623ac0f310f6c42758eb603cccab5f2b01a7c65f55d79ce19a",
+        "size_bytes": 4191
+      },
+      "outputs/training/combined_motion_study/build_cases.py": {
+        "source": "frozen_package_or_asset_tracked",
+        "git_blob": "c8d58e3a92aaedc32e301a6ba9687e30fad1a1c8",
+        "sha256": "0d8a0d407c2e8cc8f3669a6bcad9aa741876021da9102bef00193db4c39807b8",
+        "size_bytes": 5329
+      },
+      "outputs/training/combined_motion_study/predict.py": {
+        "source": "frozen_package_or_asset_tracked",
+        "git_blob": "16d5470d1ca1c604f387e82736b79983ae22d84d",
+        "sha256": "7764f5096c5860bd42bc85966eb5c4b8b346399c8f67c1898398978d19566766",
+        "size_bytes": 1241
+      },
+      "outputs/training/combined_motion_study/render_cases.py": {
+        "source": "frozen_package_or_asset_tracked",
+        "git_blob": "8c714d1258b984936e6819344a23322295392026",
+        "sha256": "1b67520e0cfa40bd217db78d0698cd173b76050a3ff1c6ebc80d9a73d7606eff",
+        "size_bytes": 1415
+      },
+      "outputs/training/combined_motion_study/run_study.py": {
+        "source": "frozen_package_or_asset_tracked",
+        "git_blob": "83c5734d33fe01f9af50849f9440ff2263af92e0",
+        "sha256": "032587576aab0e7fd329094436c9b1e6fa444f85572010df5744d7ce60209335",
+        "size_bytes": 15666
+      },
+      "outputs/training/combined_motion_study/verify_run.py": {
+        "source": "frozen_package_or_asset_tracked",
+        "git_blob": "0682588f634021413c5507301ab4081334b54a88",
+        "sha256": "30ba87280cfd08fc9365f60f74975995d552fa6dfe761592e434752f1c592868",
+        "size_bytes": 4707
+      },
+      "research/geometry_refiner/__init__.py": {
+        "source": "frozen_package_or_asset_tracked",
+        "git_blob": "72fee9920852cc483b4b024acce56a4177d7feb3",
+        "sha256": "1531c529bf5a6eb897e6f0eda6ff811582e2a7d6a4d738895eed8d7dbbdffc2f",
+        "size_bytes": 164
+      },
+      "research/geometry_refiner/__main__.py": {
+        "source": "frozen_package_or_asset_tracked",
+        "git_blob": "4427e304e7d7875488530485c7833f6eb8009fe6",
+        "sha256": "acf23b69120ea8fcd19cc64e161d3acffbf034b2571f25a881a35ebe9c1053d0",
+        "size_bytes": 141
+      },
+      "research/geometry_refiner/contact_geometry.py": {
+        "source": "frozen_package_or_asset_tracked",
+        "git_blob": "701df5203d8cb4317d195bc31e2d626ba36e8bee",
+        "sha256": "922f6b3239368460532705ad5b8603ada391328267adf34b7fa8ddd2155ed3a6",
+        "size_bytes": 8080
+      },
+      "research/geometry_refiner/geometry_refiner.py": {
+        "source": "frozen_package_or_asset_tracked",
+        "git_blob": "3cec10c3fde4cf7dc36b2e373d71fa7bc92d0952",
+        "sha256": "28ae9bb834d93b6d8222dc5488462980862d8c8dcbbc1a08120a51a29259189f",
+        "size_bytes": 17732
+      },
+      "research/geometry_refiner/lower_refiner.py": {
+        "source": "frozen_package_or_asset_tracked",
+        "git_blob": "ce6a51f0ec36b86bdc005a55e92098b59a8f32c2",
+        "sha256": "90414c7b60babf114a5df461585d6e6fba5a28c296e117ee2ccf6a88df42f560",
+        "size_bytes": 18399
+      },
+      "research/geometry_refiner/refiner_cli.py": {
+        "source": "frozen_package_or_asset_tracked",
+        "git_blob": "08aa2481e4ed8c9fbb2c7de98fddded62b4b2e41",
+        "sha256": "fd4c5e1c39788dc198c941e8b151eeb5a84b4307b33bc9c1623873c33f5c309a",
+        "size_bytes": 4350
+      },
+      "research/geometry_refiner/upper_refiner.py": {
+        "source": "frozen_package_or_asset_tracked",
+        "git_blob": "a821937897e0054bbb148a0788312afe7d8bd19e",
+        "sha256": "27a80dce9b34de59a2e572bb46ca2a992022dba56e7d68f59202a2526e71cc1e",
+        "size_bytes": 37165
+      },
+      "research/unified_v1/__init__.py": {
+        "source": "frozen_package_or_asset_tracked",
+        "git_blob": "6e775c0bb0216930ca5158dcdee94c0ef0f60c83",
+        "sha256": "c84c3a5773cb01c2e16f79dea834880ee26d535e3cb6f28236e25033c8e2d4d0",
+        "size_bytes": 927
+      },
+      "research/unified_v1/__main__.py": {
+        "source": "frozen_package_or_asset_tracked",
+        "git_blob": "8285f062db2be241003a958be83557bf925fa867",
+        "sha256": "e06d8c3e3114c89a2ccad8644981216d381bee4a4fb2b42c4ef955c4e12d3685",
+        "size_bytes": 3442
+      },
+      "research/unified_v1/_core/__init__.py": {
+        "source": "frozen_package_or_asset_tracked",
+        "git_blob": "f5983c5175dad88eaf6bcf21eecb691645991865",
+        "sha256": "47b374bdde17e5ed7c64a0f98eb394b7c14ede834a9338e46a4fc228e9b91e24",
+        "size_bytes": 40
+      },
+      "research/unified_v1/_core/body.py": {
+        "source": "frozen_package_or_asset_tracked",
+        "git_blob": "9c05dc3dbb40aa98465bdcef91487df67c4ce4ba",
+        "sha256": "9f741c9f9788ed47a0b0d892ec175498d13b2857639930323c4c255d7fec4af9",
+        "size_bytes": 4683
+      },
+      "research/unified_v1/_core/c1_model.py": {
+        "source": "frozen_package_or_asset_tracked",
+        "git_blob": "ed321cdb889a0e49c343c7d3838e318c096d8be3",
+        "sha256": "b803319dae2fe4d0346012c212acd9b862ebb73b27195d9a027b793f86e1e419",
+        "size_bytes": 5823
+      },
+      "research/unified_v1/_core/case.py": {
+        "source": "frozen_package_or_asset_tracked",
+        "git_blob": "b0ea4428052e2987e3ece083daf35d280b0efa43",
+        "sha256": "2dbea5c79ead47c949243f7bb19b97e955d746c50aa5ee0783cde947904d7c4c",
+        "size_bytes": 3224
+      },
+      "research/unified_v1/_core/collision.py": {
+        "source": "frozen_package_or_asset_tracked",
+        "git_blob": "33521c2d3455e8367800cbbc16a0b4abf73fd551",
+        "sha256": "0aa194b0cc12b16446437102e864c3764fad919397ee12e509ce37c3df1fd445",
+        "size_bytes": 846
+      },
+      "research/unified_v1/_core/contact_data.py": {
+        "source": "frozen_package_or_asset_tracked",
+        "git_blob": "e9caf9ff9620d62600b8ae83a6e6df5cbc99741d",
+        "sha256": "2ead0e7a0e01381a5e88f814f74a705e7ce0731de71cfb93a5224f17d5e6d1d2",
+        "size_bytes": 6154
+      },
+      "research/unified_v1/_core/contact_model.py": {
+        "source": "frozen_package_or_asset_tracked",
+        "git_blob": "35aef3d55c5192883861148d7a672f0b325df049",
+        "sha256": "f265490b3d3aa6ae2b6e1845c55d74e136ba1a70d4811abb4e9851b5a4206fb9",
+        "size_bytes": 11489
+      },
+      "research/unified_v1/_core/detect.py": {
+        "source": "frozen_package_or_asset_tracked",
+        "git_blob": "d7f192851e497b0be266316dd52bb79d6000ea36",
+        "sha256": "7ffc6c98d6772e54a921d691766df4e0dcbc4ef76f247ee2a850fb8bdac7a4fc",
+        "size_bytes": 331
+      },
+      "research/unified_v1/_core/dwpose.py": {
+        "source": "frozen_package_or_asset_tracked",
+        "git_blob": "888e6f21f43cd70ae980455140cf4384bcc72c94",
+        "sha256": "45b75e0ab60e9482bc113f933fe7876c39f305e09993e6b411e43613ae9fdb3a",
+        "size_bytes": 5797
+      },
+      "research/unified_v1/_core/forward_rail.py": {
+        "source": "frozen_package_or_asset_tracked",
+        "git_blob": "3e915e128debba39bb87e9cfd6bf83f9ccf6ac90",
+        "sha256": "0218122e975dca4b8b099eb961b831ae947b6a2ffd571655f835f75a08bf5194",
+        "size_bytes": 10110
+      },
+      "research/unified_v1/_core/frontend_quality.py": {
+        "source": "frozen_package_or_asset_tracked",
+        "git_blob": "3bcf917e42dbd63ec54f48695c4e7565c91935e0",
+        "sha256": "9e021cb806462df4426febbd85d0b2343865a6261492936e126498522bfb9ffd",
+        "size_bytes": 1339
+      },
+      "research/unified_v1/_core/geometry.py": {
+        "source": "frozen_package_or_asset_tracked",
+        "git_blob": "e92e80d7de040b8ce2a7c20d16c91f32d61d2764",
+        "sha256": "ed9a240bf0690a077370845798fee4c9ed639c82734659735c411393823b7d8e",
+        "size_bytes": 1063
+      },
+      "research/unified_v1/_core/geometry_pilot.py": {
+        "source": "frozen_package_or_asset_tracked",
+        "git_blob": "b3a94614de738203047792426b86ad3ae01b3050",
+        "sha256": "5945f8390e26700aef946190cf5321b53cc535ee92cfcccf1e3925e46aac75f0",
+        "size_bytes": 238
+      },
+      "research/unified_v1/_core/geometry_pose_net.py": {
+        "source": "frozen_package_or_asset_tracked",
+        "git_blob": "214e80539f214965fbcef78c186248aff03389a2",
+        "sha256": "4ef3dc1f3a67798aba5ae89d66e8ff27881c07557733810a68e457f827e45c35",
+        "size_bytes": 2380
+      },
+      "research/unified_v1/_core/hand_geometry.py": {
+        "source": "frozen_package_or_asset_tracked",
+        "git_blob": "e4b499c465a31dc478f7308ce4013526c917bfee",
+        "sha256": "ec1e9217afe78a81ad1d8278845ef5f2382584b65b347881228bb2f17d3056ef",
+        "size_bytes": 642
+      },
+      "research/unified_v1/_core/keypoint_observation.py": {
+        "source": "frozen_package_or_asset_tracked",
+        "git_blob": "3c0e801428131914767e6d15dd59ca139b746fa3",
+        "sha256": "404d740d049f75b8272aa73dde49d0805e2097bab3406f8cde7d08285566f341",
+        "size_bytes": 829
+      },
+      "research/unified_v1/_core/local_calibration.py": {
+        "source": "frozen_package_or_asset_tracked",
+        "git_blob": "0bb583555ffc3ce28106d53cf5a6102701a6c2f6",
+        "sha256": "e563198833e1f3e505d185612123e52806f01a3530b648e726bb9a51252b595b",
+        "size_bytes": 12562
+      },
+      "research/unified_v1/_core/measure_thigh_contact.py": {
+        "source": "frozen_package_or_asset_tracked",
+        "git_blob": "ce35c8abcd5f329979264d41b5d8d123ef9dff04",
+        "sha256": "b97ea85c753c73cb5220cd1c4277bea044427f6473e9e78bdeb31ae832bd10d2",
+        "size_bytes": 1174
+      },
+      "research/unified_v1/_core/mesh_training.py": {
+        "source": "frozen_package_or_asset_tracked",
+        "git_blob": "3559ce12d2e4500dcdba53bafc941e8f9a43a9bb",
+        "sha256": "0fafa72b79330be97db4546c31681f6a49ff864d1dd1330de6f9a12062f2f94e",
+        "size_bytes": 3178
+      },
+      "research/unified_v1/_core/mirror_decoder.py": {
+        "source": "frozen_package_or_asset_tracked",
+        "git_blob": "a1f03d6f237773b9f2030904ef8d0bf5403dec9b",
+        "sha256": "94e53430adcb39cd72c7a5e65df53198b0ee1369c256aa9a6063a9368dab776e",
+        "size_bytes": 11885
+      },
+      "research/unified_v1/_core/mirror_frame.py": {
+        "source": "frozen_package_or_asset_tracked",
+        "git_blob": "29c462506b2a421623abcf72f185ae936f96c19c",
+        "sha256": "f15da8e2cb78d05a848a4d6eefc6291d95ada7ce9268b8b69fa1c4e9b3629be0",
+        "size_bytes": 6198
+      },
+      "research/unified_v1/_core/mirror_gate.py": {
+        "source": "frozen_package_or_asset_tracked",
+        "git_blob": "5df663863e575f607390d73f9f825a483d2292aa",
+        "sha256": "021bff07da71c917b5ccad05cb2cae2b6f45c4d7cf162ab35c4ce77ee2cf5b47",
+        "size_bytes": 4923
+      },
+      "research/unified_v1/_core/pose_net.py": {
+        "source": "frozen_package_or_asset_tracked",
+        "git_blob": "7055a33372a7d1de51590a2c727f0e6095097620",
+        "sha256": "87d5f6e5d0aef1ad0840d59921b7d6e60a189208859449eb024cd96cceb0ced6",
+        "size_bytes": 510
+      },
+      "research/unified_v1/_core/pose_train.py": {
+        "source": "frozen_package_or_asset_tracked",
+        "git_blob": "425dd529cd408a12047677c08217a91d8e35f5fd",
+        "sha256": "c37971f1229bad0c7c0d06ee684ce83bc023e4b57ba9486a4d2e75fa736f4266",
+        "size_bytes": 191
+      },
+      "research/unified_v1/_core/rail_box.py": {
+        "source": "frozen_package_or_asset_tracked",
+        "git_blob": "63b457463f3f4f64533cafdbdb8d309454c2a2fd",
+        "sha256": "8a5d6c00e523e049de7209d980331ebc88b33db27261cb3df7b42731d7937228",
+        "size_bytes": 5535
+      },
+      "research/unified_v1/_core/stability_model.py": {
+        "source": "frozen_package_or_asset_tracked",
+        "git_blob": "274d8deed6ec60110dd83289f990b4bb91d9d74a",
+        "sha256": "2cc81d6c109adecb0d42b7685c9a71b600b3277f206ad54ef8157ce1726413b1",
+        "size_bytes": 5138
+      },
+      "research/unified_v1/_core/triangulation.py": {
+        "source": "frozen_package_or_asset_tracked",
+        "git_blob": "be72fd98690ac86c105aa7a7bcd579aabbba5b9d",
+        "sha256": "af15e5a098d9e90b80693fb3dfb647ef28e28cdf6ba76242225f836a35991e48",
+        "size_bytes": 6153
+      },
+      "research/unified_v1/_core/unified_kinematic.py": {
+        "source": "frozen_package_or_asset_tracked",
+        "git_blob": "7f91bc54661ff99684fbc6fde856558326777d0e",
+        "sha256": "4dac7d30721fc6632abaaf5e28e511b229627f8975138548ac743e540b64fcf2",
+        "size_bytes": 5942
+      },
+      "research/unified_v1/_core/unified_pose.py": {
+        "source": "frozen_package_or_asset_tracked",
+        "git_blob": "032e81e985ba50b00a0b8c6fc213f0692cf0566f",
+        "sha256": "74461f21e32d0f9309a4e86d290b16e476e0d8b73b593329e5aaf1ab6b994ac9",
+        "size_bytes": 5439
+      },
+      "research/unified_v1/_core/unified_sole_transfer.py": {
+        "source": "frozen_package_or_asset_tracked",
+        "git_blob": "03d533d2c0087541a3670a58afc249a924c3240b",
+        "sha256": "cf381d801b3a9c5cc6c3da502c72c1773367a637b689e35ae2037afa60c2e7a8",
+        "size_bytes": 3197
+      },
+      "research/unified_v1/_core/unified_study.py": {
+        "source": "frozen_package_or_asset_tracked",
+        "git_blob": "f31356c2be07e3319bf3342dd8cc84a3c8662ba9",
+        "sha256": "6808b8a4924a01aa6fe9c07952cbae5977180f70f969d557d84e684d67fc1752",
+        "size_bytes": 795
+      },
+      "research/unified_v1/_core/upper_ik.py": {
+        "source": "frozen_package_or_asset_tracked",
+        "git_blob": "a3f0b530694e403419db3eaee0bf5f62a3593009",
+        "sha256": "baf5310ade4f38e1aa97399ac38cdab5890f23f8183e136382035a5ef83c368f",
+        "size_bytes": 793
+      },
+      "research/unified_v1/_core/upper_model.py": {
+        "source": "frozen_package_or_asset_tracked",
+        "git_blob": "adb37b0d161b849584f4a47010a3dc771ed88c7d",
+        "sha256": "783f2461fc004ace0cfe0112571cf6eb059d78c3390da6c3d6165217db37e878",
+        "size_bytes": 2791
+      },
+      "research/unified_v1/_core/upper_surface.py": {
+        "source": "frozen_package_or_asset_tracked",
+        "git_blob": "6e70ebbce6b94befd2363f558386c524502df491",
+        "sha256": "bd9cbe2d33ef24d6573f0ddfaeebf1e785adef7e7a364d1bfac0a49eca5a5abc",
+        "size_bytes": 3220
+      },
+      "research/unified_v1/_core/wrist_decoder.py": {
+        "source": "frozen_package_or_asset_tracked",
+        "git_blob": "698ba5bd5d0f1457bcbf5ae8ae442f7784d3bfe5",
+        "sha256": "29aec7202530b9a38aebb8df0d3dd6d3fc9d47c41ba8e321e5a897658e6004fa",
+        "size_bytes": 12477
+      },
+      "research/unified_v1/_core/wrist_targets.py": {
+        "source": "frozen_package_or_asset_tracked",
+        "git_blob": "30315931ffe316cd16631c52532aeb6702769cdf",
+        "sha256": "743b49711d900d78e7834aff079f72b492bf714aa9a731511956f9f4f5376998",
+        "size_bytes": 6273
+      },
+      "research/unified_v1/cad_contract.py": {
+        "source": "frozen_package_or_asset_tracked",
+        "git_blob": "bd578263c978061e1f7219cdb9d7c184b710768e",
+        "sha256": "e03d57db07458c57753fdbf0546d8ef0d64ef639109364575275a3cf936f52d3",
+        "size_bytes": 4173
+      },
+      "research/unified_v1/evidence_contract.py": {
+        "source": "frozen_package_or_asset_tracked",
+        "git_blob": "485ee39f5b5a31a8e7b60a304437c6fb5101a459",
+        "sha256": "54a4547d64328b9d6952cc2e95921623668ccf797e901b5a7e00a4056eb58849",
+        "size_bytes": 8876
+      },
+      "research/unified_v1/frontend.py": {
+        "source": "frozen_package_or_asset_tracked",
+        "git_blob": "9495f3d29c69289470b177ad38934ab6e7e80425",
+        "sha256": "ee3db50fbc97b7fc1b4ac954522bbe2752de9dbe9011fd531ea611b920d754d6",
+        "size_bytes": 3826
+      },
+      "research/unified_v1/manifest.py": {
+        "source": "frozen_package_or_asset_tracked",
+        "git_blob": "6808c6e3a31f29e31eb4e8834ab86e8a4fc3b9cf",
+        "sha256": "b9431653e7ce257a951b7f53fa0f5603597ef673513853cf13e3a79190b67ab4",
+        "size_bytes": 902
+      },
+      "research/unified_v1/runtime.py": {
+        "source": "frozen_package_or_asset_tracked",
+        "git_blob": "15dcd3766fd168238d491d8400468bbf5bd5043a",
+        "sha256": "881902fc195a534b18f0aca4eedc790aa8435af989cacf7cb0f5f91aca8d44d8",
+        "size_bytes": 9711
+      }
+    }
+  },
+  "historical_outputs_python": {
+    "branch": "main",
+    "commit": "fd32eb4e20484639a27c9b8503bcc7808ff3c718",
+    "count": 403,
+    "entries": [
+      {
+        "path": "outputs/training/arm_local_image_study/experiment.py",
+        "git_blob": "672f289b323c57f13b94306e3fbfb43822fb1b65",
+        "sha256": "28f428bdb91c405816b4bc604d90b82223d47d3cdf2355dfd71a0665cdb55e9c",
+        "size_bytes": 14902,
+        "r0_lifecycle_status": "实验执行程序"
+      },
+      {
+        "path": "outputs/training/arm_local_image_study/render_test.py",
+        "git_blob": "2e20f6d46297262098205bbbd4e5ba7e6619d610",
+        "sha256": "4bc0a601be801ffe5e3d667f1b535b0340b459b196311d469aaedc6c1077143c",
+        "size_bytes": 446,
+        "r0_lifecycle_status": "测试"
+      },
+      {
+        "path": "outputs/training/arm_local_image_study/test_calibrated_crop.py",
+        "git_blob": "ce3dd96315c53f20f3a5a9afa652451420449764",
+        "sha256": "f1427d9947d0d62278ffb449ab017a76c8d6c3237a7d89a02d3454b68fdfa9d6",
+        "size_bytes": 861,
+        "r0_lifecycle_status": "测试"
+      },
+      {
+        "path": "outputs/training/arm_observation_refinement_study/diagnose.py",
+        "git_blob": "c7720daf12667d26833e7496df3e0a7454960dd5",
+        "sha256": "8963dd03e9c3601b47247f0e2226bc04a9e68280ee93cff830df062d4ca9ccbe",
+        "size_bytes": 3251,
+        "r0_lifecycle_status": "诊断实验"
+      },
+      {
+        "path": "outputs/training/arm_observation_refinement_study/render_new.py",
+        "git_blob": "988dece122aa0ea9dcceb823936f04663307e6fa",
+        "sha256": "0f91ec3db148b7a0a9609288bf99ea6a9b20481cb6e216fc52b366374d715b84",
+        "size_bytes": 1332,
+        "r0_lifecycle_status": "待核验"
+      },
+      {
+        "path": "outputs/training/arm_observation_refinement_study/run_study.py",
+        "git_blob": "5dadb666cca065bfa9d776bf79489526889b3d98",
+        "sha256": "26e71c1ce54da14fe560ced07a9c7775c65493ea8cc216b1fea33b8dec74780b",
+        "size_bytes": 8389,
+        "r0_lifecycle_status": "实验执行程序"
+      },
+      {
+        "path": "outputs/training/armrest_interaction_study/ai_image_trial/check_view_agreement.py",
+        "git_blob": "5f55a18a775645cbfaf2c4b9b1c1117c3e25e9a0",
+        "sha256": "79f1227805c489d555974785ebd15f8148927190b7307d58bd2846830637e0b0",
+        "size_bytes": 2453,
+        "r0_lifecycle_status": "实验执行程序"
+      },
+      {
+        "path": "outputs/training/armrest_interaction_study/ai_image_trial/export_ai_scene.py",
+        "git_blob": "bf6d772989cfc53ae4341b05e75268b5b29d2e9c",
+        "sha256": "5ccee4d43c1f71634ce31d119dc1b4dccba50da6d569afb6e6be81964c7c310f",
+        "size_bytes": 1337,
+        "r0_lifecycle_status": "实验执行程序"
+      },
+      {
+        "path": "outputs/training/armrest_interaction_study/ai_image_trial/prepare_inputs.py",
+        "git_blob": "00dfcbc244be1a7751051aa98c78d4a47ee8bad4",
+        "sha256": "f8e7daa38404a15ed31d82a61c7092d4438e16bfc9d4674f64599fd3216f40e7",
+        "size_bytes": 2116,
+        "r0_lifecycle_status": "实验执行程序"
+      },
+      {
+        "path": "outputs/training/armrest_interaction_study/ai_image_trial/render_empty.py",
+        "git_blob": "f58c901f9458c690d7716f8298ebc3a4e73b391d",
+        "sha256": "b1c1b63cb1337d98295bb0e2ba88d148280f5fc66abf5d1a2f0327678f444bb4",
+        "size_bytes": 3553,
+        "r0_lifecycle_status": "实验执行程序"
+      },
+      {
+        "path": "outputs/training/armrest_interaction_study/ai_image_trial/train_ai.py",
+        "git_blob": "e0d7a0ba82b673664e6f85a22dc70a42492a5e93",
+        "sha256": "137a76f0a3f93944d2a462a0332e1883e017f7dcd57521eb31e6ba8c1b363d21",
+        "size_bytes": 14058,
+        "r0_lifecycle_status": "训练程序"
+      },
+      {
+        "path": "outputs/training/armrest_interaction_study/ai_image_trial/visualize_case.py",
+        "git_blob": "2a528a32d9c572e6f5ff18240a419f3b118ba6bc",
+        "sha256": "05a9e87c5c75c8a6df890994f3641dacb5dac4d1c038e97144f8c5b85ccbb7fd",
+        "size_bytes": 8935,
+        "r0_lifecycle_status": "实验执行程序"
+      },
+      {
+        "path": "outputs/training/armrest_interaction_study/armrest_reference.py",
+        "git_blob": "71e6ab4da8817016fa8aa6f081d0ba1ee3300e56",
+        "sha256": "6214ff0b8d1f4c77053c08b5094ca795bb3b69e902fb38338f9a73db7898b90c",
+        "size_bytes": 11730,
+        "r0_lifecycle_status": "实验执行程序"
+      },
+      {
+        "path": "outputs/training/armrest_interaction_study/compare_pilot.py",
+        "git_blob": "854ea594a014b2c3e0cc38b6a500578a161775be",
+        "sha256": "ed72a6541a116c140ef27ff87755142da67905e31e84c02030f5c5ad7193079e",
+        "size_bytes": 3342,
+        "r0_lifecycle_status": "实验执行程序"
+      },
+      {
+        "path": "outputs/training/armrest_interaction_study/render_pilot.py",
+        "git_blob": "b8fdc4ea8757b061a8f028a87a6852d77c3c6543",
+        "sha256": "a17e032ddf7fa0195a6d6e55c2500a73fc3cb0b720781fdd7c9b10558b0dc5bd",
+        "size_bytes": 7893,
+        "r0_lifecycle_status": "实验执行程序"
+      },
+      {
+        "path": "outputs/training/armrest_interaction_study/replay_probe.py",
+        "git_blob": "09eeea60812405ad2c2381f591a97d35f29a618b",
+        "sha256": "9e42ed56d9030dea4c05485ac3ce280f6de9b7982af2a9a96cdb5f8404d8dba2",
+        "size_bytes": 4106,
+        "r0_lifecycle_status": "实验执行程序"
+      },
+      {
+        "path": "outputs/training/armrest_interaction_study/train_pilot.py",
+        "git_blob": "9235d4ad5132ab91618050aef3e8c94b191fd010",
+        "sha256": "4696f10119259fcd7667fb5abded4f3adcd6db214b7daf69784f0003aea8391d",
+        "size_bytes": 17968,
+        "r0_lifecycle_status": "训练程序"
+      },
+      {
+        "path": "outputs/training/armrest_interaction_study/verify_armrests.py",
+        "git_blob": "7211af393f8c402ade71dc40b1e112688929e3b2",
+        "sha256": "cee780ba2858bebfee8f3c4125ee7b434f17db28e4878159ecab8fc47fe50210",
+        "size_bytes": 4641,
+        "r0_lifecycle_status": "独立评分"
+      },
+      {
+        "path": "outputs/training/bench_support_study/assess_bench.py",
+        "git_blob": "04147d8ca36494e582235e24284e7d06689315e4",
+        "sha256": "1be68294dbf3fbbfe8808f4d1835abc1209585e3cf8212c501725c1d6030e03a",
+        "size_bytes": 6202,
+        "r0_lifecycle_status": "实验执行程序"
+      },
+      {
+        "path": "outputs/training/bench_support_study/bench_data.py",
+        "git_blob": "76ce93397bf697610bbb462f55891125cd61473d",
+        "sha256": "60abf61d0ec249cd64b6f1000172584ce3af7682f633d5dcba2fc225daae5ac3",
+        "size_bytes": 5094,
+        "r0_lifecycle_status": "待核验"
+      },
+      {
+        "path": "outputs/training/bench_support_study/build_benches.py",
+        "git_blob": "944fb2128e057d39df385775d738fbba6b41fe51",
+        "sha256": "0aa876bfc24cd8a06fd2a256ca319a2db20b1e2ddbf763c2ac5d491e8a962521",
+        "size_bytes": 3393,
+        "r0_lifecycle_status": "实验执行程序"
+      },
+      {
+        "path": "outputs/training/bench_support_study/export_bench_example.py",
+        "git_blob": "2c30110015a2005a2c594e9f09c2578e561efc7d",
+        "sha256": "85296870c14b39b649f3fa1ac3d91ff6c3e50247417ef58f7093df935b8d8e43",
+        "size_bytes": 4215,
+        "r0_lifecycle_status": "实验执行程序"
+      },
+      {
+        "path": "outputs/training/bench_support_study/render_benches.py",
+        "git_blob": "496d0735b5090793797dcb970d733e12a7d74b24",
+        "sha256": "231507d93a6787850da59d07bfc34a5da608538737a4dc7524c82a2f6cc9da22",
+        "size_bytes": 1027,
+        "r0_lifecycle_status": "待核验"
+      },
+      {
+        "path": "outputs/training/bench_support_study/train_bench.py",
+        "git_blob": "f2b9730927e279aaa23f3cc424c6a4e81c2dcf6f",
+        "sha256": "270b5a11c6bbe3b99aff021a247d94c7f64057d90b1225c2a7af79e7608cd0fa",
+        "size_bytes": 5001,
+        "r0_lifecycle_status": "训练程序"
+      },
+      {
+        "path": "outputs/training/bilateral_fit_study/bilateral_contact.py",
+        "git_blob": "490805f30e0b2758d2d7880e114f5f652073d767",
+        "sha256": "d47709dc9a5072346c69d22155c2c39107c7e270ad855cb59fbc4df785dbdbd2",
+        "size_bytes": 1896,
+        "r0_lifecycle_status": "待核验"
+      },
+      {
+        "path": "outputs/training/bilateral_fit_study/camera_cross.py",
+        "git_blob": "7bde419d7f2c438b2fa767dddd9baceb8a86d23e",
+        "sha256": "27f307049860224d98b44ee051cd7f93f05afe25ec5524d47effa755cd684033",
+        "size_bytes": 9901,
+        "r0_lifecycle_status": "实验执行程序"
+      },
+      {
+        "path": "outputs/training/bilateral_fit_study/camera_wide.py",
+        "git_blob": "4973d656799ea761a63225de54b8753be0e455a5",
+        "sha256": "c7076bec566fca81955d1cc9e87516f0bdc0e29e10728cec00fb119fd323c247",
+        "size_bytes": 5175,
+        "r0_lifecycle_status": "实验执行程序"
+      },
+      {
+        "path": "outputs/training/bilateral_fit_study/capacity_probe.py",
+        "git_blob": "a068ba09d60878f03006d8b74b5ffbdc185b17d6",
+        "sha256": "d9b5c8be3a016a58ce9fa705afa71362f8d85452ce212dec2a549643b5d25e89",
+        "size_bytes": 7625,
+        "r0_lifecycle_status": "实验执行程序"
+      },
+      {
+        "path": "outputs/training/bilateral_fit_study/run_fit.py",
+        "git_blob": "7541a312b870e9f4d45ddb4df94e4945d97dec56",
+        "sha256": "3c997b8ec331e0640b40beb69b12c192dd8cd212812b5aee9f24c478a350fcd7",
+        "size_bytes": 12131,
+        "r0_lifecycle_status": "实验执行程序"
+      },
+      {
+        "path": "outputs/training/bilateral_fit_study/test_bilateral_contact.py",
+        "git_blob": "f796dbcfb49fcf98a9f892a3b0ecc33121acb4d9",
+        "sha256": "26503d84e1b9285fcc4ade8ea7a70e376eca9f4cf86e919d5075e429b0f40e44",
+        "size_bytes": 2683,
+        "r0_lifecycle_status": "测试"
+      },
+      {
+        "path": "outputs/training/bilateral_fit_study/test_capacity_probe.py",
+        "git_blob": "db1bf01843ff970af9f3a953670885b271e324e5",
+        "sha256": "a7af3234c63f12de68535d07e49224839c51abe9b54abe665ff3984aa5a0470d",
+        "size_bytes": 1151,
+        "r0_lifecycle_status": "测试"
+      },
+      {
+        "path": "outputs/training/blind_seated_assessment/assemble_cases.py",
+        "git_blob": "3693942dd824bce669966251fc62bebae278d46b",
+        "sha256": "4cfb7c996212316bde08d437fa1cdaf6032bf7ebf8525c18142f1a75a5aa4bab",
+        "size_bytes": 4514,
+        "r0_lifecycle_status": "实验执行程序"
+      },
+      {
+        "path": "outputs/training/blind_seated_assessment/audit_ground_reach.py",
+        "git_blob": "a3835239b0f1a61697fcdf2d714a620a45c83612",
+        "sha256": "3c128d1d0601f3dda9900a64ff6a537fe244c24b557a4dd8176aba3fd0947a98",
+        "size_bytes": 1716,
+        "r0_lifecycle_status": "诊断实验"
+      },
+      {
+        "path": "outputs/training/blind_seated_assessment/blind_seated_eval.py",
+        "git_blob": "d3259d27ceaef55f3464fef24f05a4e8e236b03f",
+        "sha256": "e8088e65d89aae441fcc0b5dbe0f12fa79892b8233edc3c453a8ea4257834eae",
+        "size_bytes": 13842,
+        "r0_lifecycle_status": "实验执行程序"
+      },
+      {
+        "path": "outputs/training/blind_seated_assessment/build_ground_reach.py",
+        "git_blob": "e7cfcf6925e23fdf1a131a658cb094413535f6aa",
+        "sha256": "97e2e130e2ed82e7b1cbb44f6a36542ad479189f379992c3dff12bdcf55973ce",
+        "size_bytes": 10709,
+        "r0_lifecycle_status": "实验执行程序"
+      },
+      {
+        "path": "outputs/training/blind_seated_assessment/build_raised.py",
+        "git_blob": "e815c79e5d388aaf75f358a193b71e4f872a2cff",
+        "sha256": "953b85bfe7b56d892f80e5333778a98fe4c087e7d5d4c528aabcae4e8d7b333a",
+        "size_bytes": 9326,
+        "r0_lifecycle_status": "实验执行程序"
+      },
+      {
+        "path": "outputs/training/blind_seated_assessment/compose_review.py",
+        "git_blob": "1913ad5c479424bc163f3a309e17ab72d26e81e3",
+        "sha256": "f2a1234cbba52bc08fd650286529a849fb63917abeb95ede0ff92b118cdba9d1",
+        "size_bytes": 4438,
+        "r0_lifecycle_status": "实验执行程序"
+      },
+      {
+        "path": "outputs/training/blind_seated_assessment/crop_blind_cases.py",
+        "git_blob": "6500da8da3c2669d7345fb61d5f52fff4aeccd3d",
+        "sha256": "96151fcad61074b51756be5029d31fccc5cdc29914f41dea2763e2025b1a1db2",
+        "size_bytes": 9222,
+        "r0_lifecycle_status": "实验执行程序"
+      },
+      {
+        "path": "outputs/training/blind_seated_assessment/publish.py",
+        "git_blob": "0f72c5bc42b5df2345e5afc1d5812f7e110945cd",
+        "sha256": "210467a84f87b5a0b7afbd8fe628ce0566784f1967c664cb13a86884ceed0380",
+        "size_bytes": 3923,
+        "r0_lifecycle_status": "待核验"
+      },
+      {
+        "path": "outputs/training/blind_seated_assessment/render_blind_cases.py",
+        "git_blob": "322beba020e38a44ba8450fee71001466eb7381a",
+        "sha256": "920f97f3cc1a15a88313e7940a7e250b2ad9ec2396c83ee39053da2aaa3d3c68",
+        "size_bytes": 7661,
+        "r0_lifecycle_status": "实验执行程序"
+      },
+      {
+        "path": "outputs/training/blind_seated_assessment/test_blind_crop.py",
+        "git_blob": "ed86d953ca5c3f0372bc5b3fd79fe2b06a6783a4",
+        "sha256": "030b947996ccad0fefd4037cd9e3b9849d46cf80348b26c3c14ef951c2e4e2d7",
+        "size_bytes": 1488,
+        "r0_lifecycle_status": "测试"
+      },
+      {
+        "path": "outputs/training/camera_expansion_study/camera_curriculum.py",
+        "git_blob": "e700639f7b0962ce47fdff4d4c3535c4573c5a58",
+        "sha256": "3b19e9470ceea076ee253792f5e3fb437c7909590db078a7fc577d4c9334c062",
+        "size_bytes": 17146,
+        "r0_lifecycle_status": "历史兼容程序"
+      },
+      {
+        "path": "outputs/training/camera_expansion_study/freeze_camera_plan.py",
+        "git_blob": "9a208a034e0afa3e9a7ace4df0f47dfdd94c0802",
+        "sha256": "19eb548d3ec07a64dc5d3377398bb317ee474629653f81bfc2464cc734ff140b",
+        "size_bytes": 10484,
+        "r0_lifecycle_status": "待核验"
+      },
+      {
+        "path": "outputs/training/camera_expansion_study/preflight.py",
+        "git_blob": "865baf7015d5576733d8d1f2048f2f398650594c",
+        "sha256": "7d56112e19906751d47c8d794693c233b1a2ed252120dba55781b255a861885a",
+        "size_bytes": 1006,
+        "r0_lifecycle_status": "待核验"
+      },
+      {
+        "path": "outputs/training/camera_expansion_study/publish.py",
+        "git_blob": "448853f8982d74e041284add0e577d3900dbc205",
+        "sha256": "85d5953d557a7243bd28b628d255e841208e33b32fd2526fa7ca8f135d33e253",
+        "size_bytes": 8686,
+        "r0_lifecycle_status": "待核验"
+      },
+      {
+        "path": "outputs/training/camera_expansion_study/render_demo.py",
+        "git_blob": "9dfb6f3c9e63c06ed41ffc630d13bb6703b1b018",
+        "sha256": "43c80516d36acedbce2993bbccb6fc8e3e38359d32765de2382e41e03eb28733",
+        "size_bytes": 2348,
+        "r0_lifecycle_status": "待核验"
+      },
+      {
+        "path": "outputs/training/camera_expansion_study/select_cameras.py",
+        "git_blob": "2179010adf64e3379fe9fad7dc39e9bae0b0f9c6",
+        "sha256": "2f4e96876cf277258120f3d13b43c79a11a445ba02abcc84ae2707c3e922a4a0",
+        "size_bytes": 4483,
+        "r0_lifecycle_status": "待核验"
+      },
+      {
+        "path": "outputs/training/camera_expansion_study/test_camera_curriculum.py",
+        "git_blob": "524b06a34898539b93a13f5be7fc2b151a327fa2",
+        "sha256": "a3a75ce69a016e1bfd678db0b897314ba3de3be57dcbc9a0df02bba34621a6bf",
+        "size_bytes": 6826,
+        "r0_lifecycle_status": "测试"
+      },
+      {
+        "path": "outputs/training/camera_expansion_study/verify_demo.py",
+        "git_blob": "9e88b0bc245c8e0dbf688d21243f0a25362c0d90",
+        "sha256": "fbf79bc17122c837c8f83455603aeb49160e47f033ee75ff90d191fcbe03f761",
+        "size_bytes": 1886,
+        "r0_lifecycle_status": "独立评分"
+      },
+      {
+        "path": "outputs/training/combined_motion_study/build_cases.py",
+        "git_blob": "c8d58e3a92aaedc32e301a6ba9687e30fad1a1c8",
+        "sha256": "0d8a0d407c2e8cc8f3669a6bcad9aa741876021da9102bef00193db4c39807b8",
+        "size_bytes": 5329,
+        "r0_lifecycle_status": "实验执行程序"
+      },
+      {
+        "path": "outputs/training/combined_motion_study/predict.py",
+        "git_blob": "16d5470d1ca1c604f387e82736b79983ae22d84d",
+        "sha256": "7764f5096c5860bd42bc85966eb5c4b8b346399c8f67c1898398978d19566766",
+        "size_bytes": 1241,
+        "r0_lifecycle_status": "实验执行程序"
+      },
+      {
+        "path": "outputs/training/combined_motion_study/render_cases.py",
+        "git_blob": "8c714d1258b984936e6819344a23322295392026",
+        "sha256": "1b67520e0cfa40bd217db78d0698cd173b76050a3ff1c6ebc80d9a73d7606eff",
+        "size_bytes": 1415,
+        "r0_lifecycle_status": "待核验"
+      },
+      {
+        "path": "outputs/training/combined_motion_study/run_study.py",
+        "git_blob": "83c5734d33fe01f9af50849f9440ff2263af92e0",
+        "sha256": "032587576aab0e7fd329094436c9b1e6fa444f85572010df5744d7ce60209335",
+        "size_bytes": 15666,
+        "r0_lifecycle_status": "实验执行程序"
+      },
+      {
+        "path": "outputs/training/combined_motion_study/verify_run.py",
+        "git_blob": "0682588f634021413c5507301ab4081334b54a88",
+        "sha256": "30ba87280cfd08fc9365f60f74975995d552fa6dfe761592e434752f1c592868",
+        "size_bytes": 4707,
+        "r0_lifecycle_status": "独立评分"
+      },
+      {
+        "path": "outputs/training/contact_preservation_study/compose_contact_demo.py",
+        "git_blob": "0d84f022e1c6ce6ffce59fe18ce668f6f1270b9f",
+        "sha256": "7ea0b1a9a3b9efffead641d774a5c47e12b14ae288263fa988bd4751ed77a3d7",
+        "size_bytes": 4781,
+        "r0_lifecycle_status": "实验执行程序"
+      },
+      {
+        "path": "outputs/training/contact_preservation_study/contact_corrector.py",
+        "git_blob": "3d8a5dd5cd7f4d329d1c49c4973298da4397ee84",
+        "sha256": "e2b00283a7de7a9b3a1392dd5a1e3f551280541a068c43479f198a814c2f3e21",
+        "size_bytes": 2838,
+        "r0_lifecycle_status": "待核验"
+      },
+      {
+        "path": "outputs/training/contact_preservation_study/contact_optimization.py",
+        "git_blob": "49467bb91db362221597ba1d992015bc3797859b",
+        "sha256": "cdff92b6aaaaba20a1aad20c641960a814129c3e9c4b278bdaed2b383cc3501b",
+        "size_bytes": 17057,
+        "r0_lifecycle_status": "实验执行程序"
+      },
+      {
+        "path": "outputs/training/contact_preservation_study/freeze_fresh_cameras.py",
+        "git_blob": "9d0659c997c798f3df9f890b2d1e378c1b86a3e1",
+        "sha256": "7ce38e5764c88b9f36cc047489769dbf98a4c537b2e247fb8e65366d9e1bf738",
+        "size_bytes": 6951,
+        "r0_lifecycle_status": "实验执行程序"
+      },
+      {
+        "path": "outputs/training/contact_preservation_study/hip_contact_corrector.py",
+        "git_blob": "a4a838a379548ce6a60c2a6915f0d9eb913c3a80",
+        "sha256": "8abf14c3cf6d8a7a0ed2bacc151fe6a9e6bb77959dab8d8aeaae0d5db82a9f6b",
+        "size_bytes": 2804,
+        "r0_lifecycle_status": "待核验"
+      },
+      {
+        "path": "outputs/training/contact_preservation_study/hip_contact_optimization.py",
+        "git_blob": "3f2d54a9b55711ac8988d69395ee7f2ec325ab91",
+        "sha256": "d6d0c91998be60e3145c542220def4880eb8509e447c74212ca48b7138dcdafc",
+        "size_bytes": 8197,
+        "r0_lifecycle_status": "实验执行程序"
+      },
+      {
+        "path": "outputs/training/contact_preservation_study/make_report.py",
+        "git_blob": "5ffd9233e34c64ce6d03dae23d4fc1877cc3dac3",
+        "sha256": "b8b922f392eb6977eaeb19a121294c476ee8f043eaf9483d1f86c73a1f06619e",
+        "size_bytes": 6662,
+        "r0_lifecycle_status": "待核验"
+      },
+      {
+        "path": "outputs/training/contact_preservation_study/predict_hip_contact.py",
+        "git_blob": "b867ae5a8661ca9266e7c0cd9444504809b52456",
+        "sha256": "37bfbc7bd9ea03002d37545516c09bcce2733521c6fe04a98d6b05cd03887a3c",
+        "size_bytes": 2199,
+        "r0_lifecycle_status": "实验执行程序"
+      },
+      {
+        "path": "outputs/training/contact_preservation_study/publish.py",
+        "git_blob": "08c3f08ce62d99edb891f6b4c025e92a34637e04",
+        "sha256": "5673fb67524ba8ff9da32a51229a84e787738cc977d0e9976dcce48f58b32b2d",
+        "size_bytes": 4504,
+        "r0_lifecycle_status": "待核验"
+      },
+      {
+        "path": "outputs/training/contact_preservation_study/test_contact_corrector.py",
+        "git_blob": "6e1520fa723082123a41b924b0ebbad4d5ad0114",
+        "sha256": "2b8c8ece992b7383d8bd797abe404d7f1aa43b17aa35b99aefbd8f0b6127c5e7",
+        "size_bytes": 2901,
+        "r0_lifecycle_status": "测试"
+      },
+      {
+        "path": "outputs/training/contact_preservation_study/test_hip_contact_corrector.py",
+        "git_blob": "3e17888c02a2ab41f4753314d849574c6bfecde8",
+        "sha256": "35c7e60f81d12de5bc4642fec7580b7d36f216d2792820a68fafc13d29df170d",
+        "size_bytes": 2848,
+        "r0_lifecycle_status": "测试"
+      },
+      {
+        "path": "outputs/training/crossbar_diagnostic_study/audit_query.py",
+        "git_blob": "252aefea675fa8380a017415af62cab8b3185f1a",
+        "sha256": "eacec740c80637e3c9590f1d7b0a77fb5dc02215233cbbb154d18b3f329fa27b",
+        "size_bytes": 1554,
+        "r0_lifecycle_status": "诊断实验"
+      },
+      {
+        "path": "outputs/training/crossbar_diagnostic_study/cohort.py",
+        "git_blob": "cb0450d4d85c95eb920208a8ccdfc78fd7c3c4b2",
+        "sha256": "c1143d9c57e4cfa959eb42ef9768d04b002cd2585f5b3bb0c03ce680c078244d",
+        "size_bytes": 3535,
+        "r0_lifecycle_status": "诊断实验"
+      },
+      {
+        "path": "outputs/training/crossbar_diagnostic_study/freedom.py",
+        "git_blob": "483e01090217aba9b2ae706ed9558523219eff33",
+        "sha256": "80f45288045148065205c83d2f0a08c40d5153a3d96d6179884483c0b9fdfba7",
+        "size_bytes": 11103,
+        "r0_lifecycle_status": "诊断实验"
+      },
+      {
+        "path": "outputs/training/crossbar_diagnostic_study/geometry_probe.py",
+        "git_blob": "4c1c11976455e57dcbd0f5af5c59091e8a327969",
+        "sha256": "f3c38814936268a2bdbcc073af82e970dbb293ea67ea4af02fae54abd5426ab8",
+        "size_bytes": 4723,
+        "r0_lifecycle_status": "诊断实验"
+      },
+      {
+        "path": "outputs/training/crossbar_diagnostic_study/heldout_geometry.py",
+        "git_blob": "fa8d350c130c846551a8e07b1e1a767f67adae5a",
+        "sha256": "7b755b236952326963f5c3a06131f5e7f0d8e915237b48cce0a69026c463a20f",
+        "size_bytes": 6501,
+        "r0_lifecycle_status": "诊断实验"
+      },
+      {
+        "path": "outputs/training/crossbar_diagnostic_study/heldout_vision.py",
+        "git_blob": "f4d9269d4fccf34e222b271915667a2496c9faae",
+        "sha256": "2e5231e7580aed98a8e0030d370dd852240e6b1febe5bb02ee020bc15495b5d7",
+        "size_bytes": 8831,
+        "r0_lifecycle_status": "诊断实验"
+      },
+      {
+        "path": "outputs/training/crossbar_diagnostic_study/run_diagnostics.py",
+        "git_blob": "0a284fbf6e84ec35dc4c2488d357356a067303f4",
+        "sha256": "ee612a3a2b01d637ac2d82de2f04188096511533be8dab8893250518803800a1",
+        "size_bytes": 13084,
+        "r0_lifecycle_status": "诊断实验"
+      },
+      {
+        "path": "outputs/training/crossbar_diagnostic_study/test_geometry_probe.py",
+        "git_blob": "4b558b3ca7e1960c777aa62e72be77c0a7c0444d",
+        "sha256": "0b0ddf9a1d0491de36874c81bc33492cf02b21be97e1ec2a3c04bf370470fe3a",
+        "size_bytes": 3338,
+        "r0_lifecycle_status": "测试"
+      },
+      {
+        "path": "outputs/training/crossbar_diagnostic_study/test_training_alignment.py",
+        "git_blob": "2a29142a8203b7c5473d76babc78b769ca3bdee8",
+        "sha256": "998cce676d1a2d877c6c2a1e74654f2f73d0c1d73a13ea8daba0de066b62e070",
+        "size_bytes": 1192,
+        "r0_lifecycle_status": "测试"
+      },
+      {
+        "path": "outputs/training/crossbar_diagnostic_study/test_visible_probe.py",
+        "git_blob": "5252e34f3147816d5644e91e78ed7e8f62ebc9f0",
+        "sha256": "35e98bec12018c555b23d6430c09f54ed9862feb012b03506095ef53516cd1f0",
+        "size_bytes": 2456,
+        "r0_lifecycle_status": "测试"
+      },
+      {
+        "path": "outputs/training/crossbar_diagnostic_study/visible_probe.py",
+        "git_blob": "6648fdc94c3068bed1b9b5ef85be251323dfeb54",
+        "sha256": "2681df36660110e71ecc39a8cdfcf5a0cc6b7520aa9ecaea8e0b3995138cb258",
+        "size_bytes": 11811,
+        "r0_lifecycle_status": "诊断实验"
+      },
+      {
+        "path": "outputs/training/crossbar_response_study/assess_bar.py",
+        "git_blob": "ac7a134dd04c9e0bb0ee4dd75a8b946de31f8bc1",
+        "sha256": "1e3adcf0ba6e9533c3d22898ebf35bfaa95bf05c7e93e066d9f623fad6f5185b",
+        "size_bytes": 5667,
+        "r0_lifecycle_status": "实验执行程序"
+      },
+      {
+        "path": "outputs/training/crossbar_response_study/audit.py",
+        "git_blob": "8bd9f52b166fa68f70562b99011c76e0434b527d",
+        "sha256": "c240ab3549f748d39cb67c9bdf77fb255b6f63ad05c6c3e57688cc9a0b600783",
+        "size_bytes": 8705,
+        "r0_lifecycle_status": "诊断实验"
+      },
+      {
+        "path": "outputs/training/crossbar_response_study/audit_training_fit.py",
+        "git_blob": "a9c8990d01e051a6a900d7193fc176fc2fcb1245",
+        "sha256": "869c8663fcdb1161be07cae3db3b6b4bed6da414c25f5562c0329ca5d8d9edd6",
+        "size_bytes": 2102,
+        "r0_lifecycle_status": "诊断实验"
+      },
+      {
+        "path": "outputs/training/crossbar_response_study/bar_data.py",
+        "git_blob": "104e16d9984aba963e44f67b7e67084f5c7a12ed",
+        "sha256": "124a1472080087617a5ad68c4cdd7e7459f241f6d10c5ce5e8aaa243e627f7ba",
+        "size_bytes": 3822,
+        "r0_lifecycle_status": "实验执行程序"
+      },
+      {
+        "path": "outputs/training/crossbar_response_study/bar_metrics.py",
+        "git_blob": "63b88c06a7ed4205bb398977da8a48b86e7067f1",
+        "sha256": "4c661797e6156c97816539eb190917668ee3355db5c68e8dd17394cf9a56703d",
+        "size_bytes": 3853,
+        "r0_lifecycle_status": "待核验"
+      },
+      {
+        "path": "outputs/training/crossbar_response_study/bar_model.py",
+        "git_blob": "f10906eb4c5b595575e62408aebc5a446ccdeb35",
+        "sha256": "d562ceca422823c29fae13f5a4bfc0904507b09ab89409fbeb6422be89ad5bf5",
+        "size_bytes": 3048,
+        "r0_lifecycle_status": "待核验"
+      },
+      {
+        "path": "outputs/training/crossbar_response_study/build_response.py",
+        "git_blob": "10215986d72225a4834978b66d06ff119ce333c8",
+        "sha256": "75d1df18793c31d0025cd487f9edb564dca01896e60200df5411a27e8224a407",
+        "size_bytes": 1081,
+        "r0_lifecycle_status": "实验执行程序"
+      },
+      {
+        "path": "outputs/training/crossbar_response_study/export_bar.py",
+        "git_blob": "dfc31d3b401f973b7af3c2d0b7da2b409c7b07ee",
+        "sha256": "562cda18bafe92f167bfbb8fa651f107f64b18b4f3bf061b291bb9da5c6e5715",
+        "size_bytes": 8133,
+        "r0_lifecycle_status": "实验执行程序"
+      },
+      {
+        "path": "outputs/training/crossbar_response_study/render_response.py",
+        "git_blob": "a7116b9e30569917bb2cb7ef15ad6d4b49d3042e",
+        "sha256": "0b9b1035bb3edbbeddc86a333d764243879506a883b81c722097e3e89efe5a24",
+        "size_bytes": 714,
+        "r0_lifecycle_status": "待核验"
+      },
+      {
+        "path": "outputs/training/crossbar_response_study/test_bar_response.py",
+        "git_blob": "e4557d72d7746580d5ea423f2d5767e91abaf512",
+        "sha256": "af9a8f629e2b52a58835593daf678efe328324fb3cd9d4a4c1e585405d8eb945",
+        "size_bytes": 1263,
+        "r0_lifecycle_status": "测试"
+      },
+      {
+        "path": "outputs/training/crossbar_response_study/train_bar.py",
+        "git_blob": "1ee897c81c39900aa7c2640c814df608f02e9fed",
+        "sha256": "0c658520668654841e0d4113f1e9abbd263968ba1cc90c1d9609018697f452c7",
+        "size_bytes": 5256,
+        "r0_lifecycle_status": "训练程序"
+      },
+      {
+        "path": "outputs/training/crossbar_response_study/verify_response_data.py",
+        "git_blob": "47da12a67142f0aebe2c61a7f016f2448c3b45f9",
+        "sha256": "b234549105b05773871a28c74c06a791c0a277e22e9e9838c7dd9679bd854e75",
+        "size_bytes": 5495,
+        "r0_lifecycle_status": "独立评分"
+      },
+      {
+        "path": "outputs/training/direct_arm_pose_study/arm_ik.py",
+        "git_blob": "a6c545a276133807bca82acc4a5ea97adfea2781",
+        "sha256": "771d519ac9cbde8c0ef382edf7a6f2be209a9adcc0c28850d026de46841afb5d",
+        "size_bytes": 5861,
+        "r0_lifecycle_status": "待核验"
+      },
+      {
+        "path": "outputs/training/direct_arm_pose_study/build_direct_arm_references.py",
+        "git_blob": "8777bd88f096f2c9351caae318306a2611d9e7e8",
+        "sha256": "4fa58406d732e0a26d588caeee95a49251a4a8570667e716f12ba65092cea801",
+        "size_bytes": 12834,
+        "r0_lifecycle_status": "实验执行程序"
+      },
+      {
+        "path": "outputs/training/direct_arm_pose_study/direct_arm_study.py",
+        "git_blob": "819ca8c6a5bd75cb2dc4baa5e79765e7d156cb45",
+        "sha256": "c8f894c89064e55543c3fdb162b4cbb9636612e327a77e7a345889898447cc2b",
+        "size_bytes": 24075,
+        "r0_lifecycle_status": "实验执行程序"
+      },
+      {
+        "path": "outputs/training/direct_arm_pose_study/render_direct_arm.py",
+        "git_blob": "2364c3061bd4a1a15f6e4a509f9d7e9ac998752b",
+        "sha256": "7970d9599d33c35e8198e997150fc0f6b1306c796cb2d936c2a63a3bcfc46674",
+        "size_bytes": 11252,
+        "r0_lifecycle_status": "实验执行程序"
+      },
+      {
+        "path": "outputs/training/direct_arm_pose_study/resume_direct_arm_references.py",
+        "git_blob": "1667eeb6cfbe92f81a717ec5f3a4aafdcc5e6425",
+        "sha256": "5f2c0684a337e407202455d69ae6237ded4e1abc0466cdbcbaaac8e07cd3c16a",
+        "size_bytes": 6885,
+        "r0_lifecycle_status": "实验执行程序"
+      },
+      {
+        "path": "outputs/training/direct_arm_pose_study/test_arm_ik.py",
+        "git_blob": "741f74a4309a4e8531b6a9759fc665d3bbc3a1b3",
+        "sha256": "19e80611e301d15059fc4cd4fd8e17fdbf1fee88d7ea1698203f3011fc6805e9",
+        "size_bytes": 3040,
+        "r0_lifecycle_status": "测试"
+      },
+      {
+        "path": "outputs/training/direct_arm_pose_study/test_direct_arm.py",
+        "git_blob": "53c7ea3a600227f3d37de122fb9626ca18d7dc56",
+        "sha256": "df218a6e639cace53c7498db4cf46a64818f0b3d0beee9889e9ae1e511d67602",
+        "size_bytes": 1029,
+        "r0_lifecycle_status": "测试"
+      },
+      {
+        "path": "outputs/training/direct_arm_pose_study/verify_direct_arm_capture.py",
+        "git_blob": "81660bf97d059080d1b4568fbd9a8ce9991c3be4",
+        "sha256": "1420e563f78667f584e27a4cd87e5575d08ada759696c5cbe3dfa0655f11014f",
+        "size_bytes": 6808,
+        "r0_lifecycle_status": "独立评分"
+      },
+      {
+        "path": "outputs/training/direct_contact_continuation/assess_continuation.py",
+        "git_blob": "a54eebd445bfb20ccaa7e3ab1b5bca45cd535096",
+        "sha256": "68da18496e3d4f3afc1e9231c5ff70d8cc96b75b6ab3abd791324ea4c30f1ca4",
+        "size_bytes": 4755,
+        "r0_lifecycle_status": "实验执行程序"
+      },
+      {
+        "path": "outputs/training/direct_contact_continuation/build_holdout.py",
+        "git_blob": "3ed7a25599c841e9068cceaeab59f6aaebebcd4e",
+        "sha256": "a7c38366920efbfa972e9d1426cde90a8eb5808490f19809bc14b8145a59477e",
+        "size_bytes": 844,
+        "r0_lifecycle_status": "实验执行程序"
+      },
+      {
+        "path": "outputs/training/direct_contact_continuation/continue_contact.py",
+        "git_blob": "f3916997bec3e099f172a5ad227c6e6e43c8e89c",
+        "sha256": "ed016f4bfb57deeca1da5a00283045e5529db246451f2398db35d2ce6c6bde46",
+        "size_bytes": 4787,
+        "r0_lifecycle_status": "实验执行程序"
+      },
+      {
+        "path": "outputs/training/direct_contact_continuation/export_examples.py",
+        "git_blob": "046753d5574420123313a79cc6b1c1c0b27265a7",
+        "sha256": "d92fc210887b82da64867ca33885210734ec9fd062db3043fe9e9c36d03df60d",
+        "size_bytes": 4509,
+        "r0_lifecycle_status": "实验执行程序"
+      },
+      {
+        "path": "outputs/training/direct_contact_continuation/render_holdout.py",
+        "git_blob": "854972a5773d02277e9a8d6f59eebba7ea5c9661",
+        "sha256": "7fa8b4039ddfa346a0a4c989987bc17f9ab549d8319be705ede5ca62d28e840a",
+        "size_bytes": 602,
+        "r0_lifecycle_status": "待核验"
+      },
+      {
+        "path": "outputs/training/direct_pose_geometry_study/assess_direct.py",
+        "git_blob": "8b393df3a08ff0405e92abf451e998385a757019",
+        "sha256": "d9a43710d3801091ed0ef840c89fbb4d484ab60b25106e91f4f3677684fa0a45",
+        "size_bytes": 4509,
+        "r0_lifecycle_status": "实验执行程序"
+      },
+      {
+        "path": "outputs/training/direct_pose_geometry_study/build_blind.py",
+        "git_blob": "b9666a346eed297f035c21018c2e9663ac36335f",
+        "sha256": "1a925d4c28b4b9413ccb597c7a1faaf1d5af010b1fa4622e7ce4f033a319ac5c",
+        "size_bytes": 2471,
+        "r0_lifecycle_status": "实验执行程序"
+      },
+      {
+        "path": "outputs/training/direct_pose_geometry_study/direct_data.py",
+        "git_blob": "9e2a4245e7ec583bd0ec3133d55811bbcb64f41f",
+        "sha256": "2ff110f6fea50bf506815e4ac8baecae23776b63e7d44e7a0a1460dbd5716b6c",
+        "size_bytes": 4893,
+        "r0_lifecycle_status": "待核验"
+      },
+      {
+        "path": "outputs/training/direct_pose_geometry_study/direct_model.py",
+        "git_blob": "e45a905012395bc7d35a7816190150a7c6de3226",
+        "sha256": "deded1b2723ad9961de9d2a7af18f743fbde2cd4fd0c8ba8a8f1c3be4b4086d2",
+        "size_bytes": 3342,
+        "r0_lifecycle_status": "待核验"
+      },
+      {
+        "path": "outputs/training/direct_pose_geometry_study/export_comparison.py",
+        "git_blob": "6466780cad995acae89fc2198cd2cf075cb2e06c",
+        "sha256": "285202bbd1f08bfe998a7d470aab4d9c19dc4f50b7dfa93798a544632bb8cc61",
+        "size_bytes": 2844,
+        "r0_lifecycle_status": "实验执行程序"
+      },
+      {
+        "path": "outputs/training/direct_pose_geometry_study/make_comparison.py",
+        "git_blob": "8b60e39a810fbfd2af22fc535afb85c8ebb27515",
+        "sha256": "8bc077a00668976eb144273d89aceea3d7b0daac8e103cae518b08741c2b33b0",
+        "size_bytes": 3601,
+        "r0_lifecycle_status": "实验执行程序"
+      },
+      {
+        "path": "outputs/training/direct_pose_geometry_study/predict_direct.py",
+        "git_blob": "cef74d4bedad674cafa614f35d69096c64673744",
+        "sha256": "14a7d484242febee83e83de743d455f3fddd266be7c642c3265feafad1fc4232",
+        "size_bytes": 2481,
+        "r0_lifecycle_status": "实验执行程序"
+      },
+      {
+        "path": "outputs/training/direct_pose_geometry_study/render_blind.py",
+        "git_blob": "bafd9777853856d22ef53f49eb6348dd9da3a7e7",
+        "sha256": "c8d6b74a9224cf3af9dbc1a97e560141010dc76741166c10d3eb1ebf0689f218",
+        "size_bytes": 608,
+        "r0_lifecycle_status": "待核验"
+      },
+      {
+        "path": "outputs/training/direct_pose_geometry_study/train_direct.py",
+        "git_blob": "71e59b5f52d18a58130b2c768c80e4ae763c958c",
+        "sha256": "d65fd0561a01bbb607fd8153960863d8f0b639b13abde14be6840ba3dc03b25f",
+        "size_bytes": 11756,
+        "r0_lifecycle_status": "训练程序"
+      },
+      {
+        "path": "outputs/training/foot_amplitude_study/amplitude_model.py",
+        "git_blob": "9f8ce760c4b6f2ae4379032b718a938658796d90",
+        "sha256": "7dc3e25cf0dad4d5c554f803285607aaa041cf23573d1996d8c614e26ab76a18",
+        "size_bytes": 3543,
+        "r0_lifecycle_status": "待核验"
+      },
+      {
+        "path": "outputs/training/foot_amplitude_study/assess_amplitude.py",
+        "git_blob": "d45fb7640188c6a5da053fa4d55538b78c9f10a2",
+        "sha256": "fd4e65c5e086a785e901f1d5e36cf40009cfa505ed728c8d1818e99238afea38",
+        "size_bytes": 5254,
+        "r0_lifecycle_status": "实验执行程序"
+      },
+      {
+        "path": "outputs/training/foot_amplitude_study/build_blind.py",
+        "git_blob": "bccdfd93bc8149aa8b8ad730c15087e2941abfff",
+        "sha256": "5071a7aaedf2147d8e773e007b9de02332b91589bae60a6f8883ff339bdb0a7b",
+        "size_bytes": 666,
+        "r0_lifecycle_status": "待核验"
+      },
+      {
+        "path": "outputs/training/foot_amplitude_study/export_lift.py",
+        "git_blob": "06b29eae3cd4401153e0d8a36cdc56fe27c552af",
+        "sha256": "d21dc2111693a61b56fa90e593ad4029b1e3562a4e7481fa58b82a092ea8d0a2",
+        "size_bytes": 4025,
+        "r0_lifecycle_status": "实验执行程序"
+      },
+      {
+        "path": "outputs/training/foot_amplitude_study/render_blind.py",
+        "git_blob": "86dae14671ff5ea4cf92ad53c4deaa4218916af8",
+        "sha256": "c9d035111e974bf35c7cc0556ee3c3cd24626a2329222b4224466413a308118c",
+        "size_bytes": 574,
+        "r0_lifecycle_status": "待核验"
+      },
+      {
+        "path": "outputs/training/foot_amplitude_study/train_amplitude.py",
+        "git_blob": "e9275224e0adddeb0bc3485dde403f370f8a235e",
+        "sha256": "ab60a55295c47dab1272c78fe7beb4d4702744b4053ec3a015752b82b411665d",
+        "size_bytes": 7297,
+        "r0_lifecycle_status": "训练程序"
+      },
+      {
+        "path": "outputs/training/foot_contact_study/build_fresh.py",
+        "git_blob": "e33d7b75c790916df79f2af6732931ced465fde2",
+        "sha256": "185154ccb44b77ddff23c4fc8eadfece753e3d555c6faab2d697d1be60196829",
+        "size_bytes": 2619,
+        "r0_lifecycle_status": "实验执行程序"
+      },
+      {
+        "path": "outputs/training/foot_contact_study/check_stability.py",
+        "git_blob": "471e7a273bb57871618933ce49bb0b233c246536",
+        "sha256": "5d0c84da367e1af6bb46510b8c02a0f808edb9e678dd1086476bdfe73d7b36fe",
+        "size_bytes": 3785,
+        "r0_lifecycle_status": "实验执行程序"
+      },
+      {
+        "path": "outputs/training/foot_contact_study/evaluate_feet.py",
+        "git_blob": "433369ca3424364bda19fdcdf6b00bfcbe021308",
+        "sha256": "728817f882f84991b692da7f1224c13c0fc38c1d1ea1aeebbbfd5e236499e9e8",
+        "size_bytes": 7049,
+        "r0_lifecycle_status": "独立评分"
+      },
+      {
+        "path": "outputs/training/foot_contact_study/foot_model.py",
+        "git_blob": "3ed0a39a5d5a58305382c990a8d034914d91a0fc",
+        "sha256": "9a446b31c9d7094bf313f359cde873be902d8087a65b80b3038949b4e9864b95",
+        "size_bytes": 5862,
+        "r0_lifecycle_status": "待核验"
+      },
+      {
+        "path": "outputs/training/foot_contact_study/guarded.py",
+        "git_blob": "c8f9910736b9e56b120c057ac48a6ee9613a34c7",
+        "sha256": "c9511b7fded2d1fd66a858c51b126a08926bb7846616d1fb66f4fd4618a685c2",
+        "size_bytes": 900,
+        "r0_lifecycle_status": "待核验"
+      },
+      {
+        "path": "outputs/training/foot_contact_study/predict_feet.py",
+        "git_blob": "e8912e05b4d25925c62cf4be7b12887c65fcb0c2",
+        "sha256": "e9a8c74120e8713f1a3ecaac75301f24dd6a24eefb069662a72bfece6a7ea95e",
+        "size_bytes": 3043,
+        "r0_lifecycle_status": "实验执行程序"
+      },
+      {
+        "path": "outputs/training/foot_contact_study/render_high.py",
+        "git_blob": "a55ba2beedcdc319c864a6b03f1fde712473b8ca",
+        "sha256": "4f2f47a4b0f86c6bbad59aab66da0ba8c5c8ac3d751ca6e8d411a0c86488f990",
+        "size_bytes": 4068,
+        "r0_lifecycle_status": "实验执行程序"
+      },
+      {
+        "path": "outputs/training/foot_contact_study/stable_fit.py",
+        "git_blob": "fe754970bd38ab4148195af3b6d0774b383653ad",
+        "sha256": "6763bfafe00ce9c65f4b412c3c233f0767e6e68884abfcbca098ee3229eab30e",
+        "size_bytes": 3415,
+        "r0_lifecycle_status": "待核验"
+      },
+      {
+        "path": "outputs/training/foot_contact_study/train_feet.py",
+        "git_blob": "1025737ac8445cbfd1d0ee6ba4d00729cdfb08ed",
+        "sha256": "f3aa2ae4ae0a062610d576bc0f868d4d34a45f82c7a651b008eb0a0e5e076e9c",
+        "size_bytes": 8179,
+        "r0_lifecycle_status": "训练程序"
+      },
+      {
+        "path": "outputs/training/foot_contact_study/verify.py",
+        "git_blob": "380cbe5e0e324176841694497b2e49939e4ce7a3",
+        "sha256": "d00470e442a7a89ec9fc7e1b4bd8790b605c98c6cfe36f783ae2d0f9741a3718",
+        "size_bytes": 3398,
+        "r0_lifecycle_status": "实验执行程序"
+      },
+      {
+        "path": "outputs/training/foot_contact_study/verify_guarded.py",
+        "git_blob": "5f0f11c45d15ef51443b1354553df0b26a2a7405",
+        "sha256": "ceb466c4f3c569402a28c820800730ffbe72020ce7804ae142d3622d4e14ae7a",
+        "size_bytes": 1976,
+        "r0_lifecycle_status": "独立评分"
+      },
+      {
+        "path": "outputs/training/foot_gradient_study/assess_gradient.py",
+        "git_blob": "95f8a028e5f0ca6b9334339af2092a55f5337eae",
+        "sha256": "0d8f5250423501c462edeb1bedccd3c19006f206750241efb007618b0d048cf9",
+        "size_bytes": 6165,
+        "r0_lifecycle_status": "实验执行程序"
+      },
+      {
+        "path": "outputs/training/foot_gradient_study/build_blind.py",
+        "git_blob": "d509b6287889ee29d53ce11d456f1a5913d7374d",
+        "sha256": "72e6f9ba098e384b3e56db4a06c91199f7f2f3e572a7116ada50b8c42d1bce2f",
+        "size_bytes": 652,
+        "r0_lifecycle_status": "待核验"
+      },
+      {
+        "path": "outputs/training/foot_gradient_study/check_gradient.py",
+        "git_blob": "4d69be6c47ca63707f63c229eda52c482b72d9f5",
+        "sha256": "ed472a778b3d87d8cfa3c570720e94acd46d669e55dff8c4c9f2373f9442b352",
+        "size_bytes": 1449,
+        "r0_lifecycle_status": "实验执行程序"
+      },
+      {
+        "path": "outputs/training/foot_gradient_study/export_gradient.py",
+        "git_blob": "a81a6bbc44a06d44cd8839a221f816ceb9c9262d",
+        "sha256": "71b6a5d0fd87dfb75da8d06a494cb78e3e0008d5780190320a0550119687511d",
+        "size_bytes": 5420,
+        "r0_lifecycle_status": "实验执行程序"
+      },
+      {
+        "path": "outputs/training/foot_gradient_study/gradient_model.py",
+        "git_blob": "dafeb5b18ddfa0478fc7c712c8cbed7b4eaab0c5",
+        "sha256": "a9da69029e7caf9c64caf67ec00fb0f5264213107c73ea2552ad24dccc302cba",
+        "size_bytes": 3310,
+        "r0_lifecycle_status": "待核验"
+      },
+      {
+        "path": "outputs/training/foot_gradient_study/render_blind.py",
+        "git_blob": "1f7800e64734238e3cde57cc6b6b431718996c4c",
+        "sha256": "05023c3a318170c1de582f6c2314fc06af993deb13a005b2771de8e017b6b23f",
+        "size_bytes": 576,
+        "r0_lifecycle_status": "待核验"
+      },
+      {
+        "path": "outputs/training/foot_gradient_study/train_gradient.py",
+        "git_blob": "8ad7e41ec2e956fbf5deee74e184782d88d817d8",
+        "sha256": "5fd6961996659ba249f7d39ea456d1ddfe5a224c022e9d3d119d42f1fe6a8efd",
+        "size_bytes": 8431,
+        "r0_lifecycle_status": "训练程序"
+      },
+      {
+        "path": "outputs/training/foot_symmetry_study/assess.py",
+        "git_blob": "5f649ed4f593b34a9af1cb5eff61f3b2c8274788",
+        "sha256": "0962573728b6c29459da3b91b10397ce5e1f271f88fb361382e3ec362eba73b8",
+        "size_bytes": 6648,
+        "r0_lifecycle_status": "实验执行程序"
+      },
+      {
+        "path": "outputs/training/foot_symmetry_study/build_matched.py",
+        "git_blob": "065f33178f9280de1d9f77df087799abb51bfb7d",
+        "sha256": "9644eb04ac2812e4f7a895aae05cbaeeafc3b5ec6a47aab46b1f693e90c08bdf",
+        "size_bytes": 6954,
+        "r0_lifecycle_status": "实验执行程序"
+      },
+      {
+        "path": "outputs/training/foot_symmetry_study/check_views.py",
+        "git_blob": "d313cbacb5154c2dee9ca553bc830a4a919dd10f",
+        "sha256": "874903a99d2061498ee376e33573d357356c2125eabf9fdac14a47d474cba07f",
+        "size_bytes": 3952,
+        "r0_lifecycle_status": "实验执行程序"
+      },
+      {
+        "path": "outputs/training/foot_symmetry_study/dataset.py",
+        "git_blob": "c58767e8a95d0414d453ff357b477131cd233ffa",
+        "sha256": "ab9f19cf32844f0e569db898075d0bfd8721af7565f14020411a979154d07db9",
+        "size_bytes": 4874,
+        "r0_lifecycle_status": "待核验"
+      },
+      {
+        "path": "outputs/training/foot_symmetry_study/diagnose.py",
+        "git_blob": "425b1acb82af725f2adb6cb8aa0cca58d9a2d315",
+        "sha256": "abf68ab8a412b3dcd260b3df22751567e5df10e5ae4d5413004a836c7bdcd194",
+        "size_bytes": 4048,
+        "r0_lifecycle_status": "诊断实验"
+      },
+      {
+        "path": "outputs/training/foot_symmetry_study/fit_head.py",
+        "git_blob": "a0d55a15bd052287b5ebb56ddf84474bc9bd87a2",
+        "sha256": "ad563de900828ee9f419a811d63ded05ad408c06cc5b0e7a84dc327bd3804c1d",
+        "size_bytes": 7718,
+        "r0_lifecycle_status": "实验执行程序"
+      },
+      {
+        "path": "outputs/training/foot_symmetry_study/reconstruct.py",
+        "git_blob": "abeb908e507154c37b42c757627895e31e8fc15e",
+        "sha256": "8d00d96d3feec3ce152eb03a553ffc076f4c3e9a6ab1d95f6df751796896f3b2",
+        "size_bytes": 3039,
+        "r0_lifecycle_status": "实验执行程序"
+      },
+      {
+        "path": "outputs/training/foot_symmetry_study/render_matched.py",
+        "git_blob": "a70ddd0e1a67940041c1eff6e322bf2feeafc385",
+        "sha256": "1678617fe40bd2687c52c2cf522db61ece4e7c0b23ab71c086fdb012138a6e12",
+        "size_bytes": 1290,
+        "r0_lifecycle_status": "实验执行程序"
+      },
+      {
+        "path": "outputs/training/foot_symmetry_study/render_view_change.py",
+        "git_blob": "7d4dfd190b0d5bb3f6bb02c26a025bbfc67aab09",
+        "sha256": "5fbf61a8ac845409af1c7917f9b96a4b56ba3778eb2947dbd9b99214baccf9b9",
+        "size_bytes": 453,
+        "r0_lifecycle_status": "待核验"
+      },
+      {
+        "path": "outputs/training/full_body_geometry_study/assess_last.py",
+        "git_blob": "fb3cd731ee8c04178d82bf09b53557b4790ef508",
+        "sha256": "4138b9213cae7c807084e7afaa7ec0160f3848e850b053644ff62ee91f3264b2",
+        "size_bytes": 1284,
+        "r0_lifecycle_status": "待核验"
+      },
+      {
+        "path": "outputs/training/full_body_geometry_study/geometry_study.py",
+        "git_blob": "b8b5e96ca6c63a2650aeb0dec5e3c924e2af9a2a",
+        "sha256": "9d9ba67d46bba58f9b7a061ede2b745081e3ce460a58638a01b075c816b4b636",
+        "size_bytes": 12109,
+        "r0_lifecycle_status": "实验执行程序"
+      },
+      {
+        "path": "outputs/training/full_body_geometry_study/inspect_failures.py",
+        "git_blob": "8ec572dcc53c9cbd1bb1211cabe94a3a6d07f5d1",
+        "sha256": "1a4d13100f1fce5833a28cf8fa30a89d0fdce24347d1ae1f8e43c5b7aaa169e2",
+        "size_bytes": 1153,
+        "r0_lifecycle_status": "待核验"
+      },
+      {
+        "path": "outputs/training/full_body_geometry_study/test_geometry_study.py",
+        "git_blob": "b5e814b020301bf62d9d4b4e3eabe811b2dd4d70",
+        "sha256": "960719acb64f6a39151201f7d7ad2bc8c2fa01495101ffed099a23af2f0a43dc",
+        "size_bytes": 2265,
+        "r0_lifecycle_status": "测试"
+      },
+      {
+        "path": "outputs/training/full_body_geometry_study/verify_run.py",
+        "git_blob": "6f4afc8198139b20c0c8c89556ee55f3d69b597e",
+        "sha256": "eef4867a9123b166d05700dc7b4024ba0be51716a9dff53ecfe15e155e3ad088",
+        "size_bytes": 2397,
+        "r0_lifecycle_status": "独立评分"
+      },
+      {
+        "path": "outputs/training/full_body_pose_study/build_data.py",
+        "git_blob": "311837c5b4a598bba2630a055a7bfbacd7b7f207",
+        "sha256": "4c395e58f8dd0915621109e19a523c45d86805ec458fbd3aea1702132dd7d797",
+        "size_bytes": 4896,
+        "r0_lifecycle_status": "实验执行程序"
+      },
+      {
+        "path": "outputs/training/full_body_pose_study/full_body.py",
+        "git_blob": "fdd7702d4140c11c400c253fa791862428f03638",
+        "sha256": "efa58cc001e6783e88865100b9865535f06c83015bcf2a62fb95ed663d8cfe74",
+        "size_bytes": 14954,
+        "r0_lifecycle_status": "实验执行程序"
+      },
+      {
+        "path": "outputs/training/full_body_pose_study/render_data.py",
+        "git_blob": "5175a6efcb1266160198671e49b60eb3218074a4",
+        "sha256": "3d31c9636b8fa68215eb3d2c545d61da4867ea5e8b1be1fbfd4cb4ae6e47d9a2",
+        "size_bytes": 1119,
+        "r0_lifecycle_status": "待核验"
+      },
+      {
+        "path": "outputs/training/full_body_pose_study/test_full_body.py",
+        "git_blob": "1d2e8d9426f2e5b7c6e77c0e99c764475f77792d",
+        "sha256": "02f83f38c02ca105f77757f2594a1178911bdc35939d373c5d2d8fbeb7715ec2",
+        "size_bytes": 1454,
+        "r0_lifecycle_status": "测试"
+      },
+      {
+        "path": "outputs/training/full_body_pose_study/verify_run.py",
+        "git_blob": "f8bc2baeff3e1dd20ed120e87b30e35c711a7e13",
+        "sha256": "093016af8ec60ac247e5b5b20317b29495cac7c80484c6406ffb55d93ea2b7d8",
+        "size_bytes": 2024,
+        "r0_lifecycle_status": "独立评分"
+      },
+      {
+        "path": "outputs/training/full_body_refinement_study/assess.py",
+        "git_blob": "180b6d55ff556a28749558c87d26fd2ef84ce4a8",
+        "sha256": "12050566823d27c24b19f226e809af3359f7bde9de526d2f6ca19df48b831011",
+        "size_bytes": 6635,
+        "r0_lifecycle_status": "实验执行程序"
+      },
+      {
+        "path": "outputs/training/full_body_refinement_study/fresh_data.py",
+        "git_blob": "b31b2349a35dee388240403d93e47c0ba11e1160",
+        "sha256": "ccbaae0482d17900a4f66088a36f80bbf6416f9d94b8318ee03218b7699ebc67",
+        "size_bytes": 442,
+        "r0_lifecycle_status": "实验执行程序"
+      },
+      {
+        "path": "outputs/training/full_body_refinement_study/refine.py",
+        "git_blob": "9a3e8494bbff35fa6032bdbd41a26350a4742092",
+        "sha256": "3b65b0c8c2ddf72646d08b71ce967efd15a73be6b28687ddbd85be386d297cb5",
+        "size_bytes": 9522,
+        "r0_lifecycle_status": "实验执行程序"
+      },
+      {
+        "path": "outputs/training/full_body_refinement_study/render_fresh.py",
+        "git_blob": "5af08c32196fc8912abdf2610ac0d817499b5657",
+        "sha256": "2cf00887cba778727bf1c36dc1454e479f1166959a6850d8cc3cd69c9dcfc524",
+        "size_bytes": 1367,
+        "r0_lifecycle_status": "待核验"
+      },
+      {
+        "path": "outputs/training/geometry_fusion_pilot/audit_geometry_residual.py",
+        "git_blob": "d75d2aa4b4a525115333c7cd093b6646072adf48",
+        "sha256": "6dfaa40527fe26cc5b2123fd144fff6723af0f337a840dda07f284c4d438a668",
+        "size_bytes": 3601,
+        "r0_lifecycle_status": "诊断实验"
+      },
+      {
+        "path": "outputs/training/geometry_fusion_pilot/freeze_pilot_protocol.py",
+        "git_blob": "fcf25d3d974ff042751e2bd4e4c2b78b512d8455",
+        "sha256": "91d85b2427dd513076a3ede8f692d8d1f8dc69d21806cc105cc21534dd31a098",
+        "size_bytes": 9138,
+        "r0_lifecycle_status": "实验执行程序"
+      },
+      {
+        "path": "outputs/training/geometry_fusion_pilot/geometry_labels.py",
+        "git_blob": "7cd2c4cc67f185110e8a2e462d20b104b79e3383",
+        "sha256": "499e75ca66327ae3a154d0ca279e2e4e89f747cd5cf1ceada127822711662779",
+        "size_bytes": 5650,
+        "r0_lifecycle_status": "待核验"
+      },
+      {
+        "path": "outputs/training/geometry_fusion_pilot/geometry_pilot.py",
+        "git_blob": "6a54b6d160c8c4bc5797e2d743fb25547774c497",
+        "sha256": "21a4d4dee4ce0f678bdc4bc64e54ec5e1933093d2a529e4d6735beb095638fe9",
+        "size_bytes": 17944,
+        "r0_lifecycle_status": "实验执行程序"
+      },
+      {
+        "path": "outputs/training/geometry_fusion_pilot/geometry_pose_net.py",
+        "git_blob": "9b024e82f9f679a4ddb6965ba4d99061c2bc2bc5",
+        "sha256": "a29553567a75734d88e35089515a9d02542159e3379b46bddd51ad49a2aa0796",
+        "size_bytes": 5586,
+        "r0_lifecycle_status": "待核验"
+      },
+      {
+        "path": "outputs/training/geometry_fusion_pilot/make_comparison.py",
+        "git_blob": "4bf91f0c6f829ae943196513c2d632e10b42bed8",
+        "sha256": "dfc65f04486448e37b715aafc37cebd522376c7e453bdf3b7b3e2ca62bdc1cf7",
+        "size_bytes": 2040,
+        "r0_lifecycle_status": "实验执行程序"
+      },
+      {
+        "path": "outputs/training/geometry_fusion_pilot/publish.py",
+        "git_blob": "1cc6516de2a7047201094a08bf3fa60a84640f07",
+        "sha256": "bbc1fcef105aedfb819abeab0088b5eb6f8a74039a4112e0e68358022cc5549d",
+        "size_bytes": 4034,
+        "r0_lifecycle_status": "待核验"
+      },
+      {
+        "path": "outputs/training/geometry_fusion_pilot/render_demo.py",
+        "git_blob": "5097273040fa3ce3796082b8ee68f86a63ebc5b7",
+        "sha256": "b237b7a7c90002259f7f13d3e41b1a2ffb2d6eab5b17fbdbbc51329998a0adad",
+        "size_bytes": 3462,
+        "r0_lifecycle_status": "实验执行程序"
+      },
+      {
+        "path": "outputs/training/geometry_fusion_pilot/test_geometry_labels.py",
+        "git_blob": "bc5db3f1ab353fdd14fbd838cc2d660e161de403",
+        "sha256": "7dfaff2d8816264e83593b7da94f669e70e5b4671549b40e685fc6335c0eacf8",
+        "size_bytes": 2504,
+        "r0_lifecycle_status": "测试"
+      },
+      {
+        "path": "outputs/training/geometry_fusion_pilot/test_geometry_pilot.py",
+        "git_blob": "8e54619fc70011793c7ed497c21943ce758fbf48",
+        "sha256": "4d525c3452cf74fc5218d03c32205ec7782a273dd3e292a6026928ce9d264c0e",
+        "size_bytes": 2284,
+        "r0_lifecycle_status": "测试"
+      },
+      {
+        "path": "outputs/training/geometry_fusion_pilot/test_geometry_pose_net.py",
+        "git_blob": "9ce675e62a5ba595d1924b377939501a1e162ed4",
+        "sha256": "c55e95f81d130b252084386e8ea3e2a79ff8b99d3f22cdb4d8e98b202a19a46e",
+        "size_bytes": 3690,
+        "r0_lifecycle_status": "测试"
+      },
+      {
+        "path": "outputs/training/image_learning_diagnostic/publish.py",
+        "git_blob": "b05368d53be3a63b6c1ff113727ba686efb8b390",
+        "sha256": "841355aa40b74085e5c0fdf0239303013453e8adbedf62de26a72834b76aacb9",
+        "size_bytes": 4531,
+        "r0_lifecycle_status": "诊断实验"
+      },
+      {
+        "path": "outputs/training/image_learning_diagnostic/render_fixed_review.py",
+        "git_blob": "dfa5d554164f962c52ce39fd2926263f14a12b09",
+        "sha256": "dcf7a66576c3cdb5258b3cfc8500c796f4ac5de7170ab7aaad8f325c4701d6df",
+        "size_bytes": 2576,
+        "r0_lifecycle_status": "诊断实验"
+      },
+      {
+        "path": "outputs/training/image_learning_diagnostic/transfer_and_predict.py",
+        "git_blob": "e337090594f5a8a388c2865479f132f30f76be5c",
+        "sha256": "0cbb1a7658b62be46ee6d695378aec06b7b5b440c2a0e77a1be9aec0fd8a97ea",
+        "size_bytes": 3707,
+        "r0_lifecycle_status": "诊断实验"
+      },
+      {
+        "path": "outputs/training/joint_contact_study/audit_failures.py",
+        "git_blob": "68961200c5f0158885539e128b625058616c9f65",
+        "sha256": "811030dc64a7ee0bd8a3ad52df26c0a60e78710cc2312f23368e96481230cc47",
+        "size_bytes": 2765,
+        "r0_lifecycle_status": "诊断实验"
+      },
+      {
+        "path": "outputs/training/joint_contact_study/joint_loss.py",
+        "git_blob": "2f880f51bfd8b63cb057f17181444a85d53643b2",
+        "sha256": "b0e4810ecb93e2d7510d5ddfbc4ea9d90c04a1b55ca6e7918e41419094e349e7",
+        "size_bytes": 7430,
+        "r0_lifecycle_status": "待核验"
+      },
+      {
+        "path": "outputs/training/joint_contact_study/preflight.py",
+        "git_blob": "0fb935bb85aaf8577684a19456f35eaff27961e5",
+        "sha256": "941dc29fd72431b9520651aff449bbabcb331e1dce8fbb8414a4a2418293da73",
+        "size_bytes": 11725,
+        "r0_lifecycle_status": "实验执行程序"
+      },
+      {
+        "path": "outputs/training/joint_contact_study/replay.py",
+        "git_blob": "3ef392dd221270ec52e23fccfe063cfaea83f763",
+        "sha256": "08919730bc50a81ecf2cfac6125e0b70ea75360c3238ccd465f99c4030de5d79",
+        "size_bytes": 9900,
+        "r0_lifecycle_status": "实验执行程序"
+      },
+      {
+        "path": "outputs/training/joint_contact_study/run_joint.py",
+        "git_blob": "b7c2440b1176aa1bc6b882499f88e0d944e71aba",
+        "sha256": "f59edc9c38f9c418fe76874961aa7106211c730f9194a5a21f561e75bb73b2e5",
+        "size_bytes": 11024,
+        "r0_lifecycle_status": "实验执行程序"
+      },
+      {
+        "path": "outputs/training/joint_contact_study/test_joint_loss.py",
+        "git_blob": "9939d413be41415a1d5d195b15189be0e14aaf69",
+        "sha256": "7118e267ae7c4a11a04eb8629b83e6c4c074c1aebf1f744a1262564c48d2c50b",
+        "size_bytes": 2555,
+        "r0_lifecycle_status": "测试"
+      },
+      {
+        "path": "outputs/training/joint_contact_study/test_trial_gate.py",
+        "git_blob": "c5da6c11c3fca632fd51d5e8b5424a2c2e1c476d",
+        "sha256": "6dc52f7bbbe30cc2de6af7569d1c87f486b984daeae8742d3e42e22d70c946c9",
+        "size_bytes": 929,
+        "r0_lifecycle_status": "测试"
+      },
+      {
+        "path": "outputs/training/local_contact_study/assess_axes.py",
+        "git_blob": "7c1722b2e09cacd48e6714f7af01797239a7b5b7",
+        "sha256": "37f6bd1f062a23d04ae54af03d79be5348197f57d4edf81392073ea1d7ec2693",
+        "size_bytes": 5734,
+        "r0_lifecycle_status": "实验执行程序"
+      },
+      {
+        "path": "outputs/training/local_contact_study/assess_local.py",
+        "git_blob": "ff8dc21a3d47478d07ae27ea6b7065a7591c8e58",
+        "sha256": "0460ce377e15ac35f98f37c1aaef7e2810707102b16f7ca3ca86599b55eed35e",
+        "size_bytes": 8901,
+        "r0_lifecycle_status": "实验执行程序"
+      },
+      {
+        "path": "outputs/training/local_contact_study/build_axis.py",
+        "git_blob": "5fb2e6b5efc1f3ecf0c41c04d18f1eecfad6f1bd",
+        "sha256": "45c85fb198d36582a066f51ffb05f2a8b8c58e25148b28409069247a840b69ab",
+        "size_bytes": 6508,
+        "r0_lifecycle_status": "实验执行程序"
+      },
+      {
+        "path": "outputs/training/local_contact_study/build_contact.py",
+        "git_blob": "11748ece9aa03a673d6abadebfd2933631870f96",
+        "sha256": "224b67035c3059dbd2c85c2c4751f0de3223447ec4e8b59ae5957110dca24c14",
+        "size_bytes": 11265,
+        "r0_lifecycle_status": "实验执行程序"
+      },
+      {
+        "path": "outputs/training/local_contact_study/contact_model.py",
+        "git_blob": "c34ce640e10ad70c2689b938b118bb9800687939",
+        "sha256": "b67f81a1ed1f352528666c248bc6b6d92813a7f5b6709be5bfb5ed881b7130f2",
+        "size_bytes": 10334,
+        "r0_lifecycle_status": "历史兼容程序"
+      },
+      {
+        "path": "outputs/training/local_contact_study/data_validation.py",
+        "git_blob": "c2eb772d59537a185b62d8412cc1dfb7fda85615",
+        "sha256": "42aa1320ff593547adbfd0f89fd615ffd62cb2277f47cd8d1d1f47758f75c45c",
+        "size_bytes": 4973,
+        "r0_lifecycle_status": "实验执行程序"
+      },
+      {
+        "path": "outputs/training/local_contact_study/diagnose.py",
+        "git_blob": "a0e1c6e771e59a1766b998ae1aef0ed72ed31c45",
+        "sha256": "2474164879c8f3b63caf05be97d2830dc207df967ac5e1b2ef269f5663fc98ce",
+        "size_bytes": 2939,
+        "r0_lifecycle_status": "诊断实验"
+      },
+      {
+        "path": "outputs/training/local_contact_study/export_local.py",
+        "git_blob": "802e269d64499715b0b7fe2a92d5fa0d7222b4d9",
+        "sha256": "6a23761e98529dc3a3cb3d705da36faefe61113524b726aae8f539aeff7661f5",
+        "size_bytes": 5669,
+        "r0_lifecycle_status": "实验执行程序"
+      },
+      {
+        "path": "outputs/training/local_contact_study/external/check_background_floor.py",
+        "git_blob": "fc165c93201a3073dbfe7dff830fa13797241881",
+        "sha256": "ea572b24c65a5bd34b5029c833f849b271f4e98fc855e1ff7e61bf1034bf1c21",
+        "size_bytes": 4110,
+        "r0_lifecycle_status": "实验执行程序"
+      },
+      {
+        "path": "outputs/training/local_contact_study/external/evaluate_behave.py",
+        "git_blob": "dfaee2aaa2b8c15bc9d2f0c9a5aa2253aa29d1af",
+        "sha256": "af8451dca37929b88819b1e5232ef7c09291cfaccf4f2461f3c160c45f1e457f",
+        "size_bytes": 5729,
+        "r0_lifecycle_status": "独立评分"
+      },
+      {
+        "path": "outputs/training/local_contact_study/external/fetch_small_samples.py",
+        "git_blob": "f1e0ba62386e7aba904cae267f6a65f7c3a6a741",
+        "sha256": "17995bd7475c52be93325606473c51a1f93b32dccbbab14ff7f42a2ef5ea0a77",
+        "size_bytes": 4510,
+        "r0_lifecycle_status": "实验执行程序"
+      },
+      {
+        "path": "outputs/training/local_contact_study/external/prepare_behave.py",
+        "git_blob": "e849875d513b73d1160cf5f24f1c5d6a3994100a",
+        "sha256": "a1558969c299573f6e7e51e72c19baf6e5e3cbc88f98cade315bb027a72a5d01",
+        "size_bytes": 14533,
+        "r0_lifecycle_status": "实验执行程序"
+      },
+      {
+        "path": "outputs/training/local_contact_study/external/summarize_external.py",
+        "git_blob": "33abf6a517eefc660c81749a4a22af1a70948366",
+        "sha256": "c2965ca5c0ae10247df65c7b94570c42c4503266e846a98c4ae0ccfabd567683",
+        "size_bytes": 3043,
+        "r0_lifecycle_status": "实验执行程序"
+      },
+      {
+        "path": "outputs/training/local_contact_study/inspect_contacts.py",
+        "git_blob": "80119fdc06db0fa3a5f6db6206911cb83790c74e",
+        "sha256": "d75d26d4a05255d8993d8751e0eae482c2f04896c62e3c8ec55f488f46106cea",
+        "size_bytes": 2187,
+        "r0_lifecycle_status": "实验执行程序"
+      },
+      {
+        "path": "outputs/training/local_contact_study/local_data.py",
+        "git_blob": "c1991c66115be16f100c0940246e5887ece09398",
+        "sha256": "e0ff04923d65c0b1f37b29f134ef51427e5ef7b818c5dbaeecbdff8bb9c9225f",
+        "size_bytes": 3029,
+        "r0_lifecycle_status": "待核验"
+      },
+      {
+        "path": "outputs/training/local_contact_study/predict_local.py",
+        "git_blob": "d34177e3d0a6bcc799c2163694f06043ee0f578c",
+        "sha256": "dff72295b9a9274844375e0b10b31ff0114cba90439ed599958dbf0ab9bed5bd",
+        "size_bytes": 3796,
+        "r0_lifecycle_status": "实验执行程序"
+      },
+      {
+        "path": "outputs/training/local_contact_study/render_contact.py",
+        "git_blob": "babd9ebd640d25e5e9c3efac335b0ce98c79ac33",
+        "sha256": "e47290643dccdc4b377f75a53fb02269ed854449b5e606883537351368bb9af7",
+        "size_bytes": 2602,
+        "r0_lifecycle_status": "实验执行程序"
+      },
+      {
+        "path": "outputs/training/local_contact_study/test_contact_model.py",
+        "git_blob": "dcff2283390ce25d803d63b713d275a7349dbde2",
+        "sha256": "b9af4afdf93dab086d9f547e747d7d48a3a9ad148ce4c602cb211cdd75c21885",
+        "size_bytes": 2711,
+        "r0_lifecycle_status": "测试"
+      },
+      {
+        "path": "outputs/training/local_contact_study/train_local.py",
+        "git_blob": "adde58fa4d462f210cc91feb095f95199bb71e0b",
+        "sha256": "3458b1d0a8246490a25b2176368a48aea09c5db9c035a889ce6f746ed57223ac",
+        "size_bytes": 8234,
+        "r0_lifecycle_status": "训练程序"
+      },
+      {
+        "path": "outputs/training/local_contact_study/verify_local.py",
+        "git_blob": "6225e3898ec36eb78c39ee6d1e25c659bcd209e3",
+        "sha256": "262db9f765bd5500b6839674ab3b67f56a32cf5ea9d78067654ac3bb938ca947",
+        "size_bytes": 3768,
+        "r0_lifecycle_status": "独立评分"
+      },
+      {
+        "path": "outputs/training/lower_body_appearance_study/appearance_study.py",
+        "git_blob": "743068172fe7b53a8d0eab6a8a525bcd5097a26f",
+        "sha256": "a0ccfdd1b3027ec5ae2502af2bd35cbc46c5ca382df7cb4ed0c8541bfe930883",
+        "size_bytes": 23540,
+        "r0_lifecycle_status": "实验执行程序"
+      },
+      {
+        "path": "outputs/training/lower_body_appearance_study/build_fresh_reference.py",
+        "git_blob": "7303176b404b35500320439f5cb3abfab5efc31b",
+        "sha256": "c37d88a8a008ab60bc6b9982349dd8cf102d751ad272a1ecc28de5d7d9a31dc9",
+        "size_bytes": 4083,
+        "r0_lifecycle_status": "实验执行程序"
+      },
+      {
+        "path": "outputs/training/lower_body_appearance_study/geometry_diagnostic.py",
+        "git_blob": "3e621610def936cf3323763cf7dccffcad03d5c1",
+        "sha256": "c0a9391dbfd6b7db27eaae91b85b9e27fc3fc8ba28555d5952a1e326825a09c4",
+        "size_bytes": 12572,
+        "r0_lifecycle_status": "诊断实验"
+      },
+      {
+        "path": "outputs/training/lower_body_appearance_study/render_appearance_cases.py",
+        "git_blob": "e9f6e14a0c97e0e93b98e93a483338f6f87e3357",
+        "sha256": "392ca9402a3efcad7a016ab58ac6e2a512d10d455986e4696530d992a131011c",
+        "size_bytes": 9962,
+        "r0_lifecycle_status": "实验执行程序"
+      },
+      {
+        "path": "outputs/training/lower_body_appearance_study/render_appearance_diagnostic.py",
+        "git_blob": "02a1b589fe75d7ed0c416ef1a888a3868ef1f691",
+        "sha256": "1f201a9091d05f85a75cb5f1370438d1910da2684e7bbd14095b34a8e3db0b18",
+        "size_bytes": 3460,
+        "r0_lifecycle_status": "诊断实验"
+      },
+      {
+        "path": "outputs/training/lower_body_appearance_study/test_appearance_study.py",
+        "git_blob": "b1cdbcca4c2f0b060f86db086f0b0edb1930cde0",
+        "sha256": "2101eb714dd762d743c46b0542a842f8e51b8b6cfc7224c10ac7d9cf08d9b95a",
+        "size_bytes": 999,
+        "r0_lifecycle_status": "测试"
+      },
+      {
+        "path": "outputs/training/lower_body_lift_study/build_lift_cases.py",
+        "git_blob": "f1ff6da188e88742e60f0e042a5f4aeee67c14d5",
+        "sha256": "575f1349300adcd19a098534785316baeacda08e63969260863a6a512dee3ed1",
+        "size_bytes": 11163,
+        "r0_lifecycle_status": "实验执行程序"
+      },
+      {
+        "path": "outputs/training/lower_body_lift_study/lift_mesh.py",
+        "git_blob": "0b24fcd3128c3a2bbe4b9ed737f98126c05a2610",
+        "sha256": "dc3610750126168221306d6dd49f025b0015881c309873bbea098eb0fbfe50ba",
+        "size_bytes": 10058,
+        "r0_lifecycle_status": "待核验"
+      },
+      {
+        "path": "outputs/training/lower_body_lift_study/lift_study.py",
+        "git_blob": "b57fbb9bde4e009afcd2d42e031e55ba03a9f4e5",
+        "sha256": "22e27ae4b680d8a889b711a7b357781e56f6916290a7a8067a414a110c85b5ae",
+        "size_bytes": 32408,
+        "r0_lifecycle_status": "实验执行程序"
+      },
+      {
+        "path": "outputs/training/lower_body_lift_study/render_lift_cases.py",
+        "git_blob": "ba795a2f7e9b067acbb7ec89f5b4cd7162534ae0",
+        "sha256": "a945761d4a6e8292739945e779f63b186d8cb00cc457bf98881f1975be112d1f",
+        "size_bytes": 8847,
+        "r0_lifecycle_status": "实验执行程序"
+      },
+      {
+        "path": "outputs/training/lower_body_lift_study/test_lift_mesh.py",
+        "git_blob": "467680f6d630fd2782e0196c134221778631783d",
+        "sha256": "44bdf4c01db1004da9cbf9426d3e9066132bfba2e806bb3acb453b508989c999",
+        "size_bytes": 3000,
+        "r0_lifecycle_status": "测试"
+      },
+      {
+        "path": "outputs/training/lower_body_lift_study/test_lift_study.py",
+        "git_blob": "b921d5bc2e1c5757da40831d931c949cd390b686",
+        "sha256": "7f125fc282de9eb79f955dcbe8129914b4beb1c651b3d72b23a8e943c8a5c32b",
+        "size_bytes": 1500,
+        "r0_lifecycle_status": "测试"
+      },
+      {
+        "path": "outputs/training/lower_body_material_contact_study/build_contact_references.py",
+        "git_blob": "45d2c2225183f8f0ab0e13e104c1316f77922ac7",
+        "sha256": "39c39d3b218e5900f8e69526a5ca90b128f33a1795e97c5c13200bb70e83fba3",
+        "size_bytes": 9169,
+        "r0_lifecycle_status": "实验执行程序"
+      },
+      {
+        "path": "outputs/training/lower_body_material_contact_study/floor_head.py",
+        "git_blob": "0a0d94871177bdee9dadf8e40c38a4506a497f8f",
+        "sha256": "7346a6f68bbc030c13683d40bf32352364eed78f7965799dfbfd7fa2b1d9d98e",
+        "size_bytes": 5201,
+        "r0_lifecycle_status": "待核验"
+      },
+      {
+        "path": "outputs/training/lower_body_material_contact_study/material_study.py",
+        "git_blob": "727ee2baf98a98e8d3f78dd80dafa8d19c69eaa8",
+        "sha256": "b2477307a090875c170f5a5cf6ad22856d215f8b2ea01674f2c3f3157a521afb",
+        "size_bytes": 22748,
+        "r0_lifecycle_status": "实验执行程序"
+      },
+      {
+        "path": "outputs/training/lower_body_material_contact_study/render_material_contact.py",
+        "git_blob": "3f6f0720c97b9ebc6c72fe14c2fab0663956e346",
+        "sha256": "bbc681b3fab1c3cb075fc13ec391659d2a48ba35074b94542dc819c25273cb91",
+        "size_bytes": 13713,
+        "r0_lifecycle_status": "实验执行程序"
+      },
+      {
+        "path": "outputs/training/lower_body_material_contact_study/test_floor_head.py",
+        "git_blob": "3c7b163cce4efe86f0ec665c961a7d50aa3b5482",
+        "sha256": "0b737c725fe50f8e90b9c718252b36716f77e022214838413b419adcd5dddc64",
+        "size_bytes": 2992,
+        "r0_lifecycle_status": "测试"
+      },
+      {
+        "path": "outputs/training/lower_body_material_contact_study/verify_material_capture.py",
+        "git_blob": "52843b7efc604a36125843c72776346abf73471a",
+        "sha256": "219c844b2182318a6ebd84124d38d922043db6fee084cdee5d5d1578b00721fc",
+        "size_bytes": 5987,
+        "r0_lifecycle_status": "独立评分"
+      },
+      {
+        "path": "outputs/training/lower_body_multiview_consistency_study/build_multiview_references.py",
+        "git_blob": "e6814cd0d560dbbfe1dd2096df9e40f898213321",
+        "sha256": "73c915a8cf8b0b610a1bc261514b37cb664324850dccfb9b86057cf1cb2683d6",
+        "size_bytes": 9008,
+        "r0_lifecycle_status": "实验执行程序"
+      },
+      {
+        "path": "outputs/training/lower_body_multiview_consistency_study/consistency_study.py",
+        "git_blob": "1b41d4a779457fcc6cc0d68bd21563bfc74ea3f0",
+        "sha256": "efa7775306856f3921674a87fccb9c5f2e0d0aaa9511dc0b569cbbb7bb690479",
+        "size_bytes": 22911,
+        "r0_lifecycle_status": "实验执行程序"
+      },
+      {
+        "path": "outputs/training/lower_body_multiview_consistency_study/multiview_loss.py",
+        "git_blob": "29660fd506d8a1f7f164f21b7a6216bb31cb593e",
+        "sha256": "34d436abdfc99659d285967d527c5a800275a7298796a8e114d811968799dde5",
+        "size_bytes": 3331,
+        "r0_lifecycle_status": "待核验"
+      },
+      {
+        "path": "outputs/training/lower_body_multiview_consistency_study/render_multiview_study.py",
+        "git_blob": "81cf9f001d95b615c92886157b0528e481c41d89",
+        "sha256": "0c6805db67f215ae1e1318709cb15f55c0919558412040ae0bbc15811281b6d7",
+        "size_bytes": 12126,
+        "r0_lifecycle_status": "实验执行程序"
+      },
+      {
+        "path": "outputs/training/lower_body_multiview_consistency_study/test_multiview_loss.py",
+        "git_blob": "e7c4dfc2ff852dc39d4b37dbf19ffb143a6ada1f",
+        "sha256": "4a738d03fd296b29f5dbabd301642ec25bd17e48a8e0548a40f58c9cb15c8849",
+        "size_bytes": 3025,
+        "r0_lifecycle_status": "测试"
+      },
+      {
+        "path": "outputs/training/lower_body_multiview_consistency_study/verify_multiview_capture.py",
+        "git_blob": "5dd25510527538ae2ca907f87aba32103fc39446",
+        "sha256": "5034c0b4fbc36b7a835ffb7699e8db5e6a712b2e5bc1f7fb5e4268188ce969cd",
+        "size_bytes": 6000,
+        "r0_lifecycle_status": "独立评分"
+      },
+      {
+        "path": "outputs/training/lower_body_resolution_study/build_resolution_references.py",
+        "git_blob": "38d2c7ed082a448998145851f8fe1c77db27c16e",
+        "sha256": "5baaebc83c9e692b2fea25de392f12469a88b1df8a98cc5bfed8b2984d640531",
+        "size_bytes": 7950,
+        "r0_lifecycle_status": "实验执行程序"
+      },
+      {
+        "path": "outputs/training/lower_body_resolution_study/downsample_resolution_capture.py",
+        "git_blob": "96dafb9a8f04d1312f931f1281ad9b72bddafc8b",
+        "sha256": "b3b1a8d001c04a94acecce5aeaffba46049719159b1c8386017b4f17e3712e38",
+        "size_bytes": 4515,
+        "r0_lifecycle_status": "实验执行程序"
+      },
+      {
+        "path": "outputs/training/lower_body_resolution_study/render_native_resolution.py",
+        "git_blob": "30237cbbd5e3be62d1649c91c196d66f9fe0bb04",
+        "sha256": "d43297c161edf906997498f0e4d8fd9247dc147213123a735da3b50b12fbe608",
+        "size_bytes": 9493,
+        "r0_lifecycle_status": "实验执行程序"
+      },
+      {
+        "path": "outputs/training/lower_body_resolution_study/resolution_gate.py",
+        "git_blob": "b69b9afcc2fa4a83c0148ad7e10c0bc76944bccd",
+        "sha256": "a75147eda738911d0bd6691d82558880f1a3ada42cd84baee433cae0cd11c3c3",
+        "size_bytes": 5585,
+        "r0_lifecycle_status": "待核验"
+      },
+      {
+        "path": "outputs/training/lower_body_resolution_study/resolution_study.py",
+        "git_blob": "39f10a12541a5b4141854ab9930db3922e4a114f",
+        "sha256": "327c0807d433eead8520f7f9fa5bf4ea043d13d8f14566d65b861dc36c2e02cb",
+        "size_bytes": 21811,
+        "r0_lifecycle_status": "实验执行程序"
+      },
+      {
+        "path": "outputs/training/lower_body_resolution_study/test_resolution_gate.py",
+        "git_blob": "61f80466c20635ed8a133d2ad121bd28f2c7af46",
+        "sha256": "d6faf4e80a22c9174de6e0c82da1899e9b45f1224a1a631f537faeec582613d6",
+        "size_bytes": 3637,
+        "r0_lifecycle_status": "测试"
+      },
+      {
+        "path": "outputs/training/lower_body_resolution_study/test_resolution_study.py",
+        "git_blob": "0d66187f74e4e56cf3d3a3ef719680e2c9b25b3a",
+        "sha256": "05f2d54854e6421e63f606ae7bd77c09288d6c5306ac802680d5c7766c423a33",
+        "size_bytes": 1094,
+        "r0_lifecycle_status": "测试"
+      },
+      {
+        "path": "outputs/training/lower_body_resolution_study/verify_resolution_capture.py",
+        "git_blob": "24095ab78726bf2c1048cc9a46082eeb5a60abd1",
+        "sha256": "66a0ec3d2d7c16e5a9560d9dba3065e7f1498967e002418050c29ca830153b23",
+        "size_bytes": 5820,
+        "r0_lifecycle_status": "独立评分"
+      },
+      {
+        "path": "outputs/training/lower_body_scene_appearance_study/build_scene_references.py",
+        "git_blob": "b3f3f0351920f892c54b3c573846fbfbe5e17a6f",
+        "sha256": "a287e8e60e00304f8def82a4cb91cf07fcc7a01d4fb2af5005148516f2f0b9f6",
+        "size_bytes": 13541,
+        "r0_lifecycle_status": "实验执行程序"
+      },
+      {
+        "path": "outputs/training/lower_body_scene_appearance_study/render_scene_appearance.py",
+        "git_blob": "b09f11b2260700d0aece64d0cae105f339befa12",
+        "sha256": "ac9c07752a8e152685eab4af937260ec4218511cba88cdab14dfa67cd39586c8",
+        "size_bytes": 15328,
+        "r0_lifecycle_status": "实验执行程序"
+      },
+      {
+        "path": "outputs/training/lower_body_scene_appearance_study/scene_pose_study.py",
+        "git_blob": "0356613a5cd0c66ff1cbd378e2e09f0747549ac0",
+        "sha256": "ae3aabf7522a8edf5d767929f37e77bf1c1157f6f35a961a6d8efe27564dec98",
+        "size_bytes": 19124,
+        "r0_lifecycle_status": "实验执行程序"
+      },
+      {
+        "path": "outputs/training/lower_body_scene_appearance_study/test_scene_pairing.py",
+        "git_blob": "dae9297b74ced291b4480c92ab0d2a48a6625778",
+        "sha256": "6f57c1ad6f1c06e5dac452d939a0eadd968c28f980eb1d118719f5fed0f3062d",
+        "size_bytes": 1092,
+        "r0_lifecycle_status": "测试"
+      },
+      {
+        "path": "outputs/training/lower_body_scene_appearance_study/test_upper_appearance.py",
+        "git_blob": "063647e8612ebdbd3053ca45ffe8212a7bdc9be8",
+        "sha256": "ae47ed7b1cb293bac52cfd4205153feaf4b421fab1c9bb02541e5b34f90e01d6",
+        "size_bytes": 532,
+        "r0_lifecycle_status": "测试"
+      },
+      {
+        "path": "outputs/training/lower_body_scene_appearance_study/train_upper_appearance.py",
+        "git_blob": "289152633c75e6c0daa800730d2158bd800a2bb5",
+        "sha256": "ed9f91bd6532a0777bc669256f27eee95302842e5e9f9783b82ebd346b00130e",
+        "size_bytes": 9172,
+        "r0_lifecycle_status": "训练程序"
+      },
+      {
+        "path": "outputs/training/lower_body_scene_appearance_study/verify_scene_appearance.py",
+        "git_blob": "71d99023ebf62b29d39faa2ea6ab51c6f68923ee",
+        "sha256": "5044db27e985c66d0bcf9197c18e8b7c6f10f7644752296ad5e710555f180de1",
+        "size_bytes": 7832,
+        "r0_lifecycle_status": "独立评分"
+      },
+      {
+        "path": "outputs/training/lower_evidence_study/build_blind.py",
+        "git_blob": "50cbd64164bb2f31887610cb508e5709a61254c9",
+        "sha256": "be72f0529ee3a70a76d5d85c96682f0a8b2e7b74d2458e782ac498efc3cc33cb",
+        "size_bytes": 441,
+        "r0_lifecycle_status": "待核验"
+      },
+      {
+        "path": "outputs/training/lower_evidence_study/evaluate.py",
+        "git_blob": "9ade951cb293526b59d8b0a5ef79e34a57391024",
+        "sha256": "4ed67f3ab085277f7aef017d5d8ea0e6aa2e197a83dbbf7ae4fdaa67bce1e664",
+        "size_bytes": 5010,
+        "r0_lifecycle_status": "实验执行程序"
+      },
+      {
+        "path": "outputs/training/lower_evidence_study/evidence_data.py",
+        "git_blob": "c9eb0c550c2f0d4ddad1f0d5b10700adb14f92c1",
+        "sha256": "f4356fddf017acb38ece2d98e190b821a6cdcbebd00b9f4bfa9789ef70986af6",
+        "size_bytes": 6112,
+        "r0_lifecycle_status": "待核验"
+      },
+      {
+        "path": "outputs/training/lower_evidence_study/export_demo.py",
+        "git_blob": "abe1f2694dc6084fcd9aea63d35f94250ef6471b",
+        "sha256": "ba5d7df22e7390dd501b711405462db0507f3a0e90dcfa8d50e3e9e2764e804a",
+        "size_bytes": 3454,
+        "r0_lifecycle_status": "实验执行程序"
+      },
+      {
+        "path": "outputs/training/lower_evidence_study/pose_evidence.py",
+        "git_blob": "1bffd7bef890db2db0ccb38611e2859d76c57dbc",
+        "sha256": "868274d98a5aad76dc9acf6603662855d1aa3b39431c9b2b93dcf299fbc15f7f",
+        "size_bytes": 3772,
+        "r0_lifecycle_status": "待核验"
+      },
+      {
+        "path": "outputs/training/lower_evidence_study/render_blind.py",
+        "git_blob": "71dfd870375c2bf66dc1327303b57be270313d9e",
+        "sha256": "ba1395fc3e6590b7a293218b0027d001e0006da6063f392d145fdbda00bf525e",
+        "size_bytes": 575,
+        "r0_lifecycle_status": "待核验"
+      },
+      {
+        "path": "outputs/training/lower_evidence_study/sensitivity.py",
+        "git_blob": "77ace5f80301fbc274ad1168194a727f7959b53b",
+        "sha256": "fb321b907284906b589fac9449f2214465d0e821687d4574ff5cab8e53d8f39b",
+        "size_bytes": 2880,
+        "r0_lifecycle_status": "实验执行程序"
+      },
+      {
+        "path": "outputs/training/lower_evidence_study/train_locator.py",
+        "git_blob": "b5cf4049400b2901e2599d08a8f743e148722d7f",
+        "sha256": "0b81fab36e8e17a32c6d27c2a171d4d5f2e8587d5c9cd09ee59625a0f7bbcd4b",
+        "size_bytes": 2768,
+        "r0_lifecycle_status": "训练程序"
+      },
+      {
+        "path": "outputs/training/lower_evidence_study/train_pose.py",
+        "git_blob": "7ad536e338a7ca8c06ecd0a7a325ee57b9d2787b",
+        "sha256": "4a6ca275b3a7128fce461aab98cd423322c85bb65481c7d3cfb6869d29eb5ff5",
+        "size_bytes": 4833,
+        "r0_lifecycle_status": "训练程序"
+      },
+      {
+        "path": "outputs/training/mixed_support_study/assess_mix.py",
+        "git_blob": "53e5266d5cb8cf338ec709f236893b1058c681aa",
+        "sha256": "d761d9b46aa573000e87c347bcb7fcbb66650043f3bda8f5959c2d50ab293142",
+        "size_bytes": 5448,
+        "r0_lifecycle_status": "实验执行程序"
+      },
+      {
+        "path": "outputs/training/mixed_support_study/build_mixed.py",
+        "git_blob": "b48777e8527d8a54b72200153ef6e7e8ef988af0",
+        "sha256": "54db4fff56f6707b68ee3a5fade526b18ecf2f1d43e98c8587259bfa0159ccfa",
+        "size_bytes": 3198,
+        "r0_lifecycle_status": "实验执行程序"
+      },
+      {
+        "path": "outputs/training/mixed_support_study/export_mix.py",
+        "git_blob": "e08d4bb9e631534d52837a4e6230e9e62eaa8929",
+        "sha256": "74ed0c7d3ae7e9320b00f7b7b6e031e8c3b33d8b6cba6876918930b1214fa87b",
+        "size_bytes": 4165,
+        "r0_lifecycle_status": "实验执行程序"
+      },
+      {
+        "path": "outputs/training/mixed_support_study/mix_model.py",
+        "git_blob": "6a7c5c8d8e98be5c48209eb22e052f7a503d5b09",
+        "sha256": "29d6910c553139b96ac1bd93e77e975065fdb89e66d1b8b876ce3dc614463cc2",
+        "size_bytes": 3913,
+        "r0_lifecycle_status": "待核验"
+      },
+      {
+        "path": "outputs/training/mixed_support_study/render_mixed.py",
+        "git_blob": "b7e78e2a2a1c509cae59998633c191919d83cd77",
+        "sha256": "7dabb52338cbae834253d5ad8b5c848b75dc6f43c0e198a8f26956bd854bc0d5",
+        "size_bytes": 1320,
+        "r0_lifecycle_status": "待核验"
+      },
+      {
+        "path": "outputs/training/mixed_support_study/train_mix.py",
+        "git_blob": "ece9c6d366476670d15bcec19d6279f405953868",
+        "sha256": "da311f25a2cf83201e6bba3a7c045a66e6a37f1fe9bb47c719af9139e14654df",
+        "size_bytes": 7947,
+        "r0_lifecycle_status": "训练程序"
+      },
+      {
+        "path": "outputs/training/multifurniture_study/build_cases.py",
+        "git_blob": "8b1b89d5904841821bb71d71097384a4380a8d53",
+        "sha256": "0c0a5277383b06a2768c71512c28e361d6e9218697eef164cc326008761cdc97",
+        "size_bytes": 5958,
+        "r0_lifecycle_status": "实验执行程序"
+      },
+      {
+        "path": "outputs/training/multifurniture_study/furniture.py",
+        "git_blob": "33aa655e02327bff60023b0a339703012b724e96",
+        "sha256": "f0ee80c521c15578759e840d3e5e62ea738979cec9ae8e37d5ecc9c79f64d4bf",
+        "size_bytes": 5458,
+        "r0_lifecycle_status": "待核验"
+      },
+      {
+        "path": "outputs/training/multifurniture_study/make_demo.py",
+        "git_blob": "bd96ac80e96f1c0eb2df10cc5337a4057df9a980",
+        "sha256": "57cc09b97720d6d5d81d5070414ee723220d25a4013bfe72844c6d13a7741b02",
+        "size_bytes": 1398,
+        "r0_lifecycle_status": "实验执行程序"
+      },
+      {
+        "path": "outputs/training/multifurniture_study/predict.py",
+        "git_blob": "e77a956a8397c4b2dd8a9e24022f3661b7d38345",
+        "sha256": "295fad7d880d1a5ec61444c7be436dfb91fadc5c9cc7f1ee3165fd7c6e0f83ea",
+        "size_bytes": 9516,
+        "r0_lifecycle_status": "实验执行程序"
+      },
+      {
+        "path": "outputs/training/multifurniture_study/render_cases.py",
+        "git_blob": "e93156d3a17657c3a8d8015130c4084ca8648a51",
+        "sha256": "a619984d7f97338689d78962eedee2f6a2ea43b87e46aef9bd54bd3c3c12c294",
+        "size_bytes": 8027,
+        "r0_lifecycle_status": "实验执行程序"
+      },
+      {
+        "path": "outputs/training/multifurniture_study/replay_single.py",
+        "git_blob": "48f925da9f6acf4cbc4ac5850f3931b69efa67ae",
+        "sha256": "cdc57e6b6dd3af8b07fc85d52cf3c4d4da909016b512817528a23931c98cdbbc",
+        "size_bytes": 3031,
+        "r0_lifecycle_status": "实验执行程序"
+      },
+      {
+        "path": "outputs/training/multifurniture_study/run_study.py",
+        "git_blob": "45ee9acef5782c6fb52c7df21ce5aa901a9d23a7",
+        "sha256": "da1671693b1d5ff760f833710f3841e133c569789379c2508aebc19df33cccbc",
+        "size_bytes": 16446,
+        "r0_lifecycle_status": "实验执行程序"
+      },
+      {
+        "path": "outputs/training/multifurniture_study/support_solver.py",
+        "git_blob": "253b30ad340d25b4be035c02fe9382cd43ac679c",
+        "sha256": "71a0525a274aaea82f10661b386e2fbe9cbd956910909b08c08330e404dfd0b7",
+        "size_bytes": 2475,
+        "r0_lifecycle_status": "待核验"
+      },
+      {
+        "path": "outputs/training/multifurniture_study/verify.py",
+        "git_blob": "9da26685d2bcf6ed578842403e00cb90aae86756",
+        "sha256": "49549cd1a874dbda85e653149556c0bf116056d76988f7873249a74e85bc6d31",
+        "size_bytes": 4506,
+        "r0_lifecycle_status": "实验执行程序"
+      },
+      {
+        "path": "outputs/training/multiview_triplet_study/replay_triplets.py",
+        "git_blob": "2df4a4c02b6fe21f737e36f6114ed9ffbbd27b4f",
+        "sha256": "0d0b9a83ef05b6b8baaac2631c2ac405f80c2300106e18651531b11bb57e4ec0",
+        "size_bytes": 12227,
+        "r0_lifecycle_status": "实验执行程序"
+      },
+      {
+        "path": "outputs/training/multiview_triplet_study/run_triplets.py",
+        "git_blob": "9f5c9bfefc6b508222c4cc5ec9020f7653f52c0d",
+        "sha256": "cc8a84d85e05df40b9f9202a9bda425a379a2c31ec1b6f2e9f0373ef0119de2a",
+        "size_bytes": 9134,
+        "r0_lifecycle_status": "实验执行程序"
+      },
+      {
+        "path": "outputs/training/multiview_triplet_study/test_replay_triplets.py",
+        "git_blob": "0e9c99237d2c9a025f8d8526e1387a7616cf9b4d",
+        "sha256": "139bdde16df99f569ea5d7bbc843fb5332722db4510bcf7a8da84772d44365b1",
+        "size_bytes": 685,
+        "r0_lifecycle_status": "测试"
+      },
+      {
+        "path": "outputs/training/multiview_triplet_study/test_triplet_views.py",
+        "git_blob": "ea1cf1211a1c009d88919fb2485afebf36fe4f88",
+        "sha256": "782f1d5bfdc94fd7dbb07557f2a8198eb8c15e6e905f27ab1811c5773acaeb39",
+        "size_bytes": 1414,
+        "r0_lifecycle_status": "测试"
+      },
+      {
+        "path": "outputs/training/multiview_triplet_study/triplet_views.py",
+        "git_blob": "cb1932a94b9247c5b403aa47ede26e7740bb1ce8",
+        "sha256": "d3a1fd2cbe33d58c30be31f039a2d3583247eea7640c9c0171d4c3f7167ca845",
+        "size_bytes": 3678,
+        "r0_lifecycle_status": "待核验"
+      },
+      {
+        "path": "outputs/training/normal_coupled_study/coupled_loss.py",
+        "git_blob": "25d4cf2d9f7b55b6e1d3a35d752e5da21ae17b65",
+        "sha256": "f3c858e1afa38564ba4061d1aa0566fb87904a3b3dbf2fe01d7563e3e277ef82",
+        "size_bytes": 2858,
+        "r0_lifecycle_status": "待核验"
+      },
+      {
+        "path": "outputs/training/normal_coupled_study/decide_coupled.py",
+        "git_blob": "b8d9aaa3faa8e6408e0fd499a3302e2cd444308f",
+        "sha256": "bf1fb347453ee5307cdd829252c3f6660b9a5776471065ed45942a6eb124172f",
+        "size_bytes": 4192,
+        "r0_lifecycle_status": "实验执行程序"
+      },
+      {
+        "path": "outputs/training/normal_coupled_study/review_coupled.py",
+        "git_blob": "7ae434ffa63436ab635303d96aa41ec7c374bd04",
+        "sha256": "dc28ade450ed8b5fe9db87d335b01fa9379ac06addea856c0db0e87744d05c30",
+        "size_bytes": 10445,
+        "r0_lifecycle_status": "实验执行程序"
+      },
+      {
+        "path": "outputs/training/normal_coupled_study/run_coupled.py",
+        "git_blob": "02c7b002a0b15cfb69677718dcd14a042662d5fd",
+        "sha256": "eadd14820784acf355b1031bcf99242216c932f7d76df0c006c4f91e2d17a195",
+        "size_bytes": 8945,
+        "r0_lifecycle_status": "实验执行程序"
+      },
+      {
+        "path": "outputs/training/normal_coupled_study/test_coupled_loss.py",
+        "git_blob": "be8e11160d2263f5e44278836c5d7ad3a5a11d19",
+        "sha256": "159ea3b0084dc1296475fa1d20e42b77bdc55387fd745f1e7c5cd3ac702e0bbe",
+        "size_bytes": 4736,
+        "r0_lifecycle_status": "测试"
+      },
+      {
+        "path": "outputs/training/normal_coupled_study/test_review_coupled.py",
+        "git_blob": "41a8b28f98be800d4aa3c6d47884dd913bd3ed47",
+        "sha256": "8d559a6f28d4d27be68274decd84da942e2a2a14a923369e49088441e4c4915d",
+        "size_bytes": 1875,
+        "r0_lifecycle_status": "测试"
+      },
+      {
+        "path": "outputs/training/normal_support_diagnostic/audit_regions.py",
+        "git_blob": "12054c2c76a87eeca459bdc561ea623d6738cdcd",
+        "sha256": "9e4a232f1bdd1000970a70a920092c0e213b391d370c36f60c416a47e59e5aba",
+        "size_bytes": 7604,
+        "r0_lifecycle_status": "诊断实验"
+      },
+      {
+        "path": "outputs/training/normal_support_diagnostic/oracle_replay.py",
+        "git_blob": "16d73721fb620c7059f3d763410d1fe4f0d747e4",
+        "sha256": "9231bd467a4d65df47765b345c968784516c359e9524536fa5f1c21f8dbb38cd",
+        "size_bytes": 10854,
+        "r0_lifecycle_status": "诊断实验"
+      },
+      {
+        "path": "outputs/training/normal_support_diagnostic/rigid_z.py",
+        "git_blob": "d32e416f66be34acec459a04ee57e46b709cb709",
+        "sha256": "8512319658414005a82925ffbaef76a384646053937b0bb48726863549ff7969",
+        "size_bytes": 8499,
+        "r0_lifecycle_status": "诊断实验"
+      },
+      {
+        "path": "outputs/training/normal_support_diagnostic/root_rotation_replay.py",
+        "git_blob": "17bab1e53625ab8cf2e298e480cf58f58a1b1d3b",
+        "sha256": "21594e6b0ee338dae779880716ccdac580026cda862d0bc8c4e73d50d866e3f8",
+        "size_bytes": 4427,
+        "r0_lifecycle_status": "诊断实验"
+      },
+      {
+        "path": "outputs/training/normal_support_diagnostic/test_regions.py",
+        "git_blob": "72e4b2689792d180513d6add82b1e91a80ce271a",
+        "sha256": "2402d2a0c7e3b6f7f05de48c5f28afaa88cb19329e4da7cdd2fb0df81825c1a8",
+        "size_bytes": 817,
+        "r0_lifecycle_status": "测试"
+      },
+      {
+        "path": "outputs/training/normal_support_diagnostic/test_rigid_z.py",
+        "git_blob": "30dfb48b43cbf8e6c12bd316edbe51cda113620e",
+        "sha256": "10313a6361840dcb919f0399e8f7f41b033c687cef31f68239ab0b1b6b8d3910",
+        "size_bytes": 1490,
+        "r0_lifecycle_status": "测试"
+      },
+      {
+        "path": "outputs/training/normal_support_diagnostic/verify_oracle_replays.py",
+        "git_blob": "41ec67db0fab7564bf0534a77378fb6b7e4e1651",
+        "sha256": "22124c3a16819b1b8eb9474862badcb6022b57cc7458ad64235efde5d6c7edab",
+        "size_bytes": 4381,
+        "r0_lifecycle_status": "诊断实验"
+      },
+      {
+        "path": "outputs/training/paired_follow_study/assess_follow.py",
+        "git_blob": "b73a09208997d800f29c7ee09af9c092e0151e24",
+        "sha256": "0f06b29a939f0e41d37c7d7a5179ee6521b26bb353cf73ae7865be896c55ec16",
+        "size_bytes": 5311,
+        "r0_lifecycle_status": "实验执行程序"
+      },
+      {
+        "path": "outputs/training/paired_follow_study/build_blind.py",
+        "git_blob": "12fdad05b4f022c9862c993201b4ad60f4ad4169",
+        "sha256": "f8fd00f971414501c59856de55167aefb5220bd02a74cb620dc1c5d1d911b637",
+        "size_bytes": 438,
+        "r0_lifecycle_status": "待核验"
+      },
+      {
+        "path": "outputs/training/paired_follow_study/export_example.py",
+        "git_blob": "a50ab2324c2b8fbc531a2bda5981126ad070330d",
+        "sha256": "9c6eca229436e705cd656df41d95101dd5dfd01a8f27bdc65d54924d0bc8a25b",
+        "size_bytes": 4690,
+        "r0_lifecycle_status": "实验执行程序"
+      },
+      {
+        "path": "outputs/training/paired_follow_study/follow_model.py",
+        "git_blob": "85394acd4e1ed0b182ba5e16b40843315b60f373",
+        "sha256": "6dbfe68342a58a4a5a4def85e4572a0637dda08cfc172c778fb911ad4ef610d6",
+        "size_bytes": 4819,
+        "r0_lifecycle_status": "待核验"
+      },
+      {
+        "path": "outputs/training/paired_follow_study/render_blind.py",
+        "git_blob": "acb49c0f81da55ffe2ee0170f4a79c39422cfcd8",
+        "sha256": "2eb18ea8ee1a65d0f5e894982e71f73d69445cfd843bd75d284fe9691cd635a0",
+        "size_bytes": 575,
+        "r0_lifecycle_status": "待核验"
+      },
+      {
+        "path": "outputs/training/paired_follow_study/train_follow.py",
+        "git_blob": "833e6d98a36303bb24fd40e4d7b3982d965e58c1",
+        "sha256": "bb51dad5b51dbfbddeebdfe0794e1bab878ec92e1f35f987ff723f7a0974eeff",
+        "size_bytes": 5929,
+        "r0_lifecycle_status": "训练程序"
+      },
+      {
+        "path": "outputs/training/paired_foot_study/build_pairs.py",
+        "git_blob": "4efae3ca536919a007b56f81818f84de2fc09299",
+        "sha256": "4db1edd2b5607c7f1440195c80ce8519e16e08b75c22d61514b90ad5e0e3daf1",
+        "size_bytes": 7525,
+        "r0_lifecycle_status": "实验执行程序"
+      },
+      {
+        "path": "outputs/training/paired_foot_study/data.py",
+        "git_blob": "bc72d230b69c01b7b98b0206f4151e7af42e52bd",
+        "sha256": "8d1682a8e9b17cc6af7893dfac82cd6299295619c3430c4e3e0b8efae8fbd866",
+        "size_bytes": 7402,
+        "r0_lifecycle_status": "实验执行程序"
+      },
+      {
+        "path": "outputs/training/paired_foot_study/evaluate.py",
+        "git_blob": "a72d8cd3e0b6b01147e2611d844bae6cc8779b2e",
+        "sha256": "317cd968b08d537bf7fc3ca97437365fdc795c86d831fa26a67b1b12ade3fb13",
+        "size_bytes": 10746,
+        "r0_lifecycle_status": "实验执行程序"
+      },
+      {
+        "path": "outputs/training/paired_foot_study/reconstruct.py",
+        "git_blob": "c8b3d7181fd0e2d767ce637c4a20d60ab69dc4a8",
+        "sha256": "b49e21c7da2e189f3240fb91938eb1e5299b22193f060615b06e1faa5c2852cb",
+        "size_bytes": 3575,
+        "r0_lifecycle_status": "实验执行程序"
+      },
+      {
+        "path": "outputs/training/paired_foot_study/render_pairs.py",
+        "git_blob": "39f939ba68fb851878169c8501e7931d900790a7",
+        "sha256": "3786dec753accf6873238ae5240b5ac7b93e51cf7d6e7df015dbc7e0733d0642",
+        "size_bytes": 5419,
+        "r0_lifecycle_status": "实验执行程序"
+      },
+      {
+        "path": "outputs/training/paired_foot_study/solve.py",
+        "git_blob": "503862b768c1b5eb9941da9d462315cfc8decd6b",
+        "sha256": "91331c9b0d28032b9c343e539ea36dd63993f87b50a546584a960dd001be5678",
+        "size_bytes": 5687,
+        "r0_lifecycle_status": "待核验"
+      },
+      {
+        "path": "outputs/training/paired_foot_study/train.py",
+        "git_blob": "477ffa70ef74c70f7caec0af5cc3c4a34a7841ea",
+        "sha256": "90c27363ec4e7e62783dae3e0b08ac6d9301b53d3479e8d3d57d3ed0cc658b36",
+        "size_bytes": 5911,
+        "r0_lifecycle_status": "训练程序"
+      },
+      {
+        "path": "outputs/training/paired_height_study/assess_height.py",
+        "git_blob": "82788a37236445f1bfe8a5f6970cd541eb971b0c",
+        "sha256": "cfa2c9a5ce80988b38fd4d0c7d49954b98c1620011e01c7d557f035eaed1b34e",
+        "size_bytes": 7467,
+        "r0_lifecycle_status": "实验执行程序"
+      },
+      {
+        "path": "outputs/training/paired_height_study/build_pairs.py",
+        "git_blob": "239e6c46dd887cc99b45a31cad7782eb31f52ac4",
+        "sha256": "071c440fc95379d31b85eab793434f85881c7260ce6db8115501320bdcb4664a",
+        "size_bytes": 4595,
+        "r0_lifecycle_status": "实验执行程序"
+      },
+      {
+        "path": "outputs/training/paired_height_study/export_pair.py",
+        "git_blob": "d41cd17dbffc71bb3f1ba36c8f4b32127db6726c",
+        "sha256": "068777e049683f516c3a5a12e000b82b90e65fd6787059e093cc3b8c2385641a",
+        "size_bytes": 4121,
+        "r0_lifecycle_status": "实验执行程序"
+      },
+      {
+        "path": "outputs/training/paired_height_study/height_model.py",
+        "git_blob": "aff3d0668339cdea2c263b4d1e4e2ce0528daccd",
+        "sha256": "6b303df98207f0e53b62062fc3fa6c28791543178417b16eaa95c2b20fe503ec",
+        "size_bytes": 4494,
+        "r0_lifecycle_status": "待核验"
+      },
+      {
+        "path": "outputs/training/paired_height_study/render_pairs.py",
+        "git_blob": "4e56c38188d818721b9ac817a9dac3026b02c2b5",
+        "sha256": "be7e7ae40c86d1057ea6e26fd894c97e6db6191819ebcefbfa228bf41d7f8f5a",
+        "size_bytes": 4649,
+        "r0_lifecycle_status": "实验执行程序"
+      },
+      {
+        "path": "outputs/training/paired_height_study/train_height.py",
+        "git_blob": "0947e54e3c2e7c0051384e872fa069c7dc419377",
+        "sha256": "1ce71e61143ba6d46c303cabc9260661d7cdc386ef099c9d158e19ddf55a236a",
+        "size_bytes": 6333,
+        "r0_lifecycle_status": "训练程序"
+      },
+      {
+        "path": "outputs/training/pose_expansion_study/reproduction/final_review_check.py",
+        "git_blob": "ea638574d34e8626de528fc158d5e2753c8ecc18",
+        "sha256": "8f69da2fc83dc9cd7a7578ee32881e3fa9f8f3e7efd6fb29b63f97713cf3f5a2",
+        "size_bytes": 5989,
+        "r0_lifecycle_status": "待核验"
+      },
+      {
+        "path": "outputs/training/pose_expansion_study/reproduction/render_demo.py",
+        "git_blob": "dea97b90cf68fa726929c46c2efd6a894c6a50a5",
+        "sha256": "e6c3a04a2a8095099bd8e1c43913bf231732a8302346ad247087f373a663ec89",
+        "size_bytes": 2712,
+        "r0_lifecycle_status": "实验执行程序"
+      },
+      {
+        "path": "outputs/training/pose_expansion_study/reproduction/verify_prediction.py",
+        "git_blob": "d0ea147ec0d5a8d48f596ecdbb0da4b65029f829",
+        "sha256": "cfae212fa8dd2211cf29769f76a31e4fd222cbacb85908be085af2aa65098ec9",
+        "size_bytes": 2641,
+        "r0_lifecycle_status": "独立评分"
+      },
+      {
+        "path": "outputs/training/pose_mesh_contact_study/arm_pose_fusion.py",
+        "git_blob": "3eab2ef3b8649c294e7cee1eed870da0d91a2f4e",
+        "sha256": "9d8765c8e8ac282ae802870bf3fe51a7c7a8b0512083e292255d96170ef3ba43",
+        "size_bytes": 4633,
+        "r0_lifecycle_status": "待核验"
+      },
+      {
+        "path": "outputs/training/pose_mesh_contact_study/compose_phase45_demo.py",
+        "git_blob": "29b7f2774c8590ba5ce42f85ab4f02be4d444f57",
+        "sha256": "40a5a636ad615fb4969e0736f11957ad13f51316f384f72a66bf41b365e19a5d",
+        "size_bytes": 3703,
+        "r0_lifecycle_status": "实验执行程序"
+      },
+      {
+        "path": "outputs/training/pose_mesh_contact_study/frozen_assessment.py",
+        "git_blob": "34b2789c6d2054142ba670c995b168df8ca630aa",
+        "sha256": "9dc49f574906bc341a5f06e75f4412de54fc2e704f39d9019d06e6bf4f949824",
+        "size_bytes": 3192,
+        "r0_lifecycle_status": "实验执行程序"
+      },
+      {
+        "path": "outputs/training/pose_mesh_contact_study/mesh_training.py",
+        "git_blob": "d11e834e674681faf45c0af672b80c7ffdd1e403",
+        "sha256": "62b4d4ef6c9cd7f29bc98536ec5f26cc8fd56b532ce7ffd807b7b9919823639d",
+        "size_bytes": 6550,
+        "r0_lifecycle_status": "待核验"
+      },
+      {
+        "path": "outputs/training/pose_mesh_contact_study/phase45_eval.py",
+        "git_blob": "7119bb48f8ab7d47012f6f0fa406faa3fe8e5021",
+        "sha256": "6fcf1f47fe6f151bf024c1d8563babb5628d64838f67d0786e1655b046aeb64b",
+        "size_bytes": 6902,
+        "r0_lifecycle_status": "待核验"
+      },
+      {
+        "path": "outputs/training/pose_mesh_contact_study/phase45_study.py",
+        "git_blob": "ad24c8063bd53567fc52999527600926ac5123e8",
+        "sha256": "cbe4504d261253f039d628e612dd2bdf1fc71d6a8edac85536f096a58a023807",
+        "size_bytes": 18540,
+        "r0_lifecycle_status": "实验执行程序"
+      },
+      {
+        "path": "outputs/training/pose_mesh_contact_study/publish.py",
+        "git_blob": "73c3a6cf078f385ca7a5f1c1a2baeb6c174ea254",
+        "sha256": "212175d93b9620ffaef34bf5a1a5a1eb169f3ff524dc317bdc4bc99c7433baea",
+        "size_bytes": 4204,
+        "r0_lifecycle_status": "待核验"
+      },
+      {
+        "path": "outputs/training/pose_mesh_contact_study/render_phase45_demo.py",
+        "git_blob": "62c2555157347d848d675703cceacf98c2ce5597",
+        "sha256": "4fef351305f6076d1a8d86b8fad827ef51d9fee377bad459d930e32aec427e7a",
+        "size_bytes": 4297,
+        "r0_lifecycle_status": "实验执行程序"
+      },
+      {
+        "path": "outputs/training/pose_mesh_contact_study/test_arm_pose_fusion.py",
+        "git_blob": "d81f8f7fe8096ef56d50e4872a6c8ecdf073c048",
+        "sha256": "f69b45d5ec0af51ea4a27795a903df2d295898ed5d77db8c1ea28ca8f27f462c",
+        "size_bytes": 2176,
+        "r0_lifecycle_status": "测试"
+      },
+      {
+        "path": "outputs/training/pose_mesh_contact_study/test_mesh_training.py",
+        "git_blob": "24be67d578286d719e872bf60567108415f1ad95",
+        "sha256": "fa5be48bf2dbe4e4c7ab340773b2b262de82ea3d64242abb877a927c9a91b8fc",
+        "size_bytes": 4194,
+        "r0_lifecycle_status": "测试"
+      },
+      {
+        "path": "outputs/training/pose_mesh_contact_study/test_phase45_eval.py",
+        "git_blob": "2453acbb1bdd78d70b0528ea540ec26e1341a5d3",
+        "sha256": "5e26b32be06800487f4b4ccec9ef5eaa138c578f3532b4a4aa5f1639ef1918e1",
+        "size_bytes": 1463,
+        "r0_lifecycle_status": "测试"
+      },
+      {
+        "path": "outputs/training/refinement_study/analysis_validation.py",
+        "git_blob": "15fab9a72d18462ffe00fd4df684cb3a0f517a29",
+        "sha256": "835c5116dda2424c2907f1c0c9d6009aaf3e47e1e9267dfc0c8c2598e7fb29ea",
+        "size_bytes": 16933,
+        "r0_lifecycle_status": "待核验"
+      },
+      {
+        "path": "outputs/training/refinement_study/freeze_camera_plan.py",
+        "git_blob": "c91da1cd67f8b017f26fe5d1cf17afd670b443a5",
+        "sha256": "aaa633d42a67c235a0aadf81f9d7e50a5303b47b1abee1d8c33f35de804cb4f1",
+        "size_bytes": 15663,
+        "r0_lifecycle_status": "待核验"
+      },
+      {
+        "path": "outputs/training/refinement_study/make_report.py",
+        "git_blob": "eec89b8700a30a1556f042b75466ff0d66819abe",
+        "sha256": "41a4b6bf09c595503b6d26da883d3f06444c0d0fa20b4c7dcc310d5a938cd33c",
+        "size_bytes": 10270,
+        "r0_lifecycle_status": "待核验"
+      },
+      {
+        "path": "outputs/training/refinement_study/plot_assessment.py",
+        "git_blob": "47fe3baeb5f73c8a32e11d116b13ad47d20371b8",
+        "sha256": "2a60671a3336e014d303f837ce14796bf16895a3cde5346e83dd31dfb5801118",
+        "size_bytes": 5279,
+        "r0_lifecycle_status": "待核验"
+      },
+      {
+        "path": "outputs/training/refinement_study/publish.py",
+        "git_blob": "872df1af2e8cdccf33c605fbb6d007456a527d3d",
+        "sha256": "d715abf8477d7bd8ec26377778bd039f333982dc23c71573b757bbaa035a1be2",
+        "size_bytes": 4698,
+        "r0_lifecycle_status": "待核验"
+      },
+      {
+        "path": "outputs/training/refinement_study/refinement_study.py",
+        "git_blob": "c2e283676eaecab5bb6639e67f3da47195a89969",
+        "sha256": "e600f4b6d35bbe0579e5a67859662855020a82b411d73426219fcaae56297a5b",
+        "size_bytes": 19883,
+        "r0_lifecycle_status": "历史兼容程序"
+      },
+      {
+        "path": "outputs/training/refinement_study/refinement_study_pre_audit.py",
+        "git_blob": "60587701fecaf9ab1a8859f51217ad425cd55d27",
+        "sha256": "9f3ce521b2e57167a2f2b0c38f981d7b6b80810af89dde4c0262847faaae4ad4",
+        "size_bytes": 17525,
+        "r0_lifecycle_status": "诊断实验"
+      },
+      {
+        "path": "outputs/training/refinement_study/render_demo.py",
+        "git_blob": "9994995996c71e9b2f6f86a934873ff2e957e467",
+        "sha256": "a8af2d511a939610b96651c31c7871fd5b870126afbed2a1d97bf6bb3a9795ef",
+        "size_bytes": 2676,
+        "r0_lifecycle_status": "待核验"
+      },
+      {
+        "path": "outputs/training/refinement_study/test_refinement_study.py",
+        "git_blob": "fcb9c61b6030fa92c617ed90a3e42fbbf1547b83",
+        "sha256": "6a405d8620d9b6b8c3f1ed7e1bf0d0166288185d3ba12f395bafb13e53b8656d",
+        "size_bytes": 5575,
+        "r0_lifecycle_status": "测试"
+      },
+      {
+        "path": "outputs/training/refinement_study/verify_public.py",
+        "git_blob": "dfd60ecf80004913aa6b94c9fa2a669a6e9dd3c6",
+        "sha256": "876995abac70ab77b2bf695db82fc2599b9ae057d4f8d3045a3036c53bf01364",
+        "size_bytes": 875,
+        "r0_lifecycle_status": "独立评分"
+      },
+      {
+        "path": "outputs/training/scene_robustness_study/assess_conditions.py",
+        "git_blob": "f6d9a07a7b43aaf960eac4557e798deadf7f6520",
+        "sha256": "2e835a5b8b7038bfb92c12c6204c68bf7355e01e71dfd76765b3d0cdffe4eaee",
+        "size_bytes": 9542,
+        "r0_lifecycle_status": "实验执行程序"
+      },
+      {
+        "path": "outputs/training/scene_robustness_study/assess_wall_reader.py",
+        "git_blob": "062d7cc52970a2d50767d55aa3141bc42993170e",
+        "sha256": "9b892ad89deba6b5b1e921ea62d38055b5be8dfde453a213e80924e807cc5786",
+        "size_bytes": 5475,
+        "r0_lifecycle_status": "实验执行程序"
+      },
+      {
+        "path": "outputs/training/scene_robustness_study/compare_scenes.py",
+        "git_blob": "6cb2c6a0c4bee26dc32233879d8503f4fcd7326e",
+        "sha256": "db9b6c2f17f1513ccfa9e45396d62037855abf10fb4a291f0ca6bc09dbf6c625",
+        "size_bytes": 2958,
+        "r0_lifecycle_status": "实验执行程序"
+      },
+      {
+        "path": "outputs/training/scene_robustness_study/demo_evidence.py",
+        "git_blob": "4fdb9165efb499f089c8403a345db6420007f2b3",
+        "sha256": "aebccd26054a5891acc3d08a014ce7fdb96d6eb026d492284b0d48fe45214436",
+        "size_bytes": 3430,
+        "r0_lifecycle_status": "实验执行程序"
+      },
+      {
+        "path": "outputs/training/scene_robustness_study/fit_wall_reader.py",
+        "git_blob": "8a9419900ae722f5f64e028f4236ea0ab04805ba",
+        "sha256": "949c63e573c17d12f9725c985faddaa16377569d1b376b27224e89d341ad35fd",
+        "size_bytes": 6043,
+        "r0_lifecycle_status": "实验执行程序"
+      },
+      {
+        "path": "outputs/training/scene_robustness_study/render_conditions.py",
+        "git_blob": "485caa0428bef38c5c0df11e5e88246222024aed",
+        "sha256": "6f80fd30cfa53183f618a3c78d243a40bfb2484887b4fbe1564953d7dd8a097f",
+        "size_bytes": 8563,
+        "r0_lifecycle_status": "实验执行程序"
+      },
+      {
+        "path": "outputs/training/scene_robustness_study/render_wall_training.py",
+        "git_blob": "0ff2a1297406110d56ec889ec8af82c0da60253c",
+        "sha256": "d42abe58be86b8453e0708d98e1e4855877816e544ce41bf847d9225340acf23",
+        "size_bytes": 3760,
+        "r0_lifecycle_status": "实验执行程序"
+      },
+      {
+        "path": "outputs/training/seat_anchor_study/assess_seat.py",
+        "git_blob": "c553836c22f1d31c07c4168d9497322f224a8274",
+        "sha256": "916fa18be329953be4442497bd86a23469d2a9f82684e15a622690501954f063",
+        "size_bytes": 6922,
+        "r0_lifecycle_status": "实验执行程序"
+      },
+      {
+        "path": "outputs/training/seat_anchor_study/build_blind.py",
+        "git_blob": "1e060c74b3ff46d58e3c947615172ed0c9ee5fc9",
+        "sha256": "c6ed9fc14869a4286b42543459b806123e6d29d6429a4416598a5f6654940b6e",
+        "size_bytes": 451,
+        "r0_lifecycle_status": "待核验"
+      },
+      {
+        "path": "outputs/training/seat_anchor_study/export_case.py",
+        "git_blob": "0417eb0c6abbf4836706b38ce6ccb72efc4d2c0d",
+        "sha256": "015909991ea82bf740df0ea5daf4126bce44bed35d511cbc0ab48601104b061a",
+        "size_bytes": 4871,
+        "r0_lifecycle_status": "实验执行程序"
+      },
+      {
+        "path": "outputs/training/seat_anchor_study/render_blind.py",
+        "git_blob": "9bda1e8d3c2c3a29175384106986367ab78143a5",
+        "sha256": "7ee71406a14c376c521d2d8bcd93deb6de617a83343d22aa56d64f53271a8630",
+        "size_bytes": 582,
+        "r0_lifecycle_status": "待核验"
+      },
+      {
+        "path": "outputs/training/seat_anchor_study/seat_supervision.py",
+        "git_blob": "3e186b64f1bdc5122242ae9634e7ff7f26ba9c65",
+        "sha256": "72cfb31c08b9e68e10f5338840ffb94d660cc1f886b935f7efcb30a33664d959",
+        "size_bytes": 5013,
+        "r0_lifecycle_status": "待核验"
+      },
+      {
+        "path": "outputs/training/seat_anchor_study/train_seat.py",
+        "git_blob": "28b013c9d11cb60600cf757fd5b81ba3e3b54abc",
+        "sha256": "1799eb0eefb63821c5f217dbb0b43e342e9e47c3af51f8426728dc17e9283740",
+        "size_bytes": 5915,
+        "r0_lifecycle_status": "训练程序"
+      },
+      {
+        "path": "outputs/training/seated_pose_continuation/assess_run.py",
+        "git_blob": "42419cd959bc0b4d474cb608c3193d769b510a07",
+        "sha256": "732971a5cfff040803f5320607acc9ffa541ebb5ef63529e060420e1ebb60e00",
+        "size_bytes": 7229,
+        "r0_lifecycle_status": "实验执行程序"
+      },
+      {
+        "path": "outputs/training/seated_pose_continuation/fresh_data.py",
+        "git_blob": "4bb54ba59118ef63521f1c335eb3b63bb6d327b7",
+        "sha256": "295e70c29cce41a80966986597d8708e3efcbe09600ce40aec9b181aeedb0392",
+        "size_bytes": 441,
+        "r0_lifecycle_status": "实验执行程序"
+      },
+      {
+        "path": "outputs/training/seated_pose_continuation/refined_validation.py",
+        "git_blob": "e4f1b6070f026e4e9f06f0b81609d9b668f16d84",
+        "sha256": "9c1cb802d0688f08a49113d6dc8382de71292d19cc9277a0524687c3945bc40d",
+        "size_bytes": 4420,
+        "r0_lifecycle_status": "实验执行程序"
+      },
+      {
+        "path": "outputs/training/seated_pose_continuation/render_acceptance.py",
+        "git_blob": "d9256e9766f038abd603b303030d504b233e0eb2",
+        "sha256": "87c965ebe52de4c88a7f9b03df42f7cb991e765c478cc7f4452d8487f29124bc",
+        "size_bytes": 1337,
+        "r0_lifecycle_status": "待核验"
+      },
+      {
+        "path": "outputs/training/seated_pose_continuation/train.py",
+        "git_blob": "d9cb9f6d06195ed7027c3403aeed09ef702e951a",
+        "sha256": "63e3f8a2e224f82f032e88fb8056ecf1565a76f44daf7aeaa50b3973c60cefc7",
+        "size_bytes": 6888,
+        "r0_lifecycle_status": "训练程序"
+      },
+      {
+        "path": "outputs/training/support_anchor_study/anchor_loss.py",
+        "git_blob": "0080578a0f2d4bb58f114ff05d989951f95d413f",
+        "sha256": "395d547c098560c237c765a430b311fec404ff67f58c336e303d9cd2c4da7247",
+        "size_bytes": 1088,
+        "r0_lifecycle_status": "待核验"
+      },
+      {
+        "path": "outputs/training/support_anchor_study/check_output.py",
+        "git_blob": "381c93ec608efeb22d14ed6f6c94b3ba2f2f5b16",
+        "sha256": "f6503efa23769002c8062a6e6ebdfed2c69d008472b2955a6e6963f7c909d862",
+        "size_bytes": 6621,
+        "r0_lifecycle_status": "待核验"
+      },
+      {
+        "path": "outputs/training/support_anchor_study/decide.py",
+        "git_blob": "b9c5093420245408c7d20685bb8e30585173528f",
+        "sha256": "4ebfc17dedf67b1ab1bd35b4ced2c760f57c1324725bb9be652fac529d789cd0",
+        "size_bytes": 3608,
+        "r0_lifecycle_status": "实验执行程序"
+      },
+      {
+        "path": "outputs/training/support_anchor_study/export_demo.py",
+        "git_blob": "73a2d60392d175dc3b6591be1203628bc7906654",
+        "sha256": "283854ce7b29fe99501728d7ed0d52dcb71ff6fcf14695e053e926e9ec5572c3",
+        "size_bytes": 12396,
+        "r0_lifecycle_status": "实验执行程序"
+      },
+      {
+        "path": "outputs/training/support_anchor_study/review_results.py",
+        "git_blob": "c4803242759df0047a20f5d97b704d24503a421c",
+        "sha256": "863588575aeeef844a699aca2d378cb64c196bd9d6b757c8f2fbe995b8beb533",
+        "size_bytes": 3181,
+        "r0_lifecycle_status": "实验执行程序"
+      },
+      {
+        "path": "outputs/training/support_anchor_study/run_anchor.py",
+        "git_blob": "a283d44cc163d1cffa2fb9ca6e9b8eeb9c027195",
+        "sha256": "c688431edff6633242b953c9d58c7813ba0969d66ffd973490d03e919b03e492",
+        "size_bytes": 9092,
+        "r0_lifecycle_status": "实验执行程序"
+      },
+      {
+        "path": "outputs/training/support_anchor_study/test_anchor_loss.py",
+        "git_blob": "e5f873b29898d516a9552bbea0d6963ce750c9a2",
+        "sha256": "1435ea6c5e738f2514d707fad39f37b529f1aea5d0374e3bec280406d01b3fe4",
+        "size_bytes": 2162,
+        "r0_lifecycle_status": "测试"
+      },
+      {
+        "path": "outputs/training/support_anchor_study/test_check_output.py",
+        "git_blob": "32ae0d5ef08a6458e440fbfdcda10772dec4bc0b",
+        "sha256": "d818e2fd27c9861ccbdde55b538ce3e5e5ebe4ad4b61eef2d2e6d408e39b484e",
+        "size_bytes": 2036,
+        "r0_lifecycle_status": "测试"
+      },
+      {
+        "path": "outputs/training/support_height_study/audit_same_state_heights.py",
+        "git_blob": "dfdb9e2e2ce8d6206b52011ae2ac49edbc29cd4b",
+        "sha256": "b964998813f744c920f425e8eebdacdd3f942cabfe07ea0c8a920d13c0f90013",
+        "size_bytes": 4964,
+        "r0_lifecycle_status": "诊断实验"
+      },
+      {
+        "path": "outputs/training/support_height_study/audit_swapped_geometry.py",
+        "git_blob": "443693d3db88770984013af72b037d65d24c3943",
+        "sha256": "54abbed69b81303967f1ceff90b0681652f781d45f1d9346be1391d1d589c2bf",
+        "size_bytes": 2179,
+        "r0_lifecycle_status": "诊断实验"
+      },
+      {
+        "path": "outputs/training/support_height_study/audit_train_response.py",
+        "git_blob": "1f6d43beb70575e4bff555c914f00a02af9de711",
+        "sha256": "8fd4fa4c88f1ec3495e407583473178d48469490937876c97cb19d70785ec400",
+        "size_bytes": 1837,
+        "r0_lifecycle_status": "诊断实验"
+      },
+      {
+        "path": "outputs/training/support_height_study/certify_foot_heights.py",
+        "git_blob": "a4d562110cc75a1df035cb3fce37cf47c27f6a25",
+        "sha256": "30972d9ccd9d8917be5e4ebc47e2f48906c74021fa942524d533deb15a276968",
+        "size_bytes": 4198,
+        "r0_lifecycle_status": "实验执行程序"
+      },
+      {
+        "path": "outputs/training/support_height_study/evaluate_estimated.py",
+        "git_blob": "08cc97d670ca917cfcef289acb2b188319140b78",
+        "sha256": "ca65713d5f937c91f041d16dbba4bc1347e26449ce9e44cb4a146730eb1d5c85",
+        "size_bytes": 5017,
+        "r0_lifecycle_status": "独立评分"
+      },
+      {
+        "path": "outputs/training/support_height_study/foot_heights.py",
+        "git_blob": "36072b7799a10c6346e477c13182652af087d3b4",
+        "sha256": "334bd35c6749f0e4c10f42365af1b1278d4ea0413d41b08e08dbfd0fcb4ff280",
+        "size_bytes": 2118,
+        "r0_lifecycle_status": "待核验"
+      },
+      {
+        "path": "outputs/training/support_height_study/height_head.py",
+        "git_blob": "b1546b9bb6146d1e69c662fe61e466a27659e20e",
+        "sha256": "212cbd04f726a8a3d88f7da7bbf7f042241f02d11e172ee6cf5b97d9045738f6",
+        "size_bytes": 1286,
+        "r0_lifecycle_status": "待核验"
+      },
+      {
+        "path": "outputs/training/support_height_study/interventions.py",
+        "git_blob": "a38c5ef22f933e8cfc0a9d1485237b6ccf5d074b",
+        "sha256": "31332fd543c3b01770238b6ab14af27e1f8c6630af3668c6a43a95a268a4e0a7",
+        "size_bytes": 3559,
+        "r0_lifecycle_status": "待核验"
+      },
+      {
+        "path": "outputs/training/support_height_study/prepare_estimated.py",
+        "git_blob": "1cb65afcf1b133a7585d062b788692c9cb1b4986",
+        "sha256": "1ccc71e3b97ba83b24d71af641aa6987522b3943889d32b0f53506dfbe631e5e",
+        "size_bytes": 6871,
+        "r0_lifecycle_status": "实验执行程序"
+      },
+      {
+        "path": "outputs/training/support_height_study/test_estimated_inputs.py",
+        "git_blob": "f3fcd0ec558000a2103c0065fed1c65137a46682",
+        "sha256": "8ce19b71256944abb5e254dd1b4bdc51e670159503ab2e9717caf66c7fd79877",
+        "size_bytes": 719,
+        "r0_lifecycle_status": "测试"
+      },
+      {
+        "path": "outputs/training/support_height_study/test_evaluate_estimated.py",
+        "git_blob": "337510e2303b4571244070843f784fbdbffcef40",
+        "sha256": "6f0f81c0d81710ddb06a6aab1a0a314ab88432d68c75b71852bd74dc1d24617a",
+        "size_bytes": 867,
+        "r0_lifecycle_status": "测试"
+      },
+      {
+        "path": "outputs/training/support_height_study/test_foot_heights.py",
+        "git_blob": "0e0e966acdbd49defa19963fae89cf062d8c520e",
+        "sha256": "5164481ccc2585f652d394e48261b12f064bfa22b374071350a28de94e2f78f3",
+        "size_bytes": 2772,
+        "r0_lifecycle_status": "测试"
+      },
+      {
+        "path": "outputs/training/support_height_study/test_height_head.py",
+        "git_blob": "6dc0e53bc594912870ead61b686a132054965eae",
+        "sha256": "6eb93c71e57bf9b83302762267d9eea488f977ae36c4fd3f932e6e5fdfdddb56",
+        "size_bytes": 1089,
+        "r0_lifecycle_status": "测试"
+      },
+      {
+        "path": "outputs/training/support_height_study/test_interventions.py",
+        "git_blob": "6cb470ae94d79763aaa5ba71452ee71fc2a7c975",
+        "sha256": "18aa39c2d2407102358c0d9ab05e91166633f9887fd97a8d3a7050a12c193a1f",
+        "size_bytes": 3054,
+        "r0_lifecycle_status": "测试"
+      },
+      {
+        "path": "outputs/training/support_height_study/training.py",
+        "git_blob": "4612a503def414d53c6bd9ac9ae14d59d66bd0b8",
+        "sha256": "10e7d301a6510e41f3d0d513d90c897be356235a302452749e9c897d417aebd7",
+        "size_bytes": 13225,
+        "r0_lifecycle_status": "实验执行程序"
+      },
+      {
+        "path": "outputs/training/support_landing_study/audit_state.py",
+        "git_blob": "13b71dfa3eb089e690727e957cd12ca50313088b",
+        "sha256": "e6accda8ca85d83bfd8e09c91ac0f45ddcc247b99134423b652601588029d05a",
+        "size_bytes": 2669,
+        "r0_lifecycle_status": "诊断实验"
+      },
+      {
+        "path": "outputs/training/support_landing_study/diagnose_landing.py",
+        "git_blob": "c883ff2c1fa1c7c29136a182da94caee627cb93f",
+        "sha256": "51cbc0c2d4e7aa5f07f6ec6f6c940ebb77ea186e99967bec6eb339ee8dde7bfd",
+        "size_bytes": 6823,
+        "r0_lifecycle_status": "诊断实验"
+      },
+      {
+        "path": "outputs/training/support_landing_study/landing_inputs.py",
+        "git_blob": "608360045069248172d2092246ecfe06245a5750",
+        "sha256": "ace829ff2c7d539e5539093271d95824c92b1855615ba300cd4a7fbc76be0375",
+        "size_bytes": 9917,
+        "r0_lifecycle_status": "实验执行程序"
+      },
+      {
+        "path": "outputs/training/support_landing_study/landing_solver.py",
+        "git_blob": "900109bcbeb195dd8962eebf457536542661e735",
+        "sha256": "4769d01111fb2cf3387edb795c49724a37c40f61ee03487a51f8bb9ca97381ea",
+        "size_bytes": 10902,
+        "r0_lifecycle_status": "待核验"
+      },
+      {
+        "path": "outputs/training/support_landing_study/state_head.py",
+        "git_blob": "e08aa580b87e97b0dfe55a43f578b16a163c2296",
+        "sha256": "8ff763bb53eb6c6117c19a745b8360a421d644767090d55e1e92d0ffacf1bcbc",
+        "size_bytes": 1514,
+        "r0_lifecycle_status": "待核验"
+      },
+      {
+        "path": "outputs/training/support_landing_study/test_landing_inputs.py",
+        "git_blob": "c3192d9ef277de4773614883247e80d96e6742fb",
+        "sha256": "f4a554c1036796dc18b83057a788d4fbcf611c63ab2408eef95b61e04b111c4a",
+        "size_bytes": 969,
+        "r0_lifecycle_status": "测试"
+      },
+      {
+        "path": "outputs/training/support_landing_study/test_landing_solver.py",
+        "git_blob": "e7b40ebcc9c04234e742d280a01a40a4a42ff486",
+        "sha256": "64774bbac1d6ad43264d30c2109a6bc8ec547d3542dbd7fc47dd69a00889d6ce",
+        "size_bytes": 2053,
+        "r0_lifecycle_status": "测试"
+      },
+      {
+        "path": "outputs/training/support_landing_study/test_probe_decision.py",
+        "git_blob": "1c8dfed083fea72bc989064e5cef44df57f25bf9",
+        "sha256": "05b67ba4cb580e04e98e0da40d5b710bcc856356aec686ee729f76757bf7ffc0",
+        "size_bytes": 870,
+        "r0_lifecycle_status": "测试"
+      },
+      {
+        "path": "outputs/training/support_landing_study/test_state_head.py",
+        "git_blob": "627dd3b3810f23b8254134dcde363a50ee3d013c",
+        "sha256": "402de4bc654f4c15c55425396257707693ca284fe1f37c600c966a6c36ee3a22",
+        "size_bytes": 1090,
+        "r0_lifecycle_status": "测试"
+      },
+      {
+        "path": "outputs/training/support_landing_study/train_state.py",
+        "git_blob": "eb4fb5771eb07853b71a4f7f71530739619da693",
+        "sha256": "099af69bab61d2a344c35f54e7f25e550db27d58827aff48a69ecbbaf78d1c0f",
+        "size_bytes": 12680,
+        "r0_lifecycle_status": "训练程序"
+      },
+      {
+        "path": "outputs/training/support_landing_study/training_pairs.py",
+        "git_blob": "1eb250a78e5a887972de6444101242301560f042",
+        "sha256": "9bc9b0f10cff246f783d2050f358f6e0bbf2bd1edcd6c7dd39cd45567269c568",
+        "size_bytes": 8545,
+        "r0_lifecycle_status": "实验执行程序"
+      },
+      {
+        "path": "outputs/training/support_margin_study/assess_margin.py",
+        "git_blob": "8073cf8bcd9f567ef2c1503c1dfb48177ca9c869",
+        "sha256": "29f41a4582b2c622c6c38e60db4673698faf11d7c1f8f9eb2c0a0a00b88ec684",
+        "size_bytes": 6451,
+        "r0_lifecycle_status": "实验执行程序"
+      },
+      {
+        "path": "outputs/training/support_margin_study/build_blind.py",
+        "git_blob": "3fade0080488347635db709a6db34d5a3850aedb",
+        "sha256": "41da05d399492db38ad715e1013dfdaf7d8642f2f841657812e9594cf3766476",
+        "size_bytes": 653,
+        "r0_lifecycle_status": "待核验"
+      },
+      {
+        "path": "outputs/training/support_margin_study/check_margin.py",
+        "git_blob": "6810e7a2ef4356c0f62632abd30379a102872e03",
+        "sha256": "2284b9c37c947fc2b65bf5ead7e5680249dcf9a2327eb744b14353ebcd1f001f",
+        "size_bytes": 825,
+        "r0_lifecycle_status": "实验执行程序"
+      },
+      {
+        "path": "outputs/training/support_margin_study/export_margin.py",
+        "git_blob": "77073c4a19e5b010317f6e555204d87bd982a7f4",
+        "sha256": "050e560b2d5cfd0af91a46f9bbb9c19ec9198b06fd3bfcd87fa517cfeaf39c99",
+        "size_bytes": 5529,
+        "r0_lifecycle_status": "实验执行程序"
+      },
+      {
+        "path": "outputs/training/support_margin_study/margin_model.py",
+        "git_blob": "8bdef8696f4542d359f16124ba66bfc0948e319f",
+        "sha256": "67c6044b78f4ee842ff0f76b14acdad7756d6f190fa0963c56f794603028bcd5",
+        "size_bytes": 1472,
+        "r0_lifecycle_status": "待核验"
+      },
+      {
+        "path": "outputs/training/support_margin_study/render_blind.py",
+        "git_blob": "efd6620881d175ff60674a2e4ec0c9972d084433",
+        "sha256": "9ae2912e3cf49e0ca7107e28b8138c4f5f28677dfc6e291280612baa5b839e88",
+        "size_bytes": 576,
+        "r0_lifecycle_status": "待核验"
+      },
+      {
+        "path": "outputs/training/support_margin_study/train_margin.py",
+        "git_blob": "e58d2fb260ee7f30f9d65349c70e0564a6557705",
+        "sha256": "a1c04d5274781b6bd96b564281bf49cd3be9c9f0ad1d1187e1aa658e943ecd7d",
+        "size_bytes": 7757,
+        "r0_lifecycle_status": "训练程序"
+      },
+      {
+        "path": "outputs/training/support_vertical_study/decide_vertical.py",
+        "git_blob": "aca196d10794588fa016aea6759a158f8629c49a",
+        "sha256": "e24288b54660316d6352bd7ec16a4b9a2c0b92538a79ae5f8e1c9e718af73210",
+        "size_bytes": 2787,
+        "r0_lifecycle_status": "实验执行程序"
+      },
+      {
+        "path": "outputs/training/support_vertical_study/review_vertical.py",
+        "git_blob": "c909bbe9dfe215e683a95234633ff408116f2760",
+        "sha256": "696c7b5283e5359e8fc907b8cfb6cbf8d39e22a307ab6f7444ac8aa7aadf3142",
+        "size_bytes": 9242,
+        "r0_lifecycle_status": "实验执行程序"
+      },
+      {
+        "path": "outputs/training/support_vertical_study/run_vertical.py",
+        "git_blob": "58b8f79ec048cfd5cb88950fd95bebebaa0feb50",
+        "sha256": "0835594b06d15273cf03cfb80833d2d8e469aad2329fd366651c1b7764066725",
+        "size_bytes": 8262,
+        "r0_lifecycle_status": "实验执行程序"
+      },
+      {
+        "path": "outputs/training/support_vertical_study/test_review_vertical.py",
+        "git_blob": "799444322db8d41ea6144e6e026f5640fcbe0908",
+        "sha256": "4235afa0f7d7ce4655c429555dc34d26132ef38b356825525d6e1d33b572f42d",
+        "size_bytes": 2041,
+        "r0_lifecycle_status": "测试"
+      },
+      {
+        "path": "outputs/training/support_vertical_study/test_vertical_loss.py",
+        "git_blob": "1402f94afeb2927e9391fbe6e3d693c19605bd30",
+        "sha256": "f8db011baa120a1cf21fb86a9c1d0d39edb94a71029e51ccb18b2b15e2a28dca",
+        "size_bytes": 1800,
+        "r0_lifecycle_status": "测试"
+      },
+      {
+        "path": "outputs/training/support_vertical_study/vertical_loss.py",
+        "git_blob": "71e2aa6d05d3193269ef01c1f5aba07d59f63b78",
+        "sha256": "61bdc9457aa8f258873e5a91d0230d6f491a67352c3702eb2f7b972e91c5e609",
+        "size_bytes": 1210,
+        "r0_lifecycle_status": "待核验"
+      },
+      {
+        "path": "outputs/training/upper_body_landmark_study/evaluate_previous_geometry.py",
+        "git_blob": "98c5ae1770cd7bc76a3ddbef3a77ed3193431cc1",
+        "sha256": "a93abda5bd3b02e56261773f21a18841ed6e4d897cc9322f0fac4640212349ed",
+        "size_bytes": 3947,
+        "r0_lifecycle_status": "独立评分"
+      },
+      {
+        "path": "outputs/training/upper_body_landmark_study/publish.py",
+        "git_blob": "a443727bf35388b493944150352b2e2eb8b74ebb",
+        "sha256": "ad6a284419e185a8e4b7d732ed24c6654f14ed5dd56a7f211acd6d64bbd2259a",
+        "size_bytes": 3959,
+        "r0_lifecycle_status": "待核验"
+      },
+      {
+        "path": "outputs/training/upper_body_landmark_study/render_landmarks.py",
+        "git_blob": "fe45d3d16e1678cf60eb60ed145064eb71ef291d",
+        "sha256": "424a37839adf202d88dc6b3ee383e46ad916c461279f91124274f658cf6a9d0a",
+        "size_bytes": 9888,
+        "r0_lifecycle_status": "实验执行程序"
+      },
+      {
+        "path": "outputs/training/upper_body_landmark_study/test_upper_body_metrics.py",
+        "git_blob": "0759b0f5bc8c4f082ee1343886b590c36f3003f1",
+        "sha256": "e9c2b9c11cab948d65f162b1c0397b193db96fb101164ec351d102abc29bddc6",
+        "size_bytes": 3285,
+        "r0_lifecycle_status": "测试"
+      },
+      {
+        "path": "outputs/training/upper_body_landmark_study/test_upper_body_net.py",
+        "git_blob": "2e283a8cc321f9f072101b40314654209bf591b1",
+        "sha256": "89c9e41602a4ae0cf03ec0e28fdf506c81c33cd5580b9f60dec53a94c5eb1c3f",
+        "size_bytes": 2013,
+        "r0_lifecycle_status": "测试"
+      },
+      {
+        "path": "outputs/training/upper_body_landmark_study/upper_body_metrics.py",
+        "git_blob": "79b3268a4883926d8cc4aaa263a2dd749258df6a",
+        "sha256": "03c37a79019a3c87cff3754b313dd7435957325bf4a46eb4dd20ce36c90bf5a8",
+        "size_bytes": 8054,
+        "r0_lifecycle_status": "待核验"
+      },
+      {
+        "path": "outputs/training/upper_body_landmark_study/upper_body_net.py",
+        "git_blob": "496fb712bd544780f3da9b886ce30c3c3571c4fc",
+        "sha256": "dee46200716429eb9e9fba34788c37096da1934cd19cc1916b8be1b11cc17ba0",
+        "size_bytes": 3736,
+        "r0_lifecycle_status": "待核验"
+      },
+      {
+        "path": "outputs/training/upper_body_landmark_study/upper_body_study.py",
+        "git_blob": "a8707ed0c385bd9d60648ecd3ea670f435c0b933",
+        "sha256": "e15833569ea5b08f1c59424b716ad12745ef6f8aa7ffa8b83326afdbdb8568bb",
+        "size_bytes": 13687,
+        "r0_lifecycle_status": "实验执行程序"
+      },
+      {
+        "path": "outputs/training/view_consistency_study/build_fresh.py",
+        "git_blob": "b60f7e83e1f8c9b028a734b3ae96fd0c10bd2577",
+        "sha256": "6c7da5cf31e9aef0da5389bf17725c6f29e9f1753418819a351f838b855115f0",
+        "size_bytes": 989,
+        "r0_lifecycle_status": "实验执行程序"
+      },
+      {
+        "path": "outputs/training/view_consistency_study/entry_audit.py",
+        "git_blob": "d0ae737783f49739efea6887347c331f381a7572",
+        "sha256": "de66b53116fb18744dec6ab5f7badd2ba1bd15ac7a52655d17379bdceb75748a",
+        "size_bytes": 4354,
+        "r0_lifecycle_status": "诊断实验"
+      },
+      {
+        "path": "outputs/training/view_consistency_study/evaluate_views.py",
+        "git_blob": "f7036b2c04ac80a614aaac5d1a5a142b1d14b759",
+        "sha256": "6a2b92ffacfecdd81e84572a1f6cdadeb7cae93ad1908151c79c738cd2bd7dbe",
+        "size_bytes": 7959,
+        "r0_lifecycle_status": "独立评分"
+      },
+      {
+        "path": "outputs/training/view_consistency_study/localize.py",
+        "git_blob": "830ac67991b67c37cbe4180fb6b70611ae1031bf",
+        "sha256": "2a5db1e0fe62dd6a0fa33b47cd6a39b0cd4398b4db057e7301cd89d5704df07a",
+        "size_bytes": 3286,
+        "r0_lifecycle_status": "实验执行程序"
+      },
+      {
+        "path": "outputs/training/view_consistency_study/reconstruct.py",
+        "git_blob": "26519df6f8fa711fea9f1739814994d5a09463e6",
+        "sha256": "f9bbf1c6d6c47fed1a3ee40b8ab437af510ca52e01a044c6f346bcb1f6bbe9b5",
+        "size_bytes": 3320,
+        "r0_lifecycle_status": "实验执行程序"
+      },
+      {
+        "path": "outputs/training/view_consistency_study/render_fresh.py",
+        "git_blob": "589e1e954b4b00176e93b67832958cafdac6c480",
+        "sha256": "59e9b57879d86e24a8fbbd7ec378b1603ed54e20db5978ba0282d9da2a35d2d0",
+        "size_bytes": 1001,
+        "r0_lifecycle_status": "实验执行程序"
+      },
+      {
+        "path": "outputs/training/view_consistency_study/study_data.py",
+        "git_blob": "cfb4a6220acffcdd0593baed89772fa5f48d151b",
+        "sha256": "63c6d0903d6bd71fcc1271fb7995429ac3585e21dbd15900856e6d742a5ebafd",
+        "size_bytes": 2190,
+        "r0_lifecycle_status": "待核验"
+      },
+      {
+        "path": "outputs/training/view_consistency_study/train_views.py",
+        "git_blob": "a31fefae296fd935dce3fab9b21e6e303a4e08eb",
+        "sha256": "293f9569f5c29091ec7f4e54b800e61124cdc5dd27ba261903e05ca9995f8a1d",
+        "size_bytes": 7117,
+        "r0_lifecycle_status": "训练程序"
+      }
+    ]
+  },
+  "legacy_hardcoded_path_files": [
+    {
+      "path": "outputs/training/blind_seated_assessment/publish.py",
+      "git_blob": "0f72c5bc42b5df2345e5afc1d5812f7e110945cd",
+      "lines": [
+        13
+      ],
+      "kind": "hardcoded_local_or_cross_worktree_path"
+    },
+    {
+      "path": "outputs/training/camera_expansion_study/freeze_camera_plan.py",
+      "git_blob": "9a208a034e0afa3e9a7ace4df0f47dfdd94c0802",
+      "lines": [
+        12
+      ],
+      "kind": "hardcoded_local_or_cross_worktree_path"
+    },
+    {
+      "path": "outputs/training/camera_expansion_study/preflight.py",
+      "git_blob": "865baf7015d5576733d8d1f2048f2f398650594c",
+      "lines": [
+        6
+      ],
+      "kind": "hardcoded_local_or_cross_worktree_path"
+    },
+    {
+      "path": "outputs/training/camera_expansion_study/publish.py",
+      "git_blob": "448853f8982d74e041284add0e577d3900dbc205",
+      "lines": [
+        8,
+        103
+      ],
+      "kind": "hardcoded_local_or_cross_worktree_path"
+    },
+    {
+      "path": "outputs/training/camera_expansion_study/render_demo.py",
+      "git_blob": "9dfb6f3c9e63c06ed41ffc630d13bb6703b1b018",
+      "lines": [
+        9
+      ],
+      "kind": "hardcoded_local_or_cross_worktree_path"
+    },
+    {
+      "path": "outputs/training/camera_expansion_study/select_cameras.py",
+      "git_blob": "2179010adf64e3379fe9fad7dc39e9bae0b0f9c6",
+      "lines": [
+        10
+      ],
+      "kind": "hardcoded_local_or_cross_worktree_path"
+    },
+    {
+      "path": "outputs/training/camera_expansion_study/verify_demo.py",
+      "git_blob": "9e88b0bc245c8e0dbf688d21243f0a25362c0d90",
+      "lines": [
+        12
+      ],
+      "kind": "hardcoded_local_or_cross_worktree_path"
+    },
+    {
+      "path": "outputs/training/contact_preservation_study/publish.py",
+      "git_blob": "08c3f08ce62d99edb891f6b4c025e92a34637e04",
+      "lines": [
+        11
+      ],
+      "kind": "hardcoded_local_or_cross_worktree_path"
+    },
+    {
+      "path": "outputs/training/geometry_fusion_pilot/audit_geometry_residual.py",
+      "git_blob": "d75d2aa4b4a525115333c7cd093b6646072adf48",
+      "lines": [
+        32
+      ],
+      "kind": "hardcoded_local_or_cross_worktree_path"
+    },
+    {
+      "path": "outputs/training/geometry_fusion_pilot/freeze_pilot_protocol.py",
+      "git_blob": "fcf25d3d974ff042751e2bd4e4c2b78b512d8455",
+      "lines": [
+        12
+      ],
+      "kind": "hardcoded_local_or_cross_worktree_path"
+    },
+    {
+      "path": "outputs/training/geometry_fusion_pilot/publish.py",
+      "git_blob": "1cc6516de2a7047201094a08bf3fa60a84640f07",
+      "lines": [
+        12
+      ],
+      "kind": "hardcoded_local_or_cross_worktree_path"
+    },
+    {
+      "path": "outputs/training/geometry_fusion_pilot/render_demo.py",
+      "git_blob": "5097273040fa3ce3796082b8ee68f86a63ebc5b7",
+      "lines": [
+        12
+      ],
+      "kind": "hardcoded_local_or_cross_worktree_path"
+    },
+    {
+      "path": "outputs/training/image_learning_diagnostic/publish.py",
+      "git_blob": "b05368d53be3a63b6c1ff113727ba686efb8b390",
+      "lines": [
+        8
+      ],
+      "kind": "hardcoded_local_or_cross_worktree_path"
+    },
+    {
+      "path": "outputs/training/image_learning_diagnostic/render_fixed_review.py",
+      "git_blob": "dfa5d554164f962c52ce39fd2926263f14a12b09",
+      "lines": [
+        10
+      ],
+      "kind": "hardcoded_local_or_cross_worktree_path"
+    },
+    {
+      "path": "outputs/training/image_learning_diagnostic/transfer_and_predict.py",
+      "git_blob": "e337090594f5a8a388c2865479f132f30f76be5c",
+      "lines": [
+        18
+      ],
+      "kind": "hardcoded_local_or_cross_worktree_path"
+    },
+    {
+      "path": "outputs/training/pose_expansion_study/reproduction/final_review_check.py",
+      "git_blob": "ea638574d34e8626de528fc158d5e2753c8ecc18",
+      "lines": [
+        10
+      ],
+      "kind": "hardcoded_local_or_cross_worktree_path"
+    },
+    {
+      "path": "outputs/training/pose_mesh_contact_study/publish.py",
+      "git_blob": "73c3a6cf078f385ca7a5f1c1a2baeb6c174ea254",
+      "lines": [
+        11
+      ],
+      "kind": "hardcoded_local_or_cross_worktree_path"
+    },
+    {
+      "path": "outputs/training/refinement_study/analysis_validation.py",
+      "git_blob": "15fab9a72d18462ffe00fd4df684cb3a0f517a29",
+      "lines": [
+        15
+      ],
+      "kind": "hardcoded_local_or_cross_worktree_path"
+    },
+    {
+      "path": "outputs/training/refinement_study/freeze_camera_plan.py",
+      "git_blob": "c91da1cd67f8b017f26fe5d1cf17afd670b443a5",
+      "lines": [
+        12
+      ],
+      "kind": "hardcoded_local_or_cross_worktree_path"
+    },
+    {
+      "path": "outputs/training/refinement_study/publish.py",
+      "git_blob": "872df1af2e8cdccf33c605fbb6d007456a527d3d",
+      "lines": [
+        8
+      ],
+      "kind": "hardcoded_local_or_cross_worktree_path"
+    },
+    {
+      "path": "outputs/training/refinement_study/render_demo.py",
+      "git_blob": "9994995996c71e9b2f6f86a934873ff2e957e467",
+      "lines": [
+        9
+      ],
+      "kind": "hardcoded_local_or_cross_worktree_path"
+    },
+    {
+      "path": "outputs/training/refinement_study/verify_public.py",
+      "git_blob": "dfd60ecf80004913aa6b94c9fa2a669a6e9dd3c6",
+      "lines": [
+        11
+      ],
+      "kind": "hardcoded_local_or_cross_worktree_path"
+    },
+    {
+      "path": "outputs/training/upper_body_landmark_study/publish.py",
+      "git_blob": "a443727bf35388b493944150352b2e2eb8b74ebb",
+      "lines": [
+        12
+      ],
+      "kind": "hardcoded_local_or_cross_worktree_path"
+    }
+  ],
+  "legacy_dependency_debt": [
+    {
+      "id": "expanded_outputs_historical_entry",
+      "kind": "formal_runtime_in_historical_outputs",
+      "evidence": "outputs/training/combined_motion_study/predict.py is the formal expanded entry; run_study/refine/geometry_study/full_body chain is required at runtime",
+      "paths": [
+        "outputs/training/combined_motion_study/predict.py",
+        "outputs/training/combined_motion_study/run_study.py",
+        "outputs/training/direct_arm_pose_study/arm_ik.py",
+        "outputs/training/direct_arm_pose_study/direct_arm_study.py",
+        "outputs/training/full_body_geometry_study/geometry_study.py",
+        "outputs/training/full_body_pose_study/full_body.py",
+        "outputs/training/full_body_refinement_study/assess.py",
+        "outputs/training/full_body_refinement_study/refine.py",
+        "outputs/training/lower_body_appearance_study/appearance_study.py",
+        "outputs/training/lower_body_lift_study/lift_mesh.py",
+        "outputs/training/lower_body_lift_study/lift_study.py",
+        "outputs/training/lower_body_material_contact_study/floor_head.py",
+        "outputs/training/lower_body_resolution_study/resolution_gate.py",
+        "outputs/training/lower_body_resolution_study/resolution_study.py",
+        "outputs/training/lower_body_scene_appearance_study/scene_pose_study.py"
+      ],
+      "resolution_stage": "R3"
+    },
+    {
+      "id": "expanded_depends_on_training_package",
+      "kind": "formal_runtime_uses_training_modules",
+      "evidence": "static import closure of outputs/training/combined_motion_study/predict.py reaches code/azimuth/training modules",
+      "paths": [
+        "code/azimuth/training/__init__.py",
+        "code/azimuth/training/arm_pose_fusion.py",
+        "code/azimuth/training/camera_curriculum.py",
+        "code/azimuth/training/contact_corrector.py",
+        "code/azimuth/training/contact_optimization.py",
+        "code/azimuth/training/geometry_labels.py",
+        "code/azimuth/training/geometry_pilot.py",
+        "code/azimuth/training/geometry_pose_net.py",
+        "code/azimuth/training/hip_contact_corrector.py",
+        "code/azimuth/training/image_diagnostic.py",
+        "code/azimuth/training/mesh_training.py",
+        "code/azimuth/training/phase45_eval.py",
+        "code/azimuth/training/phase45_study.py",
+        "code/azimuth/training/pose_data.py",
+        "code/azimuth/training/pose_eval.py",
+        "code/azimuth/training/pose_net.py",
+        "code/azimuth/training/pose_train.py",
+        "code/azimuth/training/train_views.py",
+        "code/azimuth/training/upper_body_metrics.py",
+        "code/azimuth/training/upper_body_net.py",
+        "code/azimuth/training/upper_body_study.py",
+        "code/azimuth/training/view_manifest.py"
+      ],
+      "resolution_stage": "R3/R5"
+    },
+    {
+      "id": "expanded_depends_on_historical_outputs",
+      "kind": "formal_runtime_uses_historical_outputs",
+      "evidence": "static import closure includes 15 outputs Python files and runtime assets under outputs/training",
+      "paths": [
+        "outputs/training/combined_motion_study/predict.py",
+        "outputs/training/combined_motion_study/run_study.py",
+        "outputs/training/direct_arm_pose_study/arm_ik.py",
+        "outputs/training/direct_arm_pose_study/direct_arm_study.py",
+        "outputs/training/full_body_geometry_study/geometry_study.py",
+        "outputs/training/full_body_pose_study/full_body.py",
+        "outputs/training/full_body_refinement_study/assess.py",
+        "outputs/training/full_body_refinement_study/refine.py",
+        "outputs/training/lower_body_appearance_study/appearance_study.py",
+        "outputs/training/lower_body_lift_study/lift_mesh.py",
+        "outputs/training/lower_body_lift_study/lift_study.py",
+        "outputs/training/lower_body_material_contact_study/floor_head.py",
+        "outputs/training/lower_body_resolution_study/resolution_gate.py",
+        "outputs/training/lower_body_resolution_study/resolution_study.py",
+        "outputs/training/lower_body_scene_appearance_study/scene_pose_study.py"
+      ],
+      "resolution_stage": "R3"
+    },
+    {
+      "id": "research_pilot_bidirectional_package_dependency",
+      "kind": "package_bidirectional_dependency",
+      "branch": "feat/video-guided-smplx-pilot",
+      "evidence": "video_guided_pose.geometry.wholebody imports calibrated_pose.contract/m1_runtime; calibrated_pose.* imports video_guided_pose.geometry.coarse, observations, assets, dataset",
+      "paths": [
+        "research/video_guided_pose/geometry/wholebody.py",
+        "research/calibrated_pose/contract.py",
+        "research/calibrated_pose/b1_runtime.py",
+        "research/calibrated_pose/b2_runtime.py"
+      ],
+      "resolution_stage": "R4/R5",
+      "action_plan": "extract shared observation/geometry interfaces to core/camera/furniture/human/perception/reconstruction; one-way dependency"
+    },
+    {
+      "id": "wholebody_eval_multi_responsibility",
+      "kind": "mixed_inference_policy_scoring",
+      "branch": "feat/video-guided-smplx-pilot",
+      "evidence": "research/video_guided_pose/training/wholebody_eval.py contains infer CLI, policy selection (m1/b1_b2/full), and batch scoring",
+      "paths": [
+        "research/video_guided_pose/training/wholebody_eval.py"
+      ],
+      "resolution_stage": "R5"
+    },
+    {
+      "id": "g1_m1_duplicate_stage_compute",
+      "kind": "duplicate_stage_computation",
+      "branch": "feat/video-guided-smplx-pilot",
+      "evidence": "G1 writes observations; M1 solve recomputes Raw A from same observations; candidate A2 performs calibrated triangulation/fitting intentionally",
+      "paths": [
+        "research/video_guided_pose/geometry/coarse.py",
+        "research/calibrated_pose/"
+      ],
+      "resolution_stage": "R4/R5"
+    },
+    {
+      "id": "unified_v1_frozen_geometry_duplicate",
+      "kind": "frozen_geometry_duplicate",
+      "evidence": "research/unified_v1/_core contains frozen copies of body/collision/geometry/case/triangulation/pose/net; must compare signatures/numerics before replacing with public geometry",
+      "paths": [
+        "research/unified_v1/_core/",
+        "code/azimuth/"
+      ],
+      "resolution_stage": "R4"
+    },
+    {
+      "id": "hardcoded_absolute_paths_in_historical_outputs",
+      "kind": "hardcoded_local_absolute_paths",
+      "evidence": "tracked historical outputs Python scripts embed E:/Coding/personal/Azimuth and worktree paths; preserved as legacy compatibility debt",
+      "paths": [
+        "outputs/training/blind_seated_assessment/publish.py",
+        "outputs/training/camera_expansion_study/freeze_camera_plan.py",
+        "outputs/training/camera_expansion_study/preflight.py",
+        "outputs/training/camera_expansion_study/publish.py",
+        "outputs/training/camera_expansion_study/render_demo.py",
+        "outputs/training/camera_expansion_study/select_cameras.py",
+        "outputs/training/camera_expansion_study/verify_demo.py",
+        "outputs/training/contact_preservation_study/publish.py",
+        "outputs/training/geometry_fusion_pilot/audit_geometry_residual.py",
+        "outputs/training/geometry_fusion_pilot/freeze_pilot_protocol.py",
+        "outputs/training/geometry_fusion_pilot/publish.py",
+        "outputs/training/geometry_fusion_pilot/render_demo.py",
+        "outputs/training/image_learning_diagnostic/publish.py",
+        "outputs/training/image_learning_diagnostic/render_fixed_review.py",
+        "outputs/training/image_learning_diagnostic/transfer_and_predict.py",
+        "outputs/training/pose_expansion_study/reproduction/final_review_check.py",
+        "outputs/training/pose_mesh_contact_study/publish.py",
+        "outputs/training/refinement_study/analysis_validation.py",
+        "outputs/training/refinement_study/freeze_camera_plan.py",
+        "outputs/training/refinement_study/publish.py",
+        "outputs/training/refinement_study/render_demo.py",
+        "outputs/training/refinement_study/verify_public.py",
+        "outputs/training/upper_body_landmark_study/publish.py"
+      ],
+      "resolution_stage": "R3/R5"
+    },
+    {
+      "id": "historical_outputs_python_baseline",
+      "kind": "historical_outputs_python_compat_debt",
+      "evidence": "403 tracked Python files under outputs/ at main baseline fd32eb4; must not grow or mutate except explicit migration with baseline update",
+      "count": 403,
+      "resolution_stage": "R3/R6"
+    }
+  ],
+  "protected_asset_required": [
+    {
+      "logical_id": "smplx_neutral_template",
+      "path": "model/smplx/SMPLX_NEUTRAL.npz",
+      "expected_sha256": "376021446ddc86e99acacd795182bbef903e61d33b76b9d8b359c2b0865bd992",
+      "tracked": false
+    },
+    {
+      "logical_id": "chair_cad",
+      "path": "model/chair.json",
+      "tracked": true
+    }
+  ]
+}

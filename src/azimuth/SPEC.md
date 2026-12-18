@@ -1,0 +1,35 @@
+---
+id: azimuth/src-runtime
+parent: azimuth
+status: candidate
+owns: [src/azimuth/README.md, src/azimuth/runtime_assets.json, legacy/expanded/predict.py]
+---
+
+# `src/azimuth` 独立运行时（R3-C 运行时 / R4-A 公共坐标与相机统一）
+
+## 职责（Responsibility）
+
+提供独立可运行的 `expanded` 推理研究迁移运行时：`core`（数学/常量）、`camera`（标定校验/投影/裁剪/相机特征）、`furniture`（椅子 JSON）、`human`（SMPL-X 模板/前向/区域/姿态编解码）、`perception`（RGB/图像观测/UpperBodyNet/编码器/lower 编码）、`reconstruction`（FullBodyNet/严格 checkpoint 构造/decode）、`refinement`（冻结 Refiner/MeshTraining/代理损失/观测）、`verification`（独立碰撞/规则/checks）、`adapters`（显式旧/新资产清单解析）、`pipeline`（决策绑定/运行编排/输出）、`cli`（独立入口），以及薄兼容包装 `legacy/expanded/predict.py`。R3-C 在每个模块 SPEC 登记实际职责与接口；父级 SPEC 仅导航模块关系与公共契约，不复制实现说明。
+
+模块 SPEC 导航：[core](core/SPEC.md)、[camera](camera/SPEC.md)、[furniture](furniture/SPEC.md)、[human](human/SPEC.md)、[perception](perception/SPEC.md)、[reconstruction](reconstruction/SPEC.md)、[refinement](refinement/SPEC.md)、[verification](verification/SPEC.md)、[adapters](adapters/SPEC.md)、[pipeline](pipeline/SPEC.md)、[cli](cli/SPEC.md)。计划/验收记录见 [R3 计划](../../docs/migration/r3_runtime_extraction.md)。
+
+## 对外公开入口（Public Surface）
+
+- 独立入口：`PYTHONPATH=src python -B -m azimuth.cli.expanded --case <case-dir> --destination <new-output-dir> --asset-root <read-only-asset-root> --asset-manifest <manifest-path> --project-root <project-root>`；`--asset-root` 也可由 `AZIMUTH_ASSET_ROOT` 提供；`--asset-manifest` 显式区分旧 13 项清单或 R3-C compact 10 项清单，无自动搜索/回退。
+- 兼容包装：`python -B legacy/expanded/predict.py --case ... --destination ... [--asset-root ...] [--asset-manifest ...]`，保持原参数语义并验证新包来源。
+- 当前正式默认入口仍是历史 `outputs/training/combined_motion_study/predict.py`（历史默认完整实现，字节不变）；新独立入口 `PYTHONPATH=src python -B -m azimuth.cli.expanded` 是候选迁移入口、非默认；`legacy/expanded/predict.py` 仅薄包装新 CLI 并校验新包来源（非旧默认副本）。R4-A 完成公共 `core.{coordinates,rotations,transforms}` 与 `camera.{model,calibration,rays,crop,io,projection}` 统一并实际接入（`human.body` 使用公共坐标/旋转，camera 读取/投影/裁剪/特征复用公共实现），A/B/C 八例隔离回归最终与语义中间阶段精确一致；R4-B/R4-B.1/R4-B.2 完成人体/Blender/资产身份/手指回读修复及开发规则/版本收口；R4-B.3 完成测试资产可移植化与 Draft PR，R4-B.4 完成独立审查，R4-B.5 完成相机输入边界阻断修复、梯度断言与文档/隔离范围纠正，R4-B.6 完成独立增量复核，R4-B.6.1 完成相机与图像联合身份绑定、expanded 集合验证、合法重标定流程与文档/测试收口（当前停在 R4-B.6.1，见 [当前状态](../../docs/overview/current_status.md)）；未切换默认、未进入 R4-C。见 [根 SPEC](../../SPEC.md)、[推理指南](../../docs/guides/inference.md)、[R3-D 记录](../../docs/migration/r3d_history_classification.md) 与 [R4 计划](../../docs/migration/r4_core_interfaces.md)。
+
+## 依赖与越界禁令（Allowed Dependencies & Forbidden Reaches）
+
+严格遵循 [依赖规则](../../docs/architecture/dependencies.md) 与 `configs/architecture/modules.json`：`core` 无业务出边；`camera` 仅依赖 `core`（标准库/NumPy/PyTorch/Pillow）；`furniture`/`human` 仅依赖 `core`（`human.body` 现使用 `core.coordinates`/`core.rotations`）；`perception` 依赖 `core`/`camera`；`reconstruction` 当前只依赖自身/核心原语；`refinement` 不静态导入 `verification`（判决谓词由 pipeline 显式契约注入）；`verification` 不依赖 `refinement`；`pipeline` 编排公开接口；`cli` 仅调用 `pipeline`。禁止导入历史 `outputs/training`、旧 `code/azimuth`/`azimuth.training`、`research`/`experiments`、评分标签或参考输出；禁止硬编码本机/审计绝对路径、`sys.path` 注入、mtime 选权重、静默回退其他工作树。
+
+## 数据契约与不变量（Data Contract & Invariants）
+
+- 坐标/轴序/单位沿用 [坐标](../../docs/contracts/coordinates.md)、[SMPL-X](../../docs/contracts/smplx.md)、[相机](../../docs/contracts/camera.md)、[家具](../../docs/contracts/furniture.md)、[验证](../../docs/contracts/verification.md) 契约：家具系米、SMPL-X 原生 `[55,3]`/平移 `[3]`、像素/毫米报告约定不变。
+- 数值不变量：CPU float32、`torch.set_num_threads(4)`、`torch.set_num_interop_threads(1)`；保持原归一化、层名/state_dict、优化顺序、候选顺序、精修/验证阈值；最终 `pose.npz` 13 字段、`mesh.npz` 3 字段、`checks.json` 全字段及 stdout/exit 与冻结 C0/历史输出满足 `max_abs_diff=0`；NPZ 容器元数据与解包数组身份分开记录。
+- 资产：旧 R3-A/B 13 项 manifest/SHA-256（`d164d601…14aec`）与包内 `runtime_assets.json` 字节不变；R3-C compact `azimuth.expanded.compact` v1 manifest（`configs/architecture/expanded_runtime_compact_v1.json`，SHA-256 `53fda25c…9241`）定义 10 项新逻辑 ID/相对路径，供显式独立资产包使用。两套清单共用同一计算逻辑，无自动搜索/回退；compact 布局不含 `outputs/training`、研究名或本机路径，不含已消融的 geometry/upper_landmark/stage4 模型文件。
+- R3-C 最终运行时加载计数：每 run `torch.load` 恰 3 次（expanded、upper_encoder、lower_encoder）；`FullBodyNet` 构造 1/forward 1；`UpperBodyNet` 构造 2/forward 2；`ArmPoseFusion` 构造/forward 均 0；不保留实验开关/编号判断/重复重建实现；只接受已核验冻结 `expanded` 选择并保留 geometry decision/training 血缘绑定与历史 geometry 权重 SHA-256 记录。
+
+## 关键取舍与已知边界（Decisions & Known Limits）
+
+R3-C 通过 C1–C6 逐项消融证明了丢弃初始化/冗余加载移除的严格等价，采用精简 C5/C6 逻辑与 compact 资产布局，同时保留显式旧 13 项清单兼容能力；R3-D 完成历史 403 个 outputs Python 分类登记、3 个历史实验 5 个纯符号与 7 项测试语义迁入 `experiments/legacy_repro/`（不进入本正式运行时）、通用安全层/便携清单与 A/B/C 独立回归；R4-A 完成公共坐标/单位/刚体变换/基础旋转与相机模型/标定/投影/反投影/射线/裁剪统一并实际接入本运行时，保留历史兼容行为与冻结默认入口，独立 `synth_001` 80 条 Blender 参考及合成夹具验证通过；R4-B/R4-B.1 实际接入公共人体与 Blender 适配/资产身份修复；R4-B.2 正式纳入开发规则并完成版本收口；R4-B.3–R4-B.6.1 完成测试资产可移植化、独立审查、相机输入边界与联合身份修复并停在 R4-B.6.1，未进入 R4-C。R5 编排分离、R6 全项目资产注册表及后续路线见 [当前状态](../../docs/overview/current_status.md) 与 [路线图](../../docs/overview/roadmap.md)。`vertical_clearance`/`unresolved` 无真实案例，仅由合成夹具覆盖；所有历史权重/模板/阈值/正式入口/历史审计保持只读，未提交、未训练、未外部生图、未切换默认。详见 [R3 计划](../../docs/migration/r3_runtime_extraction.md)、[R3-D 分类与迁移](../../docs/migration/r3d_history_classification.md) 与 [ADR-002](../../docs/decisions/ADR-002-coordinates-and-camera.md)、[R4 计划](../../docs/migration/r4_core_interfaces.md)。
