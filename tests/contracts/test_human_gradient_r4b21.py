@@ -611,6 +611,8 @@ class HumanGradientR4B21Tests(unittest.TestCase):
             return (loss_weights * ((current - target) ** 2).sum(dim=1)).sum()
         _, ag_self, _ = gradient_autograd(self_target_loss, pose, translation, joint=27)
         fd_self = [central_difference(self_target_loss, pose, translation, 27, axis, PRIMARY_STEP)["finite_difference"] for axis in range(3)]
+        self.assertTrue(np.array_equal(np.asarray(ag_self, dtype=float), np.zeros(3)))
+        self.assertTrue(np.array_equal(np.asarray(fd_self, dtype=float), np.zeros(3)))
         result_self = validate_gradient_sample(ag_self, fd_self, require_nonzero=True)
         self.assertFalse(result_self["pass"])
         self.assertEqual(result_self["reason"], "zero_gradient")
@@ -623,12 +625,21 @@ class HumanGradientR4B21Tests(unittest.TestCase):
             return (loss_weights * ((vertices[mask].detach() - target) ** 2).sum(dim=1)).sum()
         ag_detach, _, _ = gradient_autograd(detached_prediction_loss, pose, translation, joint=27)
         fd_detach = [central_difference(detached_prediction_loss, pose, translation, 27, axis, PRIMARY_STEP)["finite_difference"] for axis in range(3)]
+        fd_detach_array = np.asarray(fd_detach, dtype=float)
         self.assertIsNone(ag_detach)
+        self.assertTrue(np.isfinite(fd_detach_array).all())
+        self.assertGreater(float(np.linalg.norm(fd_detach_array)), NEAR_ZERO)
         result_detach = validate_gradient_sample(ag_detach, fd_detach, require_nonzero=True)
         self.assertFalse(result_detach["pass"])
+        self.assertEqual(result_detach["reason"], "missing_gradient")
         _, ag_valid, _ = gradient_autograd(sq_loss, pose, translation, joint=27)
         fd_valid = [central_difference(sq_loss, pose, translation, 27, axis, PRIMARY_STEP)["finite_difference"] for axis in range(3)]
-        self.assertTrue(validate_gradient_sample(ag_valid, fd_valid, require_nonzero=True)["pass"])
+        self.assertTrue(np.isfinite(np.asarray(fd_valid, dtype=float)).all())
+        self.assertGreater(float(np.linalg.norm(np.asarray(fd_valid, dtype=float))), NEAR_ZERO)
+        self.assertTrue(np.allclose(fd_detach_array, np.asarray(fd_valid, dtype=float), rtol=0.0, atol=0.0))
+        valid_result = validate_gradient_sample(ag_valid, fd_valid, require_nonzero=True)
+        self.assertTrue(valid_result["pass"])
+        self.assertEqual(valid_result["reason"], "ok")
 
 
 @unittest.skipUnless(TEMPLATE_PATH is not None and REAL_MANIFEST is not None and REAL_MANIFEST.is_file(), "local real-pose supplemental manifest not supplied via AZIMUTH_HUMAN_GRADIENT_REAL_MANIFEST")
