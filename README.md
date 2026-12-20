@@ -69,3 +69,9 @@ try {
 仓库只跟踪四份已列入 Unified v1 清单的项目自训轻权重（合计约 5.51 MiB）；推理所需第三方 ONNX 与获许可的中性 SMPL-X 从本地只读资产库同步后再校验清单。每次验收保存命令、输入和权重哈希、逐例成绩、分母与同视角复查图。
 
 资产读取须遵守[统一任务准入与历史路径保护](docs/guides/asset_preparation.md)。运行时按登记成员读取，完整业务元数据枚举仅供资产审计。
+
+### 标定观测离线回放
+
+在仓库根目录将 `src` 加入 PYTHONPATH，执行
+`python -B -m azimuth.pipeline.observation_replay job.json result.json --profile pilot_g1`。
+输入为已绑定原图的历史观测，输出文件需不存在。格式、阈值与结果说明见[观测契约](docs/contracts/observation.md)。
