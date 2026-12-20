@@ -38,3 +38,15 @@
 - 当前来源：`code/azimuth/case.py`（案例/相机读取与验证）、`code/azimuth/detect.py`/`reconstruct.py`（MediaPipe 与三角化）、`research/unified_v1/evidence_contract.py`（线索缓存身份/字段）、`research/video_guided_pose/observations/keypoints.py`（pilot 观测映射）、`research/interaction_generation/anchor_perception*` 与实验 `camera_expansion_study` 等。
 - 差异：历史多个实验使用不同检测器（MediaPipe Lite、YOLOX-L + DWPose-L）与不同缓存格式；旧案例是 1280×720 合成图，Unified v1 预期 `uint8[3,3,120,160]` 与 `float32[3,16]` 模型张量；三图研究另用 `192×144`/`256×192` 等不同输入尺度。上述张量形状与缓存格式属于各自模型契约，不可默认为统一；R4 建立统一观测/detector 适配接口，保留旧模型适配器与哈希。
 - 未统一项：真实照片/AI 图掩码、遮挡身份一致、动态视角、外部视频帧抽取；当前均不宣称已放行。完整清单见本地审计迁移矩阵与分支能力矩阵。
+
+## R4-D.1 标定观测与三维点
+
+`RawObservations` 使用相机加载器签发的有序视图集。每列绑定点名、解剖侧、检测索引及映射版本。像素 [V,J,2] 与置信度 [V,J] 为浮点，检测掩码 [V,J] 为 bool。有效坐标有限，分数非负有限。无效坐标保留历史 NaN 或零及原因，禁止用坐标是否为零判断缺失。可见性可为 visible、occluded 或 unknown，不参与隐式权重换算。native 使用单位变换，work 要求调用方提供工作画布图像和对应标定，并登记从原像素到工作像素的逐视图变换及原图来源摘要。
+
+`Observations.raw_a` 直接使用原始置信度。校准分支独立保存坐标、有效掩码、最终可靠度与参数摘要，学习结果通过 learned 提供权重摘要。禁止恢复原始无效槽。仅有效且可靠度大于零的点进入 DLT。二维像素与三维米分别记录。身份链按有序图像及相机、检测快照、校准快照、算法与支持策略逐层哈希，数组包含 dtype、形状与字节。预处理或校准实际依赖的 CAD、模板、掩码与配置须在该层提供摘要。纯二维回放无需模板。无磁盘缓存或模型选择。
+
+`mapping(source)` 提供 expanded 六列、pilot 十二列、mediapipe、unified 二十二列、dwpose 原始 133 槽、smplx 55 关节与 palm 组合定义。未核实槽保持 unknown。身体腕与 pilot 腕同列义，手根独立。检测代理与人体原生中心仅近似对应，脚跟与前掌需皮肤代表点，掌区无已验证顶点。左右始终按人体自身定义。
+
+三视诊断 job 仅有五个字段。metadata 为 observations.json 路径，同目录同名 NPZ 必须匹配其中 npz_sha256。metadata_sha256 为 JSON 原字节摘要，rgb_root 为原图目录，rgb 是按 frame_ids 排列的相对文件名数组，rgb_sha256 是对应的原文件 SHA-256 数组。只接受已核验 e3-body12/1 DWPose 原像素格式，阈值 0.30，点在画幅半开区间内。收据保存档案来源，不能证明检测器曾被重新执行。公共对象的 V 可变。
+
+显式选择 geometry（1°、3 px）、reconstruct（1°、10 px）或 pilot_g1（2.5°、9 px）。入口对三档均保持检测置信度以隔离阈值。历史无权调用需显式提供单位可靠度。按视图顺序两两枚举，正深度投票，按票数、权重和、加权平方误差负值、锐角视差依次取大，完全同分保留先到者。支持集合不变才接受重拟合。成功记录家具系 point_m、最大支持视差、支持视角 RMSE 和全部有效视角重投影误差，无法正深度投影时该视角为 null。失败保留 visible_views、空 support、空点与空统计量，沿用 insufficient_views、low_parallax、inconsistent_views 且无 reproj_px。Unified v1 独立执行射线与迭代优化，8°、0.05 m、max(4 px, 0.0125 × 图像对角线)，公共 DLT 拒绝该配置。

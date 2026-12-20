@@ -41,3 +41,7 @@ owns: [src/azimuth/pipeline/, src/azimuth/pipeline/README.md, src/azimuth/pipeli
 ### R4-C 家具边界
 
 由 pipeline 从 adapters.assets 获取已授权、经内容验证的成员，将身份与路径传入 furniture。家具层仅依赖 core 与基础库，提供家具系米制几何，不裁决交互、静力或物理通过。expanded 在人体初始化前校验硬椅，保留原碰撞盒和座面算法。
+
+### R4-D.1 诊断入口
+
+observation_replay 接受三视 e3-body12/1 和独立图像摘要，严格校验后调用公共三角化并排他写入 JSON。不读取历史三维答案。见[观测契约](../../../docs/contracts/observation.md)。

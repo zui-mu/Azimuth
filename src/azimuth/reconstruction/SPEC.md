@@ -22,7 +22,7 @@ owns: [src/azimuth/reconstruction/, src/azimuth/reconstruction/README.md, src/az
 
 ## 依赖与越界禁令（Allowed Dependencies & Forbidden Reaches）
 
-- 允许：`core`、标准库、NumPy、PyTorch；只读显式传入 checkpoint/元数据路径；不依赖其他业务模块内部。
+- 允许：观测链可使用 `camera`、`perception`、`human` 公共接口，另允许 `core`、标准库、NumPy、PyTorch；只读显式传入 checkpoint/元数据路径；不依赖其他业务模块内部。
 - 禁止：`refinement`、`verification`、`generation`、`training`、`experiments`、历史 `outputs`、评分标签；不读取参考姿态/参考网格，不导入训练包或假设旧目录布局。
 
 ## 数据契约与不变量（Data Contract & Invariants）
@@ -36,3 +36,7 @@ owns: [src/azimuth/reconstruction/, src/azimuth/reconstruction/README.md, src/az
 ## 关键取舍与已知边界（Decisions & Known Limits）
 
 C4 直接构造替代 C0/C1–C3 的 geometry 权重双加载，仅在冻结 `expanded` 选择下启用；其他选择模式明确拒绝，不静默回退旧路径。见 [R3 计划](../../../docs/migration/r3_runtime_extraction.md) 与 [依赖规则](../../../docs/architecture/dependencies.md)。
+
+### R4-D.1 诊断入口
+
+landmarks.mapping 复用 human 原生索引。observations.Observations 绑定独立校准坐标和可靠度。triangulation.triangulate 要求显式 profile，保持配对次序和历史状态。Unified 只登记身份。见[观测契约](../../../docs/contracts/observation.md)。

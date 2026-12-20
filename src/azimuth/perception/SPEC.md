@@ -35,3 +35,7 @@ owns: [src/azimuth/perception/, src/azimuth/perception/README.md, src/azimuth/pe
 ## 关键取舍与已知边界（Decisions & Known Limits）
 
 已消融丢弃的 upper locator 与 stage4 ArmPoseFusion 初始化/加载（C2/C3/C5/C6），保留类定义作历史/兼容资料但不构成运行依赖；真实案例未覆盖的新检测模型不在本轮。见 [R3 计划](../../../docs/migration/r3_runtime_extraction.md) 与 [依赖规则](../../../docs/architecture/dependencies.md)。
+
+### R4-D.1 诊断入口
+
+observations.RawObservations 绑定加载器签发的图像和相机、点序、检测来源、缺测原因与独立可见性证据。原数组按字节快照。见[观测契约](../../../docs/contracts/observation.md)。
