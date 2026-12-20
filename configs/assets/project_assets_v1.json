@@ -1,0 +1,4252 @@
+{
+  "schema_version": 3,
+  "registry_id": "azimuth.project_assets",
+  "registry_version": "Asset-3-v1",
+  "description": "Asset-3.1 unified project-internal registry: schema 3 / Asset-3-v1; 11 protected-default-entry runtime/legacy assets use reversible historical authoritative paths under outputs/training/ shared by the unified registry, and carry compatibility token historical_default_entry_path_required; no duplicate copies or links; other canonical assets under assets/; legacy_relative_paths/aliases are provenance-only.",
+  "assets": [
+    {
+      "logical_id": "smplx_neutral_template",
+      "version": "v1",
+      "asset_kind": "human_template",
+      "relative_path": "model/characters/smplx_neutral/SMPLX_NEUTRAL.npz",
+      "sha256": "376021446ddc86e99acacd795182bbef903e61d33b76b9d8b359c2b0865bd992",
+      "bytes": 108752058,
+      "source": "expanded_runtime_manifest:R3-A/R3-C",
+      "license": "local_licensed_smplx",
+      "visibility": "local_licensed",
+      "lifecycle_status": "frozen_required",
+      "compatibility": [
+        "legacy-13",
+        "compact-10",
+        "unified_v1"
+      ],
+      "consumer_roles": [
+        "neutral_template"
+      ],
+      "aliases": [
+        "human.neutral_template",
+        "neutral_template",
+        "smplx_neutral",
+        "R4B4.smplx_neutral_template",
+        "unified_v1.external_neutral_template"
+      ]
+    },
+    {
+      "logical_id": "chair_cad",
+      "version": "v1",
+      "asset_kind": "furniture_asset",
+      "relative_path": "model/chair.json",
+      "sha256": "ee594c7e145a15a6a587d5c35d12321fba2557ad0e02955c886e67922421489a",
+      "bytes": 2694,
+      "source": "expanded_runtime_manifest:R3-A/R3-C",
+      "license": "project_internal",
+      "visibility": "local_project",
+      "lifecycle_status": "frozen_required",
+      "compatibility": [
+        "legacy-13",
+        "compact-10"
+      ],
+      "consumer_roles": [
+        "chair"
+      ],
+      "aliases": [
+        "furniture.chair",
+        "chair_001",
+        "legacy_hard_chair",
+        "R4B4.chair_001/chair.json"
+      ]
+    },
+    {
+      "logical_id": "chair_cad_mesh",
+      "version": "v1",
+      "asset_kind": "furniture_asset",
+      "relative_path": "model/chair.obj",
+      "sha256": "b32d20aadcf7600d0cb84c7f96c2e73a1ee4a2e71d2ba5eb21c081831bdd8614",
+      "bytes": 4373,
+      "source": "project_tracked:model/chair.obj",
+      "license": "project_internal",
+      "visibility": "local_project",
+      "lifecycle_status": "frozen_required",
+      "compatibility": [
+        "catalogue"
+      ],
+      "consumer_roles": [
+        "chair_mesh"
+      ],
+      "aliases": [
+        "chair_001.mesh",
+        "legacy_hard_chair_mesh",
+        "R4B4.chair_001/chair.obj"
+      ]
+    },
+    {
+      "logical_id": "upper_encoder",
+      "version": "v1",
+      "asset_kind": "model_weights",
+      "relative_path": "outputs/training/arm_observation_refinement_study/upper/weights.pt",
+      "sha256": "3478d2652fbe95405d3997c03940a2d7c59a0df7796a449aaa905412c2907f44",
+      "bytes": 578304,
+      "source": "expanded_runtime_manifest:R3-A/R3-C",
+      "license": "project_internal",
+      "visibility": "local_project",
+      "lifecycle_status": "frozen_required",
+      "compatibility": [
+        "legacy-13",
+        "compact-10",
+        "historical_default_entry_path_required"
+      ],
+      "consumer_roles": [
+        "upper_encoder"
+      ],
+      "aliases": [
+        "weights.upper_encoder",
+        "R4B4.upper_encoder"
+      ],
+      "legacy_relative_paths": [
+        "assets/models/trained/upper_encoder/v1/weights.pt"
+      ]
+    },
+    {
+      "logical_id": "lower_encoder",
+      "version": "v1",
+      "asset_kind": "model_weights",
+      "relative_path": "outputs/training/lower_body_material_contact_study/results/materials/weights.pt",
+      "sha256": "586065e94431bdcd29da678c9f5b990790161441dfe23e49ae0258cce79c0e7d",
+      "bytes": 653069,
+      "source": "expanded_runtime_manifest:R3-A/R3-C",
+      "license": "project_internal",
+      "visibility": "local_project",
+      "lifecycle_status": "frozen_required",
+      "compatibility": [
+        "legacy-13",
+        "compact-10",
+        "historical_default_entry_path_required"
+      ],
+      "consumer_roles": [
+        "lower_encoder"
+      ],
+      "aliases": [
+        "weights.lower_encoder",
+        "R4B4.lower_encoder"
+      ],
+      "legacy_relative_paths": [
+        "assets/models/trained/lower_encoder/v1/weights.pt"
+      ]
+    },
+    {
+      "logical_id": "expanded_selection_outcome",
+      "version": "v1",
+      "asset_kind": "model_metadata",
+      "relative_path": "outputs/training/combined_motion_study/results/outcome.json",
+      "sha256": "1151a284a17e1d6c1b88d71603d3bbd9e4d44d93d48a1b13649fc612514e9ce4",
+      "bytes": 356,
+      "source": "expanded_runtime_manifest:R3-A/R3-C",
+      "license": "project_internal",
+      "visibility": "local_project",
+      "lifecycle_status": "frozen_required",
+      "compatibility": [
+        "legacy-13",
+        "compact-10",
+        "historical_default_entry_path_required"
+      ],
+      "consumer_roles": [
+        "expanded_outcome"
+      ],
+      "aliases": [
+        "metadata.expanded_outcome",
+        "R4B4.expanded_selection_outcome"
+      ],
+      "legacy_relative_paths": [
+        "assets/models/trained/expanded/v1/outcome.json"
+      ]
+    },
+    {
+      "logical_id": "expanded_decision",
+      "version": "v1",
+      "asset_kind": "model_metadata",
+      "relative_path": "outputs/training/combined_motion_study/results/decision.json",
+      "sha256": "c3d711bc91b2c1cc8f05be1a812b0d864ae0e8322238b2123a3b08b81fc98bf5",
+      "bytes": 817,
+      "source": "expanded_runtime_manifest:R3-A/R3-C",
+      "license": "project_internal",
+      "visibility": "local_project",
+      "lifecycle_status": "frozen_required",
+      "compatibility": [
+        "legacy-13",
+        "compact-10",
+        "historical_default_entry_path_required"
+      ],
+      "consumer_roles": [
+        "expanded_decision"
+      ],
+      "aliases": [
+        "metadata.expanded_decision",
+        "R4B4.expanded_decision"
+      ],
+      "legacy_relative_paths": [
+        "assets/models/trained/expanded/v1/decision.json"
+      ]
+    },
+    {
+      "logical_id": "expanded_weights",
+      "version": "v1",
+      "asset_kind": "model_weights",
+      "relative_path": "outputs/training/combined_motion_study/results/expanded/weights.pt",
+      "sha256": "5e0cf5686109dabb471f5e70a7d69217e2a484779686976137530186b1f43898",
+      "bytes": 2188616,
+      "source": "expanded_runtime_manifest:R3-A/R3-C",
+      "license": "project_internal",
+      "visibility": "local_project",
+      "lifecycle_status": "frozen_required",
+      "compatibility": [
+        "legacy-13",
+        "compact-10",
+        "historical_default_entry_path_required"
+      ],
+      "consumer_roles": [
+        "expanded_weights"
+      ],
+      "aliases": [
+        "weights.expanded",
+        "R4B4.expanded_weights"
+      ],
+      "legacy_relative_paths": [
+        "assets/models/trained/expanded/v1/weights.pt"
+      ]
+    },
+    {
+      "logical_id": "expanded_training_manifest",
+      "version": "v1",
+      "asset_kind": "model_metadata",
+      "relative_path": "outputs/training/combined_motion_study/results/expanded/training.json",
+      "sha256": "69c6994aadfaf6fc79ae76786acae52783bfb336037333773608ff823c22976c",
+      "bytes": 472,
+      "source": "expanded_runtime_manifest:R3-A/R3-C",
+      "license": "project_internal",
+      "visibility": "local_project",
+      "lifecycle_status": "frozen_required",
+      "compatibility": [
+        "legacy-13",
+        "compact-10",
+        "historical_default_entry_path_required"
+      ],
+      "consumer_roles": [
+        "expanded_training"
+      ],
+      "aliases": [
+        "metadata.expanded_training",
+        "R4B4.expanded_training_manifest"
+      ],
+      "legacy_relative_paths": [
+        "assets/models/trained/expanded/v1/training.json"
+      ]
+    },
+    {
+      "logical_id": "geometry_decision",
+      "version": "v1",
+      "asset_kind": "model_metadata",
+      "relative_path": "outputs/training/full_body_geometry_study/results/decision.json",
+      "sha256": "732552f3145121a82947a03d82a9347aa83d19ed6e938edd7b2569823d2803ed",
+      "bytes": 1838,
+      "source": "expanded_runtime_manifest:R3-A/R3-C",
+      "license": "project_internal",
+      "visibility": "local_project",
+      "lifecycle_status": "frozen_required",
+      "compatibility": [
+        "legacy-13",
+        "compact-10",
+        "historical_default_entry_path_required"
+      ],
+      "consumer_roles": [
+        "geometry_decision"
+      ],
+      "aliases": [
+        "metadata.geometry_decision",
+        "R4B4.geometry_decision"
+      ],
+      "legacy_relative_paths": [
+        "assets/models/trained/geometry/v1/decision.json"
+      ]
+    },
+    {
+      "logical_id": "geometry_training_manifest",
+      "version": "v1",
+      "asset_kind": "model_metadata",
+      "relative_path": "outputs/training/full_body_geometry_study/results/geometry/training.json",
+      "sha256": "6da8e58520cf19498d2f4b9e5aef8953e4e9967567d99b7e333ecb99c2caad02",
+      "bytes": 763,
+      "source": "expanded_runtime_manifest:R3-A/R3-C",
+      "license": "project_internal",
+      "visibility": "local_project",
+      "lifecycle_status": "frozen_required",
+      "compatibility": [
+        "legacy-13",
+        "compact-10",
+        "historical_default_entry_path_required"
+      ],
+      "consumer_roles": [
+        "geometry_training"
+      ],
+      "aliases": [
+        "metadata.geometry_training",
+        "R4B4.geometry_training_manifest"
+      ],
+      "legacy_relative_paths": [
+        "assets/models/trained/geometry/v1/training.json"
+      ]
+    },
+    {
+      "logical_id": "upper_landmark_weights",
+      "version": "v1",
+      "asset_kind": "model_weights",
+      "relative_path": "outputs/training/upper_body_landmark_study/results/weights.pt",
+      "sha256": "7656ac49a8112f5613641d381f1757c16e68a253ff31d664f25548dd70602b19",
+      "bytes": 578368,
+      "source": "expanded_runtime_manifest:R3-A/R3-C",
+      "license": "project_internal",
+      "visibility": "local_project",
+      "lifecycle_status": "frozen_required",
+      "compatibility": [
+        "legacy-13",
+        "historical_default_entry_path_required"
+      ],
+      "consumer_roles": [
+        "legacy_upper_landmark"
+      ],
+      "aliases": [
+        "R4B4.upper_landmark_weights"
+      ],
+      "legacy_relative_paths": [
+        "assets/models/trained/upper_landmark/v1/weights.pt"
+      ]
+    },
+    {
+      "logical_id": "pose_mesh_contact_stage4",
+      "version": "v1",
+      "asset_kind": "model_weights",
+      "relative_path": "outputs/training/pose_mesh_contact_study/results/stage4/selected.pt",
+      "sha256": "56a1560c3219d37e99dbf0bb32d116b7182e3304bcbffe8b15fbbf2b6c8756a7",
+      "bytes": 75138,
+      "source": "expanded_runtime_manifest:R3-A/R3-C",
+      "license": "project_internal",
+      "visibility": "local_project",
+      "lifecycle_status": "frozen_required",
+      "compatibility": [
+        "legacy-13",
+        "historical_default_entry_path_required"
+      ],
+      "consumer_roles": [
+        "legacy_stage4"
+      ],
+      "aliases": [
+        "R4B4.pose_mesh_contact_stage4"
+      ],
+      "legacy_relative_paths": [
+        "assets/models/trained/pose_mesh_contact_stage4/v1/selected.pt"
+      ]
+    },
+    {
+      "logical_id": "geometry_weights",
+      "version": "v1",
+      "asset_kind": "model_weights",
+      "relative_path": "outputs/training/full_body_geometry_study/results/geometry/weights.pt",
+      "sha256": "cea3bce88378780b13f03897a2c5ccadee70c75747f559fbb52f28e87fb29f31",
+      "bytes": 2187964,
+      "source": "expanded_runtime_manifest:R3-A/R3-C",
+      "license": "project_internal",
+      "visibility": "local_project",
+      "lifecycle_status": "frozen_required",
+      "compatibility": [
+        "legacy-13",
+        "historical_default_entry_path_required"
+      ],
+      "consumer_roles": [
+        "legacy_geometry_weights"
+      ],
+      "aliases": [
+        "R4B4.geometry_weights"
+      ],
+      "legacy_relative_paths": [
+        "assets/models/trained/geometry/v1/weights.pt"
+      ]
+    },
+    {
+      "logical_id": "unified_v1.decoder_30",
+      "version": "v1",
+      "asset_kind": "model_weights",
+      "relative_path": "research/unified_v1/assets/decoder_30.pt",
+      "sha256": "7c287b6d069f08bad3f2fbafcbd9276047c10e8c58e4ea10452db7f7722b7454",
+      "bytes": 53559,
+      "source": "unified_v1/manifest.json",
+      "license": "project_internal",
+      "visibility": "local_project",
+      "lifecycle_status": "frozen_required",
+      "compatibility": [
+        "unified_v1"
+      ],
+      "consumer_roles": [
+        "unified_v1.decoder_30"
+      ],
+      "aliases": [
+        "decoder_30.pt",
+        "unified_v1/assets/decoder_30.pt",
+        "R4B4.unified_v1/decoder_30.pt"
+      ]
+    },
+    {
+      "logical_id": "unified_v1.gate_240",
+      "version": "v1",
+      "asset_kind": "model_weights",
+      "relative_path": "research/unified_v1/assets/gate_240.pt",
+      "sha256": "b00ebb5f4af91cb4b42c3b18127a3838fae1f1d77af7b009307dd8064a6158a8",
+      "bytes": 3192,
+      "source": "unified_v1/manifest.json",
+      "license": "project_internal",
+      "visibility": "local_project",
+      "lifecycle_status": "frozen_required",
+      "compatibility": [
+        "unified_v1"
+      ],
+      "consumer_roles": [
+        "unified_v1.gate_240"
+      ],
+      "aliases": [
+        "gate_240.pt",
+        "unified_v1/assets/gate_240.pt",
+        "R4B4.unified_v1/gate_240.pt"
+      ]
+    },
+    {
+      "logical_id": "unified_v1.local",
+      "version": "v1",
+      "asset_kind": "model_weights",
+      "relative_path": "research/unified_v1/assets/local.pt",
+      "sha256": "c74fa3b275f9ea84bbef1a77293bdbb9cdd26e6e0f93da518fddc0b2b941b474",
+      "bytes": 726327,
+      "source": "unified_v1/manifest.json",
+      "license": "project_internal",
+      "visibility": "local_project",
+      "lifecycle_status": "frozen_required",
+      "compatibility": [
+        "unified_v1"
+      ],
+      "consumer_roles": [
+        "unified_v1.local"
+      ],
+      "aliases": [
+        "local.pt",
+        "unified_v1/assets/local.pt",
+        "R4B4.unified_v1/local.pt"
+      ]
+    },
+    {
+      "logical_id": "unified_v1.regress900",
+      "version": "v1",
+      "asset_kind": "model_weights",
+      "relative_path": "research/unified_v1/assets/regress900.pt",
+      "sha256": "b016cdfe0aec36228da304d2b0766f367de6409119038e967f01aa6d48f0837f",
+      "bytes": 4991171,
+      "source": "unified_v1/manifest.json",
+      "license": "project_internal",
+      "visibility": "local_project",
+      "lifecycle_status": "frozen_required",
+      "compatibility": [
+        "unified_v1"
+      ],
+      "consumer_roles": [
+        "unified_v1.regress900"
+      ],
+      "aliases": [
+        "regress900.pt",
+        "unified_v1/assets/regress900.pt",
+        "R4B4.unified_v1/regress900.pt"
+      ]
+    },
+    {
+      "logical_id": "unified_v1.yolox_l",
+      "version": "v1",
+      "asset_kind": "pretrained_model",
+      "relative_path": "research/unified_v1/assets/yolox_l.onnx",
+      "sha256": "7860ae79de6c89a3c1eb72ae9a2756c0ccfbe04b7791bb5880afabd97855a411",
+      "bytes": 216746733,
+      "source": "unified_v1/manifest.json",
+      "license": "third_party_local",
+      "visibility": "local_project",
+      "lifecycle_status": "frozen_required",
+      "compatibility": [
+        "unified_v1"
+      ],
+      "consumer_roles": [
+        "unified_v1.yolox_l"
+      ],
+      "aliases": [
+        "yolox_l.onnx",
+        "unified_v1/assets/yolox_l.onnx",
+        "R4B4.unified_v1/yolox_l.onnx"
+      ]
+    },
+    {
+      "logical_id": "unified_v1.dwpose",
+      "version": "v1",
+      "asset_kind": "pretrained_model",
+      "relative_path": "research/unified_v1/assets/dw-ll_ucoco_384.onnx",
+      "sha256": "724f4ff2439ed61afb86fb8a1951ec39c6220682803b4a8bd4f598cd913b1843",
+      "bytes": 134399116,
+      "source": "unified_v1/manifest.json",
+      "license": "third_party_local",
+      "visibility": "local_project",
+      "lifecycle_status": "frozen_required",
+      "compatibility": [
+        "unified_v1"
+      ],
+      "consumer_roles": [
+        "unified_v1.dwpose"
+      ],
+      "aliases": [
+        "dw-ll_ucoco_384.onnx",
+        "unified_v1/assets/dw-ll_ucoco_384.onnx",
+        "R4B4.unified_v1/dw-ll_ucoco_384.onnx"
+      ]
+    },
+    {
+      "logical_id": "unified_v1.config",
+      "version": "v1",
+      "asset_kind": "model_config",
+      "relative_path": "research/unified_v1/assets/config.json",
+      "sha256": "26016a3ec81471287fea96ce463a37a7a93bd9fd6ce93609b908263808c03abe",
+      "bytes": 111,
+      "source": "unified_v1/manifest.json",
+      "license": "project_internal",
+      "visibility": "local_project",
+      "lifecycle_status": "frozen_required",
+      "compatibility": [
+        "unified_v1"
+      ],
+      "consumer_roles": [
+        "unified_v1.config"
+      ],
+      "aliases": [
+        "config.json",
+        "unified_v1/assets/config.json",
+        "R4B4.unified_v1/config.json"
+      ]
+    },
+    {
+      "logical_id": "unified_v1.local_constants",
+      "version": "v1",
+      "asset_kind": "model_config",
+      "relative_path": "research/unified_v1/assets/local_constants.json",
+      "sha256": "8cbc94afbb88ba20e4ae319cf011917f3a5a9d095f121993d3780c765d4db300",
+      "bytes": 155953,
+      "source": "unified_v1/manifest.json",
+      "license": "project_internal",
+      "visibility": "local_project",
+      "lifecycle_status": "frozen_required",
+      "compatibility": [
+        "unified_v1"
+      ],
+      "consumer_roles": [
+        "unified_v1.local_constants"
+      ],
+      "aliases": [
+        "local_constants.json",
+        "unified_v1/assets/local_constants.json",
+        "R4B4.unified_v1/local_constants.json"
+      ]
+    },
+    {
+      "logical_id": "unified_v1.palm_regions",
+      "version": "v1",
+      "asset_kind": "model_config",
+      "relative_path": "research/unified_v1/assets/palm_regions.json",
+      "sha256": "320399aca869b7904bb81b29f565a2ead5180d608b54f11418f8fc3726685d10",
+      "bytes": 492,
+      "source": "unified_v1/manifest.json",
+      "license": "project_internal",
+      "visibility": "local_project",
+      "lifecycle_status": "frozen_required",
+      "compatibility": [
+        "unified_v1"
+      ],
+      "consumer_roles": [
+        "unified_v1.palm_regions"
+      ],
+      "aliases": [
+        "palm_regions.json",
+        "unified_v1/assets/palm_regions.json",
+        "R4B4.unified_v1/palm_regions.json"
+      ]
+    },
+    {
+      "logical_id": "character.smplx_neutral.metadata.metadata",
+      "version": "v1",
+      "asset_kind": "model_metadata",
+      "relative_path": "assets/humans/smplx_neutral/v1/asset.json",
+      "sha256": "be0f41d50e3df2bebe6efb6d02df6e2a2b25e765536e4cf18b9402ec0b8c0123",
+      "bytes": 541,
+      "source": "model/.catalogue",
+      "license": "local_licensed_smplx",
+      "visibility": "local_licensed",
+      "lifecycle_status": "active_project_working",
+      "compatibility": [
+        "catalogue"
+      ],
+      "consumer_roles": [],
+      "aliases": [],
+      "legacy_relative_paths": [
+        "model/characters/smplx_neutral/asset.json"
+      ]
+    },
+    {
+      "logical_id": "character.smplx_neutral.rig.rig",
+      "version": "v1",
+      "asset_kind": "human_asset",
+      "relative_path": "assets/humans/smplx_neutral/v1/authoring_rig.blend",
+      "sha256": "7858e682ecc4bba489d32401f1077d4df66c68d62447dbdb8708ec68ae032cda",
+      "bytes": 2077237,
+      "source": "model/.catalogue",
+      "license": "local_licensed_smplx",
+      "visibility": "local_licensed",
+      "lifecycle_status": "active_project_working",
+      "compatibility": [
+        "catalogue"
+      ],
+      "consumer_roles": [],
+      "aliases": [],
+      "legacy_relative_paths": [
+        "model/characters/smplx_neutral/authoring_rig.blend"
+      ]
+    },
+    {
+      "logical_id": "character.smplx_neutral.neutral_pose.neutral_pose",
+      "version": "v1",
+      "asset_kind": "human_asset",
+      "relative_path": "assets/humans/smplx_neutral/v1/neutral_pose.npz",
+      "sha256": "839f7be82b0c23983d0f0b8cccf526e4ac18221b786e7e08c1047b12b3c40cd5",
+      "bytes": 4094,
+      "source": "model/.catalogue",
+      "license": "local_licensed_smplx",
+      "visibility": "local_licensed",
+      "lifecycle_status": "active_project_working",
+      "compatibility": [
+        "catalogue"
+      ],
+      "consumer_roles": [],
+      "aliases": [],
+      "legacy_relative_paths": [
+        "model/characters/smplx_neutral/neutral_pose.npz"
+      ]
+    },
+    {
+      "logical_id": "character.smplx_neutral.joint_limits.joint_limits",
+      "version": "v1",
+      "asset_kind": "human_asset",
+      "relative_path": "assets/humans/smplx_neutral/v1/joint_limits.json",
+      "sha256": "ba099c8a158629266929a8131e91fd573d980336db0006bd4ba1bd1816c59d08",
+      "bytes": 4157,
+      "source": "model/.catalogue",
+      "license": "local_licensed_smplx",
+      "visibility": "local_licensed",
+      "lifecycle_status": "active_project_working",
+      "compatibility": [
+        "catalogue"
+      ],
+      "consumer_roles": [],
+      "aliases": [],
+      "legacy_relative_paths": [
+        "model/characters/smplx_neutral/joint_limits.json"
+      ]
+    },
+    {
+      "logical_id": "furniture.chair_side_panel_arm_dev.asset_metadata",
+      "version": "v1",
+      "asset_kind": "model_metadata",
+      "relative_path": "assets/furniture/chair_side_panel_arm_dev/v1/asset.json",
+      "sha256": "a84d4116bb0e6cf2923b2c05c8577ef6f5eac814064d0b53c3b266b804c2dac0",
+      "bytes": 817,
+      "source": "model/.catalogue/assets.json#furniture",
+      "license": "project_internal",
+      "visibility": "local_project",
+      "lifecycle_status": "active_project_working",
+      "compatibility": [
+        "catalogue",
+        "furniture_library"
+      ],
+      "consumer_roles": [],
+      "aliases": [],
+      "legacy_relative_paths": [
+        "model/furniture/chair_side_panel_arm_dev/asset.json"
+      ]
+    },
+    {
+      "logical_id": "furniture.chair_side_panel_arm_dev.authoring_pose",
+      "version": "v1",
+      "asset_kind": "human_asset",
+      "relative_path": "assets/furniture/chair_side_panel_arm_dev/v1/authoring_pose.npz",
+      "sha256": "3d11defa1b067c24fba665c0f9a59001cb268896b9ffa2930db189f5cbce6db9",
+      "bytes": 4094,
+      "source": "model/.catalogue/assets.json#furniture",
+      "license": "project_internal",
+      "visibility": "local_project",
+      "lifecycle_status": "active_project_working",
+      "compatibility": [
+        "catalogue",
+        "furniture_library"
+      ],
+      "consumer_roles": [],
+      "aliases": [],
+      "legacy_relative_paths": [
+        "model/furniture/chair_side_panel_arm_dev/authoring_pose.npz"
+      ]
+    },
+    {
+      "logical_id": "furniture.chair_side_panel_arm_dev.cad_mesh",
+      "version": "v1",
+      "asset_kind": "furniture_asset",
+      "relative_path": "assets/furniture/chair_side_panel_arm_dev/v1/chair_side_panel_arm_dev.obj",
+      "sha256": "c930048bbd0a9686077e5737582157d008b70df3268f31b02d92b1a3890cc08a",
+      "bytes": 19374,
+      "source": "model/.catalogue/assets.json#furniture",
+      "license": "project_internal",
+      "visibility": "local_project",
+      "lifecycle_status": "active_project_working",
+      "compatibility": [
+        "catalogue",
+        "furniture_library"
+      ],
+      "consumer_roles": [],
+      "aliases": [],
+      "legacy_relative_paths": [
+        "model/furniture/chair_side_panel_arm_dev/chair_side_panel_arm_dev.obj"
+      ]
+    },
+    {
+      "logical_id": "furniture.chair_side_panel_arm_dev.authoring_blend",
+      "version": "v1",
+      "asset_kind": "furniture_asset",
+      "relative_path": "assets/furniture/chair_side_panel_arm_dev/v1/chair_side_panel_arm_dev_authoring.blend",
+      "sha256": "9a1e2465a7b3b8f0ff90ce2fda07148fa0204662351ddeeee0d8fbe38f3784da",
+      "bytes": 2086096,
+      "source": "model/.catalogue/assets.json#furniture",
+      "license": "project_internal",
+      "visibility": "local_project",
+      "lifecycle_status": "active_project_working",
+      "compatibility": [
+        "catalogue",
+        "furniture_library"
+      ],
+      "consumer_roles": [],
+      "aliases": [],
+      "legacy_relative_paths": [
+        "model/furniture/chair_side_panel_arm_dev/chair_side_panel_arm_dev_authoring.blend"
+      ]
+    },
+    {
+      "logical_id": "furniture.chair_side_panel_arm_dev.surfaces",
+      "version": "v1",
+      "asset_kind": "model_metadata",
+      "relative_path": "assets/furniture/chair_side_panel_arm_dev/v1/surfaces.json",
+      "sha256": "838e401afc96ee40ccbe1d2088ccf479af6f481d7a0e7806e3996e3a33bbb3e8",
+      "bytes": 2968,
+      "source": "model/.catalogue/assets.json#furniture",
+      "license": "project_internal",
+      "visibility": "local_project",
+      "lifecycle_status": "active_project_working",
+      "compatibility": [
+        "catalogue",
+        "furniture_library"
+      ],
+      "consumer_roles": [],
+      "aliases": [],
+      "legacy_relative_paths": [
+        "model/furniture/chair_side_panel_arm_dev/surfaces.json"
+      ]
+    },
+    {
+      "logical_id": "furniture.bench_variant.asset_metadata",
+      "version": "v1",
+      "asset_kind": "model_metadata",
+      "relative_path": "assets/furniture/bench_variant/v1/asset.json",
+      "sha256": "56f703451b8d1c3a2d83119169c39e7ac8d76cd78741de70e97997bbef904fde",
+      "bytes": 743,
+      "source": "model/.catalogue/assets.json#furniture",
+      "license": "project_internal",
+      "visibility": "local_project",
+      "lifecycle_status": "active_project_working",
+      "compatibility": [
+        "catalogue",
+        "furniture_library"
+      ],
+      "consumer_roles": [],
+      "aliases": [],
+      "legacy_relative_paths": [
+        "model/furniture/bench_variant/asset.json"
+      ]
+    },
+    {
+      "logical_id": "furniture.bench_variant.authoring_pose",
+      "version": "v1",
+      "asset_kind": "human_asset",
+      "relative_path": "assets/furniture/bench_variant/v1/authoring_pose.npz",
+      "sha256": "d9b33e7d4029f25e277196b6c10e47bede3464ee85a3d63bda72c5338b5e3478",
+      "bytes": 4094,
+      "source": "model/.catalogue/assets.json#furniture",
+      "license": "project_internal",
+      "visibility": "local_project",
+      "lifecycle_status": "active_project_working",
+      "compatibility": [
+        "catalogue",
+        "furniture_library"
+      ],
+      "consumer_roles": [],
+      "aliases": [],
+      "legacy_relative_paths": [
+        "model/furniture/bench_variant/authoring_pose.npz"
+      ]
+    },
+    {
+      "logical_id": "furniture.bench_variant.cad_mesh",
+      "version": "v1",
+      "asset_kind": "furniture_asset",
+      "relative_path": "assets/furniture/bench_variant/v1/bench_variant.obj",
+      "sha256": "5b45c5aa3d09ca02cb878eb6f7daaa9699c4c62f04d6900739d51272be911e5f",
+      "bytes": 4479,
+      "source": "model/.catalogue/assets.json#furniture",
+      "license": "project_internal",
+      "visibility": "local_project",
+      "lifecycle_status": "active_project_working",
+      "compatibility": [
+        "catalogue",
+        "furniture_library"
+      ],
+      "consumer_roles": [],
+      "aliases": [],
+      "legacy_relative_paths": [
+        "model/furniture/bench_variant/bench_variant.obj"
+      ]
+    },
+    {
+      "logical_id": "furniture.bench_variant.authoring_blend",
+      "version": "v1",
+      "asset_kind": "furniture_asset",
+      "relative_path": "assets/furniture/bench_variant/v1/bench_variant_authoring.blend",
+      "sha256": "4964a71db4e69ecc2a73fe1922ee02eeaf4cba72ab8c814b061c08cb5f27f46f",
+      "bytes": 2079562,
+      "source": "model/.catalogue/assets.json#furniture",
+      "license": "project_internal",
+      "visibility": "local_project",
+      "lifecycle_status": "active_project_working",
+      "compatibility": [
+        "catalogue",
+        "furniture_library"
+      ],
+      "consumer_roles": [],
+      "aliases": [],
+      "legacy_relative_paths": [
+        "model/furniture/bench_variant/bench_variant_authoring.blend"
+      ]
+    },
+    {
+      "logical_id": "furniture.bench_variant.surfaces",
+      "version": "v1",
+      "asset_kind": "model_metadata",
+      "relative_path": "assets/furniture/bench_variant/v1/surfaces.json",
+      "sha256": "156bd59508358e074cc7cf7f9d3fa139ed18d0bd21995ca46d88288e16e915c5",
+      "bytes": 1559,
+      "source": "model/.catalogue/assets.json#furniture",
+      "license": "project_internal",
+      "visibility": "local_project",
+      "lifecycle_status": "active_project_working",
+      "compatibility": [
+        "catalogue",
+        "furniture_library"
+      ],
+      "consumer_roles": [],
+      "aliases": [],
+      "legacy_relative_paths": [
+        "model/furniture/bench_variant/surfaces.json"
+      ]
+    },
+    {
+      "logical_id": "furniture.table_variant.asset_metadata",
+      "version": "v1",
+      "asset_kind": "model_metadata",
+      "relative_path": "assets/furniture/table_variant/v1/asset.json",
+      "sha256": "080d16548a1c4ae838981c9449522f44b5630a525f2842c8fe9a230909ddf4fb",
+      "bytes": 743,
+      "source": "model/.catalogue/assets.json#furniture",
+      "license": "project_internal",
+      "visibility": "local_project",
+      "lifecycle_status": "active_project_working",
+      "compatibility": [
+        "catalogue",
+        "furniture_library"
+      ],
+      "consumer_roles": [],
+      "aliases": [],
+      "legacy_relative_paths": [
+        "model/furniture/table_variant/asset.json"
+      ]
+    },
+    {
+      "logical_id": "furniture.table_variant.authoring_pose",
+      "version": "v1",
+      "asset_kind": "human_asset",
+      "relative_path": "assets/furniture/table_variant/v1/authoring_pose.npz",
+      "sha256": "850f11e1ca59f7e05bf221e4a9981b094d2d5c6bc5bda4c70ebe6bea215752af",
+      "bytes": 4094,
+      "source": "model/.catalogue/assets.json#furniture",
+      "license": "project_internal",
+      "visibility": "local_project",
+      "lifecycle_status": "active_project_working",
+      "compatibility": [
+        "catalogue",
+        "furniture_library"
+      ],
+      "consumer_roles": [],
+      "aliases": [],
+      "legacy_relative_paths": [
+        "model/furniture/table_variant/authoring_pose.npz"
+      ]
+    },
+    {
+      "logical_id": "furniture.table_variant.surfaces",
+      "version": "v1",
+      "asset_kind": "model_metadata",
+      "relative_path": "assets/furniture/table_variant/v1/surfaces.json",
+      "sha256": "48084285d27b3ba00641f2808ce6b2faf29c3cd3ba9c70a2ab0ae28035bd3014",
+      "bytes": 2152,
+      "source": "model/.catalogue/assets.json#furniture",
+      "license": "project_internal",
+      "visibility": "local_project",
+      "lifecycle_status": "active_project_working",
+      "compatibility": [
+        "catalogue",
+        "furniture_library"
+      ],
+      "consumer_roles": [],
+      "aliases": [],
+      "legacy_relative_paths": [
+        "model/furniture/table_variant/surfaces.json"
+      ]
+    },
+    {
+      "logical_id": "furniture.table_variant.cad_mesh",
+      "version": "v1",
+      "asset_kind": "furniture_asset",
+      "relative_path": "assets/furniture/table_variant/v1/table_variant.obj",
+      "sha256": "3a7b7a7a4b2c1c75f86b47f755b80fcf1483bd63a3b93a0652a4b76826b6a915",
+      "bytes": 4435,
+      "source": "model/.catalogue/assets.json#furniture",
+      "license": "project_internal",
+      "visibility": "local_project",
+      "lifecycle_status": "active_project_working",
+      "compatibility": [
+        "catalogue",
+        "furniture_library"
+      ],
+      "consumer_roles": [],
+      "aliases": [],
+      "legacy_relative_paths": [
+        "model/furniture/table_variant/table_variant.obj"
+      ]
+    },
+    {
+      "logical_id": "furniture.table_variant.authoring_blend",
+      "version": "v1",
+      "asset_kind": "furniture_asset",
+      "relative_path": "assets/furniture/table_variant/v1/table_variant_authoring.blend",
+      "sha256": "c08f68fae2b2cb8df79c33feab53336a3a38ce7646698065ad2f0fda17848ea4",
+      "bytes": 2080232,
+      "source": "model/.catalogue/assets.json#furniture",
+      "license": "project_internal",
+      "visibility": "local_project",
+      "lifecycle_status": "active_project_working",
+      "compatibility": [
+        "catalogue",
+        "furniture_library"
+      ],
+      "consumer_roles": [],
+      "aliases": [],
+      "legacy_relative_paths": [
+        "model/furniture/table_variant/table_variant_authoring.blend"
+      ]
+    },
+    {
+      "logical_id": "furniture.legacy_hard_chair.asset_metadata",
+      "version": "v1",
+      "asset_kind": "model_metadata",
+      "relative_path": "assets/furniture/legacy_hard_chair/v1/asset.json",
+      "sha256": "f3df61ee8ca697cce5618f20ccb059dc09648b28ee05ada4fad607d3c7174444",
+      "bytes": 500,
+      "source": "model/.catalogue/assets.json#furniture",
+      "license": "project_internal",
+      "visibility": "local_project",
+      "lifecycle_status": "active_project_working",
+      "compatibility": [
+        "catalogue",
+        "furniture_library"
+      ],
+      "consumer_roles": [],
+      "aliases": [],
+      "legacy_relative_paths": [
+        "model/furniture/legacy_hard_chair/asset.json"
+      ]
+    },
+    {
+      "logical_id": "furniture.legacy_hard_chair.authoring_pose",
+      "version": "v1",
+      "asset_kind": "human_asset",
+      "relative_path": "assets/furniture/legacy_hard_chair/v1/authoring_pose.npz",
+      "sha256": "dec4479168de41d2478f0fc98883f6796a39096c394754d4353282af2285afd0",
+      "bytes": 4094,
+      "source": "model/.catalogue/assets.json#furniture",
+      "license": "project_internal",
+      "visibility": "local_project",
+      "lifecycle_status": "active_project_working",
+      "compatibility": [
+        "catalogue",
+        "furniture_library"
+      ],
+      "consumer_roles": [],
+      "aliases": [],
+      "legacy_relative_paths": [
+        "model/furniture/legacy_hard_chair/authoring_pose.npz"
+      ]
+    },
+    {
+      "logical_id": "furniture.legacy_hard_chair.legacy_chair_blend",
+      "version": "v1",
+      "asset_kind": "furniture_asset",
+      "relative_path": "assets/furniture/legacy_hard_chair/v1/chair.blend",
+      "sha256": "8c87f6610006fd1ad7a7fe47fa0116fd92a887942f72ab83978627a6a788ba76",
+      "bytes": 97412,
+      "source": "model/.catalogue/assets.json#furniture",
+      "license": "project_internal",
+      "visibility": "local_project",
+      "lifecycle_status": "active_project_working",
+      "compatibility": [
+        "catalogue",
+        "furniture_library"
+      ],
+      "consumer_roles": [],
+      "aliases": [],
+      "legacy_relative_paths": [
+        "model/furniture/legacy_hard_chair/chair.blend"
+      ]
+    },
+    {
+      "logical_id": "furniture.legacy_hard_chair.collision_regions",
+      "version": "v1",
+      "asset_kind": "model_metadata",
+      "relative_path": "assets/furniture/legacy_hard_chair/v1/chair_regions.json",
+      "sha256": "a9f7712273cd797804979b213879f365d8f5c917fe577dff5c545654f0396aef",
+      "bytes": 1802,
+      "source": "model/.catalogue/assets.json#furniture",
+      "license": "project_internal",
+      "visibility": "local_project",
+      "lifecycle_status": "active_project_working",
+      "compatibility": [
+        "catalogue",
+        "furniture_library"
+      ],
+      "consumer_roles": [],
+      "aliases": [],
+      "legacy_relative_paths": [
+        "model/furniture/legacy_hard_chair/chair_regions.json"
+      ]
+    },
+    {
+      "logical_id": "furniture.legacy_hard_chair.authoring_blend",
+      "version": "v1",
+      "asset_kind": "furniture_asset",
+      "relative_path": "assets/furniture/legacy_hard_chair/v1/legacy_hard_chair_authoring.blend",
+      "sha256": "0ba3c44cd3ac5611438231bd0dfdac6df63794e11fc211783c973bee341b6816",
+      "bytes": 2079467,
+      "source": "model/.catalogue/assets.json#furniture",
+      "license": "project_internal",
+      "visibility": "local_project",
+      "lifecycle_status": "active_project_working",
+      "compatibility": [
+        "catalogue",
+        "furniture_library"
+      ],
+      "consumer_roles": [],
+      "aliases": [],
+      "legacy_relative_paths": [
+        "model/furniture/legacy_hard_chair/legacy_hard_chair_authoring.blend"
+      ]
+    },
+    {
+      "logical_id": "interaction_pose.seated_wave.asset_metadata",
+      "version": "v1",
+      "asset_kind": "model_metadata",
+      "relative_path": "assets/poses/chair_side_panel_arm_dev/seated_wave/v1/asset.json",
+      "sha256": "ec0f04451c07a64c8a3419c8f9ecb01cc4d577521441ebf1a133e2812abeaf86",
+      "bytes": 1232,
+      "source": "model/.catalogue/assets.json#interaction_poses",
+      "license": "project_internal",
+      "visibility": "training_supervision",
+      "lifecycle_status": "active_project_working",
+      "compatibility": [
+        "interaction_poses",
+        "manual_l5",
+        "split:train"
+      ],
+      "consumer_roles": [],
+      "aliases": [],
+      "legacy_relative_paths": [
+        "model/interaction_poses/chair_side_panel_arm_dev/seated_wave/asset.json"
+      ]
+    },
+    {
+      "logical_id": "interaction_pose.seated_wave.blend",
+      "version": "v1",
+      "asset_kind": "human_asset",
+      "relative_path": "assets/poses/chair_side_panel_arm_dev/seated_wave/v1/seated_wave.blend",
+      "sha256": "b8b6e3a339855e0d8418a246dfa7ca6a3273238a38b4170ce21eadf84cf02fbd",
+      "bytes": 2211815,
+      "source": "model/.catalogue/assets.json#interaction_poses",
+      "license": "project_internal",
+      "visibility": "training_supervision",
+      "lifecycle_status": "active_project_working",
+      "compatibility": [
+        "interaction_poses",
+        "manual_l5",
+        "split:train"
+      ],
+      "consumer_roles": [],
+      "aliases": [],
+      "legacy_relative_paths": [
+        "model/interaction_poses/chair_side_panel_arm_dev/seated_wave/seated_wave.blend"
+      ]
+    },
+    {
+      "logical_id": "interaction_pose.seated_wave.pose_npz",
+      "version": "v1",
+      "asset_kind": "human_asset",
+      "relative_path": "assets/poses/chair_side_panel_arm_dev/seated_wave/v1/seated_wave.npz",
+      "sha256": "5e657592c52b8a28df93a7b79f128f4e33244ac44d8212d20b867da133ecacdd",
+      "bytes": 4094,
+      "source": "model/.catalogue/assets.json#interaction_poses",
+      "license": "project_internal",
+      "visibility": "training_supervision",
+      "lifecycle_status": "active_project_working",
+      "compatibility": [
+        "interaction_poses",
+        "manual_l5",
+        "split:train"
+      ],
+      "consumer_roles": [],
+      "aliases": [],
+      "legacy_relative_paths": [
+        "model/interaction_poses/chair_side_panel_arm_dev/seated_wave/seated_wave.npz"
+      ]
+    },
+    {
+      "logical_id": "interaction_pose.seated_wave.source_certificate",
+      "version": "v1",
+      "asset_kind": "model_metadata",
+      "relative_path": "assets/poses/chair_side_panel_arm_dev/seated_wave/v1/source_certificate.json",
+      "sha256": "a25c2f4280dd7d487317cbdd974414e377a1c7f5bf5157d9d2a8ce01d80bf722",
+      "bytes": 109820,
+      "source": "model/.catalogue/assets.json#interaction_poses",
+      "license": "project_internal",
+      "visibility": "training_supervision",
+      "lifecycle_status": "active_project_working",
+      "compatibility": [
+        "interaction_poses",
+        "manual_l5",
+        "split:train"
+      ],
+      "consumer_roles": [],
+      "aliases": [],
+      "legacy_relative_paths": [
+        "model/interaction_poses/chair_side_panel_arm_dev/seated_wave/source_certificate.json"
+      ]
+    },
+    {
+      "logical_id": "interaction_pose.perch_on_backrest.asset_metadata",
+      "version": "v1",
+      "asset_kind": "model_metadata",
+      "relative_path": "assets/poses/chair_side_panel_arm_dev/perch_on_backrest/v1/asset.json",
+      "sha256": "9224c65a53cb88886f42661c03523c94650d39357709ceb9f378bc6aac29cb7c",
+      "bytes": 1169,
+      "source": "model/.catalogue/assets.json#interaction_poses",
+      "license": "project_internal",
+      "visibility": "training_supervision",
+      "lifecycle_status": "active_project_working",
+      "compatibility": [
+        "interaction_poses",
+        "manual_l5",
+        "split:diagnostic"
+      ],
+      "consumer_roles": [],
+      "aliases": [],
+      "legacy_relative_paths": [
+        "model/interaction_poses/chair_side_panel_arm_dev/perch_on_backrest/asset.json"
+      ]
+    },
+    {
+      "logical_id": "interaction_pose.perch_on_backrest.blend",
+      "version": "v1",
+      "asset_kind": "human_asset",
+      "relative_path": "assets/poses/chair_side_panel_arm_dev/perch_on_backrest/v1/perch_on_backrest.blend",
+      "sha256": "2fbe11f84b817648c3ba4a1e62857bb83015377751b0d9b74178ca9eb04e950c",
+      "bytes": 2211362,
+      "source": "model/.catalogue/assets.json#interaction_poses",
+      "license": "project_internal",
+      "visibility": "training_supervision",
+      "lifecycle_status": "active_project_working",
+      "compatibility": [
+        "interaction_poses",
+        "manual_l5",
+        "split:diagnostic"
+      ],
+      "consumer_roles": [],
+      "aliases": [],
+      "legacy_relative_paths": [
+        "model/interaction_poses/chair_side_panel_arm_dev/perch_on_backrest/perch_on_backrest.blend"
+      ]
+    },
+    {
+      "logical_id": "interaction_pose.perch_on_backrest.pose_npz",
+      "version": "v1",
+      "asset_kind": "human_asset",
+      "relative_path": "assets/poses/chair_side_panel_arm_dev/perch_on_backrest/v1/perch_on_backrest.npz",
+      "sha256": "a78b86926474dab68a047cab47a49da19efd396bed34ceb7c8ee4291690d3cd7",
+      "bytes": 4094,
+      "source": "model/.catalogue/assets.json#interaction_poses",
+      "license": "project_internal",
+      "visibility": "training_supervision",
+      "lifecycle_status": "active_project_working",
+      "compatibility": [
+        "interaction_poses",
+        "manual_l5",
+        "split:diagnostic"
+      ],
+      "consumer_roles": [],
+      "aliases": [],
+      "legacy_relative_paths": [
+        "model/interaction_poses/chair_side_panel_arm_dev/perch_on_backrest/perch_on_backrest.npz"
+      ]
+    },
+    {
+      "logical_id": "interaction_pose.perch_on_backrest.source_certificate",
+      "version": "v1",
+      "asset_kind": "model_metadata",
+      "relative_path": "assets/poses/chair_side_panel_arm_dev/perch_on_backrest/v1/source_certificate.json",
+      "sha256": "e3dfbddadf719cc553777d1b336a1a54f73873046b680b2cd33dd0a9491d18df",
+      "bytes": 53679,
+      "source": "model/.catalogue/assets.json#interaction_poses",
+      "license": "project_internal",
+      "visibility": "training_supervision",
+      "lifecycle_status": "active_project_working",
+      "compatibility": [
+        "interaction_poses",
+        "manual_l5",
+        "split:diagnostic"
+      ],
+      "consumer_roles": [],
+      "aliases": [],
+      "legacy_relative_paths": [
+        "model/interaction_poses/chair_side_panel_arm_dev/perch_on_backrest/source_certificate.json"
+      ]
+    },
+    {
+      "logical_id": "interaction_pose.side_perch.asset_metadata",
+      "version": "v1",
+      "asset_kind": "model_metadata",
+      "relative_path": "assets/poses/chair_side_panel_arm_dev/side_perch/v1/asset.json",
+      "sha256": "8ad1ce992a18750bfd42842283c6e2c74b7fba3a58878329daacc34265d3c705",
+      "bytes": 1127,
+      "source": "model/.catalogue/assets.json#interaction_poses",
+      "license": "project_internal",
+      "visibility": "training_supervision",
+      "lifecycle_status": "active_project_working",
+      "compatibility": [
+        "interaction_poses",
+        "manual_l5",
+        "split:diagnostic"
+      ],
+      "consumer_roles": [],
+      "aliases": [],
+      "legacy_relative_paths": [
+        "model/interaction_poses/chair_side_panel_arm_dev/side_perch/asset.json"
+      ]
+    },
+    {
+      "logical_id": "interaction_pose.side_perch.blend",
+      "version": "v1",
+      "asset_kind": "human_asset",
+      "relative_path": "assets/poses/chair_side_panel_arm_dev/side_perch/v1/side_perch.blend",
+      "sha256": "a4ca2d9648b4f0e009d96478f85a3d65c7f153954ca7cd746929726bf3d660af",
+      "bytes": 2205461,
+      "source": "model/.catalogue/assets.json#interaction_poses",
+      "license": "project_internal",
+      "visibility": "training_supervision",
+      "lifecycle_status": "active_project_working",
+      "compatibility": [
+        "interaction_poses",
+        "manual_l5",
+        "split:diagnostic"
+      ],
+      "consumer_roles": [],
+      "aliases": [],
+      "legacy_relative_paths": [
+        "model/interaction_poses/chair_side_panel_arm_dev/side_perch/side_perch.blend"
+      ]
+    },
+    {
+      "logical_id": "interaction_pose.side_perch.pose_npz",
+      "version": "v1",
+      "asset_kind": "human_asset",
+      "relative_path": "assets/poses/chair_side_panel_arm_dev/side_perch/v1/side_perch.npz",
+      "sha256": "6660057043a38ba263561aa87e6e27ba13c6440bcfb00e6a0055fb6377c03901",
+      "bytes": 4094,
+      "source": "model/.catalogue/assets.json#interaction_poses",
+      "license": "project_internal",
+      "visibility": "training_supervision",
+      "lifecycle_status": "active_project_working",
+      "compatibility": [
+        "interaction_poses",
+        "manual_l5",
+        "split:diagnostic"
+      ],
+      "consumer_roles": [],
+      "aliases": [],
+      "legacy_relative_paths": [
+        "model/interaction_poses/chair_side_panel_arm_dev/side_perch/side_perch.npz"
+      ]
+    },
+    {
+      "logical_id": "interaction_pose.side_perch.source_certificate",
+      "version": "v1",
+      "asset_kind": "model_metadata",
+      "relative_path": "assets/poses/chair_side_panel_arm_dev/side_perch/v1/source_certificate.json",
+      "sha256": "2c03cb8e5d476fe508e346019267e90e83e91b4767e8a74fd044cda4ebf8bb99",
+      "bytes": 102903,
+      "source": "model/.catalogue/assets.json#interaction_poses",
+      "license": "project_internal",
+      "visibility": "training_supervision",
+      "lifecycle_status": "active_project_working",
+      "compatibility": [
+        "interaction_poses",
+        "manual_l5",
+        "split:diagnostic"
+      ],
+      "consumer_roles": [],
+      "aliases": [],
+      "legacy_relative_paths": [
+        "model/interaction_poses/chair_side_panel_arm_dev/side_perch/source_certificate.json"
+      ]
+    },
+    {
+      "logical_id": "interaction_pose.floor_sit_reach_upright.asset_metadata",
+      "version": "v1",
+      "asset_kind": "model_metadata",
+      "relative_path": "assets/poses/chair_side_panel_arm_dev/floor_sit_reach_upright/v1/asset.json",
+      "sha256": "d4f323192de009b2fd83ede0409d3fc4ead534fefed39ac38fce89554eb111d0",
+      "bytes": 1205,
+      "source": "model/.catalogue/assets.json#interaction_poses",
+      "license": "project_internal",
+      "visibility": "training_supervision",
+      "lifecycle_status": "active_project_working",
+      "compatibility": [
+        "interaction_poses",
+        "manual_l5",
+        "split:diagnostic"
+      ],
+      "consumer_roles": [],
+      "aliases": [],
+      "legacy_relative_paths": [
+        "model/interaction_poses/chair_side_panel_arm_dev/floor_sit_reach_upright/asset.json"
+      ]
+    },
+    {
+      "logical_id": "interaction_pose.floor_sit_reach_upright.blend",
+      "version": "v1",
+      "asset_kind": "human_asset",
+      "relative_path": "assets/poses/chair_side_panel_arm_dev/floor_sit_reach_upright/v1/floor_sit_reach_upright.blend",
+      "sha256": "985a6d03e1e6f8b476bd06768c5138a7818e1589538af30e899cf2015c4a86a6",
+      "bytes": 2214250,
+      "source": "model/.catalogue/assets.json#interaction_poses",
+      "license": "project_internal",
+      "visibility": "training_supervision",
+      "lifecycle_status": "active_project_working",
+      "compatibility": [
+        "interaction_poses",
+        "manual_l5",
+        "split:diagnostic"
+      ],
+      "consumer_roles": [],
+      "aliases": [],
+      "legacy_relative_paths": [
+        "model/interaction_poses/chair_side_panel_arm_dev/floor_sit_reach_upright/floor_sit_reach_upright.blend"
+      ]
+    },
+    {
+      "logical_id": "interaction_pose.floor_sit_reach_upright.pose_npz",
+      "version": "v1",
+      "asset_kind": "human_asset",
+      "relative_path": "assets/poses/chair_side_panel_arm_dev/floor_sit_reach_upright/v1/floor_sit_reach_upright.npz",
+      "sha256": "ade0d433527a4d3d0da004165f737cc958593e732480a3c7fca20de122f85e02",
+      "bytes": 4094,
+      "source": "model/.catalogue/assets.json#interaction_poses",
+      "license": "project_internal",
+      "visibility": "training_supervision",
+      "lifecycle_status": "active_project_working",
+      "compatibility": [
+        "interaction_poses",
+        "manual_l5",
+        "split:diagnostic"
+      ],
+      "consumer_roles": [],
+      "aliases": [],
+      "legacy_relative_paths": [
+        "model/interaction_poses/chair_side_panel_arm_dev/floor_sit_reach_upright/floor_sit_reach_upright.npz"
+      ]
+    },
+    {
+      "logical_id": "interaction_pose.floor_sit_reach_upright.source_certificate",
+      "version": "v1",
+      "asset_kind": "model_metadata",
+      "relative_path": "assets/poses/chair_side_panel_arm_dev/floor_sit_reach_upright/v1/source_certificate.json",
+      "sha256": "55c3ad690f1fa0fc7b451a58cf3790c06fbe0e2469704bd88e38f0e72e85a332",
+      "bytes": 66681,
+      "source": "model/.catalogue/assets.json#interaction_poses",
+      "license": "project_internal",
+      "visibility": "training_supervision",
+      "lifecycle_status": "active_project_working",
+      "compatibility": [
+        "interaction_poses",
+        "manual_l5",
+        "split:diagnostic"
+      ],
+      "consumer_roles": [],
+      "aliases": [],
+      "legacy_relative_paths": [
+        "model/interaction_poses/chair_side_panel_arm_dev/floor_sit_reach_upright/source_certificate.json"
+      ]
+    },
+    {
+      "logical_id": "interaction_pose.headstand_with_calf_support.asset_metadata",
+      "version": "v1",
+      "asset_kind": "model_metadata",
+      "relative_path": "assets/poses/chair_side_panel_arm_dev/headstand_with_calf_support/v1/asset.json",
+      "sha256": "466d5d09df6c674d505996595822837e2d45dda327dae96f355bba00f4c12fc9",
+      "bytes": 1229,
+      "source": "model/.catalogue/assets.json#interaction_poses",
+      "license": "project_internal",
+      "visibility": "training_supervision",
+      "lifecycle_status": "active_project_working",
+      "compatibility": [
+        "interaction_poses",
+        "manual_l5",
+        "split:diagnostic"
+      ],
+      "consumer_roles": [],
+      "aliases": [],
+      "legacy_relative_paths": [
+        "model/interaction_poses/chair_side_panel_arm_dev/headstand_with_calf_support/asset.json"
+      ]
+    },
+    {
+      "logical_id": "interaction_pose.headstand_with_calf_support.blend",
+      "version": "v1",
+      "asset_kind": "human_asset",
+      "relative_path": "assets/poses/chair_side_panel_arm_dev/headstand_with_calf_support/v1/headstand_with_calf_support.blend",
+      "sha256": "2e55ce84b4a0b36d28c4473b719ac56b59faa8b695d16f0ee10bda69c75e4f3f",
+      "bytes": 2213351,
+      "source": "model/.catalogue/assets.json#interaction_poses",
+      "license": "project_internal",
+      "visibility": "training_supervision",
+      "lifecycle_status": "active_project_working",
+      "compatibility": [
+        "interaction_poses",
+        "manual_l5",
+        "split:diagnostic"
+      ],
+      "consumer_roles": [],
+      "aliases": [],
+      "legacy_relative_paths": [
+        "model/interaction_poses/chair_side_panel_arm_dev/headstand_with_calf_support/headstand_with_calf_support.blend"
+      ]
+    },
+    {
+      "logical_id": "interaction_pose.headstand_with_calf_support.pose_npz",
+      "version": "v1",
+      "asset_kind": "human_asset",
+      "relative_path": "assets/poses/chair_side_panel_arm_dev/headstand_with_calf_support/v1/headstand_with_calf_support.npz",
+      "sha256": "1124b5a09f0b63c1e0cac3cdb8bc90d806aa5f925fe66ed5c961fb4712e82c44",
+      "bytes": 4094,
+      "source": "model/.catalogue/assets.json#interaction_poses",
+      "license": "project_internal",
+      "visibility": "training_supervision",
+      "lifecycle_status": "active_project_working",
+      "compatibility": [
+        "interaction_poses",
+        "manual_l5",
+        "split:diagnostic"
+      ],
+      "consumer_roles": [],
+      "aliases": [],
+      "legacy_relative_paths": [
+        "model/interaction_poses/chair_side_panel_arm_dev/headstand_with_calf_support/headstand_with_calf_support.npz"
+      ]
+    },
+    {
+      "logical_id": "interaction_pose.headstand_with_calf_support.source_certificate",
+      "version": "v1",
+      "asset_kind": "model_metadata",
+      "relative_path": "assets/poses/chair_side_panel_arm_dev/headstand_with_calf_support/v1/source_certificate.json",
+      "sha256": "2948ed63b88731b27a877e649a0814761644dc2f4d121e29565d2f8c7789a260",
+      "bytes": 39469,
+      "source": "model/.catalogue/assets.json#interaction_poses",
+      "license": "project_internal",
+      "visibility": "training_supervision",
+      "lifecycle_status": "active_project_working",
+      "compatibility": [
+        "interaction_poses",
+        "manual_l5",
+        "split:diagnostic"
+      ],
+      "consumer_roles": [],
+      "aliases": [],
+      "legacy_relative_paths": [
+        "model/interaction_poses/chair_side_panel_arm_dev/headstand_with_calf_support/source_certificate.json"
+      ]
+    },
+    {
+      "logical_id": "multi_hmr.checkpoint",
+      "version": "v1",
+      "asset_kind": "model_weights",
+      "relative_path": "assets/models/pretrained/multi_hmr/v1/checkpoints/multiHMR_672_S.pt",
+      "sha256": "60124549867146ae460045f68f5ae9bb9d1f0cfac3aa5261d69c3db1d2247b5b",
+      "bytes": 130272713,
+      "source": "Asset-2B copy-only migration from external Azimuth-assets/multi_hmr into project-internal real directory; old junctions remain historical",
+      "license": "third_party_local",
+      "visibility": "local_project",
+      "lifecycle_status": "active_project_working",
+      "compatibility": [
+        "multi_hmr",
+        "CP0076"
+      ],
+      "consumer_roles": [
+        "multi_hmr.checkpoint"
+      ],
+      "aliases": [
+        "multiHMR_672_S.pt",
+        "third_party_multi_hmr_bundle.checkpoint"
+      ],
+      "legacy_relative_paths": [
+        "data/runtime_models/multi_hmr/checkpoints/multiHMR_672_S.pt",
+        "data/runtime_models/multi_hmr_v1/checkpoints/multiHMR_672_S.pt",
+        "model/multi_hmr/checkpoints/multiHMR_672_S.pt"
+      ]
+    },
+    {
+      "logical_id": "vposer.V02_05.epoch08_checkpoint",
+      "version": "v1",
+      "asset_kind": "model_weights",
+      "relative_path": "data/runtime_models/vposer/snapshots/V02_05_epoch=08_val_loss=0.03.ckpt",
+      "sha256": "a914aef21a5c1f4e4d1a616f28def84bc2550c4e7312a689a64e9a35eb7ebee3",
+      "bytes": 88644482,
+      "source": "project internal runtime_models/vposer",
+      "license": "restricted_license",
+      "visibility": "restricted_license",
+      "lifecycle_status": "active_project_working",
+      "compatibility": [
+        "vposer",
+        "human_body_prior"
+      ],
+      "consumer_roles": [],
+      "aliases": []
+    },
+    {
+      "logical_id": "vposer.V02_05.epoch13_checkpoint",
+      "version": "v1",
+      "asset_kind": "model_weights",
+      "relative_path": "data/runtime_models/vposer/snapshots/V02_05_epoch=13_val_loss=0.03.ckpt",
+      "sha256": "ce1f8e7804e645103a877855be45d57588940545d969cbc1ce5fd96841427b3c",
+      "bytes": 88644490,
+      "source": "project internal runtime_models/vposer",
+      "license": "restricted_license",
+      "visibility": "restricted_license",
+      "lifecycle_status": "active_project_working",
+      "compatibility": [
+        "vposer",
+        "human_body_prior"
+      ],
+      "consumer_roles": [],
+      "aliases": []
+    },
+    {
+      "logical_id": "vposer.V02_05.training_log",
+      "version": "v1",
+      "asset_kind": "model_metadata",
+      "relative_path": "data/runtime_models/vposer/V02_05.log",
+      "sha256": "0a12358a9914d6f8bdb24dc22de516c7dbd9c0a5d0d5d82404337e95cbf8e16d",
+      "bytes": 3073,
+      "source": "project internal runtime_models/vposer",
+      "license": "restricted_license",
+      "visibility": "restricted_license",
+      "lifecycle_status": "active_project_working",
+      "compatibility": [
+        "vposer",
+        "human_body_prior"
+      ],
+      "consumer_roles": [],
+      "aliases": []
+    },
+    {
+      "logical_id": "vposer.V02_05.training_config",
+      "version": "v1",
+      "asset_kind": "model_metadata",
+      "relative_path": "data/runtime_models/vposer/V02_05.yaml",
+      "sha256": "00150f36a3ed2c4e8e990b284290dcb02054121c05a0cc817ec09b78f3708b35",
+      "bytes": 1406,
+      "source": "project internal runtime_models/vposer",
+      "license": "restricted_license",
+      "visibility": "restricted_license",
+      "lifecycle_status": "active_project_working",
+      "compatibility": [
+        "vposer",
+        "human_body_prior"
+      ],
+      "consumer_roles": [],
+      "aliases": []
+    }
+  ],
+  "bundles": [
+    {
+      "logical_id": "character.smplx_neutral",
+      "version": "v1",
+      "bundle_kind": "character_bundle",
+      "source": "model/.catalogue/assets.json#character",
+      "license": "local_licensed_smplx",
+      "visibility": "local_licensed",
+      "lifecycle_status": "active_project_working",
+      "compatibility": [
+        "catalogue",
+        "interaction_poses",
+        "furniture_library"
+      ],
+      "consumer_roles": [
+        "character.smplx_neutral"
+      ],
+      "aliases": [
+        "smplx_neutral_authoring_bundle",
+        "smplx_neutral_001",
+        "R4B4.smplx_neutral_authoring_bundle",
+        "CP0056"
+      ],
+      "description": "SMPL-X neutral authoring bundle; template is shared licensed asset; rig/pose/limits/metadata project members; CP0056; no migration.",
+      "depends_on": [],
+      "members": [
+        {
+          "role": "template",
+          "required": true,
+          "asset_id": "smplx_neutral_template",
+          "asset_version": "v1"
+        },
+        {
+          "role": "metadata",
+          "required": true,
+          "asset_id": "character.smplx_neutral.metadata.metadata",
+          "asset_version": "v1"
+        },
+        {
+          "role": "rig",
+          "required": true,
+          "asset_id": "character.smplx_neutral.rig.rig",
+          "asset_version": "v1"
+        },
+        {
+          "role": "neutral_pose",
+          "required": true,
+          "asset_id": "character.smplx_neutral.neutral_pose.neutral_pose",
+          "asset_version": "v1"
+        },
+        {
+          "role": "joint_limits",
+          "required": true,
+          "asset_id": "character.smplx_neutral.joint_limits.joint_limits",
+          "asset_version": "v1"
+        }
+      ]
+    },
+    {
+      "logical_id": "furniture.chair_side_panel_arm_dev",
+      "version": "v1",
+      "bundle_kind": "furniture_bundle",
+      "source": "model/.catalogue/assets.json#furniture",
+      "license": "project_internal",
+      "visibility": "local_project",
+      "lifecycle_status": "active_project_working",
+      "compatibility": [
+        "catalogue",
+        "furniture_library"
+      ],
+      "consumer_roles": [
+        "furniture.chair_side_panel_arm_dev"
+      ],
+      "aliases": [
+        "chair_side_panel_arm_dev",
+        "furniture/chair_side_panel_arm_dev",
+        "CP0068"
+      ],
+      "description": "Furniture authoring bundle; legacy hard-chair registration carries chair.json/chair_regions.json alongside CAD/authoring files; unified surfaces.json present for primary bundles.",
+      "depends_on": [
+        "character.smplx_neutral"
+      ],
+      "members": [
+        {
+          "role": "asset_metadata",
+          "required": true,
+          "asset_id": "furniture.chair_side_panel_arm_dev.asset_metadata",
+          "asset_version": "v1"
+        },
+        {
+          "role": "authoring_pose",
+          "required": true,
+          "asset_id": "furniture.chair_side_panel_arm_dev.authoring_pose",
+          "asset_version": "v1"
+        },
+        {
+          "role": "cad_mesh",
+          "required": true,
+          "asset_id": "furniture.chair_side_panel_arm_dev.cad_mesh",
+          "asset_version": "v1"
+        },
+        {
+          "role": "authoring_blend",
+          "required": true,
+          "asset_id": "furniture.chair_side_panel_arm_dev.authoring_blend",
+          "asset_version": "v1"
+        },
+        {
+          "role": "surfaces",
+          "required": true,
+          "asset_id": "furniture.chair_side_panel_arm_dev.surfaces",
+          "asset_version": "v1"
+        }
+      ]
+    },
+    {
+      "logical_id": "furniture.bench_variant",
+      "version": "v1",
+      "bundle_kind": "furniture_bundle",
+      "source": "model/.catalogue/assets.json#furniture",
+      "license": "project_internal",
+      "visibility": "local_project",
+      "lifecycle_status": "active_project_working",
+      "compatibility": [
+        "catalogue",
+        "furniture_library"
+      ],
+      "consumer_roles": [
+        "furniture.bench_variant"
+      ],
+      "aliases": [
+        "bench_variant",
+        "furniture/bench_variant",
+        "CP0065"
+      ],
+      "description": "Furniture authoring bundle; legacy hard-chair registration carries chair.json/chair_regions.json alongside CAD/authoring files; unified surfaces.json present for primary bundles.",
+      "depends_on": [
+        "character.smplx_neutral"
+      ],
+      "members": [
+        {
+          "role": "asset_metadata",
+          "required": true,
+          "asset_id": "furniture.bench_variant.asset_metadata",
+          "asset_version": "v1"
+        },
+        {
+          "role": "authoring_pose",
+          "required": true,
+          "asset_id": "furniture.bench_variant.authoring_pose",
+          "asset_version": "v1"
+        },
+        {
+          "role": "cad_mesh",
+          "required": true,
+          "asset_id": "furniture.bench_variant.cad_mesh",
+          "asset_version": "v1"
+        },
+        {
+          "role": "authoring_blend",
+          "required": true,
+          "asset_id": "furniture.bench_variant.authoring_blend",
+          "asset_version": "v1"
+        },
+        {
+          "role": "surfaces",
+          "required": true,
+          "asset_id": "furniture.bench_variant.surfaces",
+          "asset_version": "v1"
+        }
+      ]
+    },
+    {
+      "logical_id": "furniture.table_variant",
+      "version": "v1",
+      "bundle_kind": "furniture_bundle",
+      "source": "model/.catalogue/assets.json#furniture",
+      "license": "project_internal",
+      "visibility": "local_project",
+      "lifecycle_status": "active_project_working",
+      "compatibility": [
+        "catalogue",
+        "furniture_library"
+      ],
+      "consumer_roles": [
+        "furniture.table_variant"
+      ],
+      "aliases": [
+        "table_variant",
+        "furniture/table_variant",
+        "CP0075"
+      ],
+      "description": "Furniture authoring bundle; legacy hard-chair registration carries chair.json/chair_regions.json alongside CAD/authoring files; unified surfaces.json present for primary bundles.",
+      "depends_on": [
+        "character.smplx_neutral"
+      ],
+      "members": [
+        {
+          "role": "asset_metadata",
+          "required": true,
+          "asset_id": "furniture.table_variant.asset_metadata",
+          "asset_version": "v1"
+        },
+        {
+          "role": "authoring_pose",
+          "required": true,
+          "asset_id": "furniture.table_variant.authoring_pose",
+          "asset_version": "v1"
+        },
+        {
+          "role": "surfaces",
+          "required": true,
+          "asset_id": "furniture.table_variant.surfaces",
+          "asset_version": "v1"
+        },
+        {
+          "role": "cad_mesh",
+          "required": true,
+          "asset_id": "furniture.table_variant.cad_mesh",
+          "asset_version": "v1"
+        },
+        {
+          "role": "authoring_blend",
+          "required": true,
+          "asset_id": "furniture.table_variant.authoring_blend",
+          "asset_version": "v1"
+        }
+      ]
+    },
+    {
+      "logical_id": "furniture.legacy_hard_chair",
+      "version": "v1",
+      "bundle_kind": "furniture_bundle",
+      "source": "model/.catalogue/assets.json#furniture",
+      "license": "project_internal",
+      "visibility": "local_project",
+      "lifecycle_status": "active_project_working",
+      "compatibility": [
+        "catalogue",
+        "furniture_library"
+      ],
+      "consumer_roles": [
+        "furniture.legacy_hard_chair"
+      ],
+      "aliases": [
+        "furniture/legacy_hard_chair",
+        "legacy_hard_chair.furniture",
+        "CP0071"
+      ],
+      "description": "Legacy hard-chair bundle with collision contract, chair regions, CAD mesh and authoring files; surfaces.json absent as expected (R4-C follow-up); no migration.",
+      "depends_on": [
+        "character.smplx_neutral"
+      ],
+      "members": [
+        {
+          "role": "asset_metadata",
+          "required": true,
+          "asset_id": "furniture.legacy_hard_chair.asset_metadata",
+          "asset_version": "v1"
+        },
+        {
+          "role": "authoring_pose",
+          "required": true,
+          "asset_id": "furniture.legacy_hard_chair.authoring_pose",
+          "asset_version": "v1"
+        },
+        {
+          "role": "legacy_chair_blend",
+          "required": true,
+          "asset_id": "furniture.legacy_hard_chair.legacy_chair_blend",
+          "asset_version": "v1"
+        },
+        {
+          "role": "collision_contract",
+          "required": true,
+          "asset_id": "chair_cad",
+          "asset_version": "v1",
+          "relative_path": "model/furniture/legacy_hard_chair/chair.json",
+          "sha256": "ee594c7e145a15a6a587d5c35d12321fba2557ad0e02955c886e67922421489a",
+          "bytes": 2694
+        },
+        {
+          "role": "collision_regions",
+          "required": true,
+          "asset_id": "furniture.legacy_hard_chair.collision_regions",
+          "asset_version": "v1"
+        },
+        {
+          "role": "cad_mesh",
+          "required": true,
+          "asset_id": "chair_cad_mesh",
+          "asset_version": "v1",
+          "relative_path": "model/furniture/legacy_hard_chair/legacy_hard_chair.obj",
+          "sha256": "b32d20aadcf7600d0cb84c7f96c2e73a1ee4a2e71d2ba5eb21c081831bdd8614",
+          "bytes": 4373
+        },
+        {
+          "role": "authoring_blend",
+          "required": true,
+          "asset_id": "furniture.legacy_hard_chair.authoring_blend",
+          "asset_version": "v1"
+        }
+      ]
+    },
+    {
+      "logical_id": "interaction_pose.chair_side_panel_arm_dev.seated_wave",
+      "version": "v1",
+      "bundle_kind": "interaction_pose_bundle",
+      "source": "model/.catalogue/assets.json#interaction_poses",
+      "license": "project_internal",
+      "visibility": "training_supervision",
+      "lifecycle_status": "active_project_working",
+      "compatibility": [
+        "interaction_poses",
+        "manual_l5",
+        "split:train"
+      ],
+      "consumer_roles": [
+        "pose.seated_wave"
+      ],
+      "aliases": [
+        "manual_l5_pose_01",
+        "seated_wave",
+        "CP0043",
+        "posed_body_01.blend"
+      ],
+      "description": "Interaction pose bundle manual_l5_pose_01; split=train; external Blender CP blend hash identical to project file; existing project files reused, no copy.",
+      "depends_on": [
+        "furniture.chair_side_panel_arm_dev",
+        "character.smplx_neutral"
+      ],
+      "members": [
+        {
+          "role": "asset_metadata",
+          "required": true,
+          "asset_id": "interaction_pose.seated_wave.asset_metadata",
+          "asset_version": "v1"
+        },
+        {
+          "role": "blend",
+          "required": true,
+          "asset_id": "interaction_pose.seated_wave.blend",
+          "asset_version": "v1"
+        },
+        {
+          "role": "pose_npz",
+          "required": true,
+          "asset_id": "interaction_pose.seated_wave.pose_npz",
+          "asset_version": "v1"
+        },
+        {
+          "role": "source_certificate",
+          "required": true,
+          "asset_id": "interaction_pose.seated_wave.source_certificate",
+          "asset_version": "v1"
+        }
+      ]
+    },
+    {
+      "logical_id": "interaction_pose.chair_side_panel_arm_dev.perch_on_backrest",
+      "version": "v1",
+      "bundle_kind": "interaction_pose_bundle",
+      "source": "model/.catalogue/assets.json#interaction_poses",
+      "license": "project_internal",
+      "visibility": "training_supervision",
+      "lifecycle_status": "active_project_working",
+      "compatibility": [
+        "interaction_poses",
+        "manual_l5",
+        "split:diagnostic"
+      ],
+      "consumer_roles": [
+        "pose.perch_on_backrest"
+      ],
+      "aliases": [
+        "manual_l5_pose_02",
+        "perch_on_backrest",
+        "CP0044",
+        "posed_body_02_compliant.blend"
+      ],
+      "description": "Interaction pose bundle manual_l5_pose_02; split=diagnostic; external Blender CP blend hash identical to project file; existing project files reused, no copy.",
+      "depends_on": [
+        "furniture.chair_side_panel_arm_dev",
+        "character.smplx_neutral"
+      ],
+      "members": [
+        {
+          "role": "asset_metadata",
+          "required": true,
+          "asset_id": "interaction_pose.perch_on_backrest.asset_metadata",
+          "asset_version": "v1"
+        },
+        {
+          "role": "blend",
+          "required": true,
+          "asset_id": "interaction_pose.perch_on_backrest.blend",
+          "asset_version": "v1"
+        },
+        {
+          "role": "pose_npz",
+          "required": true,
+          "asset_id": "interaction_pose.perch_on_backrest.pose_npz",
+          "asset_version": "v1"
+        },
+        {
+          "role": "source_certificate",
+          "required": true,
+          "asset_id": "interaction_pose.perch_on_backrest.source_certificate",
+          "asset_version": "v1"
+        }
+      ]
+    },
+    {
+      "logical_id": "interaction_pose.chair_side_panel_arm_dev.side_perch",
+      "version": "v1",
+      "bundle_kind": "interaction_pose_bundle",
+      "source": "model/.catalogue/assets.json#interaction_poses",
+      "license": "project_internal",
+      "visibility": "training_supervision",
+      "lifecycle_status": "active_project_working",
+      "compatibility": [
+        "interaction_poses",
+        "manual_l5",
+        "split:diagnostic"
+      ],
+      "consumer_roles": [
+        "pose.side_perch"
+      ],
+      "aliases": [
+        "manual_l5_pose_03",
+        "side_perch",
+        "CP0045",
+        "posed_body_03_compliant.blend"
+      ],
+      "description": "Interaction pose bundle manual_l5_pose_03; split=diagnostic; external Blender CP blend hash identical to project file; existing project files reused, no copy.",
+      "depends_on": [
+        "furniture.chair_side_panel_arm_dev",
+        "character.smplx_neutral"
+      ],
+      "members": [
+        {
+          "role": "asset_metadata",
+          "required": true,
+          "asset_id": "interaction_pose.side_perch.asset_metadata",
+          "asset_version": "v1"
+        },
+        {
+          "role": "blend",
+          "required": true,
+          "asset_id": "interaction_pose.side_perch.blend",
+          "asset_version": "v1"
+        },
+        {
+          "role": "pose_npz",
+          "required": true,
+          "asset_id": "interaction_pose.side_perch.pose_npz",
+          "asset_version": "v1"
+        },
+        {
+          "role": "source_certificate",
+          "required": true,
+          "asset_id": "interaction_pose.side_perch.source_certificate",
+          "asset_version": "v1"
+        }
+      ]
+    },
+    {
+      "logical_id": "interaction_pose.chair_side_panel_arm_dev.floor_sit_reach_upright",
+      "version": "v1",
+      "bundle_kind": "interaction_pose_bundle",
+      "source": "model/.catalogue/assets.json#interaction_poses",
+      "license": "project_internal",
+      "visibility": "training_supervision",
+      "lifecycle_status": "active_project_working",
+      "compatibility": [
+        "interaction_poses",
+        "manual_l5",
+        "split:diagnostic"
+      ],
+      "consumer_roles": [
+        "pose.floor_sit_reach_upright"
+      ],
+      "aliases": [
+        "manual_l5_pose_04",
+        "floor_sit_reach_upright",
+        "CP0046",
+        "posed_body_04_compliant.blend"
+      ],
+      "description": "Interaction pose bundle manual_l5_pose_04; split=diagnostic; external Blender CP blend hash identical to project file; existing project files reused, no copy.",
+      "depends_on": [
+        "furniture.chair_side_panel_arm_dev",
+        "character.smplx_neutral"
+      ],
+      "members": [
+        {
+          "role": "asset_metadata",
+          "required": true,
+          "asset_id": "interaction_pose.floor_sit_reach_upright.asset_metadata",
+          "asset_version": "v1"
+        },
+        {
+          "role": "blend",
+          "required": true,
+          "asset_id": "interaction_pose.floor_sit_reach_upright.blend",
+          "asset_version": "v1"
+        },
+        {
+          "role": "pose_npz",
+          "required": true,
+          "asset_id": "interaction_pose.floor_sit_reach_upright.pose_npz",
+          "asset_version": "v1"
+        },
+        {
+          "role": "source_certificate",
+          "required": true,
+          "asset_id": "interaction_pose.floor_sit_reach_upright.source_certificate",
+          "asset_version": "v1"
+        }
+      ]
+    },
+    {
+      "logical_id": "interaction_pose.chair_side_panel_arm_dev.headstand_with_calf_support",
+      "version": "v1",
+      "bundle_kind": "interaction_pose_bundle",
+      "source": "model/.catalogue/assets.json#interaction_poses",
+      "license": "project_internal",
+      "visibility": "training_supervision",
+      "lifecycle_status": "active_project_working",
+      "compatibility": [
+        "interaction_poses",
+        "manual_l5",
+        "split:diagnostic"
+      ],
+      "consumer_roles": [
+        "pose.headstand_with_calf_support"
+      ],
+      "aliases": [
+        "manual_l5_pose_05",
+        "headstand_with_calf_support",
+        "CP0047",
+        "posed_body_05_compliant.blend"
+      ],
+      "description": "Interaction pose bundle manual_l5_pose_05; split=diagnostic; external Blender CP blend hash identical to project file; existing project files reused, no copy.",
+      "depends_on": [
+        "furniture.chair_side_panel_arm_dev",
+        "character.smplx_neutral"
+      ],
+      "members": [
+        {
+          "role": "asset_metadata",
+          "required": true,
+          "asset_id": "interaction_pose.headstand_with_calf_support.asset_metadata",
+          "asset_version": "v1"
+        },
+        {
+          "role": "blend",
+          "required": true,
+          "asset_id": "interaction_pose.headstand_with_calf_support.blend",
+          "asset_version": "v1"
+        },
+        {
+          "role": "pose_npz",
+          "required": true,
+          "asset_id": "interaction_pose.headstand_with_calf_support.pose_npz",
+          "asset_version": "v1"
+        },
+        {
+          "role": "source_certificate",
+          "required": true,
+          "asset_id": "interaction_pose.headstand_with_calf_support.source_certificate",
+          "asset_version": "v1"
+        }
+      ]
+    },
+    {
+      "logical_id": "model.multi_hmr",
+      "version": "v1",
+      "bundle_kind": "model_bundle",
+      "source": "assets/models/pretrained/multi_hmr/v1 (migrated real directory; formerly data/runtime_models/multi_hmr_v1)",
+      "license": "third_party_local",
+      "visibility": "local_project",
+      "lifecycle_status": "active_project_working",
+      "compatibility": [
+        "multi_hmr",
+        "CP0076"
+      ],
+      "consumer_roles": [
+        "model.multi_hmr"
+      ],
+      "aliases": [
+        "multi_hmr",
+        "third_party_multi_hmr_bundle",
+        "CP0076"
+      ],
+      "description": "Complete Multi-HMR bundle (checkpoint + vendor + DINOv2 source/licenses); 245 files copy-only migrated into project-internal ignored data/runtime_models/multi_hmr_v1 because old model/multi_hmr and data/runtime_models/multi_hmr were junctions to external Azimuth-assets/multi_hmr; external tree and old junctions left untouched; no links created.",
+      "depends_on": [],
+      "members": [
+        {
+          "role": "checkpoint",
+          "required": true,
+          "asset_id": "multi_hmr.checkpoint",
+          "asset_version": "v1"
+        },
+        {
+          "role": "member_001",
+          "required": true,
+          "relative_path": "assets/models/pretrained/multi_hmr/v1/dinov2/.github/workflows/lint.yaml",
+          "sha256": "34756406fddac35c9dbed7d09bf8f55d82e085f798559619b99c1c8a45642964",
+          "bytes": 834,
+          "note": "bundle source/config/asset member"
+        },
+        {
+          "role": "member_002",
+          "required": true,
+          "relative_path": "assets/models/pretrained/multi_hmr/v1/dinov2/.gitignore",
+          "sha256": "64834d5e1295f0537a1aae6cbccdad520035f780177e24ecd09fe8ae2d908c1c",
+          "bytes": 117,
+          "note": "git-metadata-excluded"
+        },
+        {
+          "role": "member_003",
+          "required": true,
+          "relative_path": "assets/models/pretrained/multi_hmr/v1/dinov2/CODE_OF_CONDUCT.md",
+          "sha256": "aa521dfb2da67e77b0720ac7b86049fe4f0165e1474f871c10e575a11f72c30d",
+          "bytes": 3617,
+          "note": "bundle source/config/asset member"
+        },
+        {
+          "role": "member_004",
+          "required": true,
+          "relative_path": "assets/models/pretrained/multi_hmr/v1/dinov2/conda-extras.yaml",
+          "sha256": "9ba557499b52891170bc64ce7189e1ff9b781c6b926d02ac5c3f2f8cb7f4033a",
+          "bytes": 519,
+          "note": "bundle source/config/asset member"
+        },
+        {
+          "role": "member_005",
+          "required": true,
+          "relative_path": "assets/models/pretrained/multi_hmr/v1/dinov2/conda.yaml",
+          "sha256": "e75a94c6955cdabb0362f560d903e520bd8724d1de7a8086f35476410e94835e",
+          "bytes": 458,
+          "note": "bundle source/config/asset member"
+        },
+        {
+          "role": "member_006",
+          "required": true,
+          "relative_path": "assets/models/pretrained/multi_hmr/v1/dinov2/CONTRIBUTING.md",
+          "sha256": "a45017314b273c4c8fe38aff7d335233cdad5965078203c2b72dd854c7630270",
+          "bytes": 1270,
+          "note": "bundle source/config/asset member"
+        },
+        {
+          "role": "member_007",
+          "required": true,
+          "relative_path": "assets/models/pretrained/multi_hmr/v1/dinov2/dinov2/__init__.py",
+          "sha256": "1e23e03ffdaf2605636f73e550a6619359ebae271f488437bd6ef068b75c114f",
+          "bytes": 224,
+          "note": "bundle source/config/asset member"
+        },
+        {
+          "role": "member_008",
+          "required": true,
+          "relative_path": "assets/models/pretrained/multi_hmr/v1/dinov2/dinov2/configs/__init__.py",
+          "sha256": "65fcf6e534abdf7415092d3b1eea91360864f4f02c232f4c025d380ab3e8e99d",
+          "bytes": 703,
+          "note": "bundle source/config/asset member"
+        },
+        {
+          "role": "member_009",
+          "required": true,
+          "relative_path": "assets/models/pretrained/multi_hmr/v1/dinov2/dinov2/configs/eval/cell_dino/vitl16_channel_adaptive_pretrain.yaml",
+          "sha256": "b815b029d75413dcd409bb7022474911aca871b991f682929d86323a1425f8e8",
+          "bytes": 698,
+          "note": "bundle source/config/asset member"
+        },
+        {
+          "role": "member_010",
+          "required": true,
+          "relative_path": "assets/models/pretrained/multi_hmr/v1/dinov2/dinov2/configs/eval/cell_dino/vitl16_pretrain.yaml",
+          "sha256": "520e08b3fd87c7b371635170e1d5f7812332fd1baf0419bc257bd54d9e190d6d",
+          "bytes": 274,
+          "note": "bundle source/config/asset member"
+        },
+        {
+          "role": "member_011",
+          "required": true,
+          "relative_path": "assets/models/pretrained/multi_hmr/v1/dinov2/dinov2/configs/eval/vitb14_pretrain.yaml",
+          "sha256": "6b91729a0384c270c975d229206426a5a4cea3b27e791c2a359ada89a2084f4d",
+          "bytes": 156,
+          "note": "bundle source/config/asset member"
+        },
+        {
+          "role": "member_012",
+          "required": true,
+          "relative_path": "assets/models/pretrained/multi_hmr/v1/dinov2/dinov2/configs/eval/vitb14_reg4_pretrain.yaml",
+          "sha256": "f64381f48d0211d868f0a797c7febc9071a4a6db060d1ffc3ddf2197d6f82c4e",
+          "bytes": 240,
+          "note": "bundle source/config/asset member"
+        },
+        {
+          "role": "member_013",
+          "required": true,
+          "relative_path": "assets/models/pretrained/multi_hmr/v1/dinov2/dinov2/configs/eval/vitg14_pretrain.yaml",
+          "sha256": "3966ed69971b75f1c49f05e4f529c6c41e2c732b54261d59183dca96829f51e5",
+          "bytes": 184,
+          "note": "bundle source/config/asset member"
+        },
+        {
+          "role": "member_014",
+          "required": true,
+          "relative_path": "assets/models/pretrained/multi_hmr/v1/dinov2/dinov2/configs/eval/vitg14_reg4_pretrain.yaml",
+          "sha256": "82222a243928a05c08da98902d75c14b0b2a37288e340cae2ceb14e029751978",
+          "bytes": 268,
+          "note": "bundle source/config/asset member"
+        },
+        {
+          "role": "member_015",
+          "required": true,
+          "relative_path": "assets/models/pretrained/multi_hmr/v1/dinov2/dinov2/configs/eval/vitl14_pretrain.yaml",
+          "sha256": "a73aa9a9ac449f10c80da8f541633c0e6632e9b5876a1508956aad5e96e4c47e",
+          "bytes": 157,
+          "note": "bundle source/config/asset member"
+        },
+        {
+          "role": "member_016",
+          "required": true,
+          "relative_path": "assets/models/pretrained/multi_hmr/v1/dinov2/dinov2/configs/eval/vitl14_reg4_pretrain.yaml",
+          "sha256": "621c2fc3452e7f836b6bdf6bd73672112f8ef270bcac55c1ba90202a0d8cfbc5",
+          "bytes": 241,
+          "note": "bundle source/config/asset member"
+        },
+        {
+          "role": "member_017",
+          "required": true,
+          "relative_path": "assets/models/pretrained/multi_hmr/v1/dinov2/dinov2/configs/eval/vits14_pretrain.yaml",
+          "sha256": "040d5d058a850c0ac29fd41db44f044d13ae9f3cb67da71d4526f859ae1924e0",
+          "bytes": 157,
+          "note": "bundle source/config/asset member"
+        },
+        {
+          "role": "member_018",
+          "required": true,
+          "relative_path": "assets/models/pretrained/multi_hmr/v1/dinov2/dinov2/configs/eval/vits14_reg4_pretrain.yaml",
+          "sha256": "2d12763265f0afd2059385aa906de19d3a6bf21974c4a5f9ba31c1b9952db27d",
+          "bytes": 241,
+          "note": "bundle source/config/asset member"
+        },
+        {
+          "role": "member_019",
+          "required": true,
+          "relative_path": "assets/models/pretrained/multi_hmr/v1/dinov2/dinov2/configs/ssl_default_config.yaml",
+          "sha256": "2d131da4e5a199d32498b0772a5d601f72d005b035ced55b7ebd7182b413987b",
+          "bytes": 2880,
+          "note": "bundle source/config/asset member"
+        },
+        {
+          "role": "member_020",
+          "required": true,
+          "relative_path": "assets/models/pretrained/multi_hmr/v1/dinov2/dinov2/configs/train/cell_dino/vitl16_boc_hpafov.yaml",
+          "sha256": "e30f6cd42586dd4c5ef1b6554f6563910ed367a90e7be7e2ede0c97c7a59d0f4",
+          "bytes": 568,
+          "note": "bundle source/config/asset member"
+        },
+        {
+          "role": "member_021",
+          "required": true,
+          "relative_path": "assets/models/pretrained/multi_hmr/v1/dinov2/dinov2/configs/train/cell_dino/vitl16_hpafov.yaml",
+          "sha256": "a898784632d4c25359dbc998e01260371bccad238cb31973fd6b8f4e37decfef",
+          "bytes": 577,
+          "note": "bundle source/config/asset member"
+        },
+        {
+          "role": "member_022",
+          "required": true,
+          "relative_path": "assets/models/pretrained/multi_hmr/v1/dinov2/dinov2/configs/train/cell_dino/vitl16_hpaone.yaml",
+          "sha256": "e5db08a56fb850438dcc62dc2d05caed2d54c6c4ef5064797b137993642869e0",
+          "bytes": 569,
+          "note": "bundle source/config/asset member"
+        },
+        {
+          "role": "member_023",
+          "required": true,
+          "relative_path": "assets/models/pretrained/multi_hmr/v1/dinov2/dinov2/configs/train/vitg14.yaml",
+          "sha256": "e9c952f97a363f3de3a4a569162aa344be315d89041bdc6bafdc43650b0291a1",
+          "bytes": 553,
+          "note": "bundle source/config/asset member"
+        },
+        {
+          "role": "member_024",
+          "required": true,
+          "relative_path": "assets/models/pretrained/multi_hmr/v1/dinov2/dinov2/configs/train/vitl14.yaml",
+          "sha256": "999fc1d2040e8f9d920427d7afe1367ac53e9e2495b118e5739c20950878dec1",
+          "bytes": 552,
+          "note": "bundle source/config/asset member"
+        },
+        {
+          "role": "member_025",
+          "required": true,
+          "relative_path": "assets/models/pretrained/multi_hmr/v1/dinov2/dinov2/configs/train/vitl16_short.yaml",
+          "sha256": "079615628a9755e6bcd3563f17a6b6ec70241cbb986f976a0862e2b8e343ad3f",
+          "bytes": 143,
+          "note": "bundle source/config/asset member"
+        },
+        {
+          "role": "member_026",
+          "required": true,
+          "relative_path": "assets/models/pretrained/multi_hmr/v1/dinov2/dinov2/data/__init__.py",
+          "sha256": "4ee2d8fb3167d24b1f01a416e25592d7d036985ede00076dc53b035ef829876e",
+          "bytes": 573,
+          "note": "bundle source/config/asset member"
+        },
+        {
+          "role": "member_027",
+          "required": true,
+          "relative_path": "assets/models/pretrained/multi_hmr/v1/dinov2/dinov2/data/accumulators.py",
+          "sha256": "8df46f1a6ef402c0a56ac23a2b97558a61a9548902d857c2ea78bf207245e2f9",
+          "bytes": 5306,
+          "note": "bundle source/config/asset member"
+        },
+        {
+          "role": "member_028",
+          "required": true,
+          "relative_path": "assets/models/pretrained/multi_hmr/v1/dinov2/dinov2/data/adapters.py",
+          "sha256": "f79418922746aa5088ccf50a4ee672c3e46d123e7d67bb1ebebd854df528c570",
+          "bytes": 2117,
+          "note": "bundle source/config/asset member"
+        },
+        {
+          "role": "member_029",
+          "required": true,
+          "relative_path": "assets/models/pretrained/multi_hmr/v1/dinov2/dinov2/data/augmentations.py",
+          "sha256": "b8ed54a2f95497cc049feb2a1ea209e76c8a1d1f3db9209744e9283299f21cec",
+          "bytes": 4095,
+          "note": "bundle source/config/asset member"
+        },
+        {
+          "role": "member_030",
+          "required": true,
+          "relative_path": "assets/models/pretrained/multi_hmr/v1/dinov2/dinov2/data/cell_dino/augmentations.py",
+          "sha256": "01ab32eed0d969a8b3b5502b48c37f451cdb33329cabae054ccb44c219cc8cd3",
+          "bytes": 3231,
+          "note": "bundle source/config/asset member"
+        },
+        {
+          "role": "member_031",
+          "required": true,
+          "relative_path": "assets/models/pretrained/multi_hmr/v1/dinov2/dinov2/data/cell_dino/transforms.py",
+          "sha256": "dcc786d7336e1c3ec7a2c3b3914cd221a04ddb82097c1f9f85f6837dcdc60e70",
+          "bytes": 4955,
+          "note": "bundle source/config/asset member"
+        },
+        {
+          "role": "member_032",
+          "required": true,
+          "relative_path": "assets/models/pretrained/multi_hmr/v1/dinov2/dinov2/data/collate.py",
+          "sha256": "d193508802b5653b963f55366a2c9df99ca774b64f634a33c342be62a6bb88ba",
+          "bytes": 2047,
+          "note": "bundle source/config/asset member"
+        },
+        {
+          "role": "member_033",
+          "required": true,
+          "relative_path": "assets/models/pretrained/multi_hmr/v1/dinov2/dinov2/data/datasets/__init__.py",
+          "sha256": "306d57dfc040707427d6820cc1c115d1f751057a6d208ce2858f77a3bf86626b",
+          "bytes": 486,
+          "note": "bundle source/config/asset member"
+        },
+        {
+          "role": "member_034",
+          "required": true,
+          "relative_path": "assets/models/pretrained/multi_hmr/v1/dinov2/dinov2/data/datasets/cell_dino/chammi_cp.py",
+          "sha256": "a4b38c6ac34950ece3ee6e5d3dbe6628f9989168534895a361f67a607c06b55b",
+          "bytes": 3211,
+          "note": "bundle source/config/asset member"
+        },
+        {
+          "role": "member_035",
+          "required": true,
+          "relative_path": "assets/models/pretrained/multi_hmr/v1/dinov2/dinov2/data/datasets/cell_dino/chammi_hpa.py",
+          "sha256": "fbb6c4dc418ede1fd19225c4748c73c0434df0952123dda30b51592d0a80ae8d",
+          "bytes": 3186,
+          "note": "bundle source/config/asset member"
+        },
+        {
+          "role": "member_036",
+          "required": true,
+          "relative_path": "assets/models/pretrained/multi_hmr/v1/dinov2/dinov2/data/datasets/cell_dino/chammi_wtc.py",
+          "sha256": "c75ca1682bf589bf90aa2e3115bf3bfcdaa5d7dde00065f0c0af850635e7cfab",
+          "bytes": 3008,
+          "note": "bundle source/config/asset member"
+        },
+        {
+          "role": "member_037",
+          "required": true,
+          "relative_path": "assets/models/pretrained/multi_hmr/v1/dinov2/dinov2/data/datasets/cell_dino/hpafov.py",
+          "sha256": "75d60870557a5d8603409ef72d261aa7438f06df28138248f28f2a9f9fc480e6",
+          "bytes": 9002,
+          "note": "bundle source/config/asset member"
+        },
+        {
+          "role": "member_038",
+          "required": true,
+          "relative_path": "assets/models/pretrained/multi_hmr/v1/dinov2/dinov2/data/datasets/cell_dino/hpaone.py",
+          "sha256": "52e2fd8f3a21afacdc8eb9d50e008b5c9f304c02458689c66e2e280ba384737c",
+          "bytes": 6611,
+          "note": "bundle source/config/asset member"
+        },
+        {
+          "role": "member_039",
+          "required": true,
+          "relative_path": "assets/models/pretrained/multi_hmr/v1/dinov2/dinov2/data/datasets/decoders.py",
+          "sha256": "84f1b6659f6af74af9f52069fb5853aedcec800851fb4378817247e8ca826bb7",
+          "bytes": 3033,
+          "note": "bundle source/config/asset member"
+        },
+        {
+          "role": "member_040",
+          "required": true,
+          "relative_path": "assets/models/pretrained/multi_hmr/v1/dinov2/dinov2/data/datasets/extended.py",
+          "sha256": "0d98fe9c87ea5ad55cec157af1d35aa7ffa7edcbcec27abb7775186889e4c1e8",
+          "bytes": 1605,
+          "note": "bundle source/config/asset member"
+        },
+        {
+          "role": "member_041",
+          "required": true,
+          "relative_path": "assets/models/pretrained/multi_hmr/v1/dinov2/dinov2/data/datasets/image_net.py",
+          "sha256": "2e1dca700b315c3d960941d1151214bb5e1562e0f598d0e5e004084648db554c",
+          "bytes": 11121,
+          "note": "bundle source/config/asset member"
+        },
+        {
+          "role": "member_042",
+          "required": true,
+          "relative_path": "assets/models/pretrained/multi_hmr/v1/dinov2/dinov2/data/datasets/image_net_22k.py",
+          "sha256": "a5c6c6eff929d0f0995de5b2042553ac8dcff0b6a63e0b005c0176e60d92442c",
+          "bytes": 10543,
+          "note": "bundle source/config/asset member"
+        },
+        {
+          "role": "member_043",
+          "required": true,
+          "relative_path": "assets/models/pretrained/multi_hmr/v1/dinov2/dinov2/data/loaders.py",
+          "sha256": "d75d465e622b72a87e0dff6f18d4e490b4335955471474a2341dd3286433c04a",
+          "bytes": 7291,
+          "note": "bundle source/config/asset member"
+        },
+        {
+          "role": "member_044",
+          "required": true,
+          "relative_path": "assets/models/pretrained/multi_hmr/v1/dinov2/dinov2/data/masking.py",
+          "sha256": "3ae0e8eb7898697abaffac4b96b046456ef5e83d88047a5a0fa2298a2570b3d0",
+          "bytes": 3031,
+          "note": "bundle source/config/asset member"
+        },
+        {
+          "role": "member_045",
+          "required": true,
+          "relative_path": "assets/models/pretrained/multi_hmr/v1/dinov2/dinov2/data/samplers.py",
+          "sha256": "8c1ffefaa52d58e3e8995127dde6f0983b8dc2a88b28702322cf17df98538dc0",
+          "bytes": 7874,
+          "note": "bundle source/config/asset member"
+        },
+        {
+          "role": "member_046",
+          "required": true,
+          "relative_path": "assets/models/pretrained/multi_hmr/v1/dinov2/dinov2/data/transforms.py",
+          "sha256": "902498b1dca75ebc41fb93c77ffd7c1f387a1274b032d33cff1c336da9f088fb",
+          "bytes": 3147,
+          "note": "bundle source/config/asset member"
+        },
+        {
+          "role": "member_047",
+          "required": true,
+          "relative_path": "assets/models/pretrained/multi_hmr/v1/dinov2/dinov2/distributed/__init__.py",
+          "sha256": "e3073a91d68579cacc788a2eb4377aaa06e3f3f0c27d553b9b3009362d7778d0",
+          "bytes": 8846,
+          "note": "bundle source/config/asset member"
+        },
+        {
+          "role": "member_048",
+          "required": true,
+          "relative_path": "assets/models/pretrained/multi_hmr/v1/dinov2/dinov2/eval/__init__.py",
+          "sha256": "4cb84429008d894db3edcce826656c5bab6474bf57fb7852d15cb1768492f1f0",
+          "bytes": 199,
+          "note": "bundle source/config/asset member"
+        },
+        {
+          "role": "member_049",
+          "required": true,
+          "relative_path": "assets/models/pretrained/multi_hmr/v1/dinov2/dinov2/eval/cell_dino/knn.py",
+          "sha256": "ebb61df9f13bbbef644f545cf12b82f2c3e0f17d98562504e652ea43f2d19ca4",
+          "bytes": 17267,
+          "note": "bundle source/config/asset member"
+        },
+        {
+          "role": "member_050",
+          "required": true,
+          "relative_path": "assets/models/pretrained/multi_hmr/v1/dinov2/dinov2/eval/cell_dino/linear.py",
+          "sha256": "6fada76b0b99a3a7c918bc7ba6534a69575feaed135ce82c57b3ee44a6b5fa11",
+          "bytes": 38635,
+          "note": "bundle source/config/asset member"
+        },
+        {
+          "role": "member_051",
+          "required": true,
+          "relative_path": "assets/models/pretrained/multi_hmr/v1/dinov2/dinov2/eval/cell_dino/utils.py",
+          "sha256": "2fce6ee1053f9018f103b62e9edbb91a4ba25c3d158f9a437f84ef89007421dc",
+          "bytes": 23684,
+          "note": "bundle source/config/asset member"
+        },
+        {
+          "role": "member_052",
+          "required": true,
+          "relative_path": "assets/models/pretrained/multi_hmr/v1/dinov2/dinov2/eval/depth/__init__.py",
+          "sha256": "4cb84429008d894db3edcce826656c5bab6474bf57fb7852d15cb1768492f1f0",
+          "bytes": 199,
+          "note": "bundle source/config/asset member"
+        },
+        {
+          "role": "member_053",
+          "required": true,
+          "relative_path": "assets/models/pretrained/multi_hmr/v1/dinov2/dinov2/eval/depth/models/__init__.py",
+          "sha256": "95c2e477ef2c2c3b99e9d802c7390d28de414c6d04fb6396f692951b8e4b568f",
+          "bytes": 470,
+          "note": "bundle source/config/asset member"
+        },
+        {
+          "role": "member_054",
+          "required": true,
+          "relative_path": "assets/models/pretrained/multi_hmr/v1/dinov2/dinov2/eval/depth/models/backbones/__init__.py",
+          "sha256": "009378c5fd3c3ff8bf3bcbcd3e33276fdda55a081d8e35cc50440748f6d71996",
+          "bytes": 256,
+          "note": "bundle source/config/asset member"
+        },
+        {
+          "role": "member_055",
+          "required": true,
+          "relative_path": "assets/models/pretrained/multi_hmr/v1/dinov2/dinov2/eval/depth/models/backbones/vision_transformer.py",
+          "sha256": "1199c1e2b5ab0ed4a87b3c09492afd615e16548d2c3b05163629a83a5626ca9f",
+          "bytes": 451,
+          "note": "bundle source/config/asset member"
+        },
+        {
+          "role": "member_056",
+          "required": true,
+          "relative_path": "assets/models/pretrained/multi_hmr/v1/dinov2/dinov2/eval/depth/models/builder.py",
+          "sha256": "2f6728ac42dd8ece38eec3cbe62966d34ccdd86925becf42ed737c45b61c38d5",
+          "bytes": 1469,
+          "note": "bundle source/config/asset member"
+        },
+        {
+          "role": "member_057",
+          "required": true,
+          "relative_path": "assets/models/pretrained/multi_hmr/v1/dinov2/dinov2/eval/depth/models/decode_heads/__init__.py",
+          "sha256": "8958c331b3ce63cda89a5966466e476448cb401a4d929730371cdfc19f5fce65",
+          "bytes": 265,
+          "note": "bundle source/config/asset member"
+        },
+        {
+          "role": "member_058",
+          "required": true,
+          "relative_path": "assets/models/pretrained/multi_hmr/v1/dinov2/dinov2/eval/depth/models/decode_heads/decode_head.py",
+          "sha256": "45b762083213c724154a73967c697e7ca39476ab8fb1d08c9f137823ee0fe2e3",
+          "bytes": 8878,
+          "note": "bundle source/config/asset member"
+        },
+        {
+          "role": "member_059",
+          "required": true,
+          "relative_path": "assets/models/pretrained/multi_hmr/v1/dinov2/dinov2/eval/depth/models/decode_heads/dpt_head.py",
+          "sha256": "e710b039e9f6f2dc23a806aaf52c4186b06c6194038d537d61867f5cd9b708c2",
+          "bytes": 10704,
+          "note": "bundle source/config/asset member"
+        },
+        {
+          "role": "member_060",
+          "required": true,
+          "relative_path": "assets/models/pretrained/multi_hmr/v1/dinov2/dinov2/eval/depth/models/decode_heads/linear_head.py",
+          "sha256": "e24d43fe96636a028e107f2afa022d3e4603593f43824a5d5c8b5fe275ffc73a",
+          "bytes": 3322,
+          "note": "bundle source/config/asset member"
+        },
+        {
+          "role": "member_061",
+          "required": true,
+          "relative_path": "assets/models/pretrained/multi_hmr/v1/dinov2/dinov2/eval/depth/models/depther/__init__.py",
+          "sha256": "475212a814647de6f9542baea980569e46d1856b84140bee7e40958ed0a88c2a",
+          "bytes": 282,
+          "note": "bundle source/config/asset member"
+        },
+        {
+          "role": "member_062",
+          "required": true,
+          "relative_path": "assets/models/pretrained/multi_hmr/v1/dinov2/dinov2/eval/depth/models/depther/base.py",
+          "sha256": "f1fbfaa8a886a02ba19e1302442c8c782645a8cacd33a164eb60323eec7cff1d",
+          "bytes": 7891,
+          "note": "bundle source/config/asset member"
+        },
+        {
+          "role": "member_063",
+          "required": true,
+          "relative_path": "assets/models/pretrained/multi_hmr/v1/dinov2/dinov2/eval/depth/models/depther/encoder_decoder.py",
+          "sha256": "2c1702e2d7cd19ee5d158c91f4faa4272a7e950c9b417f8c9934f21e597fce0f",
+          "bytes": 9161,
+          "note": "bundle source/config/asset member"
+        },
+        {
+          "role": "member_064",
+          "required": true,
+          "relative_path": "assets/models/pretrained/multi_hmr/v1/dinov2/dinov2/eval/depth/models/losses/__init__.py",
+          "sha256": "54d9f7a7080392a24d101daed2ef2c2e0b7fd7f41bbf2670ed888cc52bc6571c",
+          "bytes": 271,
+          "note": "bundle source/config/asset member"
+        },
+        {
+          "role": "member_065",
+          "required": true,
+          "relative_path": "assets/models/pretrained/multi_hmr/v1/dinov2/dinov2/eval/depth/models/losses/gradientloss.py",
+          "sha256": "b53a75fecb7cb0f780de356a8498d584ae11dd46627d42661f9272c6eed9efbe",
+          "bytes": 2609,
+          "note": "bundle source/config/asset member"
+        },
+        {
+          "role": "member_066",
+          "required": true,
+          "relative_path": "assets/models/pretrained/multi_hmr/v1/dinov2/dinov2/eval/depth/models/losses/sigloss.py",
+          "sha256": "c1782378acce6932bc7129458fbb0c24daaa4d5c38202dee1c1450ad378dd7a5",
+          "bytes": 2351,
+          "note": "bundle source/config/asset member"
+        },
+        {
+          "role": "member_067",
+          "required": true,
+          "relative_path": "assets/models/pretrained/multi_hmr/v1/dinov2/dinov2/eval/depth/ops/__init__.py",
+          "sha256": "af4cf40702c4ffc9c2530840e8127044c1558a9c1bd8ed49973976045fb25735",
+          "bytes": 231,
+          "note": "bundle source/config/asset member"
+        },
+        {
+          "role": "member_068",
+          "required": true,
+          "relative_path": "assets/models/pretrained/multi_hmr/v1/dinov2/dinov2/eval/depth/ops/wrappers.py",
+          "sha256": "3b7126117bf38fe427084a92a4e2aff4c88415735d34307b83a27a208eae0fd6",
+          "bytes": 1257,
+          "note": "bundle source/config/asset member"
+        },
+        {
+          "role": "member_069",
+          "required": true,
+          "relative_path": "assets/models/pretrained/multi_hmr/v1/dinov2/dinov2/eval/knn.py",
+          "sha256": "e01d8f657e70b48d9ace34ead3e27300698f2cc7e7acdd0deb792980bd13e945",
+          "bytes": 14859,
+          "note": "bundle source/config/asset member"
+        },
+        {
+          "role": "member_070",
+          "required": true,
+          "relative_path": "assets/models/pretrained/multi_hmr/v1/dinov2/dinov2/eval/linear.py",
+          "sha256": "eec7594caa03fce16ae711a0bfed0d2ae58d9c7f600a2991283c3737e52fb564",
+          "bytes": 22051,
+          "note": "bundle source/config/asset member"
+        },
+        {
+          "role": "member_071",
+          "required": true,
+          "relative_path": "assets/models/pretrained/multi_hmr/v1/dinov2/dinov2/eval/log_regression.py",
+          "sha256": "36fe04710792c03bb450335e0e56d141faf350d7fae43d3a88357bc193b2bcad",
+          "bytes": 15582,
+          "note": "bundle source/config/asset member"
+        },
+        {
+          "role": "member_072",
+          "required": true,
+          "relative_path": "assets/models/pretrained/multi_hmr/v1/dinov2/dinov2/eval/metrics.py",
+          "sha256": "6c42ca50fe96e66e5309ebd1783adade4e5a31c8a30794e071ab85305d425ab0",
+          "bytes": 4541,
+          "note": "bundle source/config/asset member"
+        },
+        {
+          "role": "member_073",
+          "required": true,
+          "relative_path": "assets/models/pretrained/multi_hmr/v1/dinov2/dinov2/eval/segmentation/__init__.py",
+          "sha256": "4cb84429008d894db3edcce826656c5bab6474bf57fb7852d15cb1768492f1f0",
+          "bytes": 199,
+          "note": "bundle source/config/asset member"
+        },
+        {
+          "role": "member_074",
+          "required": true,
+          "relative_path": "assets/models/pretrained/multi_hmr/v1/dinov2/dinov2/eval/segmentation/hooks/__init__.py",
+          "sha256": "271920d9b517945e808c452de76eab92184038b08e522f373d5248c6c685c27c",
+          "bytes": 243,
+          "note": "bundle source/config/asset member"
+        },
+        {
+          "role": "member_075",
+          "required": true,
+          "relative_path": "assets/models/pretrained/multi_hmr/v1/dinov2/dinov2/eval/segmentation/hooks/optimizer.py",
+          "sha256": "db7fe93d127e1a219682c8fc8223519fb13106a3d4a813c98d0efc7e7b4e67de",
+          "bytes": 1455,
+          "note": "bundle source/config/asset member"
+        },
+        {
+          "role": "member_076",
+          "required": true,
+          "relative_path": "assets/models/pretrained/multi_hmr/v1/dinov2/dinov2/eval/segmentation/models/__init__.py",
+          "sha256": "2cbf08f7e62e24bf260976ae75c3c09f8e1c4d549aa820fe09a6ba56e5c6f065",
+          "bytes": 284,
+          "note": "bundle source/config/asset member"
+        },
+        {
+          "role": "member_077",
+          "required": true,
+          "relative_path": "assets/models/pretrained/multi_hmr/v1/dinov2/dinov2/eval/segmentation/models/backbones/__init__.py",
+          "sha256": "009378c5fd3c3ff8bf3bcbcd3e33276fdda55a081d8e35cc50440748f6d71996",
+          "bytes": 256,
+          "note": "bundle source/config/asset member"
+        },
+        {
+          "role": "member_078",
+          "required": true,
+          "relative_path": "assets/models/pretrained/multi_hmr/v1/dinov2/dinov2/eval/segmentation/models/backbones/vision_transformer.py",
+          "sha256": "7de8d90d73816f62c9091079c4cd5599e5ec8d88c86ddca65412a7071f5b7e4e",
+          "bytes": 495,
+          "note": "bundle source/config/asset member"
+        },
+        {
+          "role": "member_079",
+          "required": true,
+          "relative_path": "assets/models/pretrained/multi_hmr/v1/dinov2/dinov2/eval/segmentation/models/decode_heads/__init__.py",
+          "sha256": "ebd3c8379f297438e15ebf54e634c737dfc7f205dc58647733a68df2ff03e9e7",
+          "bytes": 234,
+          "note": "bundle source/config/asset member"
+        },
+        {
+          "role": "member_080",
+          "required": true,
+          "relative_path": "assets/models/pretrained/multi_hmr/v1/dinov2/dinov2/eval/segmentation/models/decode_heads/linear_head.py",
+          "sha256": "29eb6fa37efa5242e346953230003ab9a253b4aa32edb01cd540f0335c051ffa",
+          "bytes": 3382,
+          "note": "bundle source/config/asset member"
+        },
+        {
+          "role": "member_081",
+          "required": true,
+          "relative_path": "assets/models/pretrained/multi_hmr/v1/dinov2/dinov2/eval/segmentation/utils/__init__.py",
+          "sha256": "4cb84429008d894db3edcce826656c5bab6474bf57fb7852d15cb1768492f1f0",
+          "bytes": 199,
+          "note": "bundle source/config/asset member"
+        },
+        {
+          "role": "member_082",
+          "required": true,
+          "relative_path": "assets/models/pretrained/multi_hmr/v1/dinov2/dinov2/eval/segmentation/utils/colormaps.py",
+          "sha256": "e89d1a5cb88907ae6141b90b45c0760fda047a896bd76788c518ddbcb32a44a9",
+          "bytes": 8047,
+          "note": "bundle source/config/asset member"
+        },
+        {
+          "role": "member_083",
+          "required": true,
+          "relative_path": "assets/models/pretrained/multi_hmr/v1/dinov2/dinov2/eval/segmentation_m2f/__init__.py",
+          "sha256": "147a332039147fac082a7261d783adbaf77e48362dc2a6ecffc99586135f40b2",
+          "bytes": 307,
+          "note": "bundle source/config/asset member"
+        },
+        {
+          "role": "member_084",
+          "required": true,
+          "relative_path": "assets/models/pretrained/multi_hmr/v1/dinov2/dinov2/eval/segmentation_m2f/core/__init__.py",
+          "sha256": "c1debc8692562cf46d4a2f5fa99d87495649926bc26fee2ccf8f5eb9954f5de6",
+          "bytes": 405,
+          "note": "bundle source/config/asset member"
+        },
+        {
+          "role": "member_085",
+          "required": true,
+          "relative_path": "assets/models/pretrained/multi_hmr/v1/dinov2/dinov2/eval/segmentation_m2f/core/anchor/__init__.py",
+          "sha256": "d813a7df6750eb37589f4bb5ca081f32ee6146700d141dbc20ffbb19d1740bfd",
+          "bytes": 264,
+          "note": "bundle source/config/asset member"
+        },
+        {
+          "role": "member_086",
+          "required": true,
+          "relative_path": "assets/models/pretrained/multi_hmr/v1/dinov2/dinov2/eval/segmentation_m2f/core/anchor/builder.py",
+          "sha256": "4f44e3e7e1c50997a8ba3827252cfc75ec203a8c5de1e001bafbebff6cf40bdc",
+          "bytes": 735,
+          "note": "bundle source/config/asset member"
+        },
+        {
+          "role": "member_087",
+          "required": true,
+          "relative_path": "assets/models/pretrained/multi_hmr/v1/dinov2/dinov2/eval/segmentation_m2f/core/anchor/point_generator.py",
+          "sha256": "e555acb8c27ac4b4fa4e333679c22e5a3a20c27a49321defceb1ea190337945c",
+          "bytes": 9019,
+          "note": "bundle source/config/asset member"
+        },
+        {
+          "role": "member_088",
+          "required": true,
+          "relative_path": "assets/models/pretrained/multi_hmr/v1/dinov2/dinov2/eval/segmentation_m2f/core/box/__init__.py",
+          "sha256": "b8f38afee2f3b0317c930b7539bb2f7c3c533156b89017648e8004e4a927e53d",
+          "bytes": 294,
+          "note": "bundle source/config/asset member"
+        },
+        {
+          "role": "member_089",
+          "required": true,
+          "relative_path": "assets/models/pretrained/multi_hmr/v1/dinov2/dinov2/eval/segmentation_m2f/core/box/builder.py",
+          "sha256": "feeeefd9a472929328b3764c350f3815ac770b3ba7238474fe28ca63aa22d9de",
+          "bytes": 613,
+          "note": "bundle source/config/asset member"
+        },
+        {
+          "role": "member_090",
+          "required": true,
+          "relative_path": "assets/models/pretrained/multi_hmr/v1/dinov2/dinov2/eval/segmentation_m2f/core/box/samplers/__init__.py",
+          "sha256": "2761b7538425351478f5d86cc3d8436074bc3725b93f364e2763dd0ffd35ffd7",
+          "bytes": 267,
+          "note": "bundle source/config/asset member"
+        },
+        {
+          "role": "member_091",
+          "required": true,
+          "relative_path": "assets/models/pretrained/multi_hmr/v1/dinov2/dinov2/eval/segmentation_m2f/core/box/samplers/base_sampler.py",
+          "sha256": "667d48eb1a945559eef27b69771bf4b9d53ade1e332079e584ac7328df98cf07",
+          "bytes": 3911,
+          "note": "bundle source/config/asset member"
+        },
+        {
+          "role": "member_092",
+          "required": true,
+          "relative_path": "assets/models/pretrained/multi_hmr/v1/dinov2/dinov2/eval/segmentation_m2f/core/box/samplers/mask_pseudo_sampler.py",
+          "sha256": "0562a59e6e4a282988fbed11a1f95c0b984f846cfda8ed88bef737b3259359f0",
+          "bytes": 1692,
+          "note": "bundle source/config/asset member"
+        },
+        {
+          "role": "member_093",
+          "required": true,
+          "relative_path": "assets/models/pretrained/multi_hmr/v1/dinov2/dinov2/eval/segmentation_m2f/core/box/samplers/mask_sampling_result.py",
+          "sha256": "2f181a1b525af436a5c516b47171261866e518c4fd654905d228d574bebc9a99",
+          "bytes": 2226,
+          "note": "bundle source/config/asset member"
+        },
+        {
+          "role": "member_094",
+          "required": true,
+          "relative_path": "assets/models/pretrained/multi_hmr/v1/dinov2/dinov2/eval/segmentation_m2f/core/box/samplers/sampling_result.py",
+          "sha256": "f75fe44e9ef9d02a6882be6bba5967bd0075285bc7c4ba141a61f1a563e2bc08",
+          "bytes": 5567,
+          "note": "bundle source/config/asset member"
+        },
+        {
+          "role": "member_095",
+          "required": true,
+          "relative_path": "assets/models/pretrained/multi_hmr/v1/dinov2/dinov2/eval/segmentation_m2f/core/utils/__init__.py",
+          "sha256": "0efaad2e935b3471ac22466615f0382ce02079bfbd42b9a91618b63630a131ed",
+          "bytes": 281,
+          "note": "bundle source/config/asset member"
+        },
+        {
+          "role": "member_096",
+          "required": true,
+          "relative_path": "assets/models/pretrained/multi_hmr/v1/dinov2/dinov2/eval/segmentation_m2f/core/utils/dist_utils.py",
+          "sha256": "e59521744508df51befb094c5a9aff415ba0f26c8359cbff6e4c3c4fed4d3e38",
+          "bytes": 534,
+          "note": "bundle source/config/asset member"
+        },
+        {
+          "role": "member_097",
+          "required": true,
+          "relative_path": "assets/models/pretrained/multi_hmr/v1/dinov2/dinov2/eval/segmentation_m2f/core/utils/misc.py",
+          "sha256": "5040d90551406d33fd2bbd9c7b49fb089b9404241baecb66ed08935e95eaf4a9",
+          "bytes": 1371,
+          "note": "bundle source/config/asset member"
+        },
+        {
+          "role": "member_098",
+          "required": true,
+          "relative_path": "assets/models/pretrained/multi_hmr/v1/dinov2/dinov2/eval/segmentation_m2f/models/__init__.py",
+          "sha256": "448bd5b43daac51a7bab8f64c2eaf02162fcecf9eb31cad7f54a8fa807a1d4ce",
+          "bytes": 496,
+          "note": "bundle source/config/asset member"
+        },
+        {
+          "role": "member_099",
+          "required": true,
+          "relative_path": "assets/models/pretrained/multi_hmr/v1/dinov2/dinov2/eval/segmentation_m2f/models/backbones/__init__.py",
+          "sha256": "59e14551c3058073b8cd536d65b5b39a12958e9c76c4689c3fc40b73a54d0760",
+          "bytes": 238,
+          "note": "bundle source/config/asset member"
+        },
+        {
+          "role": "member_100",
+          "required": true,
+          "relative_path": "assets/models/pretrained/multi_hmr/v1/dinov2/dinov2/eval/segmentation_m2f/models/backbones/adapter_modules.py",
+          "sha256": "488ea8e6327b3cff95feedb9dd0a94b0c54a8c93a5884c39e8b884b7856101ee",
+          "bytes": 15425,
+          "note": "bundle source/config/asset member"
+        },
+        {
+          "role": "member_101",
+          "required": true,
+          "relative_path": "assets/models/pretrained/multi_hmr/v1/dinov2/dinov2/eval/segmentation_m2f/models/backbones/drop_path.py",
+          "sha256": "afee5851debf4f8326d5e6992738d2bd467fc1d8f5c051db39571d225eadb3f7",
+          "bytes": 1177,
+          "note": "bundle source/config/asset member"
+        },
+        {
+          "role": "member_102",
+          "required": true,
+          "relative_path": "assets/models/pretrained/multi_hmr/v1/dinov2/dinov2/eval/segmentation_m2f/models/backbones/vit.py",
+          "sha256": "07b4e571567cb9555a7ed47b36b56b1744cc6879bd0c99e00846f3c66bb682a6",
+          "bytes": 20687,
+          "note": "bundle source/config/asset member"
+        },
+        {
+          "role": "member_103",
+          "required": true,
+          "relative_path": "assets/models/pretrained/multi_hmr/v1/dinov2/dinov2/eval/segmentation_m2f/models/backbones/vit_adapter.py",
+          "sha256": "9e145473864d9d06844204a5e7befcf2e3b296f65bc99efa2eef1a833ccbc922",
+          "bytes": 8155,
+          "note": "bundle source/config/asset member"
+        },
+        {
+          "role": "member_104",
+          "required": true,
+          "relative_path": "assets/models/pretrained/multi_hmr/v1/dinov2/dinov2/eval/segmentation_m2f/models/builder.py",
+          "sha256": "06019ea2af7415f6c1734aba1c5b24f2c29edd76cb54603e4ec43550572e3e65",
+          "bytes": 644,
+          "note": "bundle source/config/asset member"
+        },
+        {
+          "role": "member_105",
+          "required": true,
+          "relative_path": "assets/models/pretrained/multi_hmr/v1/dinov2/dinov2/eval/segmentation_m2f/models/decode_heads/__init__.py",
+          "sha256": "5b83a1642e1e83183def594f150139f5f4a2c2f0de57848059f918ded9497be7",
+          "bytes": 248,
+          "note": "bundle source/config/asset member"
+        },
+        {
+          "role": "member_106",
+          "required": true,
+          "relative_path": "assets/models/pretrained/multi_hmr/v1/dinov2/dinov2/eval/segmentation_m2f/models/decode_heads/mask2former_head.py",
+          "sha256": "72f431b9ce9a0293f12d154e671e1624f3b0f046397d069e03eabbf508e92f88",
+          "bytes": 25875,
+          "note": "bundle source/config/asset member"
+        },
+        {
+          "role": "member_107",
+          "required": true,
+          "relative_path": "assets/models/pretrained/multi_hmr/v1/dinov2/dinov2/eval/segmentation_m2f/models/losses/__init__.py",
+          "sha256": "64cb65dc7ba1cad57bd143d65d3bb9eb240c07f27c94fc9e3083b9d60ee9274c",
+          "bytes": 418,
+          "note": "bundle source/config/asset member"
+        },
+        {
+          "role": "member_108",
+          "required": true,
+          "relative_path": "assets/models/pretrained/multi_hmr/v1/dinov2/dinov2/eval/segmentation_m2f/models/losses/cross_entropy_loss.py",
+          "sha256": "6568e9ce64052d01afa926b692037f7bf5a0d1f432f92ac92ba6dd1482f51a37",
+          "bytes": 11571,
+          "note": "bundle source/config/asset member"
+        },
+        {
+          "role": "member_109",
+          "required": true,
+          "relative_path": "assets/models/pretrained/multi_hmr/v1/dinov2/dinov2/eval/segmentation_m2f/models/losses/dice_loss.py",
+          "sha256": "fa7d1ddb256d48c3f2e1f4aa4bbe9c912ad23f9410a226a24486e8ed1e47ad5b",
+          "bytes": 6492,
+          "note": "bundle source/config/asset member"
+        },
+        {
+          "role": "member_110",
+          "required": true,
+          "relative_path": "assets/models/pretrained/multi_hmr/v1/dinov2/dinov2/eval/segmentation_m2f/models/losses/match_costs.py",
+          "sha256": "0bba1998a6f683f1efe903c4d5317e54f924837eee3a3c109ba20718251a4d94",
+          "bytes": 5501,
+          "note": "bundle source/config/asset member"
+        },
+        {
+          "role": "member_111",
+          "required": true,
+          "relative_path": "assets/models/pretrained/multi_hmr/v1/dinov2/dinov2/eval/segmentation_m2f/models/plugins/__init__.py",
+          "sha256": "4f8336a58e23f61b07045d011b781f8cde6b307ada755cf3a1d612f3ea3f9e54",
+          "bytes": 267,
+          "note": "bundle source/config/asset member"
+        },
+        {
+          "role": "member_112",
+          "required": true,
+          "relative_path": "assets/models/pretrained/multi_hmr/v1/dinov2/dinov2/eval/segmentation_m2f/models/plugins/msdeformattn_pixel_decoder.py",
+          "sha256": "cd75c5f5ba2c8272a1dae6840062a30b6868929b0a2a7d0e0430e0c472ee424e",
+          "bytes": 10948,
+          "note": "bundle source/config/asset member"
+        },
+        {
+          "role": "member_113",
+          "required": true,
+          "relative_path": "assets/models/pretrained/multi_hmr/v1/dinov2/dinov2/eval/segmentation_m2f/models/segmentors/__init__.py",
+          "sha256": "68f14b4d4bb733b7bd442aff926de5166c56242c1f2b77ca5399b4dccffe36e2",
+          "bytes": 269,
+          "note": "bundle source/config/asset member"
+        },
+        {
+          "role": "member_114",
+          "required": true,
+          "relative_path": "assets/models/pretrained/multi_hmr/v1/dinov2/dinov2/eval/segmentation_m2f/models/segmentors/encoder_decoder_mask2former.py",
+          "sha256": "352455af915f2adb20a307f29ea164e2be20235ebe9b4abcd81e6b92be083cc9",
+          "bytes": 10903,
+          "note": "bundle source/config/asset member"
+        },
+        {
+          "role": "member_115",
+          "required": true,
+          "relative_path": "assets/models/pretrained/multi_hmr/v1/dinov2/dinov2/eval/segmentation_m2f/models/utils/__init__.py",
+          "sha256": "58e2f3354bbeead42c3664fc5f087feb727f1827061da10a68c9b1eff58cd1a6",
+          "bytes": 504,
+          "note": "bundle source/config/asset member"
+        },
+        {
+          "role": "member_116",
+          "required": true,
+          "relative_path": "assets/models/pretrained/multi_hmr/v1/dinov2/dinov2/eval/segmentation_m2f/models/utils/assigner.py",
+          "sha256": "7568d30bb4b38c5ad698d9c2274efc1a6636560d1ec1f6517589ea517cf381ab",
+          "bytes": 6525,
+          "note": "bundle source/config/asset member"
+        },
+        {
+          "role": "member_117",
+          "required": true,
+          "relative_path": "assets/models/pretrained/multi_hmr/v1/dinov2/dinov2/eval/segmentation_m2f/models/utils/point_sample.py",
+          "sha256": "9eac4671f73658361a5ceeb0fc00a7763c439b1eec6ab858585c902cb3aec3c7",
+          "bytes": 3975,
+          "note": "bundle source/config/asset member"
+        },
+        {
+          "role": "member_118",
+          "required": true,
+          "relative_path": "assets/models/pretrained/multi_hmr/v1/dinov2/dinov2/eval/segmentation_m2f/models/utils/positional_encoding.py",
+          "sha256": "fdfe39b2e3939846e6753e1e08ba61ac31e344c268b5a55bc50afa0780e4d27a",
+          "bytes": 6576,
+          "note": "bundle source/config/asset member"
+        },
+        {
+          "role": "member_119",
+          "required": true,
+          "relative_path": "assets/models/pretrained/multi_hmr/v1/dinov2/dinov2/eval/segmentation_m2f/models/utils/transformer.py",
+          "sha256": "12ac1605144749986ea07a84e6354089cc2b0c87e6655201d23513315a7decad",
+          "bytes": 42353,
+          "note": "bundle source/config/asset member"
+        },
+        {
+          "role": "member_120",
+          "required": true,
+          "relative_path": "assets/models/pretrained/multi_hmr/v1/dinov2/dinov2/eval/segmentation_m2f/ops/modules/__init__.py",
+          "sha256": "0e2ed570d4606b598299e29fc6e2b9f13e09b5dbdf3e7a1cba8b4e9871b63e0c",
+          "bytes": 435,
+          "note": "bundle source/config/asset member"
+        },
+        {
+          "role": "member_121",
+          "required": true,
+          "relative_path": "assets/models/pretrained/multi_hmr/v1/dinov2/dinov2/eval/segmentation_m2f/ops/modules/ms_deform_attn.py",
+          "sha256": "ec57585c159b8c67bf6b1b389d49b31aca51d6958f72be58da197577b1c8984f",
+          "bytes": 8481,
+          "note": "bundle source/config/asset member"
+        },
+        {
+          "role": "member_122",
+          "required": true,
+          "relative_path": "assets/models/pretrained/multi_hmr/v1/dinov2/dinov2/eval/setup.py",
+          "sha256": "ad815aa521449df84aebfbb39679684b50919f0d1874c2dfabc01e78ab5c284d",
+          "bytes": 2144,
+          "note": "bundle source/config/asset member"
+        },
+        {
+          "role": "member_123",
+          "required": true,
+          "relative_path": "assets/models/pretrained/multi_hmr/v1/dinov2/dinov2/eval/utils.py",
+          "sha256": "9bfd6b24c7229c33f26b459bee66b1101f1e69980e97f2847bb89748f3da4ce3",
+          "bytes": 5351,
+          "note": "bundle source/config/asset member"
+        },
+        {
+          "role": "member_124",
+          "required": true,
+          "relative_path": "assets/models/pretrained/multi_hmr/v1/dinov2/dinov2/fsdp/__init__.py",
+          "sha256": "f0e95e06ba4dc75072ccaa4d198e9d325892078e9723009e4f7b2f5f6c33742e",
+          "bytes": 5272,
+          "note": "bundle source/config/asset member"
+        },
+        {
+          "role": "member_125",
+          "required": true,
+          "relative_path": "assets/models/pretrained/multi_hmr/v1/dinov2/dinov2/hub/__init__.py",
+          "sha256": "4cb84429008d894db3edcce826656c5bab6474bf57fb7852d15cb1768492f1f0",
+          "bytes": 199,
+          "note": "bundle source/config/asset member"
+        },
+        {
+          "role": "member_126",
+          "required": true,
+          "relative_path": "assets/models/pretrained/multi_hmr/v1/dinov2/dinov2/hub/backbones.py",
+          "sha256": "2c949806990f08cbdd7416456c251839667f8df8d3001e632affbe2c466be26e",
+          "bytes": 5758,
+          "note": "bundle source/config/asset member"
+        },
+        {
+          "role": "member_127",
+          "required": true,
+          "relative_path": "assets/models/pretrained/multi_hmr/v1/dinov2/dinov2/hub/cell_dino/backbones.py",
+          "sha256": "81ca265fa274c6a3722ea47858d7aa44f49e88442f06797eddbe31c0ee4bb9ae",
+          "bytes": 5266,
+          "note": "bundle source/config/asset member"
+        },
+        {
+          "role": "member_128",
+          "required": true,
+          "relative_path": "assets/models/pretrained/multi_hmr/v1/dinov2/dinov2/hub/classifiers.py",
+          "sha256": "1ab4e777fd4666142900a1a70137545fcd00d81792f1b0550f223c238ed270a1",
+          "bytes": 8491,
+          "note": "bundle source/config/asset member"
+        },
+        {
+          "role": "member_129",
+          "required": true,
+          "relative_path": "assets/models/pretrained/multi_hmr/v1/dinov2/dinov2/hub/depth/__init__.py",
+          "sha256": "564026ad1d667c4c714a584f5e0bc9ba9da4aaf0e8eae79280f76c03c5997909",
+          "bytes": 294,
+          "note": "bundle source/config/asset member"
+        },
+        {
+          "role": "member_130",
+          "required": true,
+          "relative_path": "assets/models/pretrained/multi_hmr/v1/dinov2/dinov2/hub/depth/decode_heads.py",
+          "sha256": "19ec858f6d09cbbe774ef5b9e470edb4bc02d9818b414a2ad4127978ece7af0f",
+          "bytes": 30015,
+          "note": "bundle source/config/asset member"
+        },
+        {
+          "role": "member_131",
+          "required": true,
+          "relative_path": "assets/models/pretrained/multi_hmr/v1/dinov2/dinov2/hub/depth/encoder_decoder.py",
+          "sha256": "24efb237ed2bc2338edb68d585997cbf4f6cfc8997468fb32b159120b3d66671",
+          "bytes": 14260,
+          "note": "bundle source/config/asset member"
+        },
+        {
+          "role": "member_132",
+          "required": true,
+          "relative_path": "assets/models/pretrained/multi_hmr/v1/dinov2/dinov2/hub/depth/ops.py",
+          "sha256": "3b7126117bf38fe427084a92a4e2aff4c88415735d34307b83a27a208eae0fd6",
+          "bytes": 1257,
+          "note": "bundle source/config/asset member"
+        },
+        {
+          "role": "member_133",
+          "required": true,
+          "relative_path": "assets/models/pretrained/multi_hmr/v1/dinov2/dinov2/hub/depthers.py",
+          "sha256": "72224e9c47ec810e62d1297ce22d31ece11ea1b518881f1cb04887f087922475",
+          "bytes": 8403,
+          "note": "bundle source/config/asset member"
+        },
+        {
+          "role": "member_134",
+          "required": true,
+          "relative_path": "assets/models/pretrained/multi_hmr/v1/dinov2/dinov2/hub/dinotxt.py",
+          "sha256": "df96faf086f18458cbf5a94c11ad0261c700f2768a1a8bb34fbcea4cea01ecd8",
+          "bytes": 3074,
+          "note": "bundle source/config/asset member"
+        },
+        {
+          "role": "member_135",
+          "required": true,
+          "relative_path": "assets/models/pretrained/multi_hmr/v1/dinov2/dinov2/hub/text/dinotxt_model.py",
+          "sha256": "549b41122d9d1b4b57d3f4450c8800d6bcb900e55d12f68276ca388d0fe7821c",
+          "bytes": 5792,
+          "note": "bundle source/config/asset member"
+        },
+        {
+          "role": "member_136",
+          "required": true,
+          "relative_path": "assets/models/pretrained/multi_hmr/v1/dinov2/dinov2/hub/text/dinov2_wrapper.py",
+          "sha256": "de0d98337a6a813607f0a02fca9045a58acd6b7d83037202dc548ff891e63a03",
+          "bytes": 2664,
+          "note": "bundle source/config/asset member"
+        },
+        {
+          "role": "member_137",
+          "required": true,
+          "relative_path": "assets/models/pretrained/multi_hmr/v1/dinov2/dinov2/hub/text/text_tower.py",
+          "sha256": "0193b2b02c27df423934342b625db8a8dd2199f8b67b9a2d2b04f02dc8711617",
+          "bytes": 3617,
+          "note": "bundle source/config/asset member"
+        },
+        {
+          "role": "member_138",
+          "required": true,
+          "relative_path": "assets/models/pretrained/multi_hmr/v1/dinov2/dinov2/hub/text/text_transformer.py",
+          "sha256": "ee3fb3a63e10eca796b9070a71d999cc4fc0911bd6b9e1f94ca0e8dbb9f47258",
+          "bytes": 2496,
+          "note": "bundle source/config/asset member"
+        },
+        {
+          "role": "member_139",
+          "required": true,
+          "relative_path": "assets/models/pretrained/multi_hmr/v1/dinov2/dinov2/hub/text/tokenizer.py",
+          "sha256": "0d528d4767cbeea94aa36584a23563cc217ffd137a22b78e398624d1a49889e9",
+          "bytes": 1707,
+          "note": "bundle source/config/asset member"
+        },
+        {
+          "role": "member_140",
+          "required": true,
+          "relative_path": "assets/models/pretrained/multi_hmr/v1/dinov2/dinov2/hub/text/vision_tower.py",
+          "sha256": "c3d2392db6c5096861e65229eb00a4246bd6d87a3d29d8238b893ccbb68434a0",
+          "bytes": 7023,
+          "note": "bundle source/config/asset member"
+        },
+        {
+          "role": "member_141",
+          "required": true,
+          "relative_path": "assets/models/pretrained/multi_hmr/v1/dinov2/dinov2/hub/utils.py",
+          "sha256": "d584948e16159c551be00c7e53c9495a77bd4e50c0166bb42be2d0b1d82e503a",
+          "bytes": 1646,
+          "note": "bundle source/config/asset member"
+        },
+        {
+          "role": "member_142",
+          "required": true,
+          "relative_path": "assets/models/pretrained/multi_hmr/v1/dinov2/dinov2/hub/xray_dino/backbones.py",
+          "sha256": "4d861044b419b3480ba58ec46011eba7a8bdc2bdfeaaa76da875dcfd1a8fe96e",
+          "bytes": 866,
+          "note": "bundle source/config/asset member"
+        },
+        {
+          "role": "member_143",
+          "required": true,
+          "relative_path": "assets/models/pretrained/multi_hmr/v1/dinov2/dinov2/layers/__init__.py",
+          "sha256": "380238900f0a60770e4102ac2849e72b17776f5b12754a600429a3567ef26202",
+          "bytes": 510,
+          "note": "bundle source/config/asset member"
+        },
+        {
+          "role": "member_144",
+          "required": true,
+          "relative_path": "assets/models/pretrained/multi_hmr/v1/dinov2/dinov2/layers/attention.py",
+          "sha256": "aa021503d047191839447ceb7e52ce47a27a81fb3200e0dd3b40b51be301f8c9",
+          "bytes": 3397,
+          "note": "bundle source/config/asset member"
+        },
+        {
+          "role": "member_145",
+          "required": true,
+          "relative_path": "assets/models/pretrained/multi_hmr/v1/dinov2/dinov2/layers/block.py",
+          "sha256": "f395ba19dd990213ef4bcf22431463aab59321dc74cc10256c5f10b47690d209",
+          "bytes": 11925,
+          "note": "bundle source/config/asset member"
+        },
+        {
+          "role": "member_146",
+          "required": true,
+          "relative_path": "assets/models/pretrained/multi_hmr/v1/dinov2/dinov2/layers/dino_head.py",
+          "sha256": "21a3c10983280abab3103274e690531a6b97f5145d9d909f5b68863c9b972e84",
+          "bytes": 2065,
+          "note": "bundle source/config/asset member"
+        },
+        {
+          "role": "member_147",
+          "required": true,
+          "relative_path": "assets/models/pretrained/multi_hmr/v1/dinov2/dinov2/layers/drop_path.py",
+          "sha256": "0e992756228930464d447ea1ab9337e463c8b2e6b265aef0639252d592bf2fef",
+          "bytes": 1191,
+          "note": "bundle source/config/asset member"
+        },
+        {
+          "role": "member_148",
+          "required": true,
+          "relative_path": "assets/models/pretrained/multi_hmr/v1/dinov2/dinov2/layers/layer_scale.py",
+          "sha256": "29ac5aee9fcafaf59cfe9f97d6306cf35abfcfeb67333027de297ea908070562",
+          "bytes": 1131,
+          "note": "bundle source/config/asset member"
+        },
+        {
+          "role": "member_149",
+          "required": true,
+          "relative_path": "assets/models/pretrained/multi_hmr/v1/dinov2/dinov2/layers/mlp.py",
+          "sha256": "4253b84f60dbd82696d1c4868517ae6f992c3ddec37b0168061679bec203cd59",
+          "bytes": 1309,
+          "note": "bundle source/config/asset member"
+        },
+        {
+          "role": "member_150",
+          "required": true,
+          "relative_path": "assets/models/pretrained/multi_hmr/v1/dinov2/dinov2/layers/patch_embed.py",
+          "sha256": "087f6d61b517ca6768817885dbcb4dcef7bf48540630f1e819784f6fc666d234",
+          "bytes": 2917,
+          "note": "bundle source/config/asset member"
+        },
+        {
+          "role": "member_151",
+          "required": true,
+          "relative_path": "assets/models/pretrained/multi_hmr/v1/dinov2/dinov2/layers/swiglu_ffn.py",
+          "sha256": "98a8679ab3557368e75280cd69be03f7c05726f5ec94d99646f5f31c96faf8c4",
+          "bytes": 3300,
+          "note": "bundle source/config/asset member"
+        },
+        {
+          "role": "member_152",
+          "required": true,
+          "relative_path": "assets/models/pretrained/multi_hmr/v1/dinov2/dinov2/logging/__init__.py",
+          "sha256": "dd4ac36b4973383998c740c5d4a97660a28efc2eb8380a244bf670b876cf8980",
+          "bytes": 3386,
+          "note": "bundle source/config/asset member"
+        },
+        {
+          "role": "member_153",
+          "required": true,
+          "relative_path": "assets/models/pretrained/multi_hmr/v1/dinov2/dinov2/logging/helpers.py",
+          "sha256": "5274d9dede6013a1c77c04f4cbe125fd0dfbd9becc4e7d7b8e3f8b6b1fb31b36",
+          "bytes": 6414,
+          "note": "bundle source/config/asset member"
+        },
+        {
+          "role": "member_154",
+          "required": true,
+          "relative_path": "assets/models/pretrained/multi_hmr/v1/dinov2/dinov2/loss/__init__.py",
+          "sha256": "e96ee27bdf69fa606165b1358eea2ee526a0c2f65958abc652a6d2365ce7ea38",
+          "bytes": 322,
+          "note": "bundle source/config/asset member"
+        },
+        {
+          "role": "member_155",
+          "required": true,
+          "relative_path": "assets/models/pretrained/multi_hmr/v1/dinov2/dinov2/loss/dino_clstoken_loss.py",
+          "sha256": "a27fe90dcf983298e87fdeb5ac7360c17e6e09964ff3a202758bc467ca096448",
+          "bytes": 3746,
+          "note": "bundle source/config/asset member"
+        },
+        {
+          "role": "member_156",
+          "required": true,
+          "relative_path": "assets/models/pretrained/multi_hmr/v1/dinov2/dinov2/loss/ibot_patch_loss.py",
+          "sha256": "731795aed97d86e6f4b2b883b02906e3afa7930ab5aaca3b1e6f9853af6326e2",
+          "bytes": 5869,
+          "note": "bundle source/config/asset member"
+        },
+        {
+          "role": "member_157",
+          "required": true,
+          "relative_path": "assets/models/pretrained/multi_hmr/v1/dinov2/dinov2/loss/koleo_loss.py",
+          "sha256": "181cfebdfaf2c52094337f2601afbfc1dc87acba117c66b369d5ddb392187f2b",
+          "bytes": 1656,
+          "note": "bundle source/config/asset member"
+        },
+        {
+          "role": "member_158",
+          "required": true,
+          "relative_path": "assets/models/pretrained/multi_hmr/v1/dinov2/dinov2/models/__init__.py",
+          "sha256": "dc41aeee6c18dd61fc0686331b8fd6a3289d676a51bfd707bed6682fae5cc6c6",
+          "bytes": 1619,
+          "note": "bundle source/config/asset member"
+        },
+        {
+          "role": "member_159",
+          "required": true,
+          "relative_path": "assets/models/pretrained/multi_hmr/v1/dinov2/dinov2/models/vision_transformer.py",
+          "sha256": "df4834fc4208bfa0ae15e306364271dc984d613684bbdcbada8fd88c1556110f",
+          "bytes": 16866,
+          "note": "bundle source/config/asset member"
+        },
+        {
+          "role": "member_160",
+          "required": true,
+          "relative_path": "assets/models/pretrained/multi_hmr/v1/dinov2/dinov2/run/__init__.py",
+          "sha256": "4cb84429008d894db3edcce826656c5bab6474bf57fb7852d15cb1768492f1f0",
+          "bytes": 199,
+          "note": "bundle source/config/asset member"
+        },
+        {
+          "role": "member_161",
+          "required": true,
+          "relative_path": "assets/models/pretrained/multi_hmr/v1/dinov2/dinov2/run/eval/cell_dino/knn.py",
+          "sha256": "68bee346af9c70e975b1dd43fff1c9d8d69556ed86553c7f224916e44141bd01",
+          "bytes": 1783,
+          "note": "bundle source/config/asset member"
+        },
+        {
+          "role": "member_162",
+          "required": true,
+          "relative_path": "assets/models/pretrained/multi_hmr/v1/dinov2/dinov2/run/eval/cell_dino/linear.py",
+          "sha256": "cb79a5273ae406d39d3663eeb7aa276a1a333da93bb0eaeb728a0684bb9f862c",
+          "bytes": 1819,
+          "note": "bundle source/config/asset member"
+        },
+        {
+          "role": "member_163",
+          "required": true,
+          "relative_path": "assets/models/pretrained/multi_hmr/v1/dinov2/dinov2/run/eval/knn.py",
+          "sha256": "54792e8d94c29ac463d997afa4d0921e503982d13f70437cce69d8d82c76702a",
+          "bytes": 1719,
+          "note": "bundle source/config/asset member"
+        },
+        {
+          "role": "member_164",
+          "required": true,
+          "relative_path": "assets/models/pretrained/multi_hmr/v1/dinov2/dinov2/run/eval/linear.py",
+          "sha256": "eee88314ff0f228a9707539d95c3ae0016b06e68b374ba23db6c713a82e5da11",
+          "bytes": 1748,
+          "note": "bundle source/config/asset member"
+        },
+        {
+          "role": "member_165",
+          "required": true,
+          "relative_path": "assets/models/pretrained/multi_hmr/v1/dinov2/dinov2/run/eval/log_regression.py",
+          "sha256": "8c23d0a3bd3fe0efb6b00e63847328b57d4e3e0bcb152f41b954ebce9616c902",
+          "bytes": 1814,
+          "note": "bundle source/config/asset member"
+        },
+        {
+          "role": "member_166",
+          "required": true,
+          "relative_path": "assets/models/pretrained/multi_hmr/v1/dinov2/dinov2/run/submit.py",
+          "sha256": "1a2b21531e9d75e90a82513f6700214966175bb6ea4c085598dfcb5404ad1f9f",
+          "bytes": 3426,
+          "note": "bundle source/config/asset member"
+        },
+        {
+          "role": "member_167",
+          "required": true,
+          "relative_path": "assets/models/pretrained/multi_hmr/v1/dinov2/dinov2/run/train/train.py",
+          "sha256": "9bda7af313d732ee760ee99a69aa348eeed26954b421fa9018811024b52c1c16",
+          "bytes": 1724,
+          "note": "bundle source/config/asset member"
+        },
+        {
+          "role": "member_168",
+          "required": true,
+          "relative_path": "assets/models/pretrained/multi_hmr/v1/dinov2/dinov2/thirdparty/CLIP/clip/simple_tokenizer.py",
+          "sha256": "0e1ad44368b2c157016047143ed015cc94d27c7781b7ff1e49923d47819f4e1d",
+          "bytes": 5040,
+          "note": "bundle source/config/asset member"
+        },
+        {
+          "role": "member_169",
+          "required": true,
+          "relative_path": "assets/models/pretrained/multi_hmr/v1/dinov2/dinov2/thirdparty/CLIP/LICENSE",
+          "sha256": "b8a5bb7eb31ed323e08613fb636a3191317237cb7fc7c49368e40d230b30b5ff",
+          "bytes": 1084,
+          "note": "bundle source/config/asset member"
+        },
+        {
+          "role": "member_170",
+          "required": true,
+          "relative_path": "assets/models/pretrained/multi_hmr/v1/dinov2/dinov2/train/__init__.py",
+          "sha256": "68399bbcf851036ec32e1e51bff1d7b08f1f06466592f5fc54b2e153e7f6bffd",
+          "bytes": 283,
+          "note": "bundle source/config/asset member"
+        },
+        {
+          "role": "member_171",
+          "required": true,
+          "relative_path": "assets/models/pretrained/multi_hmr/v1/dinov2/dinov2/train/ssl_meta_arch.py",
+          "sha256": "f405bc047aa0ee180784be2e2f045aef9c1613e6c3aac1ab6723dacd1588f5c0",
+          "bytes": 19016,
+          "note": "bundle source/config/asset member"
+        },
+        {
+          "role": "member_172",
+          "required": true,
+          "relative_path": "assets/models/pretrained/multi_hmr/v1/dinov2/dinov2/train/train.py",
+          "sha256": "c35cb56828f3e1a45153fe6529185788d0ae2f94fe7743d06a50ca1ad2b83232",
+          "bytes": 11402,
+          "note": "bundle source/config/asset member"
+        },
+        {
+          "role": "member_173",
+          "required": true,
+          "relative_path": "assets/models/pretrained/multi_hmr/v1/dinov2/dinov2/utils/__init__.py",
+          "sha256": "4cb84429008d894db3edcce826656c5bab6474bf57fb7852d15cb1768492f1f0",
+          "bytes": 199,
+          "note": "bundle source/config/asset member"
+        },
+        {
+          "role": "member_174",
+          "required": true,
+          "relative_path": "assets/models/pretrained/multi_hmr/v1/dinov2/dinov2/utils/checkpoint.py",
+          "sha256": "9eaaa2350d397067868463d17235608207f42645b0972131123f036fe9bce2f2",
+          "bytes": 2660,
+          "note": "bundle source/config/asset member"
+        },
+        {
+          "role": "member_175",
+          "required": true,
+          "relative_path": "assets/models/pretrained/multi_hmr/v1/dinov2/dinov2/utils/cluster.py",
+          "sha256": "92e48e7cc262aef645f19511794a34f5a63a875c1df80f582a92f945e92e41c5",
+          "bytes": 3109,
+          "note": "bundle source/config/asset member"
+        },
+        {
+          "role": "member_176",
+          "required": true,
+          "relative_path": "assets/models/pretrained/multi_hmr/v1/dinov2/dinov2/utils/config.py",
+          "sha256": "ad2f8d70c1952652141b85a9498999dd0fb013a998663d4e101060a406107ba8",
+          "bytes": 2283,
+          "note": "bundle source/config/asset member"
+        },
+        {
+          "role": "member_177",
+          "required": true,
+          "relative_path": "assets/models/pretrained/multi_hmr/v1/dinov2/dinov2/utils/dtype.py",
+          "sha256": "fe2ce5328be3cbcde97168cae7242da088423dbcd3ec601fb3b1a855cfb798fe",
+          "bytes": 1141,
+          "note": "bundle source/config/asset member"
+        },
+        {
+          "role": "member_178",
+          "required": true,
+          "relative_path": "assets/models/pretrained/multi_hmr/v1/dinov2/dinov2/utils/param_groups.py",
+          "sha256": "d57ea031200d92318b8f5c78a1bc47c0fd19d2fd2160b7f78670f0fea492bf83",
+          "bytes": 3864,
+          "note": "bundle source/config/asset member"
+        },
+        {
+          "role": "member_179",
+          "required": true,
+          "relative_path": "assets/models/pretrained/multi_hmr/v1/dinov2/dinov2/utils/utils.py",
+          "sha256": "cc224c88b485cef03800f4cbd333acdeefd75555fea6974f432471d5f892a99d",
+          "bytes": 3536,
+          "note": "bundle source/config/asset member"
+        },
+        {
+          "role": "member_180",
+          "required": true,
+          "relative_path": "assets/models/pretrained/multi_hmr/v1/dinov2/docs/Cell-DINO.png",
+          "sha256": "709d2fba153499262d190e22126b10337a4f76c137849d9f65cd0ade8f8d91aa",
+          "bytes": 1101690,
+          "note": "bundle source/config/asset member"
+        },
+        {
+          "role": "member_181",
+          "required": true,
+          "relative_path": "assets/models/pretrained/multi_hmr/v1/dinov2/docs/ChannelAdaptiveDINO.png",
+          "sha256": "29e92f5853abbd9126eab3956022b0e969b83aaaba7e4397d6679f5b279153d2",
+          "bytes": 665674,
+          "note": "bundle source/config/asset member"
+        },
+        {
+          "role": "member_182",
+          "required": true,
+          "relative_path": "assets/models/pretrained/multi_hmr/v1/dinov2/docs/README_CELL_DINO.md",
+          "sha256": "1a4afea0e50f7f8d8a91774353e42e53273525e4236442beaedf3829867b2f1d",
+          "bytes": 6897,
+          "note": "bundle source/config/asset member"
+        },
+        {
+          "role": "member_183",
+          "required": true,
+          "relative_path": "assets/models/pretrained/multi_hmr/v1/dinov2/docs/README_CHANNEL_ADAPTIVE_DINO.md",
+          "sha256": "22bcf2d57990998232eaa03a42f923b813d4b122bef401d832ec6bf7b1200a1a",
+          "bytes": 6804,
+          "note": "bundle source/config/asset member"
+        },
+        {
+          "role": "member_184",
+          "required": true,
+          "relative_path": "assets/models/pretrained/multi_hmr/v1/dinov2/hubconf.py",
+          "sha256": "3e61e9c4d917389ccd4b2f177a0330c5c7619ed200803005c46b57f01eaa6457",
+          "bytes": 1143,
+          "note": "bundle source/config/asset member"
+        },
+        {
+          "role": "member_185",
+          "required": true,
+          "relative_path": "assets/models/pretrained/multi_hmr/v1/dinov2/LICENSE",
+          "sha256": "4b63d54afaae8f96b7b3baeb94d902bb50e4f17e3d0fc6cb450bef56cb769616",
+          "bytes": 11562,
+          "note": "bundle source/config/asset member"
+        },
+        {
+          "role": "member_186",
+          "required": true,
+          "relative_path": "assets/models/pretrained/multi_hmr/v1/dinov2/LICENSE_CELL_DINO_CODE",
+          "sha256": "7d2b4c90f47ccf15081f6ba90538a1005e719a20f370029a51a0296309062df5",
+          "bytes": 19049,
+          "note": "bundle source/config/asset member"
+        },
+        {
+          "role": "member_187",
+          "required": true,
+          "relative_path": "assets/models/pretrained/multi_hmr/v1/dinov2/LICENSE_CELL_DINO_MODELS",
+          "sha256": "a31e7f6ee446dbc6430e7846853f1605a397c60ab2340500c9be43845289eb9f",
+          "bytes": 11610,
+          "note": "bundle source/config/asset member"
+        },
+        {
+          "role": "member_188",
+          "required": true,
+          "relative_path": "assets/models/pretrained/multi_hmr/v1/dinov2/LICENSE_XRAY_DINO_MODEL",
+          "sha256": "02745a6f0531073299fa8709624898ff7734394ef21608d623de38660d8542f7",
+          "bytes": 9917,
+          "note": "bundle source/config/asset member"
+        },
+        {
+          "role": "member_189",
+          "required": true,
+          "relative_path": "assets/models/pretrained/multi_hmr/v1/dinov2/MODEL_CARD.md",
+          "sha256": "679ba2000242b462cb6e6edcde5d1d30fce16196dc2af7bebc5381b61e2bce45",
+          "bytes": 9424,
+          "note": "bundle source/config/asset member"
+        },
+        {
+          "role": "member_190",
+          "required": true,
+          "relative_path": "assets/models/pretrained/multi_hmr/v1/dinov2/notebooks/cell_dino/inference.ipynb",
+          "sha256": "e22d0f71be3a7428735b609416c60f54555422b949a34812a032c3503332d3e0",
+          "bytes": 6342,
+          "note": "bundle source/config/asset member"
+        },
+        {
+          "role": "member_191",
+          "required": true,
+          "relative_path": "assets/models/pretrained/multi_hmr/v1/dinov2/notebooks/depth_estimation.ipynb",
+          "sha256": "e09aa6475cf0aa612b040d0d5cad494e513e5de686678fdc0bd99f4c60a5f393",
+          "bytes": 672300,
+          "note": "bundle source/config/asset member"
+        },
+        {
+          "role": "member_192",
+          "required": true,
+          "relative_path": "assets/models/pretrained/multi_hmr/v1/dinov2/notebooks/dinotxt.ipynb",
+          "sha256": "0866a8ab4021583c73c86f183eac74e360a57e29f377e7ec4fdaf593c0ffc847",
+          "bytes": 30708,
+          "note": "bundle source/config/asset member"
+        },
+        {
+          "role": "member_193",
+          "required": true,
+          "relative_path": "assets/models/pretrained/multi_hmr/v1/dinov2/notebooks/semantic_segmentation.ipynb",
+          "sha256": "759bf70161c4c0a2a44d20151e4fc133f423c662208fbacc70044b40b1a410f2",
+          "bytes": 600170,
+          "note": "bundle source/config/asset member"
+        },
+        {
+          "role": "member_194",
+          "required": true,
+          "relative_path": "assets/models/pretrained/multi_hmr/v1/dinov2/pyproject.toml",
+          "sha256": "7afe6468cbefa2502cfc010325d680653bf8eef723fb9e52d4c76506283aa20e",
+          "bytes": 446,
+          "note": "bundle source/config/asset member"
+        },
+        {
+          "role": "member_195",
+          "required": true,
+          "relative_path": "assets/models/pretrained/multi_hmr/v1/dinov2/README.md",
+          "sha256": "989755cd1dff5e83be9277de508dd2c8f9fd7b847204ef99104b784530620906",
+          "bytes": 33556,
+          "note": "bundle source/config/asset member"
+        },
+        {
+          "role": "member_196",
+          "required": true,
+          "relative_path": "assets/models/pretrained/multi_hmr/v1/dinov2/requirements-dev.txt",
+          "sha256": "b29996c20af2abe6ed1be56cd0809dff5ed38ffddcdd4c29e9c5b2a0d84ad64a",
+          "bytes": 46,
+          "note": "bundle source/config/asset member"
+        },
+        {
+          "role": "member_197",
+          "required": true,
+          "relative_path": "assets/models/pretrained/multi_hmr/v1/dinov2/requirements-extras.txt",
+          "sha256": "8439210106f6ae9b11ded9c16c3e219bc58dac4e3b293f18bf1e7dab92b63927",
+          "bytes": 42,
+          "note": "bundle source/config/asset member"
+        },
+        {
+          "role": "member_198",
+          "required": true,
+          "relative_path": "assets/models/pretrained/multi_hmr/v1/dinov2/requirements.txt",
+          "sha256": "d09d8ceebc4d034c7cd6c9c9334d2d5178d2fb1a3b5768ae246398b841e13569",
+          "bytes": 224,
+          "note": "bundle source/config/asset member"
+        },
+        {
+          "role": "member_199",
+          "required": true,
+          "relative_path": "assets/models/pretrained/multi_hmr/v1/dinov2/scripts/cell_dino/launcher_knn_eval_on_chammi.sh",
+          "sha256": "8f0b08dc01e6b859c9071712773cf493305ed74e489208e6e1e4a2906d2cec99",
+          "bytes": 1366,
+          "note": "bundle source/config/asset member"
+        },
+        {
+          "role": "member_200",
+          "required": true,
+          "relative_path": "assets/models/pretrained/multi_hmr/v1/dinov2/scripts/cell_dino/launcher_linear_eval_on_chammi.sh",
+          "sha256": "7e0fbfd4af4e9592738fb31dfae35ee82dcc05145da9b1a8e77b35a4d01b0202",
+          "bytes": 1474,
+          "note": "bundle source/config/asset member"
+        },
+        {
+          "role": "member_201",
+          "required": true,
+          "relative_path": "assets/models/pretrained/multi_hmr/v1/dinov2/scripts/lint.sh",
+          "sha256": "99068d80f0f58c5e2fc5db7208d29e52da3b390976bc82aaf55c2ed172d4e28b",
+          "bytes": 331,
+          "note": "bundle source/config/asset member"
+        },
+        {
+          "role": "member_202",
+          "required": true,
+          "relative_path": "assets/models/pretrained/multi_hmr/v1/dinov2/setup.cfg",
+          "sha256": "5412664256573a528c6d1db74cefb74243847195128fe29457870a10d6c1c944",
+          "bytes": 138,
+          "note": "bundle source/config/asset member"
+        },
+        {
+          "role": "member_203",
+          "required": true,
+          "relative_path": "assets/models/pretrained/multi_hmr/v1/dinov2/setup.py",
+          "sha256": "1d8b039b5861bace71b44450d872d997e1c2fa6d4cbb7409986140cec10d613f",
+          "bytes": 2839,
+          "note": "bundle source/config/asset member"
+        },
+        {
+          "role": "member_204",
+          "required": true,
+          "relative_path": "assets/models/pretrained/multi_hmr/v1/vendor/.gitignore",
+          "sha256": "2063a02878f68c9c8deeaf80142f3e50396ee555aa33357b3e01a4bdf240f730",
+          "bytes": 93,
+          "note": "git-metadata-excluded"
+        },
+        {
+          "role": "member_205",
+          "required": true,
+          "relative_path": "assets/models/pretrained/multi_hmr/v1/vendor/app.py",
+          "sha256": "66335aeb1b176b36b2a1e2af4ebaab4e5fb086e471dbd753d5a66416232be84a",
+          "bytes": 11140,
+          "note": "bundle source/config/asset member"
+        },
+        {
+          "role": "member_206",
+          "required": true,
+          "relative_path": "assets/models/pretrained/multi_hmr/v1/vendor/assets/visu1.gif",
+          "sha256": "f86a4cecf284fcb08cdf94350e40b6a8b09ae4fca0189ad7c62a8beb3cee8c76",
+          "bytes": 9907972,
+          "note": "bundle source/config/asset member"
+        },
+        {
+          "role": "member_207",
+          "required": true,
+          "relative_path": "assets/models/pretrained/multi_hmr/v1/vendor/assets/visu2.gif",
+          "sha256": "526a9e58f46da581dab820ce71381813b6e4b74959f45f7bde81b09bfcb42db5",
+          "bytes": 13673326,
+          "note": "bundle source/config/asset member"
+        },
+        {
+          "role": "member_208",
+          "required": true,
+          "relative_path": "assets/models/pretrained/multi_hmr/v1/vendor/blocks/__init__.py",
+          "sha256": "af14b64623c642db42d6587aa271a19bcced751aafef3b55e834a0f25e1ec699",
+          "bytes": 185,
+          "note": "bundle source/config/asset member"
+        },
+        {
+          "role": "member_209",
+          "required": true,
+          "relative_path": "assets/models/pretrained/multi_hmr/v1/vendor/blocks/camera_embed.py",
+          "sha256": "34a397e393a5b7c10fe01a0cb9ce9140739b33cd9e1a8741ab90113f56efb343",
+          "bytes": 1938,
+          "note": "bundle source/config/asset member"
+        },
+        {
+          "role": "member_210",
+          "required": true,
+          "relative_path": "assets/models/pretrained/multi_hmr/v1/vendor/blocks/cross_attn_transformer.py",
+          "sha256": "ad46ab3da410bb241473687fc9c30ac5c5d5e2c79fef9b48ee58ce4299455bf7",
+          "bytes": 13559,
+          "note": "bundle source/config/asset member"
+        },
+        {
+          "role": "member_211",
+          "required": true,
+          "relative_path": "assets/models/pretrained/multi_hmr/v1/vendor/blocks/dinov2.py",
+          "sha256": "2c5de752a5c572f9f068cb83ee471420c6a2d25f0f45677ab9fb187e031fe443",
+          "bytes": 919,
+          "note": "bundle source/config/asset member"
+        },
+        {
+          "role": "member_212",
+          "required": true,
+          "relative_path": "assets/models/pretrained/multi_hmr/v1/vendor/blocks/smpl_layer.py",
+          "sha256": "4c8766da052ca1dd64855146ec172e4a9c26d7bd420e397e0a1c1df87c2355f4",
+          "bytes": 6061,
+          "note": "bundle source/config/asset member"
+        },
+        {
+          "role": "member_213",
+          "required": true,
+          "relative_path": "assets/models/pretrained/multi_hmr/v1/vendor/conda.yaml",
+          "sha256": "c5d42271094da8c625214c5fce8be11d1eeb2392aef36a42177ce4842efac9d8",
+          "bytes": 464,
+          "note": "bundle source/config/asset member"
+        },
+        {
+          "role": "member_214",
+          "required": true,
+          "relative_path": "assets/models/pretrained/multi_hmr/v1/vendor/datasets/bedlam.py",
+          "sha256": "18f33237aaf12f56016640b26e150b844f5fb4e078b70e1a379f7b155a6325a4",
+          "bytes": 19817,
+          "note": "bundle source/config/asset member"
+        },
+        {
+          "role": "member_215",
+          "required": true,
+          "relative_path": "assets/models/pretrained/multi_hmr/v1/vendor/datasets/ehf.py",
+          "sha256": "174f9e7c3432377a1a7ea2fc12784421e2cc4b792a2e72293cc8869d347cede4",
+          "bytes": 8064,
+          "note": "bundle source/config/asset member"
+        },
+        {
+          "role": "member_216",
+          "required": true,
+          "relative_path": "assets/models/pretrained/multi_hmr/v1/vendor/datasets/threedpw.py",
+          "sha256": "f7ebb69a452897837276178694c5c520432a7014ec4dd029766bc6da0ada4831",
+          "bytes": 11100,
+          "note": "bundle source/config/asset member"
+        },
+        {
+          "role": "member_217",
+          "required": true,
+          "relative_path": "assets/models/pretrained/multi_hmr/v1/vendor/demo.py",
+          "sha256": "b6834377a57db4aec7ea41c3da5ee0447207a3cf0347fbfd50c847822c78ee6f",
+          "bytes": 17225,
+          "note": "bundle source/config/asset member"
+        },
+        {
+          "role": "member_218",
+          "required": true,
+          "relative_path": "assets/models/pretrained/multi_hmr/v1/vendor/example_data/170149601_13aa4e4483_c.jpg",
+          "sha256": "530b3dc5272ec2afea339f3c8605631d6a37d33f735351029da6a713490b60b8",
+          "bytes": 140307,
+          "note": "bundle source/config/asset member"
+        },
+        {
+          "role": "member_219",
+          "required": true,
+          "relative_path": "assets/models/pretrained/multi_hmr/v1/vendor/example_data/3692623581_aca6eb02d4_e.jpg",
+          "sha256": "a4df294588ca7feb0fe4d858385828e0d00f471ead667c60afc3c46fc424d935",
+          "bytes": 81840,
+          "note": "bundle source/config/asset member"
+        },
+        {
+          "role": "member_220",
+          "required": true,
+          "relative_path": "assets/models/pretrained/multi_hmr/v1/vendor/example_data/3969570423_58eb848b75_c.jpg",
+          "sha256": "22007f23f4249bc03d5fa56aa035c505559a6ebe704e212d67a216b0a2ce90bb",
+          "bytes": 203695,
+          "note": "bundle source/config/asset member"
+        },
+        {
+          "role": "member_221",
+          "required": true,
+          "relative_path": "assets/models/pretrained/multi_hmr/v1/vendor/example_data/39742984604_46934fbd50_c.jpg",
+          "sha256": "effbee4d7a92717914467153652dcb2e8a9d32e0e3af6bb7152cc0a5f269e614",
+          "bytes": 143416,
+          "note": "bundle source/config/asset member"
+        },
+        {
+          "role": "member_222",
+          "required": true,
+          "relative_path": "assets/models/pretrained/multi_hmr/v1/vendor/example_data/4446582661_b188f82f3c_c.jpg",
+          "sha256": "6d7f2c12d8cb8e4921ed218873c750e836c57eddea5ed46e8ad54ebca51ee409",
+          "bytes": 167726,
+          "note": "bundle source/config/asset member"
+        },
+        {
+          "role": "member_223",
+          "required": true,
+          "relative_path": "assets/models/pretrained/multi_hmr/v1/vendor/example_data/51960182045_d5d6407a3c_c.jpg",
+          "sha256": "17ec40cae52acf370d1d230f2a3ef3f11933812881ce151a5d662316b599b653",
+          "bytes": 193573,
+          "note": "bundle source/config/asset member"
+        },
+        {
+          "role": "member_224",
+          "required": true,
+          "relative_path": "assets/models/pretrained/multi_hmr/v1/vendor/example_data/5850091922_73ba296093_c.jpg",
+          "sha256": "450bf31edd201bec7bbbd83670dce4cb2c9e52b92c58cd36e79498d42a0365f7",
+          "bytes": 253418,
+          "note": "bundle source/config/asset member"
+        },
+        {
+          "role": "member_225",
+          "required": true,
+          "relative_path": "assets/models/pretrained/multi_hmr/v1/vendor/LICENSE.txt",
+          "sha256": "b7a5d37a165e67e532611413007440b295f52460a039220bc2fdc50ec68e7de9",
+          "bytes": 3807,
+          "note": "bundle source/config/asset member"
+        },
+        {
+          "role": "member_226",
+          "required": true,
+          "relative_path": "assets/models/pretrained/multi_hmr/v1/vendor/loss.py",
+          "sha256": "3f69cf535acc194f96c881be3343a14002bfce98da27e634c05b9f3db07b9098",
+          "bytes": 5938,
+          "note": "bundle source/config/asset member"
+        },
+        {
+          "role": "member_227",
+          "required": true,
+          "relative_path": "assets/models/pretrained/multi_hmr/v1/vendor/model.py",
+          "sha256": "59407536a132c69947bcc9f1bbbe1b165e4d63966e3441a6cc1c6c8e2afc02af",
+          "bytes": 23199,
+          "note": "bundle source/config/asset member"
+        },
+        {
+          "role": "member_228",
+          "required": true,
+          "relative_path": "assets/models/pretrained/multi_hmr/v1/vendor/multi_hmr_anny/encoder.py",
+          "sha256": "43c08b7bdd48dcb95b486eb1241f1ed06cd19aae94caba8d6eddf5c7953847ab",
+          "bytes": 2637,
+          "note": "bundle source/config/asset member"
+        },
+        {
+          "role": "member_229",
+          "required": true,
+          "relative_path": "assets/models/pretrained/multi_hmr/v1/vendor/multi_hmr_anny/hph.py",
+          "sha256": "294d5e247d3cca11b641ba2c0a5ea29cc19bd9f6fc23a8147e6f7d466dba9995",
+          "bytes": 4891,
+          "note": "bundle source/config/asset member"
+        },
+        {
+          "role": "member_230",
+          "required": true,
+          "relative_path": "assets/models/pretrained/multi_hmr/v1/vendor/multi_hmr_anny/multi_hmr.py",
+          "sha256": "ac980a8689322fe0dc28fc6701d874ef9a46b8fc0cf9d926d7eaa9a8b532cfe8",
+          "bytes": 11924,
+          "note": "bundle source/config/asset member"
+        },
+        {
+          "role": "member_231",
+          "required": true,
+          "relative_path": "assets/models/pretrained/multi_hmr/v1/vendor/multi_hmr_anny/pos_embed.py",
+          "sha256": "bf3dda1eb912138e7f80a1e573eb598a1e14dbe6c11b38ac6d3895fd40bedbbd",
+          "bytes": 2154,
+          "note": "bundle source/config/asset member"
+        },
+        {
+          "role": "member_232",
+          "required": true,
+          "relative_path": "assets/models/pretrained/multi_hmr/v1/vendor/NOTICE.txt",
+          "sha256": "741c526fda33c21ee82be726aac276afe4786c117d5e71982ef41d23fbd9a65e",
+          "bytes": 8979,
+          "note": "bundle source/config/asset member"
+        },
+        {
+          "role": "member_233",
+          "required": true,
+          "relative_path": "assets/models/pretrained/multi_hmr/v1/vendor/README.md",
+          "sha256": "764d200db2d58b426b89b066d31de98716c979a7b410bbbf8966bc2e0608dac4",
+          "bytes": 12777,
+          "note": "bundle source/config/asset member"
+        },
+        {
+          "role": "member_234",
+          "required": true,
+          "relative_path": "assets/models/pretrained/multi_hmr/v1/vendor/requirements.txt",
+          "sha256": "25300ba8c0819cf78d38e3f6c5b0ede2a4659a976e68d4642df71b7fbf319331",
+          "bytes": 351,
+          "note": "bundle source/config/asset member"
+        },
+        {
+          "role": "member_235",
+          "required": true,
+          "relative_path": "assets/models/pretrained/multi_hmr/v1/vendor/train.py",
+          "sha256": "7bee6e1d094f727b887e31eb952ad430cb49426952435ecb787340d9d0d7b640",
+          "bytes": 29405,
+          "note": "bundle source/config/asset member"
+        },
+        {
+          "role": "member_236",
+          "required": true,
+          "relative_path": "assets/models/pretrained/multi_hmr/v1/vendor/utils/__init__.py",
+          "sha256": "7eca572dafbf67b34ea50cf8e663cc27ee146984a348edb174e897a6f5881e35",
+          "bytes": 856,
+          "note": "bundle source/config/asset member"
+        },
+        {
+          "role": "member_237",
+          "required": true,
+          "relative_path": "assets/models/pretrained/multi_hmr/v1/vendor/utils/camera.py",
+          "sha256": "0a7c9d1107835097b2bb5b0acd8f2a1c09c0591eed422720485b811270f3bd7e",
+          "bytes": 2764,
+          "note": "bundle source/config/asset member"
+        },
+        {
+          "role": "member_238",
+          "required": true,
+          "relative_path": "assets/models/pretrained/multi_hmr/v1/vendor/utils/color.py",
+          "sha256": "58efa33edc6c961ce0d9ec83403e00675481520a6f2192f7a5e396733820ec66",
+          "bytes": 687,
+          "note": "bundle source/config/asset member"
+        },
+        {
+          "role": "member_239",
+          "required": true,
+          "relative_path": "assets/models/pretrained/multi_hmr/v1/vendor/utils/constants.py",
+          "sha256": "462e33803dfabd9e166d45d990fd8176a02158c40be2ac70dc18ea11f57abada",
+          "bytes": 358,
+          "note": "bundle source/config/asset member"
+        },
+        {
+          "role": "member_240",
+          "required": true,
+          "relative_path": "assets/models/pretrained/multi_hmr/v1/vendor/utils/humans.py",
+          "sha256": "ee8523f9b76ff7895a655dafad8d549649dc0c36d988c8d30287236f241d353d",
+          "bytes": 997,
+          "note": "bundle source/config/asset member"
+        },
+        {
+          "role": "member_241",
+          "required": true,
+          "relative_path": "assets/models/pretrained/multi_hmr/v1/vendor/utils/image.py",
+          "sha256": "c1759329601c36f35d8b1de09f7b08638de7d84127e95d9ef55266a60e619272",
+          "bytes": 1541,
+          "note": "bundle source/config/asset member"
+        },
+        {
+          "role": "member_242",
+          "required": true,
+          "relative_path": "assets/models/pretrained/multi_hmr/v1/vendor/utils/render.py",
+          "sha256": "408541ae2b20e7495b09590d976105329c1c03049668fd79ea06597c44301c73",
+          "bytes": 18180,
+          "note": "bundle source/config/asset member"
+        },
+        {
+          "role": "member_243",
+          "required": true,
+          "relative_path": "assets/models/pretrained/multi_hmr/v1/vendor/utils/tensor_manip.py",
+          "sha256": "2d354527e226a10e17ad4d78668ce560277f3e095c8dec71538f0b740162103c",
+          "bytes": 2252,
+          "note": "bundle source/config/asset member"
+        },
+        {
+          "role": "member_244",
+          "required": true,
+          "relative_path": "assets/models/pretrained/multi_hmr/v1/vendor/utils/training.py",
+          "sha256": "a63d3a2df909314d8cd7be1ddc27d3a7e256e074888efc233d963c730120ee56",
+          "bytes": 8210,
+          "note": "bundle source/config/asset member"
+        }
+      ]
+    },
+    {
+      "logical_id": "model.vposer.V02_05",
+      "version": "v1",
+      "bundle_kind": "model_bundle",
+      "source": "data/runtime_models/vposer; duplicate model/V02_05 same hashes",
+      "license": "restricted_license",
+      "visibility": "restricted_license",
+      "lifecycle_status": "active_project_working",
+      "compatibility": [
+        "vposer",
+        "human_body_prior"
+      ],
+      "consumer_roles": [
+        "model.vposer.V02_05"
+      ],
+      "aliases": [
+        "vposer_prior_bundle",
+        "V02_05",
+        "CP0078"
+      ],
+      "description": "V02_05 VPoser prior weights/config already project-internal (two identical project locations); license is restricted non-commercial research; no consumer found in this branch; no external human_body_prior copy migrated.",
+      "depends_on": [],
+      "members": [
+        {
+          "role": "epoch08_checkpoint",
+          "required": true,
+          "asset_id": "vposer.V02_05.epoch08_checkpoint",
+          "asset_version": "v1"
+        },
+        {
+          "role": "epoch13_checkpoint",
+          "required": true,
+          "asset_id": "vposer.V02_05.epoch13_checkpoint",
+          "asset_version": "v1"
+        },
+        {
+          "role": "training_log",
+          "required": true,
+          "asset_id": "vposer.V02_05.training_log",
+          "asset_version": "v1"
+        },
+        {
+          "role": "training_config",
+          "required": true,
+          "asset_id": "vposer.V02_05.training_config",
+          "asset_version": "v1"
+        }
+      ]
+    },
+    {
+      "logical_id": "furniture.l5_sofa_holdout.sealed",
+      "version": "v1",
+      "bundle_kind": "sealed_bundle",
+      "source": "model/.catalogue/assets.json#furniture sealed holdout identity only (Asset-1 plan CP0070)",
+      "license": "restricted_license",
+      "visibility": "sealed_audit",
+      "lifecycle_status": "sealed_evidence",
+      "compatibility": [
+        "catalogue",
+        "sealed_holdout"
+      ],
+      "consumer_roles": [
+        "furniture.l5_sofa_holdout.sealed"
+      ],
+      "aliases": [
+        "furniture.l5_sofa_holdout",
+        "l5_sofa_holdout",
+        "CP0070"
+      ],
+      "description": "Restricted sealed holdout identity only; private content not accessed; Asset-1 plan CP0070 primary OBJ hash 72ee311d609c9a36c28317023415db614ff76f76021a822030b5056fa2699d50 recorded as external evidence reference only.",
+      "depends_on": [],
+      "members": []
+    }
+  ]
+}
