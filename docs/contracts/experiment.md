@@ -37,3 +37,5 @@
 
 - 现有正式 CLI（仅 `python -m azimuth` 旧重建 CLI 与各研究 `python -B -m unified_v1`、`python -B -m geometry_refiner`、摆放研究 `python -B -m furniture_placement`）与未来统一 `azimuth` CLI 必须分开列出；`azimuth generate`、`azimuth reconstruct` 等尚未实现，只出现在规划文档。
 - 提交门禁按所在分支的 `AGENTS.md` 与 [开发、验证与成果管理规则](../guides/development_rules.md) 执行：`python -B code/verify_specs.py`；`scripts/check_architecture.py`；相关契约/回归测试；`research/` 下 `python -B -m unified_v1 --verify-only`；Refiner v2 冻结回归；架构守卫；`git diff --check`；受保护文件与历史证据核对；R4-B.2 已对 R1 进场快照及原工作树完成独立保存与恢复验收，历史保护和本地内部登记边界见本轮审计。
+
+资产访问按当前任务检查登记成员及所属组合。缓存与免哈希模式不改变权限，完整 asset.json、catalogue 和未登记的 model 旧成员仅限 asset_audit。封存证据仅保留身份。

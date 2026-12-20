@@ -42,3 +42,5 @@ owns: [src/azimuth/adapters/, src/azimuth/adapters/README.md, src/azimuth/adapte
 ## 关键取舍与已知边界（Decisions & Known Limits）
 
 旧清单兼容保留以支持显式旧模式核对，但最终 C5/C6 计算复用同一 `RuntimeAssets`/同一 pipeline，不复制重建程序；compact 包资产本体仅生成于本轮本地审计目录，源码仓库只保存清单定义、工具和测试。统一注册表登记项目根内既有资产与组合（72 单文件 + 13 组合），并以策略隔离运行时/训练/评分/审计/封存访问；CP0076 Multi-HMR 因旧 `model/multi_hmr`/`data/runtime_models/multi_hmr` 是外部 junction，已 copy-only 迁入项目内真实忽略目录 `data/runtime_models/multi_hmr_v1/`，旧 junction/外部树未改，不删除既有资产；Asset-3 去重清理待另行授权。统一解析器不承担算法选择、物理认证或模型晋升；见 [ADR-004](../../../docs/decisions/ADR-004-project-asset-registry.md)、[ADR-005](../../../docs/decisions/ADR-005-asset-bundles-boundaries-migration.md)、[R3 计划](../../../docs/migration/r3_runtime_extraction.md) 与 [依赖规则](../../../docs/architecture/dependencies.md)。
+
+AssetResolver 以 _check_access 为唯一任务策略检查，覆盖 ID、角色、成员、兼容路径和缓存，先检查再访问路径或哈希。完整业务元数据与未登记旧成员限 asset_audit，封存证据不打开。见[资产契约](../../../docs/guides/asset_preparation.md)。

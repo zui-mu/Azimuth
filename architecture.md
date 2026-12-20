@@ -44,3 +44,5 @@
 - 契约：[坐标](docs/contracts/coordinates.md) · [相机](docs/contracts/camera.md) · [SMPL-X](docs/contracts/smplx.md) · [家具](docs/contracts/furniture.md) · [观测](docs/contracts/observation.md) · [交互](docs/contracts/interaction.md) · [验证](docs/contracts/verification.md) · [实验](docs/contracts/experiment.md)
 - 指南：[安装](docs/guides/installation.md) · [资产准备](docs/guides/asset_preparation.md) · [推理](docs/guides/inference.md) · [R3-C 安全复跑](docs/migration/r3c_safe_replay.md) · [R3-D 分类与迁移](docs/migration/r3d_history_classification.md) · [测试](docs/guides/testing.md) · [训练](docs/guides/training.md) · [故障排查](docs/guides/troubleshooting.md)
 - 代码旁 Spec：根 [SPEC](SPEC.md) · [code/SPEC](code/SPEC.md) · [独立运行时](src/azimuth/SPEC.md) · [核心重建](code/azimuth/SPEC.md) · [训练](code/azimuth/training/SPEC.md) · [Blender](code/blender/SPEC.md) · [测试](code/tests/SPEC.md) · [model](model/SPEC.md) · [research](research/SPEC.md) · [Unified v1](research/unified_v1/SPEC.md) · [Geometry Refiner](research/geometry_refiner/SPEC.md)
+
+[ADR-006](docs/decisions/ADR-006-asset-3-unified-storage-governance.md) 将统一任务准入延伸至历史引用和组合成员，完整业务元数据枚举限定为资产审计。

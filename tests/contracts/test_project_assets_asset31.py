@@ -310,5 +310,81 @@ class Asset31MetadataCompatibilityTests(unittest.TestCase):
         self.assertTrue(any(m["path"].is_file() for m in unmoved["members"].values()))
 
 
+class AccessParityTests(unittest.TestCase):
+    def setUp(self):
+        tmp, self.project = _make_project()
+        self.addCleanup(shutil.rmtree, tmp)
+        data = b"fixture"
+        protected = _entry("target", "assets/private.bin", data, role="target_role",
+                           alias="alternate", legacy=["model/old.bin", "model/older.bin"])
+        protected["visibility"] = "training_supervision"
+        child = _entry("child", "assets/member.bin", data)
+        bundle = _bundle("restricted", [{"role": "sample", "asset_id": "child",
+                                         "asset_version": "v1", "relative_path": "model/member.bin", "sha256": sha(data)}],
+                         visibility="training_supervision")
+        for item in (protected, child):
+            _write(self.project, item["relative_path"], data)
+        self.reg = _write_registry(self.project, [protected, child], [bundle])
+        self.meta = _write(self.project, "model/asset.json", b'{"pose":"old.bin"}')
+        self.catalogue = _write(self.project, "model/assets.json", b'{"interaction_poses":[{"pose":"old.bin"}]}')
+        _write(self.project, "model/unknown.bin", data)
+
+    def resolver(self, policy):
+        return AssetResolver.from_registry_file(self.reg, project_root=self.project,
+                                                source_root=self.project, access_policy=policy)
+
+    def test_denial_before_io_even_after_audit(self):
+        from unittest.mock import patch
+        resolver = self.resolver("runtime_inference")
+        resolver.audit_integrity(authorized=True)
+        requests = [
+            (resolver.resolve, "target"), (resolver.resolve, "alternate"),
+            (resolver.resolve_role, "target_role"), (resolver.resolve, "child"),
+            (resolver.resolve_bundle, "restricted"),
+            (resolver.resolve_asset_json_members, self.meta),
+            (resolver.resolve_catalogue, self.catalogue),
+            *((resolver.resolve_legacy_reference, path) for path in
+              ("old.bin", "older.bin", "assets/private.bin", "member.bin",
+               "assets/member.bin", "unknown.bin", "model/UNKNOWN.bin")),
+        ]
+        with patch.object(resolver, "_verify_asset_content") as verify, \
+                patch.object(resolver, "_ensure_asset_path") as ensure, \
+                patch.object(resolver, "_resolve_metadata_file") as metadata, \
+                patch("azimuth.adapters.assets._sha256") as digest:
+            for func, key in requests:
+                for flag in (False, True):
+                    with self.subTest(func=func.__name__, key=key, verify=flag):
+                        with self.assertRaisesRegex(ValueError, "Access denied"):
+                            func(key, verify_content=flag)
+            for consumer in (verify, ensure, metadata, digest):
+                consumer.assert_not_called()
+
+    def test_registered_public_inputs_and_protected_path(self):
+        data = b"public"
+        entries = []
+        for kind in ("human_template", "furniture_asset"):
+            path = f"model/{kind}.bin"
+            _write(self.project, path, data)
+            entries.append(_entry(kind, path, data, kind=kind))
+        self.reg = _write_registry(self.project, entries, [])
+        runtime = self.resolver("runtime_inference")
+        for item in entries:
+            self.assertEqual(runtime.resolve(item["logical_id"]).path,
+                             runtime.resolve_legacy_reference(item["relative_path"])["path"])
+
+    def test_permissions_follow_task(self):
+        runtime = self.resolver("runtime_inference")
+        with self.assertRaisesRegex(ValueError, "Access denied"):
+            runtime.manifest_version_path(runtime.manifest.entries[0])
+        for policy in ("asset_audit", "training"):
+            resolver = self.resolver(policy)
+            self.assertEqual(resolver.resolve_legacy_reference("old.bin")["logical_id"], "target")
+        with self.assertRaisesRegex(ValueError, "Access denied"):
+            self.resolver("scoring").resolve_legacy_reference("old.bin")
+        audit = self.resolver("asset_audit")
+        self.assertEqual(audit.resolve_legacy_reference("unknown.bin")["path"].read_bytes(), b"fixture")
+        self.assertEqual(audit.resolve_asset_json_members(self.meta)["members"]["pose"]["logical_id"], "target")
+
+
 if __name__ == "__main__":
     unittest.main()

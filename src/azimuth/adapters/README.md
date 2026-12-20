@@ -23,3 +23,5 @@
 ## 归属记录
 
 机器可读定义位于 [modules.json](../../../configs/architecture/modules.json)。
+
+资产访问按当前任务检查登记成员及所属组合。缓存与免哈希模式不改变权限，完整 asset.json、catalogue 和未登记的 model 旧成员仅限 asset_audit。封存证据仅保留身份。

@@ -28,3 +28,5 @@
 
 - 真实消费者：expanded registry mode 与 legacy-13/compact-10/legacy wrapper 通过统一资产/显式兼容映射读取规范实体；8 例黄金输入保持 128/128 数组与 checks/stdout/exit 一致；Unified v1 `--verify-only` 与 Geometry Refiner v2 冻结冒烟保持一致；冻结源码/manifest、默认入口、算法/阈值/权重选择结果未变。
 - 剩余副本与阻断项、删除/剩余重复/保护/迁移/别名/历史引用/消费者映射、磁盘前后与实际可用变化、回归/保护证据均在 Asset-3 本地审计目录交付；未执行 Asset-3 之后阶段。
+
+Asset-3.2 补充。登记资产与所属组合按同一任务取权限交集，历史引用不得放宽。批量业务元数据与未登记旧成员限显式资产审计，详见[资产准备指南](../guides/asset_preparation.md)。

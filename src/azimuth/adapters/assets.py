@@ -929,7 +929,7 @@ class AssetResolver:
         self.manifest = manifest
         self.context = context
         self.verify_content = bool(verify_content)
-        self.access_policy = access_policy
+        self._access_policy = access_policy
         self._policy = TASK_ACCESS_POLICIES[access_policy]
         self._states = {(ref.logical_id, ref.version): "declared" for ref in manifest.entries}
         self._verified = {}
@@ -957,6 +957,27 @@ class AssetResolver:
         manifest = AssetManifest.from_file(registry, expected_sha256=expected_registry_sha256)
         return cls(manifest, context, verify_content=verify_content, access_policy=access_policy)
 
+    @property
+    def access_policy(self):
+        return self._access_policy
+
+    def _require_audit(self):
+        if self.access_policy != "asset_audit":
+            raise ValueError("Access denied: unregistered members and bulk metadata require asset_audit")
+
+    def _check_member_path(self, path, *, policy=None, policy_name=None):
+        # Inline and alias paths can also name a registered asset.
+        for ref in self.manifest.entries:
+            if path.casefold() in {p.casefold() for p in (ref.relative_path, *ref.legacy_relative_paths)}:
+                self._check_access(ref, policy=policy, policy_name=policy_name)
+        for owner in self.manifest.bundles:
+            for member in owner.members:
+                if member.relative_path and member.relative_path.casefold() == path.casefold():
+                    self._check_access(owner, policy=policy, policy_name=policy_name)
+                    if member.asset_id:
+                        ref, _ = self._lookup_asset_ref(member.asset_id, member.asset_version)
+                        self._check_access(ref, policy=policy, policy_name=policy_name)
+
     def _check_access(self, entry, *, policy=None, policy_name=None):
         policy = policy or self._policy
         policy_name = policy_name or self.access_policy
@@ -966,6 +987,19 @@ class AssetResolver:
             kind, allowed, label = entry.bundle_kind, policy["allowed_bundle_kinds"], "bundle"
         else:
             raise ValueError("Unsupported asset registry entry for access check")
+        if (entry.visibility == "sealed_audit" or entry.lifecycle_status == "sealed_evidence"
+                or kind in {"sealed_evidence", "sealed_bundle"}
+                or (entry.visibility == "scoring_sealed" and policy_name != "scoring")):
+            if isinstance(entry, AssetRef) or entry.members or policy_name != "asset_audit":
+                raise ValueError(f"Access denied for sealed {label} {entry.logical_id}")
+        if isinstance(entry, AssetRef):
+            # Check the containing bundle even on a direct ID, role or cached lookup.
+            paths = {p.casefold() for p in (entry.relative_path, *entry.legacy_relative_paths)}
+            for owner in self.manifest.bundles:
+                if any((m.asset_id == entry.logical_id and m.asset_version in (None, entry.version))
+                       or (m.relative_path and m.relative_path.casefold() in paths)
+                       for m in owner.members):
+                    self._check_access(owner, policy=policy, policy_name=policy_name)
         if kind not in allowed:
             raise ValueError(f"Access denied for project {label} {entry.logical_id}@{entry.version} under policy {policy_name}: kind {kind!r}")
         if entry.visibility not in policy["allowed_visibility"]:
@@ -1042,11 +1076,17 @@ class AssetResolver:
             "requested_id": requested_id, "matched_by": matched_by, "role": role,
             "bundle_id": bundle_id, "bundle_member_role": bundle_member_role,
             "resolution_source": "bundle_member" if bundle_id is not None else "registry_asset",
-            "resolved_path": str(self.manifest_version_path(ref)),
+            "resolved_path": str(self._declared_path(ref)),
             "content_verified": state == "content_verified", "verification_state": state,
         })
 
     def manifest_version_path(self, ref):
+        if self.manifest.version_map.get((ref.logical_id, ref.version)) != ref:
+            raise ValueError("Access denied for unregistered reference")
+        self._check_access(ref)
+        return self._declared_path(ref)
+
+    def _declared_path(self, ref):
         return _resolve_beneath(self.context.asset_root, ref.relative_path, must_exist=False,
                                 expect_file=False, label=f"Project asset {ref.logical_id}@{ref.version}")
 
@@ -1183,6 +1223,9 @@ class AssetResolver:
         do_verify = self.verify_content if verify_content is None else bool(verify_content)
         resolved_members = []
         member_digest_payload = []
+        for member in bundle.members:
+            if member.relative_path:
+                self._check_member_path(member.relative_path, policy=policy, policy_name=policy_name)
         all_verified = bool(bundle.members)
         for member in bundle.members:
             label = f"Project bundle {bundle.logical_id}@{bundle.version} member {member.role}"
@@ -1436,6 +1479,7 @@ class AssetResolver:
             raise ValueError(f"{label} must be inside ProjectRoot: {raw}") from exc
         if not rel.parts or any(part in ("", ".", "..") for part in rel.parts):
             raise ValueError(f"Invalid {label}: {raw}")
+        self._check_member_path(rel.as_posix())
         return _resolve_beneath(self.context.project_root, rel.as_posix(), must_exist=True,
                                 expect_file=True, label=label)
 
@@ -1489,8 +1533,8 @@ class AssetResolver:
             if matched is None:
                 continue
             ref, resolution_source = matched
-            if ref.visibility in ("sealed_audit", "scoring_sealed") or ref.lifecycle_status == "sealed_evidence":
-                raise ValueError(f"Sealed asset identity cannot be read as business metadata: {ref.logical_id}")
+            self._check_access(ref)
+            self._check_member_path(candidate)
             if verify_content:
                 path, actual = self._verify_asset_content(ref)
             else:
@@ -1505,8 +1549,13 @@ class AssetResolver:
                 "sha256": actual if verify_content else ref.sha256,
                 "sha256_verified": bool(verify_content), "bytes": ref.bytes,
             }
-        # Unmigrated assets keep their original model-relative layout and remain readable here.
+        # Unknown legacy classifications cannot grant runtime access.
+        self._require_audit()
         for candidate in candidates:
+            if not candidate.startswith("model/"):
+                continue
+            _validate_relative_path(candidate, "Legacy member")
+            self._check_member_path(candidate)
             candidate_path = self.context.project_root / candidate
             if not candidate_path.is_file():
                 continue
@@ -1559,6 +1608,7 @@ class AssetResolver:
         }
 
     def resolve_asset_json_members(self, asset_json_path, *, verify_content=True):
+        self._require_audit()
         raw = Path(asset_json_path).expanduser()
         if self._metadata_is_sealed(str(raw), raw.name, raw.parent.name if raw.parent else ""):
             return {"status": "skipped_no_private_read", "reference_class": "E_sealed_historical_evidence",
@@ -1581,6 +1631,9 @@ class AssetResolver:
         return result
 
     def resolve_catalogue(self, catalogue_path, *, verify_content=True, excluded_unchanged=True):
+        self._require_audit()
+        if self._metadata_is_sealed(catalogue_path):
+            raise ValueError("Access denied for sealed catalogue")
         path = self._resolve_metadata_file(catalogue_path, "Business catalogue")
         catalogue = json.loads(path.read_text(encoding="utf-8"))
         if not isinstance(catalogue, dict):
