@@ -69,3 +69,19 @@ try {
 仓库只跟踪四份已列入 Unified v1 清单的项目自训轻权重（合计约 5.51 MiB）；推理所需第三方 ONNX 与获许可的中性 SMPL-X 从本地只读资产库同步后再校验清单。每次验收保存命令、输入和权重哈希、逐例成绩、分母与同视角复查图。
 
 资产读取须遵守[统一任务准入与历史路径保护](docs/guides/asset_preparation.md)。运行时按登记成员读取，完整业务元数据枚举仅供资产审计。
+
+### 标定观测离线回放
+
+在工作树根目录使用 Python 3.12 的 Azimuth 环境。以下 PowerShell 变量分别指定受信任的归档目录、独立登记的 runtime.json 摘要、统一资产项目根、只读 CP2 目录和 Stage 2 外部 CAD 目录。L5 使用已登记 CAD，可省略最后一个参数。编译和回放应分开，接收外部任务时从可信记录获取 sourcePin，不能从待验任务自签。
+
+```powershell
+$env:PYTHONPATH = "$PWD/src"
+$run = 'outputs/runs/' + [datetime]::UtcNow.ToString('yyyyMMddTHHmmssfffZ')
+$job = Join-Path $project "$run-source/job.json"
+$sourcePin = python -B -m azimuth.pipeline.observation_source $archive $job --runtime-sha256 $archivePin --project-root $project
+if ($LASTEXITCODE) { throw "source compilation failed" }
+python -B -m azimuth.pipeline.observation_replay $job "$run-points/points.json" --project-root $project --profile pilot_g1 --source-sha256 $sourcePin
+python -B -m azimuth.pipeline.reconstruct_observations $job "$run-fit" --source-sha256 $sourcePin --project-root $project --policy m1 --weights $cp2 --historical-cad $cad
+```
+
+`--policy raw_a` 可省略权重。`--image-only` 关闭轮廓，仅允许 raw_a。`--no-reuse` 用于等价复验。三个命令均须指定绝对项目根。相对输出按项目根解释，JSON 的父目录使用独立的新目录或空目录。拟合目录必须新建。研究入口从已封存的检测与可见掩码开始，详见[观测契约](docs/contracts/observation.md)。

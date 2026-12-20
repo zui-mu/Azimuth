@@ -37,3 +37,15 @@ R3-C 通过 C1–C6 逐项消融证明了丢弃初始化/冗余加载移除的�
 ### R4-C 家具边界
 
 由 pipeline 从 adapters.assets 获取已授权、经内容验证的成员，将身份与路径传入 furniture。家具层仅依赖 core 与基础库，提供家具系米制几何，不裁决交互、静力或物理通过。expanded 在人体初始化前校验硬椅，保留原碰撞盒和座面算法。
+
+### R4-D.1
+
+标定观测依次经过 perception、reconstruction，由 pipeline 编排。见[观测契约](../../docs/contracts/observation.md)。独立评分只读封存结果。
+
+### R4-D.2
+
+研究重建与 expanded 分开。离线来源编译和实际推理分别运行，以输入清单及独立摘要交接。
+
+### R4-D.3
+
+公共观测和固定列消费分层，研究写入使用显式 ProjectRoot。
