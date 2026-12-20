@@ -35,6 +35,10 @@ owns: [src/azimuth/furniture/, src/azimuth/furniture/README.md, src/azimuth/furn
 
 保留历史 expanded 数值算法。见 [R3 计划](../../../docs/migration/r3_runtime_extraction.md) 与 [依赖规则](../../../docs/architecture/dependencies.md)。
 
+### R4-C.1 查询不变量
+
+共面区域内部接缝保持闭合。仅最近距离数值并列的候选可提供面内投影，优先面内、再按索引选取同一个 Hit 来源。不同法向不平均。舍入界限见家具契约，物理容差保持原值。
+
 ### R4-C 家具边界
 
 由 pipeline 从 adapters.assets 获取已授权、经内容验证的成员，将身份与路径传入 furniture。家具层仅依赖 core 与基础库，提供家具系米制几何，不裁决交互、静力或物理通过。expanded 在人体初始化前校验硬椅，保留原碰撞盒和座面算法。

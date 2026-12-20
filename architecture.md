@@ -49,6 +49,6 @@
 
 ## R4-C 家具边界
 
-见 [ADR-007 家具几何与历史兼容](docs/decisions/ADR-007-furniture-geometry.md)。
+R4-C.1 的区域查询按有限距离选面，数值等距时保留闭边投影证据。见 [ADR-007 家具几何与历史兼容](docs/decisions/ADR-007-furniture-geometry.md)。
 
 由 pipeline 从 adapters.assets 获取已授权、经内容验证的成员，将身份与路径传入 furniture。家具层仅依赖 core 与基础库，提供家具系米制几何，不裁决交互、静力或物理通过。expanded 在人体初始化前校验硬椅，保留原碰撞盒和座面算法。

@@ -241,17 +241,31 @@ class Furniture:
         gap = dot(p-a, normals)
         projected = p - gap[:, None]*normals
         inside = np.ones(len(ids), dtype=bool)
+        # Closed half-spaces. Bound roundoff in local coordinates (m), plus
+        # coordinate quantization of the projected point along each inward axis.
+        eps = np.finfo(np.float64).eps
         edges = []
         for start, end in ((a,b), (b,c), (c,a)):
             edge = end-start
-            inside &= dot(np.cross(edge, projected-start), normals) >= 0
+            # mesh() rejects degenerate faces, hence every edge is nonzero.
+            length = np.linalg.norm(edge, axis=1)
+            inward = np.cross(normals, edge)
+            delta = projected - start
+            scale = np.maximum(length, np.linalg.norm(delta, axis=1))
+            # Both the half-space predicate and its roundoff bound are in m².
+            bound = eps * (16 * length * scale + 2 * dot(abs(inward), abs(projected)))
+            inside &= dot(inward, delta) >= -bound
             t = np.clip(dot(p-start, edge)/dot(edge, edge), 0, 1)
             edges.append(start + t[:, None]*edge)
         edges = np.stack(edges)
         nearest = edges[np.linalg.norm(p-edges, axis=2).argmin(axis=0), np.arange(len(ids))]
         nearest[inside] = projected[inside]
         distances = np.linalg.norm(p-nearest, axis=1)
-        j = distances.argmin()
+        # Only numerical co-minima can witness the region projection. Pick
+        # a single witness for all Hit fields, even at a fold. IDs are sorted.
+        tied = distances <= distances.min() * (1 + 8 * eps)
+        witnesses = tied & inside
+        j = np.flatnonzero(witnesses if witnesses.any() else tied)[0]
         i = int(ids[j])
         return Hit("ok", tuple(nearest[j]), float(distances[j]), float(gap[j]),
                    bool(inside[j]), tuple(normals[j]), i, self.components[i])
