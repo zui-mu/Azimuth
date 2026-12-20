@@ -53,3 +53,7 @@ observation_replay 接受三视 e3-body12/1 和独立图像摘要，严格校验
 ### R4-D.3
 
 研究命令统一使用 observation_source.research_output 和 adapters.assets 的项目根与目标路径检查，输出仅限项目 outputs/local_audit 或 outputs/runs 下新运行，拒绝追加到历史归档。
+
+### R4-E.1
+
+`verify_pose.request_for` 注入项目内已登记人体和家具，Stage 2 只接受显式目录与独立锁定的两份摘要。`verify_pose.run` 写独立环境证书，检查和判决交给 verification。D.3 写入守卫提取为 `research_output.research_output`，原导入保持有效。CLI 契约见[验证契约](../../../docs/contracts/verification.md)。
