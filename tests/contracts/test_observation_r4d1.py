@@ -115,7 +115,7 @@ class ObservationTests(unittest.TestCase):
         h[0, 0, 2] = 2
         variants = [r, replace(r, mapping_version="v2"), replace(r, names=("right_wrist",)),
                     replace(r, source_indices=(10,)), replace(r, pixel_space="work"),
-                    replace(r, pixel_space="work", pixel_from_source=h),
+                    replace(r, pixel_space="work", pixel_from_source=h, work_intrinsics=()),
                     replace(r, valid=~r.valid, reasons=(("missing",),)*3),
                     replace(r, weights_sha256=(("fixture", digest("new")),))]
         self.assertEqual(len(set(x.key for x in variants)), len(variants))
@@ -170,9 +170,9 @@ class ObservationTests(unittest.TestCase):
                 dlt(args, dict.fromkeys("abc", value))
 
     def test_no_scoring_fields(self):
-        job = dict.fromkeys("metadata metadata_sha256 rgb_root rgb rgb_sha256".split())
+        job = dict.fromkeys("metadata metadata_sha256 rgb_root rgb rgb_sha256 source masks".split())
         with self.assertRaisesRegex(ValueError, "expected only"):
-            load_raw(dict(job, reference_pose="forbidden"))
+            load_raw(dict(job, reference_pose="forbidden"), source_sha256=digest("pin"))
 
     def test_exact_tie_keeps_first_pair(self):
         records = self.records + [dict(self.records[0], id="d")]
@@ -212,16 +212,38 @@ class ObservationTests(unittest.TestCase):
                                     dwpose_index=p.source_index, detector_point_kind=p.kind)
                                for p in mapping("pilot")], npz_sha256=sha256(npz.read_bytes()).hexdigest())
         meta.write_text(json.dumps(data))
-        with self.assertRaisesRegex(ValueError, "SHA-256"):
+        source = dict(schema="sealed-body12/1", archive=digest("archive"), views=digest("views"),
+                      metadata=sha256(meta.read_bytes()).hexdigest(), rgb=job["rgb_sha256"],
+                      native=[{k:v for k,v in r.items() if k != "image"} for r in self.records],
+                      H=[np.eye(3).tolist()]*3, slots=[[[[50.,50.],1.,True]]*12]*3, masks=[],
+                      included=[], cad=None, surfaces=None, template=None)
+        job.update(source=source, masks=[])
+        pin = digest(source)
+        with self.assertRaisesRegex(ValueError, "unverified"):
+            load_raw(job, source_sha256=pin)
+        job["metadata_sha256"] = source["metadata"]
+        with self.assertRaisesRegex(ValueError, "unverified"):
             load_raw(job)
-        job["metadata_sha256"] = sha256(meta.read_bytes()).hexdigest()
-        self.assertEqual(load_raw(job).valid.sum(), 36)
-        with self.assertRaisesRegex(ValueError, "RGB checksum"):
-            load_raw(dict(job, rgb_sha256=[]))
+        with self.assertRaisesRegex(ValueError, "unverified"):
+            load_raw(dict(job, rgb_sha256=[]), source_sha256=pin)
+        self.assertEqual(load_raw(job, source_sha256=pin).valid.sum(), 36)
+        with self.assertRaisesRegex(ValueError, "canvas"):
+            wrong = dict(source, H=[np.diag([2.,2.,1.]).tolist()]*3)
+            load_raw(dict(job, source=wrong), source_sha256=digest(wrong))
+        swapped = dict(job, rgb_sha256=[digest("second pose")] * 3, rgb_root="other")
+        with self.assertRaisesRegex(ValueError, "cross-pose"):
+            load_raw(swapped, source_sha256=pin)
+        with self.assertRaisesRegex(ValueError, "camera binding"):
+            load_raw(dict(job, rgb=job["rgb"][::-1]), source_sha256=pin)
+        other = deepcopy(source)
+        other["slots"][0][0][0][0] += 1.
+        with self.assertRaisesRegex(ValueError, "detector slots"):
+            load_raw(dict(job, source=other), source_sha256=digest(other))
         npz.write_bytes(b"stale")
         with self.assertRaisesRegex(ValueError, "SHA-256"):
-            load_raw(job)
+            load_raw(job, source_sha256=pin)
         data["point_map"][0]["dwpose_index"] = 6
         meta.write_text(json.dumps(data))
+        source["metadata"] = sha256(meta.read_bytes()).hexdigest()
         with self.assertRaisesRegex(ValueError, "landmark map"):
-            load_raw(dict(job, metadata_sha256=sha256(meta.read_bytes()).hexdigest()))
+            load_raw(dict(job, metadata_sha256=source["metadata"]), source_sha256=digest(source))

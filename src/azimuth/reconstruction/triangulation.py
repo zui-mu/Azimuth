@@ -5,7 +5,7 @@ from typing import NamedTuple
 
 import numpy as np
 
-from azimuth.camera.calibration import camera_from_record
+
 from azimuth.perception.observations import digest
 from azimuth.reconstruction.observations import Observations
 
@@ -37,7 +37,7 @@ def triangulate(obs: Observations, *, profile):
     config = PROFILES[profile]
     if config.algorithm != PAIR:
         raise ValueError("Unified uses its independent frozen solver")
-    cameras = [camera_from_record(view.to_record(), strict=False) for view in obs.raw.views]
+    cameras = obs.cameras
     active = obs.active
     points = {}
     for j, name in enumerate(obs.raw.names):

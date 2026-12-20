@@ -62,6 +62,7 @@ class RawObservations:
     reasons: tuple
     visibility: tuple = ()
     sides: tuple = ()
+    work_intrinsics: tuple = ()
     schema = "raw-observation/1"
 
     def __post_init__(self):
@@ -104,6 +105,16 @@ class RawObservations:
                 or (self.pixel_space == "native" and not (transform == np.eye(3)).all())):
             raise ValueError("pixel domain mismatch")
         put("pixel_from_source", transform)
+        work = []
+        for i, view in enumerate(self.views):
+            k = transform[i] @ view.K
+            if len(self.work_intrinsics):
+                if len(self.work_intrinsics) != v or not np.allclose(
+                        self.work_intrinsics[i], k, rtol=0, atol=1e-10):
+                    raise ValueError("unbound work intrinsics")
+                k = self.work_intrinsics[i]
+            work.append(tuple(tuple(float(x) for x in row) for row in k))
+        put("work_intrinsics", tuple(work))
         put("valid", snapshot(self.valid, (v, j), "b"))
         put("uv_px", snapshot(self.uv_px, (v, j, 2)))
         put("raw_confidence", snapshot(self.raw_confidence, (v, j)))
@@ -124,7 +135,7 @@ class RawObservations:
 
     @property
     def image_key(self):
-        return digest(self.views.identity_sha256, self.camera_ids, self.pixel_space, self.pixel_from_source)
+        return digest(self.views.identity_sha256, self.camera_ids, self.pixel_space, self.pixel_from_source, self.work_intrinsics)
 
     @property
     def key(self):

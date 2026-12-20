@@ -3,6 +3,7 @@ from dataclasses import dataclass
 
 import numpy as np
 
+from azimuth.camera.calibration import camera_from_record
 from azimuth.perception.observations import RawObservations, check_hash, check_weights, digest, snapshot
 
 
@@ -54,6 +55,20 @@ class Observations:
         return cls(raw=raw, strategy=strategy, parameters_sha256=parameters_sha256,
                    uv_px=uv_px, valid=valid, final_reliability=final_reliability,
                    dependencies=(*dependencies, ("weights", weights_sha256)))
+
+    @property
+    def cameras(self):
+        result = []
+        for view, h, k in zip(self.raw.views, self.raw.pixel_from_source,
+                              self.raw.work_intrinsics, strict=True):
+            row = view.to_record()
+            if self.raw.pixel_space == "work":
+                if not np.array_equal(h, np.diag([h[0, 0], h[1, 1], 1.])) or min(h.diagonal()) <= 0:
+                    raise ValueError("only scaled A1 canvases supported")
+                row.update(K=k, width=int(np.ceil(h[0, 0]*view.width)),
+                           height=int(np.ceil(h[1, 1]*view.height)))
+            result.append(camera_from_record(row, strict=False))
+        return tuple(result)
 
     @property
     def active(self):
