@@ -15,7 +15,7 @@ from azimuth.adapters.replay_assets import cad_inputs, research_weight, resolver
 from azimuth.furniture.geometry import mesh, valid_ids
 from azimuth.human.body import BodyModel, save_pose
 from azimuth.pipeline.observation_replay import load_raw
-from azimuth.pipeline.observation_source import _read
+from azimuth.pipeline.observation_source import _read, research_output
 from azimuth.reconstruction.contour import SilhouetteFitter
 from azimuth.reconstruction.observations import Observations
 from azimuth.reconstruction.research_pose import geometry, solve
@@ -49,6 +49,7 @@ def _fitter(job, obs, cad, body):
 
 def run(job, output, *, source_sha256, project_root, policy=None, historical_cad=None,
         weights=None, contour=True, reuse=True):
+    output = research_output(project_root, output, directory=True)
     start = perf_counter()
     policy = resolve_policy(policy, contour)
     obs = Observations.raw_a(load_raw(job, source_sha256=source_sha256))
@@ -67,7 +68,7 @@ def run(job, output, *, source_sha256, project_root, policy=None, historical_cad
     fitter = _fitter(job, obs, cad, body) if contour else None
     coarse, pose, receipt, arrays = solve(obs, body, cad, fitter, source,
                                          lambda: research_weight(weights), policy=policy, reuse=reuse)
-    output = Path(output)
+    output = research_output(project_root, output, directory=True)
     output.mkdir(parents=True, exist_ok=False)
     for name, filename, state in (("coarse_pose", "coarse_geometry", coarse),
                                   ("baseline", "baseline-mesh", pose)):
@@ -92,7 +93,8 @@ def main():
     parser.add_argument("--image-only", action="store_true")
     parser.add_argument("--no-reuse", action="store_true")
     args = parser.parse_args()
-    run(json.loads(args.job.read_bytes()), args.output, source_sha256=args.source_sha256,
+    output = research_output(args.project_root, args.output, directory=True)
+    run(json.loads(args.job.read_bytes()), output, source_sha256=args.source_sha256,
         project_root=args.project_root, policy=args.policy, weights=args.weights,
         historical_cad=args.historical_cad, contour=not args.image_only, reuse=not args.no_reuse)
 

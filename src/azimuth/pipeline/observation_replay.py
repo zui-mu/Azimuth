@@ -8,7 +8,7 @@ import numpy as np
 
 from azimuth.camera.calibration import load_calibrated_view_set
 from azimuth.perception.observations import RawObservations, digest
-from azimuth.pipeline.observation_source import _read
+from azimuth.pipeline.observation_source import _read, research_output
 from azimuth.reconstruction.landmarks import BODY, VERSION, mapping
 from azimuth.reconstruction.observations import Observations
 from azimuth.reconstruction.triangulation import triangulate
@@ -110,10 +110,14 @@ def main():
     parser.add_argument("output", type=Path)
     parser.add_argument("--profile", choices=("pilot_g1", "geometry", "reconstruct"), required=True)
     parser.add_argument("--source-sha256", required=True)
+    parser.add_argument("--project-root", type=Path, required=True)
     args = parser.parse_args()
+    output = research_output(args.project_root, args.output)
     result = replay(json.loads(args.job.read_text(encoding="utf-8")), profile=args.profile,
                     source_sha256=args.source_sha256)
-    with args.output.open("x", encoding="utf-8") as file:
+    output = research_output(args.project_root, output)
+    output.parent.mkdir(parents=True, exist_ok=True)
+    with output.open("x", encoding="utf-8") as file:
         json.dump(result, file, allow_nan=False, indent=2)
 
 

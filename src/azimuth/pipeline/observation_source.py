@@ -6,8 +6,34 @@ from pathlib import Path
 
 import numpy as np
 
+from azimuth.adapters.assets import resolve_project_context, resolve_project_target
 from azimuth.perception.observations import digest
 from azimuth.reconstruction.landmarks import BODY_ALIAS, mapping
+
+
+def research_output(project_root, target, *, directory=False):
+    """Use one fresh run per write. Never append to an existing evidence tree."""
+    context = resolve_project_context(project_root)
+    raw = Path(target)
+    if raw.anchor and not raw.is_absolute():
+        raise ValueError("Ambiguous research output path")
+    path = resolve_project_target(context, raw, label="research output",
+                                  must_not_exist=True, allow_missing_parent=True)
+    parts = path.relative_to(context.project_root).parts
+    if (parts[:2] not in (("outputs", "local_audit"), ("outputs", "runs"))
+            or len(parts) not in ((3, 4) if directory else (4,))
+            or any(":" in part or part.endswith((" ", ".")) or Path(part).is_reserved()
+                   for part in parts)
+            or (not directory and path.suffix.lower() != ".json")):
+        raise ValueError("Expected fresh research output in outputs/local_audit or outputs/runs")
+    for ancestor in path.parents:
+        if ancestor == context.project_root:
+            break
+        if ancestor.exists() and not ancestor.is_dir():
+            raise ValueError("Research output parent is not a directory")
+    if len(parts) == 4 and path.parent.exists() and any(path.parent.iterdir()):
+        raise ValueError("Research run directory must be new or empty")
+    return path
 
 
 def _read(path, expected):
@@ -84,9 +110,13 @@ def main():
     parser.add_argument("root", type=Path)
     parser.add_argument("output", type=Path)
     parser.add_argument("--runtime-sha256", required=True)
+    parser.add_argument("--project-root", type=Path, required=True)
     args = parser.parse_args()
+    output = research_output(args.project_root, args.output)
     job = compile_job(args.root, runtime_sha256=args.runtime_sha256)
-    with args.output.open("x", encoding="utf-8") as stream:
+    output = research_output(args.project_root, output)
+    output.parent.mkdir(parents=True, exist_ok=True)
+    with output.open("x", encoding="utf-8") as stream:
         json.dump(job, stream, allow_nan=False)
     print(digest(job["source"]))
 
