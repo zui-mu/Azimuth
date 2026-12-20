@@ -18,6 +18,7 @@ from azimuth.camera.calibration import camera_from_record, load_calibrated_view_
 from azimuth.perception.observations import RawObservations, digest
 from azimuth.perception.upper_body_net import JOINT_NAMES
 from azimuth.pipeline.observation_replay import load_raw
+from azimuth.reconstruction import calibrator as cp, g1, research_pose
 from azimuth.reconstruction.landmarks import BODY, VERSION, mapping
 from azimuth.reconstruction.observations import Observations
 from azimuth.reconstruction.triangulation import PROFILES, dlt, result_key, triangulate
@@ -226,7 +227,9 @@ class ObservationTests(unittest.TestCase):
             load_raw(job)
         with self.assertRaisesRegex(ValueError, "unverified"):
             load_raw(dict(job, rgb_sha256=[]), source_sha256=pin)
-        self.assertEqual(load_raw(job, source_sha256=pin).valid.sum(), 36)
+        raw = load_raw(job, source_sha256=pin)
+        self.assertEqual(raw.valid.sum(), 36)
+        self.check_body_consumers(raw)
         with self.assertRaisesRegex(ValueError, "canvas"):
             wrong = dict(source, H=[np.diag([2.,2.,1.]).tolist()]*3)
             load_raw(dict(job, source=wrong), source_sha256=digest(wrong))
@@ -247,3 +250,33 @@ class ObservationTests(unittest.TestCase):
         source["metadata"] = sha256(meta.read_bytes()).hexdigest()
         with self.assertRaisesRegex(ValueError, "landmark map"):
             load_raw(dict(job, metadata_sha256=source["metadata"]), source_sha256=digest(source))
+
+    def check_body_consumers(self, raw):
+        obs = Observations.raw_a(raw)
+        points = {name: {"support": list(raw.camera_ids)} for name in BODY}
+        self.assertEqual(len(g1.targets(obs, points, calibrated=False).weights), 36)
+        invalid = [replace(raw, source_indices=(100, *raw.source_indices[1:])),
+                   replace(raw, sides=("right", *raw.sides[1:])),
+                   replace(raw, detector_version="MediaPipe/fixture"),
+                   replace(raw, mapping_version="unknown")]
+        for part in ("wrist", "hip", "ankle"):
+            i, j = (BODY.index(side + "_" + part) for side in ("left", "right"))
+            order = list(range(len(BODY)))
+            order[i], order[j] = j, i
+            invalid.append(replace(raw, **{
+                k: tuple(getattr(raw, k)[idx] for idx in order)
+                for k in ("names", "source_indices", "sides")}, **{
+                k: getattr(raw, k)[:, order] for k in ("uv_px", "valid", "raw_confidence")}, **{
+                k: tuple(tuple(row[idx] for idx in order) for row in getattr(raw, k))
+                for k in ("visibility", "reasons")}))
+        for index, row in enumerate(invalid):
+            bad = Observations.raw_a(row)
+            for fn, args in [(g1.targets, (bad, points)), (cp.runtime_features, (bad, None, None, {})),
+                             (cp.apply_predictions, (bad, [], None)), (cp.leave_one_view_out, (bad, 0, 0, [])),
+                             (cp.guarded_triangulation, (obs, bad, {}, {})),
+                             (cp.guarded_triangulation, (bad, obs, {}, {})),
+                             (research_pose.solve, (bad, None, None, None, {}, self.fail))]:
+                opts = {g1.targets: dict(calibrated=False), research_pose.solve: dict(policy="m1", reuse=True),
+                        cp.apply_predictions: dict(weight_sha="", parameters="", cad_sha="")}
+                with self.subTest(case=index, consumer=fn.__name__), self.assertRaisesRegex(ValueError, "Body12"):
+                    fn(*args, **opts.get(fn, {}))

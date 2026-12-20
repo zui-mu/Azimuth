@@ -5,7 +5,7 @@ import numpy as np
 import torch
 from torch import nn
 
-from azimuth.reconstruction.landmarks import BODY as POINT_NAMES
+from azimuth.reconstruction.landmarks import BODY as POINT_NAMES, require_body12
 from azimuth.reconstruction.observations import Observations
 from azimuth.reconstruction.triangulation import dlt
 
@@ -28,7 +28,7 @@ def _mid(uv, valid, group):
     return 0.5 * (np.asarray(uv[left], dtype=float) + np.asarray(uv[right], dtype=float))
 
 
-def torso_frame(uv, valid):
+def _torso_frame(uv, valid):
     """Local torso frame in one view.
 
     Pixels use u right, v down. The vertical axis points from the hip midpoint
@@ -237,6 +237,7 @@ def leave_one_view_out(contract, view_index, joint, cameras):
     masquerade as a bad view.
     """
 
+    require_body12(contract)
     joint_index = joint if isinstance(joint, int) else _U[joint]
     effective = contract.active
     others = [index for index in range(len(cameras))
@@ -301,6 +302,7 @@ class SharedCalibrator(nn.Module):
 
 def apply_predictions(contract, frames, prediction, *, weight_sha, parameters, cad_sha):
     """One immutable observation update shared by A triangulation and G1 fit."""
+    require_body12(contract)
     prediction = np.asarray(prediction, dtype=float)
     if prediction.shape != (*contract.valid.shape, 3):
         raise ValueError("prediction shape mismatch")
@@ -328,8 +330,9 @@ def apply_predictions(contract, frames, prediction, *, weight_sha, parameters, c
 
 
 def runtime_features(contract, vertices, faces, raw):
+    require_body12(contract)
     cameras = contract.cameras
-    frames = [torso_frame(contract.uv_px[v], contract.valid[v])
+    frames = [_torso_frame(contract.uv_px[v], contract.valid[v])
               for v in range(len(cameras))]
     features = np.zeros((*contract.valid.shape, FEATURE_DIM), dtype=np.float32)
     for view, camera in enumerate(cameras):
@@ -443,7 +446,11 @@ def decide(raw, full, arm_gap, cameras, reliability, joint):
 
 
 def guarded_triangulation(contract, updated, raw, full):
+    require_body12(contract)
     cameras = contract.cameras
+    require_body12(updated)
+    if contract.raw.key != updated.raw.key:
+        raise ValueError("Tier 1 requires the same raw observation source")
     corrected_reliability = updated.final_reliability
     corrected_uv, corrected_valid = updated.uv_px, updated.active
     raw_confidence = contract.raw.raw_confidence

@@ -49,3 +49,17 @@ def mapping(source):
             kind, native, relation = "detector_landmark", None, "distinct_hand_point"
         rows.append(Landmark(name, index, side, kind, native, relation))
     return tuple(rows)
+
+
+_PILOT = mapping("pilot")
+
+
+def require_body12(obs):
+    """Positional consumers require Pilot DWPose proxies in their original order."""
+    raw = obs.raw
+    if (raw.mapping_version != VERSION
+            or not raw.detector_version.startswith("DWPose/")
+            or raw.names != tuple(p.name for p in _PILOT)
+            or raw.source_indices != tuple(p.source_index for p in _PILOT)
+            or raw.sides != tuple(p.side for p in _PILOT)):
+        raise ValueError("Expected standard Pilot DWPose Body12 identities and column order")

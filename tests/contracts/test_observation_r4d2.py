@@ -13,7 +13,14 @@ from azimuth.perception.observations import digest
 from azimuth.pipeline.reconstruct_observations import resolve_policy
 from azimuth.reconstruction import calibrator, research_pose as rp
 from azimuth.reconstruction.g1 import initial_pose, targets
-from azimuth.reconstruction.landmarks import BODY
+from azimuth.reconstruction.landmarks import BODY, VERSION, mapping
+
+
+def body12_fixture(**kwargs):
+    points = mapping("pilot")
+    return SimpleNamespace(names=BODY, source_indices=tuple(p.source_index for p in points),
+                           sides=tuple(p.side for p in points), mapping_version=VERSION,
+                           detector_version="DWPose/fixture", key="fixture", **kwargs)
 
 
 class ReconstructionTests(unittest.TestCase):
@@ -49,7 +56,7 @@ class ReconstructionTests(unittest.TestCase):
 
     def test_hip_scaling(self):
         cams = [SimpleNamespace(camera_id=i, projection_matrix=lambda: np.eye(3, 4)) for i in "abc"]
-        obs = SimpleNamespace(cameras=cams, active=np.ones((3, 12), bool),
+        obs = SimpleNamespace(raw=body12_fixture(), cameras=cams, active=np.ones((3, 12), bool),
                               final_reliability=np.full((3, 12), .75), uv_px=np.ones((3, 12, 2)))
         rows = {k: dict(support=["a", "c"]) for k in BODY}
         for calibrated in (False, True):
@@ -62,8 +69,8 @@ class ReconstructionTests(unittest.TestCase):
 
     def test_fixed_support_uses_raw_confidence(self):
         cams = [SimpleNamespace(camera_id=i) for i in "abc"]
-        original = SimpleNamespace(cameras=cams, raw=SimpleNamespace(raw_confidence=np.full((3, 12), .7)))
-        corrected = SimpleNamespace(uv_px=np.zeros((3, 12, 2)), active=np.ones((3, 12), bool),
+        original = SimpleNamespace(cameras=cams, raw=body12_fixture(raw_confidence=np.full((3, 12), .7)))
+        corrected = SimpleNamespace(raw=original.raw, uv_px=np.zeros((3, 12, 2)), active=np.ones((3, 12), bool),
                                     final_reliability=np.full((3, 12), .1))
         rows = {k: dict(status="observed", support=["a", "b"], point_m=[0, 0, 1],
                         parallax_deg=80) for k in BODY}
@@ -78,11 +85,11 @@ class ReconstructionTests(unittest.TestCase):
         self.assertEqual(initial_pose(None, {}), (None, None))
         with patch.object(rp, "triangulate", return_value={"points": {}}):
             with self.assertRaisesRegex(ValueError, "G1 evidence"):
-                rp.solve(SimpleNamespace(key="x"), None, None, None, {"template": "t"},
+                rp.solve(SimpleNamespace(key="x", raw=body12_fixture()), None, None, None, {"template": "t"},
                          self.fail, policy="m1", reuse=True)
 
     def exercise(self, *, masks=True, template="t", cad="c", image="x", reuse=True):
-        obs = SimpleNamespace(key=image)
+        obs = SimpleNamespace(key=image, raw=body12_fixture())
         pose = (np.ones((55, 3), np.float32), np.zeros(3, np.float32))
         source = dict(template=template, cad=cad, surfaces="s", masks=["m"], included=[True])
         with ExitStack() as stack:

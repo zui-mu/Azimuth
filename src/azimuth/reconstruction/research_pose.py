@@ -11,6 +11,7 @@ import torch
 from azimuth.perception.observations import digest
 from azimuth.reconstruction import calibrator as cp2
 from azimuth.reconstruction.g1 import initial_pose, optimize, targets
+from azimuth.reconstruction.landmarks import require_body12
 from azimuth.reconstruction.triangulation import triangulate, result_key
 
 
@@ -49,6 +50,7 @@ def geometry(body, pose):
 
 
 def solve(obs, body, cad, fitter, source, load_weights, *, policy, reuse):
+    require_body12(obs)
     memo = CaseMemo(reuse)
     receipt = dict(policy=policy, selected_branch="raw_a", fallback_reason=None,
                    iou_r0=None, iou_calib=None, calls=memo.trace, model_forwards=0)

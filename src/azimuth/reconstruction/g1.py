@@ -6,7 +6,7 @@ import numpy as np
 import torch
 
 from azimuth.human.body import MODEL_TO_CHAIR
-from azimuth.reconstruction.landmarks import mapping
+from azimuth.reconstruction.landmarks import mapping, require_body12
 
 NATIVE_AXIS = MODEL_TO_CHAIR.astype(float)
 MAPPING = {p.name: p.native_index for p in mapping("pilot")}
@@ -81,6 +81,7 @@ def initial_pose(body, results):
 
 
 def targets(obs, results, *, calibrated):
+    require_body12(obs)
     cameras = obs.cameras
     active = obs.active
     rows = []
