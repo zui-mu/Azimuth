@@ -39,3 +39,7 @@ owns: [src/azimuth/perception/, src/azimuth/perception/README.md, src/azimuth/pe
 ### R4-D.1 诊断入口
 
 observations.RawObservations 绑定加载器签发的图像和相机、点序、检测来源、缺测原因与独立可见性证据。原数组按字节快照。见[观测契约](../../../docs/contracts/observation.md)。
+
+### R4-D.2
+
+RawObservations 保存原图与工作内参，逐视图核对 H 与原图 K，像素域和工作标定进入身份。

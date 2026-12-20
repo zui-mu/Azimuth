@@ -53,4 +53,6 @@ R4-C.1 的区域查询按有限距离选面，数值等距时保留闭边投影�
 
 由 pipeline 从 adapters.assets 获取已授权、经内容验证的成员，将身份与路径传入 furniture。家具层仅依赖 core 与基础库，提供家具系米制几何，不裁决交互、静力或物理通过。expanded 在人体初始化前校验硬椅，保留原碰撞盒和座面算法。
 
-R4-D.1 使用[分层观测身份与独立三角化策略](docs/decisions/ADR-008-observation.md)。诊断入口读取已绑定图像的检测结果，沿用 camera 投影和 human 关节身份，不接入正式 expanded。
+R4-D.1 与 R4-D.2 使用[分层观测身份与独立三角化策略](docs/decisions/ADR-008-observation.md)。诊断入口读取已绑定图像的检测结果，沿用 camera 投影和 human 关节身份，不接入正式 expanded。
+
+R4-D.2 由 pipeline 离线编译来源并编排独立研究重建。reconstruction 复用 camera、human 和公共观测，使用 pipeline 提供的 furniture 原网格。adapters 解析只读资产。CP2 校准与轮廓选支仅适用于显式研究路径，旧入口、物理验证与模型选择保持原状。

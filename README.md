@@ -72,6 +72,13 @@ try {
 
 ### 标定观测离线回放
 
-在仓库根目录将 `src` 加入 PYTHONPATH，执行
-`python -B -m azimuth.pipeline.observation_replay job.json result.json --profile pilot_g1`。
-输入为已绑定原图的历史观测，输出文件需不存在。格式、阈值与结果说明见[观测契约](docs/contracts/observation.md)。
+在工作树根目录使用 Python 3.12 的 Azimuth 环境。以下 PowerShell 变量分别指定受信任的归档目录、独立登记的 runtime.json 摘要、全新审计目录、统一资产项目根、只读 CP2 目录和 Stage 2 外部 CAD 目录。L5 使用已登记 CAD，可省略最后一个参数。编译和回放应分开，接收外部任务时从可信记录获取 sourcePin，不能从待验任务自签。
+
+```powershell
+$env:PYTHONPATH = "$PWD/src"
+$sourcePin = python -B -m azimuth.pipeline.observation_source $archive "$audit/job.json" --runtime-sha256 $archivePin
+python -B -m azimuth.pipeline.observation_replay "$audit/job.json" "$audit/points.json" --profile pilot_g1 --source-sha256 $sourcePin
+python -B -m azimuth.pipeline.reconstruct_observations "$audit/job.json" "$audit/fit" --source-sha256 $sourcePin --project-root $project --policy m1 --weights $cp2 --historical-cad $cad
+```
+
+`--policy raw_a` 可省略权重。`--image-only` 关闭轮廓，仅允许 raw_a。`--no-reuse` 用于等价复验。输出目标须不存在。研究入口从已封存的检测与可见掩码开始，详见[观测契约](docs/contracts/observation.md)。

@@ -13,7 +13,7 @@
 | R4-B.2.1–R4-B.6.1（历史阶段） | 梯度/冻结组件补验、测试资产可移植化、架构基础独立审查与阻断修复 | 已完成 R4-B.2.1 双精度 36/36、三分支冻结组件绑定、视频 54/54；R4-B.3 公开确定性合成夹具、夹具校验/真实负控、文档同步、干净检出与 Draft PR 准备；R4-B.4 独立审查 P1=1/P2=7；R4-B.5 相机图像输入边界修复、梯度负控断言、当前状态文档与隔离说明纠正；R4-B.6 增量核验并定位联合身份/expanded 集合阻断；R4-B.6.1 可信 loader 联合快照/集合身份、expanded 前置验证、重标定流程与文档/测试收口 | [当前状态](current_status.md)、[测试指南](../guides/testing.md) |
 | 架构基础 PR #2 合并（历史完成） | 合并已验证架构基础候选并建立里程碑 | PR #2 已合并（merge commit `a619cbb1276b01277ab6a21be04ab15002daa22d`，Git tree `303f141be2f8e6bdf4aa56d7166ab6a6aa2b4eb5`）；`milestone/architecture-foundation` 已建立；R4-B.6.2 独立复核 PASS；实时进度与默认/后续边界见当前状态 | [当前状态](current_status.md) |
 | R4-C | 家具资产身份、单位、地面、原始网格、渲染网格、碰撞代理、有限表面与几何查询统一 | PR #5 已合并。含 `load_chair` 实际输入合法性、硬椅/通用家具契约与负控；不改变物理阈值与历史数字 | [R4 计划](../migration/r4_core_interfaces.md) |
-| R4-D | 公共几何与观测接口、关节映射、三角化、置信度、遮挡、缓存身份及重复计算治理 | D.1 公共观测诊断已实现。D.2 再接入拟合、治理重复计算和跨研究包依赖 | [R4 计划](../migration/r4_core_interfaces.md) |
+| R4-D | 公共几何与观测接口、关节映射、三角化、置信度、遮挡、缓存身份及重复计算治理 | D.1 观测诊断和 D.2 联合来源、G1/M1 拟合及案例内复用已实现，待独立复核 | [R4 计划](../migration/r4_core_interfaces.md) |
 | R4-E | 独立物理验证体系（碰撞/自交/地面/净空/限位/有限面接触/承重/静力） | 待单独授权。验证器与生成/代理损失保持独立，必检项缺证据不得通过 | [验证契约](../contracts/verification.md) |
 | R4-F | 历史实验、训练数据、监督、权重与评分结论影响范围审计 | 待单独授权。按实际依赖证据区分重评分、重制标签或重训 | [实验契约](../contracts/experiment.md) |
 | R5 | 拆分训练、推理、评分与流程编排 | 待授权。`pipeline`/`cli` 与 `training`/`experiments` 分离；推理无评分标签可运行 | [R5 计划](../migration/r5_pipeline_separation.md) |

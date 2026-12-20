@@ -40,3 +40,7 @@ C4 直接构造替代 C0/C1–C3 的 geometry 权重双加载，仅在冻结 `ex
 ### R4-D.1 诊断入口
 
 landmarks.mapping 复用 human 原生索引。observations.Observations 绑定独立校准坐标和可靠度。triangulation.triangulate 要求显式 profile，保持配对次序和历史状态。Unified 只登记身份。见[观测契约](../../../docs/contracts/observation.md)。
+
+### R4-D.2
+
+g1 负责骨架初始化与图像拟合，contour 负责原 CAD 深度可见性与轮廓损失，calibrator 执行 CP2 和 Tier 1，research_pose.solve 管理单案例复用与候选选择。允许冻结 CPU 轮廓和旋转运算使用 OpenCV，线程数固定为 2。

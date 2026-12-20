@@ -45,3 +45,7 @@ owns: [src/azimuth/pipeline/, src/azimuth/pipeline/README.md, src/azimuth/pipeli
 ### R4-D.1 诊断入口
 
 observation_replay 接受三视 e3-body12/1 和独立图像摘要，严格校验后调用公共三角化并排他写入 JSON。不读取历史三维答案。见[观测契约](../../../docs/contracts/observation.md)。
+
+### R4-D.2
+
+独立研究命令 observation_source 编译可信归档输入，observation_replay 和 reconstruct_observations 必须接收独立来源摘要。后者只编排人体、家具、观测、拟合与落盘，使用 Pillow 读取封存掩码，OpenCV 与 PyTorch 均设为 2 线程。正式 CLI 仍是 expanded。
