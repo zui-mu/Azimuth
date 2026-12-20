@@ -40,3 +40,7 @@ owns: [src/azimuth/human/, src/azimuth/human/README.md, src/azimuth/human/SPEC.m
 ## 关键取舍与已知边界（Decisions & Known Limits）
 
 R4-B.1 只做人体索引/骨架/有限性、Blender 资产身份/来源清单与末端手指验收，不改碰撞/物理验收阈值或 R1 历史数字；R1-A 的 599 个未分配三角面属于**人体区域划分与自交覆盖**问题，37 个注册区域对与头部覆盖属于**独立物理验证**，家具 CAD 有限表面留给 R4-C，人体-家具接触语义/承重/虚拟邻近/静力留给后续专项；手/掌顶点核验仍 `pending_verification`，本轮手势 Blender 编辑仅覆盖登记的可编辑骨骼 `elbow.L`/`index3.L`/`index3.R`（动态 corrective 注册含 `index1.L`），不声称覆盖全部手指、全部骨骼或掌面接触。见 [ADR-003](../../../docs/decisions/ADR-003-human-smplx-interface.md)、[SMPL-X 契约](../../../docs/contracts/smplx.md) 与 [R4 计划](../../../docs/migration/r4_core_interfaces.md)。
+
+### R4-E.2
+
+`human.ownership` 定义 Placement 14 组关节列及蒙皮归属。与 `regions` 原有座面与足底几何掩码独立。保留顶点编号、原面编号及两种未归属原因，不负责碰撞裁决。

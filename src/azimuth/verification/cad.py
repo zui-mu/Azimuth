@@ -45,7 +45,7 @@ def _spatial_index(bounds):
                        properties=index.Property(dimension=3))
 
 
-def _triangle_relation(first, second):
+def triangle_evidence(first, second):
     import igl
     hit, coplanar, source, target = igl.tri_tri_intersection_test_3d(
         *(p.reshape(1, 3) for p in (*first, *second)))
@@ -53,7 +53,11 @@ def _triangle_relation(first, second):
     if hit and not coplanar and np.linalg.norm(source - target) > SURFACE_EPS_M:
         middle = ((source + target) * .5).reshape(3)
         crossing = _in_face_interior(first, middle) and _in_face_interior(second, middle)
-    return bool(hit), bool(crossing)
+    return bool(hit), bool(crossing), bool(coplanar)
+
+
+def _triangle_relation(first, second):
+    return triangle_evidence(first, second)[:2]
 
 
 def _in_face_interior(triangle, point):
