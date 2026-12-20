@@ -7,6 +7,17 @@
 !/model/SPEC.md
 /model/smplx/
 
+# Project-internal long-term asset library: local licensed/large assets are never committed.
+# Keep tracked README, schema metadata and small public formal fixtures only.
+/assets/*
+!/assets/README.md
+!/assets/registry/
+!/assets/registry/**
+!/assets/schema/
+!/assets/schema/**
+!/assets/fixtures/
+!/assets/fixtures/**
+
 # Large model and local scene binaries. Unified v1 lists four exceptions locally.
 *.onnx
 *.pt
