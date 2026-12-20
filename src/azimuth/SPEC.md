@@ -53,3 +53,7 @@ R3-C 通过 C1–C6 逐项消融证明了丢弃初始化/冗余加载移除的�
 ### R4-E.1
 
 新增独立研究验证入口。pipeline 解析项目输入和新目标，verification 依赖 core、human、furniture 重算并判定环境子集。正式入口不消费新证书。见 [ADR-009](../../docs/decisions/ADR-009-environment-verification.md)。
+
+### R4-E.2
+
+人体区域属于 human，验证策略与证书属于 verification，pipeline 使用 adapters 完成权限与输入绑定。独立验证可显式追加人体检查，仍不认证承重和静力。
