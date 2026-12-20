@@ -119,3 +119,7 @@ R3-A 通过真实 expanded 推理动态取证（8 例 B/B2，独立进程 C）�
 - 目标图允许依赖边均从上游计算层指向基础层；`verification` 不依赖 `refinement`/`generation`，`perception` 不依赖 `reconstruction`，`core` 无出边，因此无环。
 - `adapters` 仅向外设/格式适配；`core`/`human`/`furniture` 不 import `bpy` 或外部服务。
 - 为保持业务合理，新增跨模块依赖必须先更新 `configs/architecture/modules.json` 和本页，并保证目标图仍无环；禁止以临时 `sys.path` 或私有导入绕开。
+
+## R4-C 家具边界
+
+由 pipeline 从 adapters.assets 获取已授权、经内容验证的成员，将身份与路径传入 furniture。家具层仅依赖 core 与基础库，提供家具系米制几何，不裁决交互、静力或物理通过。expanded 在人体初始化前校验硬椅，保留原碰撞盒和座面算法。

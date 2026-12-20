@@ -5,7 +5,7 @@ status: candidate
 owns: [src/azimuth/furniture/, src/azimuth/furniture/README.md, src/azimuth/furniture/SPEC.md]
 ---
 
-# `furniture` 模块规范（R3-C）
+# `furniture` 模块规范（R4-C）
 
 父级导航见 [src/azimuth SPEC](../SPEC.md)；家具数据与坐标权威定义见 [家具契约](../../../docs/contracts/furniture.md)。
 
@@ -16,6 +16,8 @@ owns: [src/azimuth/furniture/, src/azimuth/furniture/README.md, src/azimuth/furn
 ## 对外公开入口（Public Surface）
 
 - `azimuth.furniture.chair.load_chair(path)`：读取椅子 JSON，返回供 `MeshTraining`、`Refiner` 与 `verification.mesh` 使用的冻结椅子表示。
+
+- `azimuth.furniture.geometry.load_furniture(logical_id, version, members)` 接收已验证成员的路径与摘要。查询语义以家具契约为准。
 
 ## 依赖与越界禁令（Allowed Dependencies & Forbidden Reaches）
 
@@ -31,4 +33,14 @@ owns: [src/azimuth/furniture/, src/azimuth/furniture/README.md, src/azimuth/furn
 
 ## 关键取舍与已知边界（Decisions & Known Limits）
 
-本轮不迁移 R1 有限表面与 R6 资产注册表，仅保留冻结 expanded 椅子路径。见 [R3 计划](../../../docs/migration/r3_runtime_extraction.md) 与 [依赖规则](../../../docs/architecture/dependencies.md)。
+保留历史 expanded 数值算法。见 [R3 计划](../../../docs/migration/r3_runtime_extraction.md) 与 [依赖规则](../../../docs/architecture/dependencies.md)。
+
+### R4-C.1 查询不变量
+
+共面区域内部接缝保持闭合。仅最近距离数值并列的候选可提供面内投影，优先面内、再按索引选取同一个 Hit 来源。不同法向不平均。舍入界限见家具契约，物理容差保持原值。
+
+### R4-C 家具边界
+
+由 pipeline 从 adapters.assets 获取已授权、经内容验证的成员，将身份与路径传入 furniture。家具层仅依赖 core 与基础库，提供家具系米制几何，不裁决交互、静力或物理通过。expanded 在人体初始化前校验硬椅，保留原碰撞盒和座面算法。
+
+通过 pipeline.expanded_inference.registered_furniture(resolver, role) 加载完整几何。geometry.Furniture.query(name, xyz) 接收 XYZ 或 N×3，返回 Hit 或元组。详见 [家具契约](../../../docs/contracts/furniture.md)。

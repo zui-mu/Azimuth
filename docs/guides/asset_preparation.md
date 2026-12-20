@@ -63,3 +63,7 @@
 单项请用当前任务的逻辑 ID、角色或 `resolve_legacy_reference`。登记成员与所属组合同时满足类型、可见性、许可和生命周期策略后才能检查路径、读取或复用校验。推理允许登记的运行依赖（含旧家具和模板）。训练监督只供 training 和允许的 asset_audit，评分专有内容只供 scoring。封存证据仅登记身份。批量 asset.json、catalogue 和未登记的 model 相对成员仅供显式 asset_audit，其他任务遇未知分类即拒绝。哈希开关不影响授权。
 
 逻辑身份已统一，物理集中尚未完成。10 个运行角色中的 8 个沿用历史 outputs 路径。11 项历史权威实体受保护，禁止随 outputs 一般清理或复制到 assets。正式入口独立迁移并验收后才能解除例外。
+
+## R4-C 家具边界
+
+以 furniture_bundle 已登记角色解析，禁止按邻接目录猜测成员。OBJ 使用原轴、米制和显式地面。三角区域须同时绑定原文件 CAD 摘要及定向后网格摘要。旧硬椅按 collision_contract 与 collision_regions 配对，保留虚拟侧带。

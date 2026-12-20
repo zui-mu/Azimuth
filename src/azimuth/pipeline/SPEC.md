@@ -37,3 +37,7 @@ owns: [src/azimuth/pipeline/, src/azimuth/pipeline/README.md, src/azimuth/pipeli
 ## 关键取舍与已知边界（Decisions & Known Limits）
 
 `source`/其他非 expanded 选择模式在本优化路径明确拒绝而非静默改道；默认正式入口仍是历史 `outputs/training/combined_motion_study/predict.py`，未切换。旧 13 项 manifest 兼容保留但最终计算只读显式清单，不依赖历史目录层级。Asset-2A/2B/3 注册模式只改变资产解析/身份记录，不改变模型、权重、阈值、相机约束、精修或输出字节；锁定记录反映声明资产状态、实际访问/内容校验/消费（含 `resolution_source`: `registry_asset`/`bundle_member`）与组合访问，不复制模板/模型。Asset-3.1 修复默认 manifest 别名路径与历史默认入口兼容；既有审计/历史证据不被覆盖；CP0076 Multi-HMR 迁回与 Asset-3 实际去重已按前序审计记录完成，本轮不再扩大删除。见 [ADR-004](../../../docs/decisions/ADR-004-project-asset-registry.md)、[ADR-005](../../../docs/decisions/ADR-005-asset-bundles-boundaries-migration.md)、[R3 计划](../../../docs/migration/r3_runtime_extraction.md) 与 [依赖规则](../../../docs/architecture/dependencies.md)。
+
+### R4-C 家具边界
+
+由 pipeline 从 adapters.assets 获取已授权、经内容验证的成员，将身份与路径传入 furniture。家具层仅依赖 core 与基础库，提供家具系米制几何，不裁决交互、静力或物理通过。expanded 在人体初始化前校验硬椅，保留原碰撞盒和座面算法。

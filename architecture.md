@@ -46,3 +46,9 @@
 - 代码旁 Spec：根 [SPEC](SPEC.md) · [code/SPEC](code/SPEC.md) · [独立运行时](src/azimuth/SPEC.md) · [核心重建](code/azimuth/SPEC.md) · [训练](code/azimuth/training/SPEC.md) · [Blender](code/blender/SPEC.md) · [测试](code/tests/SPEC.md) · [model](model/SPEC.md) · [research](research/SPEC.md) · [Unified v1](research/unified_v1/SPEC.md) · [Geometry Refiner](research/geometry_refiner/SPEC.md)
 
 [ADR-006](docs/decisions/ADR-006-asset-3-unified-storage-governance.md) 将统一任务准入延伸至历史引用和组合成员，完整业务元数据枚举限定为资产审计。
+
+## R4-C 家具边界
+
+R4-C.1 的区域查询按有限距离选面，数值等距时保留闭边投影证据。见 [ADR-007 家具几何与历史兼容](docs/decisions/ADR-007-furniture-geometry.md)。
+
+由 pipeline 从 adapters.assets 获取已授权、经内容验证的成员，将身份与路径传入 furniture。家具层仅依赖 core 与基础库，提供家具系米制几何，不裁决交互、静力或物理通过。expanded 在人体初始化前校验硬椅，保留原碰撞盒和座面算法。
