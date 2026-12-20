@@ -16,6 +16,7 @@ from azimuth.camera.calibration import (
 )
 from azimuth.camera.io import camera_vector, load_case_cameras, load_case_camera_bundle
 from azimuth.furniture.chair import load_chair
+from azimuth.furniture.geometry import load_furniture, rectangles
 from azimuth.human.body import BodyModel
 from azimuth.perception.images import frames, normalize, observations
 from azimuth.perception.lower_body import encode_lower
@@ -76,8 +77,15 @@ EXPANDED_REQUIRED_ROLES = (
 EXPANDED_REQUIRED_BUNDLES = ("character.smplx_neutral", "furniture.legacy_hard_chair")
 
 
+def registered_furniture(assets, role):
+    bundle = assets.resolve_bundle_role(
+        role, expected_kind="furniture_bundle", verify_content=True).require_content_verified()
+    members = {m.role: (m.path, m.sha256) for m in bundle.members if m.content_verified}
+    return load_furniture(bundle.bundle.logical_id, bundle.bundle.version, members)
+
+
 def _runtime(assets):
-    chair_path = None
+    chair_path = region_path = None
     if hasattr(assets, "resolve_bundle_role") and hasattr(assets, "validate_bundle_roles"):
         bundle = assets.resolve_bundle_role(
             "character.smplx_neutral", expected_kind="character_bundle", verify_content=True)
@@ -92,14 +100,22 @@ def _runtime(assets):
             if chair_member is None or not chair_member.content_verified:
                 raise ValueError("Furniture bundle is missing a verified collision_contract member")
             chair_path = chair_member.path
+            for member in furniture_bundle.members:
+                if member.role == "collision_regions":
+                    if not member.content_verified:
+                        raise ValueError("Unverified furniture regions")
+                    region_path = member.path
     elif hasattr(assets, "resolve_role"):
         template = assets.resolve_role("neutral_template", expected_kind="human_template", verify_content=True)
         template_path, template_sha = template.path, template.ref.sha256
     else:
         template_id = assets.role_id('neutral_template')
         template_path, template_sha = assets.path_role('neutral_template'), assets.digest(template_id)
-    body = BodyModel(template_path, expected_sha256=template_sha)
     chair = load_chair(chair_path if chair_path is not None else assets.path_role('chair'))
+    if region_path is not None:
+        import json
+        rectangles(chair, json.loads(region_path.read_bytes()))
+    body = BodyModel(template_path, expected_sha256=template_sha)
     locator = load_locator(assets.path_role('upper_encoder'), 'cpu').requires_grad_(False)
     return body, chair, locator
 
