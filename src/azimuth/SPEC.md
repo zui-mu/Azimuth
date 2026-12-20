@@ -49,3 +49,7 @@ R3-C 通过 C1–C6 逐项消融证明了丢弃初始化/冗余加载移除的�
 ### R4-D.3
 
 公共观测和固定列消费分层，研究写入使用显式 ProjectRoot。
+
+### R4-E.1
+
+新增独立研究验证入口。pipeline 解析项目输入和新目标，verification 依赖 core、human、furniture 重算并判定环境子集。正式入口不消费新证书。见 [ADR-009](../../docs/decisions/ADR-009-environment-verification.md)。
