@@ -59,3 +59,7 @@ R4-B 将 `human` 拆分为 `model/skeleton/pose/serialization/kinematics/skinnin
 ## 禁止无所不包的模块
 
 不建立 `utils`、`common`、`core` 作为业务大杂烩。`core` 仅拥有真正跨领域、稳定、不依赖业务算法的基础数学、单位和数据类型；任何业务策略、资产语义、接触规则或验收阈值必须回到其拥有模块。
+
+## R4-C 家具边界
+
+由 pipeline 从 adapters.assets 获取已授权、经内容验证的成员，将身份与路径传入 furniture。家具层仅依赖 core 与基础库，提供家具系米制几何，不裁决交互、静力或物理通过。expanded 在人体初始化前校验硬椅，保留原碰撞盒和座面算法。

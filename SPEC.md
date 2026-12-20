@@ -15,7 +15,7 @@ Azimuth 的长期目标是：输入家具公制三维模型与指定人体，批
 
 ## 对外公开入口（Public Surface）
 
-- [README](README.md) 提供项目目标、真实能力/局限、环境、资产、最短入口、测试与文档导航。[《开发、验证与成果管理规则》](docs/guides/development_rules.md)（v1.1）定义变更分类、问题/测试等级、最小充分验证、证据、交接与恢复要求；[架构](architecture.md) 记录当前程序结构、目标架构概览、关键依赖与 ADR 索引。
+- [README](README.md) 提供项目目标、真实能力/局限、环境、资产、最短入口、测试与文档导航。[《开发、验证与成果管理规则》](docs/guides/development_rules.md)（v1.2）定义变更分类、问题/测试等级、最小充分验证、证据、交接与恢复要求；[架构](architecture.md) 记录当前程序结构、目标架构概览、关键依赖与 ADR 索引。
 - 当前正式入口的发布选择仍为 `expanded`；默认入口、选择结果、配置和权重变更需单独授权；历史路径见 [当前状态](docs/overview/current_status.md)。
 - [项目代码](code/SPEC.md) 提供旧重建 CLI 和实验工具；[独立运行时](src/azimuth/SPEC.md) 提供 R3-B 抽取、R3-C 精简/compact 10 项资产布局、R3-D 独立入口回归复核的 `src/azimuth` expanded 等价迁移运行时与 `legacy/expanded/predict.py` 兼容包装；[实验复现子包](experiments/legacy_repro/README.md) 仅保存 R3-D 迁移的独立历史实验纯符号与对应测试，不进入正式运行时；[研究入口](research/SPEC.md) 提供可单独调用的冻结推理/精修；家具摆放规范位于研究/修复分支（不在 main），其历史边界见 [摆放历史](docs/experiments/placement_r1_history.md)。
 - 规范与唯一权威契约见 [文档体系](docs/overview/project_goals.md) 与 [坐标](docs/contracts/coordinates.md)/[相机](docs/contracts/camera.md)/[SMPL-X](docs/contracts/smplx.md)/[家具](docs/contracts/furniture.md)/[观测](docs/contracts/observation.md)/[交互](docs/contracts/interaction.md)/[验证](docs/contracts/verification.md)/[实验](docs/contracts/experiment.md)。[资产目录](model/SPEC.md) 定义 CAD、授权 SMPL-X 与本地资产来源；[工作规范](AGENTS.md) 约束开发/复验/提交门禁。
@@ -42,3 +42,7 @@ Azimuth 的长期目标是：输入家具公制三维模型与指定人体，批
 - 正式运行时边界（R3-B 复核）：实际动态导入项目文件 37 个 = 13 个 outputs + 24 个 `code/azimuth`；R2 41 静态文件中 35 个实际导入、6 个未导入；R3-A 静态 49 新增动态 2 个（`code/azimuth/__init__.py`、`detect.py`）；勘误不覆盖 R3-A 原报告。
 - Unified v1 与 Geometry Refiner v2 是冻结研究组件；`expanded` 正式默认切换需单独授权与新证据；pilot 是下一代重建主要来源但存在已知依赖/评分边界；摆放 R1 验证器/几何接口是 R4 候选，生成器留在研究层；R1 历史数字（6/8 初值直接、R1-A 2/8、R1-B 0/8、R1-C 0/24）保持不变。
 - 历史输出/旧实验脚本、资产与本地忽略模板按忽略规则管理；历史阶段记录各自保留，当前统一状态、合并里程碑与后续边界见 [当前状态](docs/overview/current_status.md)。历史阶段（R4-B.2 完成规则接入/版本收口/远端备份恢复，R4-B.2.1 完成双精度梯度/冻结组件补验/勘误，R4-B.3 完成测试资产可移植化/架构基础版本收口与 Draft PR 准备，R4-B.4 完成独立审查，R4-B.5 完成相机输入边界阻断修复、梯度负控断言、当前状态文档与测试隔离证据范围纠正，R4-B.6 完成独立增量复核，R4-B.6.1 完成相机与图像联合身份绑定、expanded 集合验证、合法重标定流程与文档/测试收口，R4-B.6.2 完成最终独立复核 PASS 并随 PR #2 合并）；正式默认 `expanded`、冻结权重/阈值/物理判定保持不变，R4-C 尚未开始。R4-B/R4-B.1 人体公共接口、索引/骨架/有限性与 Blender 适配验收已实际接入并保持 expanded 精确等价；历史/冻结实现只读；历史 403 个 outputs Python 全部登记但未全部迁移（仅 3 源文件 5 符号/3 测试文件 7 项语义）；历史兼容、独立实验复现与正式公共能力边界见 [R3-D 记录](docs/migration/r3d_history_classification.md) 与 [R4 计划](docs/migration/r4_core_interfaces.md)。后续 R4-C/R4-D/R4-E/R4-F/R5/R6/R7 与 A2 方向见 [路线图](docs/overview/roadmap.md) 与 [迁移总览](docs/migration/overview.md)，均需单独授权实施。
+
+### R4-C 家具边界
+
+由 pipeline 从 adapters.assets 获取已授权、经内容验证的成员，将身份与路径传入 furniture。家具层仅依赖 core 与基础库，提供家具系米制几何，不裁决交互、静力或物理通过。expanded 在人体初始化前校验硬椅，保留原碰撞盒和座面算法。

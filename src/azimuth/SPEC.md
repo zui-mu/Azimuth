@@ -33,3 +33,7 @@ owns: [src/azimuth/README.md, src/azimuth/runtime_assets.json, legacy/expanded/p
 ## 关键取舍与已知边界（Decisions & Known Limits）
 
 R3-C 通过 C1–C6 逐项消融证明了丢弃初始化/冗余加载移除的严格等价，采用精简 C5/C6 逻辑与 compact 资产布局，同时保留显式旧 13 项清单兼容能力；R3-D 完成历史 403 个 outputs Python 分类登记、3 个历史实验 5 个纯符号与 7 项测试语义迁入 `experiments/legacy_repro/`（不进入本正式运行时）、通用安全层/便携清单与 A/B/C 独立回归；R4-A 完成公共坐标/单位/刚体变换/基础旋转与相机模型/标定/投影/反投影/射线/裁剪统一并实际接入本运行时，保留历史兼容行为与冻结默认入口，独立 `synth_001` 80 条 Blender 参考及合成夹具验证通过；R4-B/R4-B.1 实际接入公共人体与 Blender 适配/资产身份修复；R4-B.2 正式纳入开发规则并完成版本收口；R4-B.3–R4-B.6.1 完成测试资产可移植化、独立审查、相机输入边界与联合身份修复并停在 R4-B.6.1，未进入 R4-C。R5 编排分离、R6 全项目资产注册表及后续路线见 [当前状态](../../docs/overview/current_status.md) 与 [路线图](../../docs/overview/roadmap.md)。`vertical_clearance`/`unresolved` 无真实案例，仅由合成夹具覆盖；所有历史权重/模板/阈值/正式入口/历史审计保持只读，未提交、未训练、未外部生图、未切换默认。详见 [R3 计划](../../docs/migration/r3_runtime_extraction.md)、[R3-D 分类与迁移](../../docs/migration/r3d_history_classification.md) 与 [ADR-002](../../docs/decisions/ADR-002-coordinates-and-camera.md)、[R4 计划](../../docs/migration/r4_core_interfaces.md)。
+
+### R4-C 家具边界
+
+由 pipeline 从 adapters.assets 获取已授权、经内容验证的成员，将身份与路径传入 furniture。家具层仅依赖 core 与基础库，提供家具系米制几何，不裁决交互、静力或物理通过。expanded 在人体初始化前校验硬椅，保留原碰撞盒和座面算法。
