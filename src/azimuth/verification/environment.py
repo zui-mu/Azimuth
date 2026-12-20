@@ -1,4 +1,4 @@
-"""Independent environment verification. Never infer full physical validity from E.1."""
+"""Independent environment verification with an optional body scope."""
 from contextlib import contextmanager
 from dataclasses import dataclass
 from datetime import datetime, timezone
@@ -36,10 +36,25 @@ class Request:
     version: str
     members: dict
     policy: str
+    body_policy: str | None = None
+    limits: Binding | None = None
 
 
-def verdict(policy, checks):
+def body_parameters(name, policy):
+    if name is not None:
+        from .body_checks import parameters
+        return parameters(name, policy)
+    return None
+
+
+def verdict(policy, checks, *, body_policy=None):
     required = strategy(policy)["required"]
+    if body_policy is not None:
+        required += body_parameters(body_policy, policy)["required"]
+    return _aggregate(required, checks)
+
+
+def _aggregate(required, checks):
     if not required:
         raise ValueError("No mandatory checks")
     states = [checks.get(k, {}).get("status", "NOT_CHECKED") for k in required]
@@ -68,26 +83,38 @@ def ground(lowest_m, floor_m, policy):
                         penetration_mm=depth), decision, dict(max_mm=limit), ok, "ground_penetration")
 
 
-def _certificate(policy, checks, *, interruption=None):
+def _certificate(policy, checks, *, interruption=None, body_policy=None):
     params = strategy(policy)
+    extra = body_parameters(body_policy, policy)
+    if extra:
+        params["body"] = extra
+        params["required"] += extra["required"]
     items = dict(checks)
     for k in params["required"]:
         items.setdefault(k, dict(status="NOT_CHECKED", reason=interruption or "missing_result"))
     for k in PENDING:
-        items[k] = dict(status="NOT_CHECKED", reason="not_implemented_in_E1")
-    return dict(schema=SCHEMA, verifier="azimuth.verification.environment/1",
+        items.setdefault(k, dict(status="NOT_CHECKED", reason="pending_scope" if extra else "not_implemented_in_E1"))
+    result = dict(schema=SCHEMA, verifier="azimuth.verification.environment/1",
                 utc=datetime.now(timezone.utc).isoformat(), policy=policy, parameters=params,
                 parameters_sha256=sha256(json.dumps(params, sort_keys=True).encode()).hexdigest(),
-                policy_status=verdict(policy, items), full_physics_certified=False,
+                policy_status=verdict(policy, items, body_policy=body_policy), full_physics_certified=False,
                 scope="original CAD + ground" if policy == "cad/1" else "proxy boxes + ground",
                 executed=[k for k, v in items.items() if v["status"] != "NOT_CHECKED"],
                 missing_evidence=[k for k, v in items.items() if v["status"] in ("NOT_CHECKED", "UNCERTAIN")],
                 failed=[k for k, v in items.items() if v["status"] == "FAIL"], checks=items)
+    if extra:
+        result.update(schema="azimuth.verification/2", verifier="azimuth.verification.environment/2",
+                      environment_status=verdict(policy, items), body_policy=body_policy,
+                      scope=result["scope"] + " + body/1",
+                      body_status=_aggregate(extra["required"], items),
+                      uncertain=[k for k, v in items.items() if v["status"] == "UNCERTAIN"],
+                      not_checked=[k for k, v in items.items() if v["status"] == "NOT_CHECKED"])
+    return result
 
 
-def interrupted(policy, code, detail):
+def interrupted(policy, code, detail, *, body_policy=None):
     """No measurements from an interrupted request may count as a pass."""
-    result = _certificate(policy, {}, interruption=code)
+    result = _certificate(policy, {}, interruption=code, body_policy=body_policy)
     result["error"] = dict(kind=code, detail=detail)
     return result
 
@@ -168,6 +195,9 @@ def verify(request):
     start = perf_counter()
     policy = request.policy
     params = strategy(policy)
+    body_parameters(request.body_policy, policy)
+    if request.limits is not None and request.body_policy is None:
+        raise ValueError("Limits require an explicit body policy")
     q, t, pose = decode(request.pose)
     template = request.template
     if not template.logical_id or not template.version or not template.digest:
@@ -206,7 +236,10 @@ def verify(request):
         else:
             component_checks, compatibility = boxes(vertices, body, furniture, policy)
             checks.update(component_checks)
-    result = _certificate(policy, checks)
+        if request.body_policy is not None:
+            from .body_checks import evaluate
+            checks.update(evaluate(body, vertices, q, request.limits, policy))
+    result = _certificate(policy, checks, body_policy=request.body_policy)
     result.update(pose=pose, compatibility=compatibility,
                   template=dict(logical_id=template.logical_id, version=template.version,
                                 sha256=body.template_sha256, vertices=10475, joints=55,

@@ -57,3 +57,7 @@ observation_replay 接受三视 e3-body12/1 和独立图像摘要，严格校验
 ### R4-E.1
 
 `verify_pose.request_for` 注入项目内已登记人体和家具，Stage 2 只接受显式目录与独立锁定的两份摘要。`verify_pose.run` 写独立环境证书，检查和判决交给 verification。D.3 写入守卫提取为 `research_output.research_output`，原导入保持有效。CLI 契约见[验证契约](../../../docs/contracts/verification.md)。
+
+### R4-E.2
+
+`verify_pose --body-policy body/1` 通过现有资产解析器另绑定关节表，返回独立环境、人体及联合判决。未指定时保持 E.1。输入与新证书均沿用 D.3 项目内路径规则。

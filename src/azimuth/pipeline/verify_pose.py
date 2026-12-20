@@ -8,13 +8,19 @@ from azimuth.adapters.assets import resolve_project_target
 from azimuth.adapters.replay_assets import resolver, cad_inputs
 from azimuth.human.pose import BodyPose
 from azimuth.pipeline.research_output import research_output
-from azimuth.verification.environment import Binding, Request, interrupted, strategy, verify
+from azimuth.verification.environment import Binding, Request, body_parameters, interrupted, strategy, verify
 
 
-def request_for(project_root, pose, furniture_id, *, policy, historical_cad=None,
+def request_for(project_root, pose, furniture_id, *, policy, body_policy=None, historical_cad=None,
                 cad_sha256=None, surfaces_sha256=None):
     strategy(policy)
+    body_parameters(body_policy, policy)
     assets = resolver(project_root)
+    limits = None
+    if body_policy:
+        from azimuth.verification.joint_limits import ASSET
+        table = assets.resolve(ASSET, expected_kind="human_asset").require_content_verified()
+        limits = Binding(table.ref.logical_id, table.ref.version, table.path, table.ref.sha256)
     if not isinstance(pose, BodyPose):
         pose = resolve_project_target(assets.context, pose, label="candidate pose", allow_missing_parent=True)
         if not pose.is_relative_to(assets.context.project_root / "outputs"):
@@ -29,7 +35,8 @@ def request_for(project_root, pose, furniture_id, *, policy, historical_cad=None
         bundle = assets.resolve_bundle(furniture_id, expected_kind="furniture_bundle").require_content_verified()
         members = {m.role: (m.path, m.sha256) for m in bundle.members if m.content_verified and
                    m.role in ("cad_mesh", "surfaces", "collision_contract", "collision_regions")}
-        return Request(pose, template, bundle.bundle.logical_id, bundle.bundle.version, members, policy)
+        return Request(pose, template, bundle.bundle.logical_id, bundle.bundle.version, members, policy,
+                       body_policy, limits)
     root = Path(historical_cad)
     if (policy != "cad/1" or not root.is_absolute() or furniture_id != root.name
             or not furniture_id.startswith("s2_") or not cad_sha256 or not surfaces_sha256):
@@ -39,10 +46,11 @@ def request_for(project_root, pose, furniture_id, *, policy, historical_cad=None
     cad_inputs(assets, {"cad": cad_sha256, "surfaces": surfaces_sha256}, root)
     members = {"cad_mesh": (root / "furniture.obj", cad_sha256),
                "surfaces": (root / "surfaces.json", surfaces_sha256)}
-    return Request(pose, template, furniture_id, "stage2/1", members, policy)
+    return Request(pose, template, furniture_id, "stage2/1", members, policy, body_policy, limits)
 
 
 def run(project_root, pose, furniture_id, output, *, policy, **archive):
+    body_parameters(archive.get("body_policy"), policy)
     dest = research_output(project_root, output)
     strategy(policy)
     try:
@@ -54,7 +62,7 @@ def run(project_root, pose, furniture_id, output, *, policy, **archive):
             code = "numerical_failure"
         else:
             code = "invalid_input"
-        result = interrupted(policy, code, str(exc))
+        result = interrupted(policy, code, str(exc), body_policy=archive.get("body_policy"))
     payload = json.dumps(result, ensure_ascii=False, allow_nan=False, indent=2)
     dest = research_output(project_root, dest)
     dest.parent.mkdir(parents=True, exist_ok=True)
@@ -70,6 +78,7 @@ def main():
     parser.add_argument("output", type=Path)
     parser.add_argument("--project-root", type=Path, required=True)
     parser.add_argument("--policy", required=True, choices=("expanded/1", "placement/1", "cad/1"))
+    parser.add_argument("--body-policy", choices=("body/1",))
     parser.add_argument("--historical-cad", type=Path)
     parser.add_argument("--cad-sha256")
     parser.add_argument("--surfaces-sha256")

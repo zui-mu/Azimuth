@@ -38,3 +38,7 @@ owns: [src/azimuth/verification/, src/azimuth/verification/README.md, src/azimut
 ### R4-E.1
 
 `environment.verify(Request)` 独立重算身份绑定的姿态，`policies.strategy` 固定必检集合，`cad.check_meshes` 仅供原网格策略使用。输入、单位、阈值及缺测状态遵循[验证契约](../../../docs/contracts/verification.md)。不读取候选自评或外部网格作为认证依据，不引入资产解析或历史研究依赖。策略通过只代表相应环境子集，自交、限位、接触和静力未检。
+
+### R4-E.2
+
+`body_checks` 在同一验证请求中复用已重算的人体，独立生成同模板零姿参照。`self_collision` 同时计算历史 SAT 与原面非邻接相交，`joint_limits` 分别处理 Placement 分量与 StaticVerifier 局部先验。必检项和不确定证据由[验证契约](../../../docs/contracts/verification.md)约束。

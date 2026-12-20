@@ -46,3 +46,7 @@ python -B -m azimuth.pipeline.verify_pose outputs/runs/example/baseline.npz furn
 ```
 
 硬椅可使用 `furniture.legacy_hard_chair` 与 `expanded/1` 或 `placement/1`。策略 PASS 仅证明本次环境项目通过。[验证契约](../../../docs/contracts/verification.md)规定输出、状态和兼容范围。
+
+## 同时检查人体
+
+在上面的命令追加 `--body-policy body/1`，输出改用全新运行名。需本地注册的中性模板和关节表，以及 SciPy、libigl、rtree。检查 `environment_status`、`body_status`、`policy_status` 和逐项证据。退出 2 包括无法解释的相交，退出 0 也不代表完整物理认证。
