@@ -44,3 +44,7 @@ landmarks.mapping 复用 human 原生索引。observations.Observations 绑定�
 ### R4-D.2
 
 g1 负责骨架初始化与图像拟合，contour 负责原 CAD 深度可见性与轮廓损失，calibrator 执行 CP2 和 Tier 1，research_pose.solve 管理单案例复用与候选选择。允许冻结 CPU 轮廓和旋转运算使用 OpenCV，线程数固定为 2。
+
+### R4-D.3
+
+landmarks.require_body12 为 G1 targets、CP2 特征与预测应用、留一、支持保护和 research_pose.solve 的共同入口检查。通用三角化不要求 Pilot 点序。

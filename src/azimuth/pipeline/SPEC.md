@@ -49,3 +49,7 @@ observation_replay 接受三视 e3-body12/1 和独立图像摘要，严格校验
 ### R4-D.2
 
 独立研究命令 observation_source 编译可信归档输入，observation_replay 和 reconstruct_observations 必须接收独立来源摘要。后者只编排人体、家具、观测、拟合与落盘，使用 Pillow 读取封存掩码，OpenCV 与 PyTorch 均设为 2 线程。正式 CLI 仍是 expanded。
+
+### R4-D.3
+
+研究命令统一使用 observation_source.research_output 和 adapters.assets 的项目根与目标路径检查，输出仅限项目 outputs/local_audit 或 outputs/runs 下新运行，拒绝追加到历史归档。

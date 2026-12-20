@@ -60,3 +60,9 @@
 G1 使用 pilot_g1，原始髋权重乘 0.12。图像约束阶段为 30 + 80 步上限，轮廓阶段为 4 × 25 步，不额外预热。M1 的 26 列依次为 12 点独热、躯干局部坐标 2、轴与符号有效性 2、置信度、留一状态 3、残差/50 px、三维不确定度/150 mm、对极距离/20 px、CAD 深度差/100 mm、深度不确定度/150 mm 及有效位。CP2 输出局部偏移和可靠度修正，缺测保持缺测。Tier 1 保留原支持时用原置信度重拟合，候选人体使用最终可靠度并解除髋部降权。
 
 原始初始化不足即失败。无有效掩码沿用图像解，M1 标注 no_mask。候选起姿失败回退 candidate_failed。宽 320 px 的可见 IoU 只有严格高于原候选加 1e-6 才采用，差的绝对值小于 1e-6 记 iou_tie，其余回退 iou_lower。输出 coarse_pose 与 baseline 为原生姿态 NPZ，coarse_geometry 与 baseline-mesh 含原生 q/t、家具系 55 关节、10475 顶点和拓扑。位置以米计，旋转为弧度，视差以度计。intermediate.npz 与 receipt.json 保留可用候选、观测、支持及调用记录，无物理认证含义。
+
+## R4-D.3 消费与写入边界
+
+通用观测保留可变点集和有序点名。G1 和 CP2 按列消费前通过 landmarks.require_body12 对照 mapping("pilot")，严格检查映射版本、DWPose 来源、点名、检测列和解剖侧。即使整列重排后按名称三角化仍正确，固定列消费者也拒绝重排。Tier 1 同时验证两份观测来自相同原始快照。低层单点重拟合只接收已选定关节的按相机索引数据。
+
+三个研究命令均要求显式绝对 --project-root。使用 ProjectContext 和 resolve_project_target 将相对输出锚定到项目根。允许 outputs/local_audit 或 outputs/runs 之下的独立运行目录。编译与诊断使用 <run>/<name>.json，重建使用 <run> 或 <run>/<directory>。有子目标时 <run> 必须新建或为空，每次命令使用独立目录，禁止向历史证据目录追加。拟合前和写入前检查路径，最终文件或目录排他创建。只读归档输入沿用原契约。
