@@ -20,7 +20,7 @@ owns: [src/azimuth/verification/, src/azimuth/verification/README.md, src/azimut
 
 ## 依赖与越界禁令（Allowed Dependencies & Forbidden Reaches）
 
-- 允许：`core`、`human`、标准库/NumPy/PyTorch；输入由 pipeline 显式注入。
+- 允许：`core`、`human`、`furniture`、标准库/NumPy/PyTorch，原 CAD 查询按需加载 libigl、SciPy 与 rtree；输入由 pipeline 显式注入。
 - 禁止：`refinement`、`generation`、`reconstruction`、`perception`、`training`、`experiments`、历史 `outputs` 或评分标签；不得调用生成/优化损失，不得修改输入姿态/阈值以通过。
 
 ## 数据契约与不变量（Data Contract & Invariants）
@@ -33,4 +33,8 @@ owns: [src/azimuth/verification/, src/azimuth/verification/README.md, src/azimut
 
 ## 关键取舍与已知边界（Decisions & Known Limits）
 
-只复现 expanded 冻结验证规则；不添加 R4 权值/静力新规则，不把代理损失并入最终判决。见 [R3 计划](../../../docs/migration/r3_runtime_extraction.md) 与 [依赖规则](../../../docs/architecture/dependencies.md)。
+原 expanded 部分继续复现冻结规则；不添加 R4 权值/静力新规则，不把代理损失并入最终判决。见 [R3 计划](../../../docs/migration/r3_runtime_extraction.md) 与 [依赖规则](../../../docs/architecture/dependencies.md)。
+
+### R4-E.1
+
+`environment.verify(Request)` 独立重算身份绑定的姿态，`policies.strategy` 固定必检集合，`cad.check_meshes` 仅供原网格策略使用。输入、单位、阈值及缺测状态遵循[验证契约](../../../docs/contracts/verification.md)。不读取候选自评或外部网格作为认证依据，不引入资产解析或历史研究依赖。策略通过只代表相应环境子集，自交、限位、接触和静力未检。

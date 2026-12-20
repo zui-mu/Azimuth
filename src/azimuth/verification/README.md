@@ -36,3 +36,13 @@
 ## 归属记录
 
 机器可读定义位于 [modules.json](../../../configs/architecture/modules.json)，全量所有权表见 `outputs/local_audit/architecture-r2-20261216T030536Z/module_ownership.csv`（本地审计）。总架构索引见 [模块地图](../../../docs/architecture/module_map.md)。
+
+## 离线验证一份项目内输出
+
+在项目工作树设置 `PYTHONPATH=src`，原 CAD 策略还需要按安装指南加入已配置的 SciPy、libigl 与 rtree。替换下列项目根、已有姿态路径与全新运行名。
+
+```powershell
+python -B -m azimuth.pipeline.verify_pose outputs/runs/example/baseline.npz furniture.table_variant outputs/runs/verify-example/certificate.json --project-root $ProjectRoot --policy cad/1
+```
+
+硬椅可使用 `furniture.legacy_hard_chair` 与 `expanded/1` 或 `placement/1`。策略 PASS 仅证明本次环境项目通过。[验证契约](../../../docs/contracts/verification.md)规定输出、状态和兼容范围。
