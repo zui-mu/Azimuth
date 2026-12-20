@@ -1307,6 +1307,314 @@ def check_docs_machine_paths(root: Path) -> list[str]:
 
 
 # ---------------------------------------------------------------------------
+# Asset-3 long-term asset governance guard (lightweight incremental registry checks;
+# full content hash audit stays in adapters.assets.AssetResolver.audit_integrity)
+# ---------------------------------------------------------------------------
+
+RUNTIME_ASSET_ROLES = {
+    "neutral_template", "chair", "upper_encoder", "lower_encoder", "expanded_weights",
+    "expanded_outcome", "expanded_decision", "expanded_training", "geometry_decision",
+    "geometry_training",
+}
+RUNTIME_ASSET_VISIBILITY = {"local_project", "local_licensed", "public_project"}
+RUNTIME_ASSET_LICENSE = {"project_internal", "local_licensed_smplx", "third_party_local", "project_public"}
+RUNTIME_ASSET_LIFECYCLE = {"frozen_required", "active_project_working", "compatibility_required"}
+RUNTIME_BUNDLES = {"character.smplx_neutral", "furniture.legacy_hard_chair"}
+ALLOWED_ASSET_VISIBILITY = {
+    "local_project", "local_licensed", "public_project", "restricted_license",
+    "training_supervision", "scoring_sealed", "sealed_audit", "historical_audit",
+}
+ALLOWED_ASSET_LICENSE = {
+    "project_internal", "local_licensed_smplx", "third_party_local",
+    "project_public", "restricted_license", "license_pending",
+}
+ALLOWED_ASSET_LIFECYCLE = {
+    "frozen_required", "active_project_working", "compatibility_required",
+    "historical_training_output", "historical_audit_evidence",
+    "frozen_or_fixed_package", "historical_archive_or_output", "regenerable_cache",
+    "sealed_evidence",
+}
+ASSET_RELPATH_RE = re.compile(r"^(?!/)(?!.*(?:^|/)\.\.(?:/|$))(?!.*\\)(?!.*:).+$")
+
+
+def _asset_project_root(root: Path) -> Path:
+    for candidate in (root, *root.parents):
+        if (candidate / ".git").is_dir() and all((candidate / m).is_file() for m in ("AGENTS.md", "SPEC.md", "architecture.md")):
+            return candidate
+    return root
+
+
+def check_asset_governance(root: Path) -> tuple[list[str], dict]:
+    """Check unified registry invariants without scanning the whole 295k project tree or hashing large assets."""
+    failures: list[str] = []
+    report: dict = {}
+    registry = root / "configs/assets/project_assets_v1.json"
+    if not registry.is_file():
+        return [], {"skipped": "no project asset registry in this root"}
+    try:
+        doc = json.loads(registry.read_text(encoding="utf-8"))
+    except Exception as exc:
+        return [f"invalid project asset registry JSON: {exc}"], {}
+    if not isinstance(doc, dict):
+        return ["project asset registry must be an object"], {}
+    for bad in ("project_root", "asset_root", "root"):
+        if bad in doc:
+            failures.append(f"project asset registry must not declare trusted root {bad!r}")
+    if doc.get("schema_version") != 3:
+        failures.append(f"project asset registry schema_version must be 3, got {doc.get('schema_version')!r}")
+    if doc.get("registry_version") != "Asset-3-v1":
+        failures.append(f"project asset registry version must be Asset-3-v1, got {doc.get('registry_version')!r}")
+    project_root = _asset_project_root(root)
+    assets = doc.get("assets", [])
+    bundles = doc.get("bundles", [])
+    if not isinstance(assets, list) or not isinstance(bundles, list):
+        return failures + ["registry assets and bundles must be lists"], {}
+    legacy_default_paths = {}
+    legacy_manifest_path = root / "configs/architecture/expanded_runtime_assets.json"
+    if legacy_manifest_path.is_file():
+        try:
+            legacy_doc = json.loads(legacy_manifest_path.read_text(encoding="utf-8"))
+            legacy_default_paths = {e["logical_id"]: e["path"] for e in legacy_doc.get("assets", []) if isinstance(e, dict) and "logical_id" in e and "path" in e}
+        except Exception as exc:
+            failures.append(f"invalid legacy-13 runtime manifest during asset governance check: {exc}")
+    asset_versions: dict[str, list[dict]] = {}
+    asset_roles: dict[str, dict] = {}
+    asset_aliases: set[str] = set()
+    all_ids = set()
+    for entry in assets:
+        if not isinstance(entry, dict):
+            failures.append("asset entry must be an object")
+            continue
+        lid = entry.get("logical_id"); ver = entry.get("version")
+        if not isinstance(lid, str) or not isinstance(ver, str) or not lid or not ver:
+            failures.append(f"asset entry invalid logical_id/version: {lid!r}@{ver!r}")
+            continue
+        key = (lid, ver)
+        seen = {(a.get("logical_id"), a.get("version")) for a in asset_versions.get(lid, [])}
+        if key in seen:
+            failures.append(f"duplicate asset logical_id/version: {lid}@{ver}")
+        asset_versions.setdefault(lid, []).append(entry)
+        all_ids.add(lid)
+        rel = entry.get("relative_path")
+        if not isinstance(rel, str) or not ASSET_RELPATH_RE.match(rel) or ".." in rel.split("/"):
+            failures.append(f"asset {lid} invalid relative_path: {rel!r}")
+            continue
+        bad_legacy = [p for p in entry.get("legacy_relative_paths", []) if not isinstance(p, str) or not ASSET_RELPATH_RE.match(p)]
+        if bad_legacy:
+            failures.append(f"asset {lid} invalid legacy_relative_paths: {bad_legacy}")
+        sha = entry.get("sha256")
+        if not isinstance(sha, str) or not re.fullmatch(r"[0-9a-f]{64}", sha):
+            failures.append(f"asset {lid} invalid sha256")
+        size = entry.get("bytes")
+        if not isinstance(size, int) or isinstance(size, bool) or size < 0:
+            failures.append(f"asset {lid} invalid bytes")
+        if entry.get("visibility") not in ALLOWED_ASSET_VISIBILITY:
+            failures.append(f"asset {lid} invalid visibility {entry.get('visibility')!r}")
+        if entry.get("license") not in ALLOWED_ASSET_LICENSE:
+            failures.append(f"asset {lid} invalid license {entry.get('license')!r}")
+        if entry.get("lifecycle_status") not in ALLOWED_ASSET_LIFECYCLE:
+            failures.append(f"asset {lid} invalid lifecycle_status {entry.get('lifecycle_status')!r}")
+        resolved = (project_root / rel).resolve(strict=False)
+        if not resolved.is_relative_to(project_root.resolve()):
+            failures.append(f"asset {lid} path escapes project root: {rel}")
+        if not resolved.is_file():
+            failures.append(f"asset {lid} canonical file missing: {rel}")
+        for alias in entry.get("aliases", []):
+            if alias in all_ids or alias in asset_aliases:
+                failures.append(f"duplicate/conflicting asset alias: {alias!r}")
+            asset_aliases.add(alias)
+        for role in entry.get("consumer_roles", []):
+            if role in asset_roles:
+                failures.append(f"duplicate asset consumer_role: {role!r}")
+            asset_roles[role] = entry
+            if role in RUNTIME_ASSET_ROLES:
+                if entry.get("visibility") not in RUNTIME_ASSET_VISIBILITY:
+                    failures.append(f"runtime role {role} has forbidden visibility {entry.get('visibility')!r}")
+                if entry.get("license") not in RUNTIME_ASSET_LICENSE:
+                    failures.append(f"runtime role {role} has forbidden license {entry.get('license')!r}")
+                if entry.get("lifecycle_status") not in RUNTIME_ASSET_LIFECYCLE:
+                    failures.append(f"runtime role {role} has forbidden lifecycle {entry.get('lifecycle_status')!r}")
+        compat = set(entry.get("compatibility", []))
+        if rel.startswith("outputs/"):
+            allowed_compat = "historical_default_entry_path_required" in compat and legacy_default_paths.get(lid) == rel
+            if not allowed_compat:
+                if any(r in RUNTIME_ASSET_ROLES for r in entry.get("consumer_roles", [])):
+                    failures.append(f"runtime role still depends on historical outputs path without protected default-entry exception: {lid} -> {rel}")
+                else:
+                    failures.append(f"asset canonical path under outputs/ lacks protected default-entry exception: {lid} -> {rel}")
+        elif "historical_default_entry_path_required" in compat:
+            failures.append(f"asset {lid} declares historical_default_entry_path_required with non-historical path {rel!r}")
+    for required_role in sorted(RUNTIME_ASSET_ROLES):
+        if required_role not in asset_roles:
+            failures.append(f"missing runtime asset consumer role: {required_role}@{asset_roles.get(required_role, {}).get('version', '')}")
+    bundle_versions: dict[str, list[dict]] = {}
+    bundle_roles: dict[str, dict] = {}
+    bundle_aliases: set[str] = set()
+    allowed_canonical_paths = set()
+    for a in assets:
+        if isinstance(a, dict) and isinstance(a.get("relative_path"), str):
+            allowed_canonical_paths.add(a["relative_path"])
+    for bundle in bundles:
+        if not isinstance(bundle, dict):
+            failures.append("bundle entry must be an object")
+            continue
+        lid = bundle.get("logical_id"); ver = bundle.get("version")
+        if not isinstance(lid, str) or not isinstance(ver, str) or not lid or not ver:
+            failures.append(f"bundle invalid logical_id/version: {lid!r}@{ver!r}")
+            continue
+        if lid in asset_versions:
+            failures.append(f"bundle logical_id conflicts with asset logical_id: {lid}")
+        key = (lid, ver)
+        seen = {(b.get("logical_id"), b.get("version")) for b in bundle_versions.get(lid, [])}
+        if key in seen:
+            failures.append(f"duplicate bundle logical_id/version: {lid}@{ver}")
+        bundle_versions.setdefault(lid, []).append(bundle)
+        all_ids.add(lid)
+        if bundle.get("visibility") not in ALLOWED_ASSET_VISIBILITY:
+            failures.append(f"bundle {lid} invalid visibility {bundle.get('visibility')!r}")
+        if bundle.get("license") not in ALLOWED_ASSET_LICENSE:
+            failures.append(f"bundle {lid} invalid license {bundle.get('license')!r}")
+        if bundle.get("lifecycle_status") not in ALLOWED_ASSET_LIFECYCLE:
+            failures.append(f"bundle {lid} invalid lifecycle_status {bundle.get('lifecycle_status')!r}")
+        for alias in bundle.get("aliases", []):
+            if alias in all_ids or alias in asset_aliases or alias in bundle_aliases:
+                failures.append(f"duplicate/conflicting bundle alias: {alias!r}")
+            bundle_aliases.add(alias)
+        for role in bundle.get("consumer_roles", []):
+            if role in asset_roles or role in bundle_roles:
+                failures.append(f"duplicate bundle consumer_role: {role!r}")
+            bundle_roles[role] = bundle
+        members = bundle.get("members")
+        if not isinstance(members, list) or (not members and not (bundle.get("bundle_kind") == "sealed_bundle" and bundle.get("visibility") == "sealed_audit")):
+            failures.append(f"bundle {lid} missing required members")
+            members = members if isinstance(members, list) else []
+        member_roles = set()
+        for member in members:
+            if not isinstance(member, dict):
+                failures.append(f"bundle {lid} member must be an object")
+                continue
+            mrole = member.get("role")
+            if mrole in member_roles:
+                failures.append(f"bundle {lid} duplicate member role {mrole!r}")
+            member_roles.add(mrole)
+            aid = member.get("asset_id")
+            if aid is not None:
+                if aid not in asset_versions:
+                    failures.append(f"bundle {lid} references missing asset_id {aid!r}")
+                    continue
+                aver = member.get("asset_version")
+                if aver is None:
+                    if len(asset_versions[aid]) != 1:
+                        failures.append(f"bundle {lid} ambiguous asset_version for multi-version asset {aid!r}")
+                else:
+                    match = [a for a in asset_versions[aid] if a.get("version") == aver]
+                    if not match:
+                        failures.append(f"bundle {lid} missing asset version {aid}@{aver}")
+            else:
+                mrel = member.get("relative_path")
+                if not isinstance(mrel, str) or not ASSET_RELPATH_RE.match(mrel) or ".." in mrel.split("/"):
+                    failures.append(f"bundle {lid} member invalid relative_path {mrel!r}")
+                else:
+                    allowed_canonical_paths.add(mrel)
+                    if not (project_root / mrel).is_file():
+                        failures.append(f"bundle {lid} inline member file missing: {mrel}")
+                if not isinstance(member.get("sha256"), str) or not re.fullmatch(r"[0-9a-f]{64}", member.get("sha256", "")):
+                    failures.append(f"bundle {lid} member invalid sha256")
+                if not isinstance(member.get("bytes"), int) or isinstance(member.get("bytes"), bool) or member.get("bytes") < 0:
+                    failures.append(f"bundle {lid} member invalid bytes")
+            if isinstance(member.get("relative_path"), str) and member.get("asset_id") is not None:
+                if not ASSET_RELPATH_RE.match(member["relative_path"]) or ".." in member["relative_path"].split("/"):
+                    failures.append(f"bundle {lid} asset alias path invalid: {member['relative_path']!r}")
+                allowed_canonical_paths.add(member["relative_path"])
+        for dep in bundle.get("depends_on", []):
+            if dep == lid or (dep not in bundle_versions and dep not in asset_versions):
+                failures.append(f"bundle {lid} has missing/self dependency {dep!r}")
+        if lid in RUNTIME_BUNDLES:
+            if bundle.get("visibility") not in RUNTIME_ASSET_VISIBILITY or bundle.get("license") not in RUNTIME_ASSET_LICENSE or bundle.get("lifecycle_status") not in RUNTIME_ASSET_LIFECYCLE:
+                failures.append(f"runtime bundle {lid} violates runtime access policy")
+            if lid not in bundle_roles:
+                failures.append(f"runtime bundle {lid} missing vocabulary/role binding")
+            for member in members if isinstance(members, list) else []:
+                if isinstance(member, dict) and member.get("asset_id") in asset_versions:
+                    for a in asset_versions[member["asset_id"]]:
+                        if a.get("visibility") not in RUNTIME_ASSET_VISIBILITY or a.get("license") not in RUNTIME_ASSET_LICENSE or a.get("lifecycle_status") not in RUNTIME_ASSET_LIFECYCLE:
+                            failures.append(f"runtime bundle {lid} member {member.get('asset_id')} violates runtime access policy")
+    for role, entry in asset_roles.items():
+        if not entry.get("version"):
+            failures.append(f"consumer role {role} lacks explicit version")
+    for role, bundle in bundle_roles.items():
+        if not bundle.get("version"):
+            failures.append(f"bundle consumer role {role} lacks explicit version")
+    # Canonical asset library: every physical file under assets/ must be registered or a declared alias provenance exception.
+    assets_root = project_root / "assets"
+    physical_assets = []
+    if assets_root.is_dir():
+        for base, dirs, names in os.walk(assets_root):
+            dirs[:] = [d for d in dirs if d not in {".git", "__pycache__"}]
+            for n in names:
+                p = Path(base) / n
+                rel = p.relative_to(project_root).as_posix()
+                physical_assets.append(rel)
+                if rel not in allowed_canonical_paths and rel != "assets/README.md":
+                    failures.append(f"unregistered file under unified assets root: {rel}")
+        file_names = [p.name.lower() for p in assets_root.rglob("*") if p.is_file()]
+        if len(file_names) != len(set(file_names)) and any(k in " ".join(file_names) for k in ("smplx", "onnx", "weights")):
+            pass
+    # Frozen package locations restricted to registered small/frozen assets.
+    for rel_dir, allowed_suffix in (("research/unified_v1/assets", ".onnx"), ("model/characters/smplx_neutral", "")):
+        d = project_root / rel_dir
+        if d.is_dir():
+            for p in d.rglob("*"):
+                if p.is_file():
+                    rel = p.relative_to(project_root).as_posix()
+                    if rel not in allowed_canonical_paths:
+                        failures.append(f"unregistered file under protected asset package location: {rel}")
+    # Formal runtime source must not directly depend on historical outputs model paths or machine/cross-worktree paths.
+    src_root = root / "src/azimuth"
+    if src_root.is_dir():
+        for p in src_root.rglob("*.py"):
+            rel = p.relative_to(root).as_posix()
+            text = p.read_text(encoding="utf-8", errors="replace")
+            if "outputs/training" in text or "outputs\\\\training" in text:
+                failures.append(f"formal source directly references historical outputs/training model path: {rel}")
+            for m in MACHINE_PATH_RE.finditer(text):
+                failures.append(f"formal source has machine/cross-worktree path: {rel}: {m.group(0)}")
+    # Resolver must not require a second physical file for asset alias members.
+    assets_py = root / "src/azimuth/adapters/assets.py"
+    if assets_py.is_file():
+        text = assets_py.read_text(encoding="utf-8", errors="replace")
+        if "member.relative_path is not None and member.relative_path != asset_ref.relative_path" in text:
+            failures.append("AssetResolver still requires physical alias path for bundle asset_id members")
+        if "asset_ref.relative_path\n" not in text and "asset_ref.relative_path" not in text:
+            failures.append("AssetResolver missing canonical asset alias resolution semantics")
+    # Run lock must keep declared vs verified vs consumed separate (schema 2/3 evidence).
+    lock_py = root / "src/azimuth/pipeline/run_lock.py"
+    pipe_py = root / "src/azimuth/pipeline/expanded_inference.py"
+    if lock_py.is_file():
+        ltext = lock_py.read_text(encoding="utf-8", errors="replace")
+        for key in ("declared_assets", "verified_assets", "consumed_assets", "consumed_bundles"):
+            if key not in ltext:
+                failures.append(f"run_lock missing required lock field {key}")
+    if pipe_py.is_file():
+        ptext = pipe_py.read_text(encoding="utf-8", errors="replace")
+        for key in ("assets.validate_bundle_roles(", "assets.validate_roles(", "declared_assets=assets.asset_states()", "verified_assets=assets.verified_assets()", "consumed_assets=assets.access_records()"):
+            if key not in ptext:
+                failures.append(f"expanded inference missing required asset lock/validation call: {key}")
+    report.update({
+        "asset_count": len(assets), "bundle_count": len(bundles),
+        "registered_asset_physical_files": len(physical_assets),
+        "runtime_roles": sorted(RUNTIME_ASSET_ROLES),
+        "runtime_bundles": sorted(RUNTIME_BUNDLES),
+        "historical_default_entry_layout_exceptions": sorted(
+            a.get("logical_id") for a in assets
+            if isinstance(a, dict) and "historical_default_entry_path_required" in a.get("compatibility", [])),
+        "incremental_only": True,
+        "full_content_audit": "separate explicit AssetResolver.audit_integrity(authorized=True)",
+    })
+    return failures, report
+
+
+# ---------------------------------------------------------------------------
 # aggregate run
 # ---------------------------------------------------------------------------
 
@@ -1395,6 +1703,10 @@ def run_checks(root: Path = ROOT, expected_baseline_sha: str = EXPECTED_BASELINE
     result["runtime_diagnostic"]["checks"]["r4b_human_failures"] = r4b_failures
     result["runtime_diagnostic"]["checks"]["r4b_human_report"] = r4b_report
     result["runtime_diagnostic"]["failures"].extend(r4b_failures)
+    asset_failures, asset_report = check_asset_governance(root)
+    result["runtime_diagnostic"]["checks"]["asset_governance_failures"] = asset_failures
+    result["runtime_diagnostic"]["checks"]["asset_governance_report"] = asset_report
+    result["runtime_diagnostic"]["failures"].extend(asset_failures)
 
     result["target_graph"]["checks"]["required_modules"] = sorted(REQUIRED_MODULES)
     result["target_graph"]["checks"]["module_count"] = len(modules.get("modules", {})) if modules else 0
