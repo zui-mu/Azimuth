@@ -18,15 +18,17 @@ from azimuth.pipeline.verify_pose import request_for
 from azimuth.verification.environment import verify
 from azimuth.verification.policies import aggregate
 from azimuth.verification.rules import EXPANDED_DEPTH_MM, SEAT_WINDOW_MM, foot_heights
+from azimuth.pipeline.candidate_replay import ROOT, source_identity
+from experiments.historical_inputs import history, RESULTS
 from experiments.candidate_batch import arguments, observe, read_doc, summarize, tasks
 
 SIDES = ("left", "right")
 
 
 def bind_reference(root, task, reference):
-    old = reference["historical"]
-    if (identity(task) != reference["prediction_id"] or old["id"] != task["case_id"]
-            or old["style"] != task["style"]):
+    old = reference.get("historical")
+    if (identity(task) != reference["prediction_id"] or
+            (old is not None and (old["id"] != task["case_id"] or old["style"] != task["style"]))):
         raise ValueError("Wrong evaluation binding")
     ctx = resolve_project_context(root)
     views = resolve_project_target(ctx, task["input_identity"]["case_directory"], label="views")
@@ -123,10 +125,45 @@ def evaluate(root, task, reference, stages, evidence):
     ledger.update(method=evidence["method"], joint_drift_mm=drift,
                   image_landmark_change_px=evidence["image_error_px_after"]-evidence["image_error_px_before"],
                   image_observations=evidence["image_observations"])
-    historical = reference["historical"]
-    compared = {k: historical[k] for k in ledger}
-    return dict(status="success", legacy=ledger, exact=canonical(ledger) == canonical(compared),
-                diagnostics=diagnostics, verification=certificates)
+    equivalent = compare(ledger, reference.get("historical"))
+    return dict(status="success", execution_status="success", scoring_completeness="complete",
+                physical_verdict=diagnostics["final"]["combined"], legacy=ledger, exact=equivalent,
+                historical_equivalence=verdict(equivalent), diagnostics=diagnostics, verification=certificates)
+
+
+STAGE_FIELDS = {"joint_error_mm", "reference_projection_px", "height_mae_mm", "lift_matches",
+                "chair_hit", "floor_hit", "collision_free", "seat_supported", "seat_gap_mm", "foot_heights_mm"}
+FIELDS = {*STAGES, "method", "joint_drift_mm", "image_landmark_change_px", "image_observations"}
+
+
+def compare(ledger, historical):
+    for record in (ledger, historical):
+        if (not isinstance(record, dict) or not FIELDS <= record.keys()
+                or any(not isinstance(record[s], dict) or set(record[s]) != STAGE_FIELDS for s in STAGES)):
+            return None
+    return canonical({k: ledger[k] for k in FIELDS}) == canonical({k: historical[k] for k in FIELDS})
+
+
+def verdict(exact):
+    return "not_comparable" if exact is None else ("exact" if exact else "mismatch")
+
+
+def acceptance(ids, rows, mode):
+    if mode not in ("historical", "score"):
+        raise ValueError("Invalid evaluation mode")
+    summary = summarize(ids, rows)
+    done = [r for r in rows.values() if r["status"] == "success"]
+    complete = len(done) == len(ids) and all(r["scoring_completeness"] == "complete" for r in done)
+    exact = sum(r["exact"] is True for r in done)
+    mismatch = sum(r["exact"] is False for r in done)
+    compared = exact + mismatch
+    passed = complete and exact == len(ids)
+    historical = mode == "historical"
+    summary.update(executed=len(rows), compared=compared, exact=exact, mismatch=mismatch,
+                   not_comparable=len(ids)-compared, execution_status="success" if complete else "failed",
+                   scoring_completeness="complete" if complete else "incomplete",
+                   equivalence_status=("PASS" if passed else "FAIL") if historical else "NOT_REQUIRED")
+    return summary, complete and (passed or not historical)
 
 
 def main():
@@ -137,10 +174,20 @@ def main():
     seal = read_doc(args, "seal.json", args.seal_hash)
     refs = read_doc(args, "references.json", args.references_hash)
     ids = [task["task_id"] for task in work]
-    if seal["inputs"] != args.plan_hash or set(ids) != set(refs) or not seal["predictions"].keys() <= set(ids):
+    if seal["inputs"] != args.plan_hash or not refs.keys() <= set(ids) or not seal["predictions"].keys() <= set(ids):
         raise ValueError("Wrong prediction or reference ledger")
-    folder = args.directory / args.name
+    folder = args.destination
     folder.mkdir()
+    historical = args.mode == "historical"
+    binding = dict(evaluation_id=args.evaluation_id, prediction_run=args.run_id, inputs=args.plan_hash,
+                   seal=args.seal_hash, references=args.references_hash, version="candidate-score/2",
+                   mode=args.mode, policies=["expanded/1", "body/1"], threads=trace["threads"],
+                   source=source_identity(), scripts={p.name: sha256_file(p)
+                                                    for p in (ROOT / "experiments").glob("*.py")})
+    if historical:
+        trusted, coverage = history(args.project, work)
+        binding.update(results=RESULTS, coverage=write_once(folder / "input_lock_coverage.json", coverage))
+    write_once(folder / "evaluation.json", binding)
     rows = {}
     for task in work:
         key = task["task_id"]
@@ -149,18 +196,22 @@ def main():
         try:
             data, receipt = reload_prediction(args.project, args.directory / "predictions", task,
                                               seal["predictions"][key])
-            row = evaluate(args.project, task, refs[key], data, receipt["evidence"])
+            ref = refs[key]
+            if historical and canonical(ref) != canonical(trusted[key]):
+                raise ValueError("Untrusted historical reference or result")
+            row = evaluate(args.project, task, ref, data, receipt["evidence"])
             write_once(folder / (key + ".json"), row.pop("verification"))
-        except (ValueError, KeyError, OSError, RuntimeError, BadZipFile) as exc:
-            row = dict(status="failed", error=str(exc))
+        except (ValueError, KeyError, TypeError, IndexError, OSError, RuntimeError, BadZipFile) as exc:
+            row = dict(status="failed", execution_status="failed", scoring_completeness="incomplete",
+                       physical_verdict="NOT_CHECKED", historical_equivalence="not_comparable", error=str(exc))
         rows[key] = row
         print(key, row.get("error", row.get("exact")), flush=True)
-    summary = summarize(ids, rows)
+    summary, accepted = acceptance(ids, rows, args.mode)
     write_once(folder / "metrics.json", dict(rows=rows, **summary))
     trace["seconds"] = perf_counter() - start
     write_once(folder / "scoring_access_trace.json", trace)
     print(summary)
-    if trace["denied"] or summary["success"] != summary["total"]:
+    if trace["denied"] or not accepted:
         raise SystemExit(1)
 
 

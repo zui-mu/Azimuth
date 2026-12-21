@@ -2,6 +2,7 @@
 import argparse
 from collections import Counter
 import os
+import re
 from pathlib import Path
 import sys
 
@@ -20,7 +21,9 @@ def arguments(stage):
     if stage == "score":
         parser.add_argument("seal_hash")
         parser.add_argument("references_hash")
-        parser.add_argument("name", choices=("score1", "score2"))
+        parser.add_argument("evaluation_id")
+        parser.add_argument("--output-run")
+        parser.add_argument("--mode", choices=("historical", "score"), default="historical")
     args = parser.parse_args()
     ctx = resolve_project_context(args.project)
     path = resolve_project_target(ctx, Path("outputs/local_audit") / args.run_id, label="run")
@@ -31,7 +34,23 @@ def arguments(stage):
     torch.set_num_threads(4)
     torch.set_num_interop_threads(1)
     args.directory = path
+    if stage == "score":
+        args.destination = score_destination(ctx, path, args.output_run, args.evaluation_id)
     return args
+
+
+def score_destination(ctx, source, output_run, evaluation_id):
+    if not re.fullmatch(r"score[12]|eval-[a-zA-Z0-9][a-zA-Z0-9_-]{0,62}", evaluation_id):
+        raise ValueError("Invalid evaluation ID")
+    base = source
+    if output_run is not None:
+        if not re.fullmatch(r"architecture-r5a1?-[a-zA-Z0-9-]+", output_run):
+            raise ValueError("Invalid evaluation run")
+        base = source.parent / output_run
+    dest = resolve_project_target(ctx, base / evaluation_id, label="evaluation")
+    if dest != base / evaluation_id or not base.is_dir() or dest.exists():
+        raise ValueError("Expected new, exclusive evaluation directory")
+    return dest
 
 
 def read_doc(args, name, digest):
@@ -53,6 +72,7 @@ def tasks(args):
 def observe(args, scoring=False):
     """Trace Python opens and module calls in this disposable process, fail closed on forbidden reads."""
     root, directory = args.project.resolve(), args.directory
+    writable = args.destination if scoring else directory
     reads, calls = Counter(), Counter()
     denied = []
     trace = dict(reads=reads, calls=calls, denied=denied, pid=os.getpid(),
@@ -66,7 +86,7 @@ def observe(args, scoring=False):
             return
         rel = path.relative_to(root).as_posix()
         if data[2] & (os.O_WRONLY | os.O_RDWR):
-            forbidden = not path.is_relative_to(directory) or (scoring and "predictions" in path.parts)
+            forbidden = not path.is_relative_to(writable)
         else:
             reads[rel] += 1
             if scoring:
