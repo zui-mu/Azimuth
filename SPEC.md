@@ -52,3 +52,4 @@ Azimuth 的长期目标是：输入家具公制三维模型与指定人体，批
 独立重放以[预测包契约](docs/contracts/prediction.md)封存精修前后原生参数。预测阶段禁止消费评分证据，分母由冻结任务清单决定。独立评分不改变正式选择。
 
 Expanded 的数据与梯度归 training，候选选择和留出复核归 experiments，正式晋升单独授权。见[训练与选择契约](docs/contracts/expanded_training.md)。
+训练候选自带策略与来源身份。历史回放仅在活跃审计根下独占新建结果目录，完成标志绑定选择、诊断与推荐收据。

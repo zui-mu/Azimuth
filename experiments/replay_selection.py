@@ -9,6 +9,8 @@ from azimuth.pipeline.candidate_replay import CANDIDATES
 from azimuth.pipeline.prediction import checked_json, write_once
 from azimuth.pipeline.run_lock import sha256_file
 
+from scripts.replay_safety import validate_new_output_root
+
 from .foot_diagnostics import diagnose
 from .historical_inputs import RESULTS, STUDIES, LOCKS, SPLITS, normalize_lock
 from .selection import ARMS, DEVELOPMENT, choose_checkpoint, select_development, recommend
@@ -30,6 +32,16 @@ def pinned(context, key, digest):
     return json.loads(raw)
 
 
+# Previously inventoried R4-F versions. The selected pair must additionally
+# agree with the candidate registry and the corresponding weights.pt.
+INTERMEDIATE = {
+    "control": {200: "b3b2bbe213e2cdcc10f8fb6c76f3938fe163eaa30fab115c99c3b1a7ac3e899c",
+                400: "ec2c0e22ea3d73af8247c9e5d3d03f4df391745fd97e72c5635143ae3edbe2b9"},
+    "expanded": {200: "345f9223cad38ffb2fa5b642a0c96f300ae945f5ac59b0a45fdb2296afa9abb9",
+                 400: "52fb28d19ccea8c92cb7556d7f507a9c630853ef4d90a561c783a13e50b739ee"},
+}
+
+
 def checkpoints(context):
     fast = {k: pinned(context, RESULT_DIR + k, v) for k, v in FAST.items()}
     result = {}
@@ -39,9 +51,11 @@ def checkpoints(context):
             raise ValueError("Incomplete fast history")
         choice = choose_checkpoint(fast["fast_source.json"], history, historical=True)
         _, step, digest = CANDIDATES[arm]
-        for name in (f"weights_{choice['step']}.pt", "weights.pt"):
+        snapshots = {f"weights_{i}.pt": value for i, value in INTERMEDIATE[arm].items()}
+        snapshots.update({f"weights_{step}.pt": digest, "weights.pt": digest})
+        for name, expected in snapshots.items():
             path = resolve_project_target(context, RESULT_DIR + arm + "/" + name, label="checkpoint")
-            if choice["step"] != step or sha256_file(path) != digest:
+            if choice["step"] != step or sha256_file(path) != expected:
                 raise ValueError("Fast selection disagrees with replayed weights")
         result[arm] = dict(**choice, sha256=digest)
     return result
@@ -75,11 +89,24 @@ def indices(context):
     return result
 
 
+def new_run(context, output):
+    root = context.project_root
+    out = resolve_project_target(context, output, label="selection run", must_not_exist=True)
+    if out.parent.parent != root / "outputs/local_audit":
+        raise ValueError("Expected a direct child of an active audit")
+    out = validate_new_output_root(out, root)
+    protocol = resolve_project_target(context, out.parent / "protocol_selection.json",
+                                      label="selection protocol")
+    if (not protocol.is_file() or json.loads(protocol.read_bytes()) !=
+            {"schema": "azimuth.selection.v1", "audit_id": out.parent.name}):
+        raise ValueError("Expected an audit dedicated to selection replay")
+    out.mkdir(exist_ok=False)
+    return out
+
+
 def replay(project, output):
     context = resolve_project_context(project)
-    out = resolve_project_target(context, output, label="research evidence")
-    if not out.is_dir() or not out.is_relative_to(context.project_root / "outputs/local_audit"):
-        raise ValueError("Use a dedicated local audit directory")
+    out = new_run(context, output)
     picks = checkpoints(context)
     dev = table(context, "development.json")
     selection = dict(**select_development(dev), checkpoints=picks, inputs={**FAST,
@@ -88,16 +115,15 @@ def replay(project, output):
     selected = checked_json(out / "selection.json", seal)["selected"]
     held = table(context, "held_out.json")
     outcome = recommend(selected, held["source"]["blind"], held[selected]["blind"])
+    diagnostics = diagnose((dev, held), indices(context))
+    feet = write_once(out / "foot_states.json", diagnostics)
     checked_json(out / "selection.json", seal)
+    checked_json(out / "foot_states.json", feet)
     result = write_once(out / "recommendation.json", dict(**outcome, selection_sha256=seal,
                         held_out_sha256=RESULTS["held_out.json"]))
-    # Only after both decisions are sealed may we compare previous answers and
-    # stratify the already revealed records (including the regression group).
-    verified = checked_json(out / "recommendation.json", result)
-    if verified["selection_sha256"] != seal:
-        raise ValueError("Unbound recommendation")
-    diagnostics = diagnose((dev, held), indices(context))
-    write_once(out / "foot_states.json", diagnostics)
+    checked_json(out / "recommendation.json", result)
+    write_once(out / "complete.json", dict(selection_sha256=seal, recommendation_sha256=result,
+                                          foot_states_sha256=feet))
     return seal, result
 
 

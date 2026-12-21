@@ -13,6 +13,9 @@ class Budget:
     interval: int = 200
 
     def __post_init__(self):
+        if (any(type(x) is not int for x in (self.steps, self.interval, self.seed))
+                or not -(2**63) <= self.seed <= 2**64 - 1 - 99):
+            raise ValueError("Expected integer budget and valid paired CPU seeds")
         if self.steps <= 0 or self.interval <= 0 or self.steps % self.interval:
             raise ValueError("Budget must end at a checkpoint")
 
@@ -23,9 +26,13 @@ class Draw(NamedTuple):
     cameras: torch.Tensor
 
 
-def batches(arm, budget=Budget()):
-    if arm not in ("control", "expanded"):
+def validate_arm(arm):
+    if type(arm) is not str or arm not in ("control", "expanded"):
         raise ValueError("Unknown sampling strategy")
+
+
+def batches(arm, budget=Budget()):
+    validate_arm(arm)
     triples = torch.tensor(list(combinations(range(6), 3)))
     rng = torch.Generator().manual_seed(budget.seed)
     added = torch.Generator().manual_seed(budget.seed + 99)

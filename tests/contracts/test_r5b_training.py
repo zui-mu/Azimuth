@@ -86,6 +86,22 @@ class TrainingTests(unittest.TestCase):
             self.assertIsNone(candidate)
             self.assertEqual(metrics["updates"], 0)
 
+    def test_configuration_before_data(self):
+        for kwargs in (dict(steps=True, interval=1), dict(steps=200.), dict(seed=float("nan")),
+                       dict(seed=2**64 - 99), dict(interval=0)):
+            with self.subTest(kwargs=kwargs), self.assertRaises(ValueError):
+                Budget(**kwargs)
+        for kwargs in (dict(lr=float("inf")), dict(max_norm=float("nan")), dict(weight_decay=-1)):
+            with self.subTest(kwargs=kwargs), self.assertRaises(ValueError):
+                OptimizerConfig(**kwargs)
+        with (patch("torch.get_num_threads", return_value=4),
+              patch("torch.get_num_interop_threads", return_value=1),
+              patch("training.loop.source", side_effect=AssertionError("late check"))):
+            for options in (dict(arm="unknown"), dict(arm="control", budget=None),
+                            dict(arm="control", authorize_updates="yes")):
+                with self.assertRaises(ValueError):
+                    next(run(None, **options))
+
     def test_candidate_roundtrip(self):
         model = FullBodyNet(2384)
         norm = dict(fixed=torch.zeros(55, 3), mean=torch.zeros(69), scale=torch.ones(69))
@@ -93,7 +109,16 @@ class TrainingTests(unittest.TestCase):
         restored, _ = candidate.restore()
         for p, q in zip(model.parameters(), restored.parameters(), strict=True):
             self.assertTrue(torch.equal(p, q))
-        for bad in (replace(candidate, step=400), replace(candidate, digest="wrong")):
+        for bad in (replace(candidate, step=400), replace(candidate, digest="wrong"),
+                    replace(candidate, payload=candidate.payload[:-1]), replace(candidate, arm="expanded"),
+                    replace(candidate, arm="x")):
+            with self.assertRaises(ValueError):
+                bad.restore()
+        with self.assertRaises(ValueError):
+            checkpoint("x", 200, model, norm)
+        for bad in (replace(candidate, source_sha256="0" * 64),
+                    replace(candidate, budget=Budget(seed=9)),
+                    replace(candidate, config=OptimizerConfig(lr=.001))):
             with self.assertRaises(ValueError):
                 bad.restore()
 

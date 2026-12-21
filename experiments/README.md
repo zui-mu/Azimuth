@@ -17,4 +17,6 @@
 
 Expanded 的数据与梯度归 training，候选选择和留出复核归 experiments，正式晋升单独授权。见[训练与选择契约](../docs/contracts/expanded_training.md)。
 
-在仓库根将 src 加入 PYTHONPATH，执行 `python -B -m experiments.replay_selection PROJECT_ROOT AUDIT_DIR`。传入绝对项目根和其 outputs/local_audit 下已建立的独立目录。按顺序排他写入 selection.json、recommendation.json、foot_states.json。历史结果以既有锁验证，拒绝覆盖或继续不完整的旧运行。动作状态矩阵行是真值，列为预测，顺序为双落、仅左抬、仅右抬、双抬。
+在仓库根将 src 加入 PYTHONPATH。先在物理项目根的 outputs/local_audit 下创建独立审计根，在其中写入 `protocol_selection.json`，例如根目录名为 `review-01` 时用 `{"schema":"azimuth.selection.v1","audit_id":"review-01"}`。执行 `python -B -m experiments.replay_selection PROJECT_ROOT AUDIT_ROOT/run-01`，两参数使用绝对路径，结果子目录由入口独占创建。复跑改用新的直接子目录。
+
+仅在 complete.json 与 selection.json、foot_states.json、recommendation.json 摘要一致时视为成功回放。核验历史等价还须在独立审计中对照历史决定。动作状态矩阵行是真值，列为预测，顺序为双落、仅左抬、仅右抬、双抬。
