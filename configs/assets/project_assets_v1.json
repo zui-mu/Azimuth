@@ -1616,6 +1616,46 @@
       ],
       "consumer_roles": [],
       "aliases": []
+    },
+    {
+      "logical_id": "control_weights",
+      "version": "v1",
+      "asset_kind": "research_artifact",
+      "relative_path": "outputs/training/combined_motion_study/results/control/weights.pt",
+      "sha256": "28f693e2032a150fa4115ac9b80c259249ff0b18b4b1eccc210a57f1afab67e1",
+      "bytes": 2188616,
+      "source": "combined_motion_study:control:600",
+      "license": "project_internal",
+      "visibility": "local_project",
+      "lifecycle_status": "historical_training_output",
+      "compatibility": [
+        "research_candidate_only"
+      ],
+      "consumer_roles": [
+        "research_control_weights"
+      ],
+      "aliases": [],
+      "legacy_relative_paths": []
+    },
+    {
+      "logical_id": "control_training",
+      "version": "v1",
+      "asset_kind": "research_artifact",
+      "relative_path": "outputs/training/combined_motion_study/results/control/training.json",
+      "sha256": "d5ad37496c752fb53badcff84bbcda9d23ac0ce65fd357df9a866ba73ed7aec6",
+      "bytes": 469,
+      "source": "combined_motion_study:control:600",
+      "license": "project_internal",
+      "visibility": "local_project",
+      "lifecycle_status": "historical_training_output",
+      "compatibility": [
+        "research_candidate_only"
+      ],
+      "consumer_roles": [
+        "research_control_training"
+      ],
+      "aliases": [],
+      "legacy_relative_paths": []
     }
   ],
   "bundles": [

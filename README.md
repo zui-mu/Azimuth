@@ -85,3 +85,5 @@ python -B -m azimuth.pipeline.reconstruct_observations $job "$run-fit" --source-
 ```
 
 `--policy raw_a` 可省略权重。`--image-only` 关闭轮廓，仅允许 raw_a。`--no-reuse` 用于等价复验。三个命令均须指定绝对项目根。相对输出按项目根解释，JSON 的父目录使用独立的新目录或空目录。拟合目录必须新建。研究入口从已封存的检测与可见掩码开始，详见[观测契约](docs/contracts/observation.md)。
+
+研究使用的三候选封存、重载与独立评分见[预测契约](docs/contracts/prediction.md)。正式默认选择与历史 CLI 不变。

@@ -322,6 +322,12 @@ TASK_ACCESS_POLICIES = {
         "allowed_lifecycle": ALLOWED_LIFECYCLE_STATUSES,
     },
 }
+TASK_ACCESS_POLICIES["candidate_replay"] = {
+    **TASK_ACCESS_POLICIES["runtime_inference"],
+    "allowed_kinds": RUNTIME_ASSET_KINDS | {"research_artifact"},
+    "allowed_lifecycle": TASK_ACCESS_POLICIES["runtime_inference"]["allowed_lifecycle"]
+                         | {"historical_training_output"},
+}
 _IDENT_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_.:/-]*$")
 _SHA256_RE = re.compile(r"^[0-9a-f]{64}$")
 _FORBIDDEN_REGISTRY_ROOT_KEYS = frozenset({"project_root", "asset_root", "root"})
@@ -983,6 +989,12 @@ class AssetResolver:
         policy_name = policy_name or self.access_policy
         if isinstance(entry, AssetRef):
             kind, allowed, label = entry.asset_kind, policy["allowed_kinds"], "asset"
+            if (policy_name == "candidate_replay"
+                    and entry.logical_id not in {"geometry_weights", "expanded_weights", "control_weights",
+                                                 "upper_encoder", "lower_encoder", "smplx_neutral_template",
+                                                 "chair_cad", "chair_cad_mesh",
+                                                 "furniture.legacy_hard_chair.collision_regions"}):
+                raise ValueError("Access denied outside research candidate scope")
         elif isinstance(entry, AssetBundle):
             kind, allowed, label = entry.bundle_kind, policy["allowed_bundle_kinds"], "bundle"
         else:

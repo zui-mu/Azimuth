@@ -317,7 +317,7 @@ class Asset2BResolverBoundaryTests(unittest.TestCase):
         registry = ROOT / "configs/assets/project_assets_v1.json"
         doc = json.loads(registry.read_text(encoding="utf-8"))
         self.assertEqual(doc["schema_version"], 3)
-        self.assertEqual(len(doc["assets"]), 72)
+        self.assertEqual(len(doc["assets"]), 74)
         self.assertEqual(len(doc["bundles"]), 13)
         self.assertEqual(len({a["sha256"] for a in doc["assets"]}), len(doc["assets"]))
         sealed = next(b for b in doc["bundles"] if b["logical_id"] == "furniture.l5_sofa_holdout.sealed")
