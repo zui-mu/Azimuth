@@ -21,8 +21,22 @@
 ```text
 python -B -m experiments.freeze_candidates PROJECT RUN
 python -B -m experiments.predict_candidates PROJECT RUN INPUT_HASH
-python -B -m experiments.score_candidates PROJECT RUN INPUT_HASH SEAL_HASH REFERENCES_HASH score1
-python -B -m experiments.score_candidates PROJECT RUN INPUT_HASH SEAL_HASH REFERENCES_HASH score2
+python -B -m experiments.score_candidates PROJECT RUN INPUT_HASH SEAL_HASH REFERENCES_HASH score1 --mode historical
+python -B -m experiments.score_candidates PROJECT RUN INPUT_HASH SEAL_HASH REFERENCES_HASH score2 --mode historical
 ```
 
 三候选定向入口只登记八组已见回归输入。预测、协议、引用、逐例评分、失败和调用证据随实验长期保留于项目内，不进 Git。临时特征只在进程内存在，重评分不依赖它们。禁止用新跑分覆盖历史证据。
+
+## 历史依据与重评
+
+- 冻结与历史重评分共用 experiments.historical_inputs.history。预先固定三份旧锁及两个成绩文件的 SHA-256。blind 用 blind，devel 和 standard 用 development，regression 用 seated_pose_continuation 的 acceptance。只有 acceptance 的历史键接受反斜杠并相对原研究目录解释。重复身份、缺项、来源或摘要不符都不能声明历史等价。32 份 RGB/相机及参考索引逐项核对。standard 的 quality.json 仅由已锁索引的逐例摘要绑定。评分进程重建旧引用，推理进程不访问这些文件。
+- 默认 historical 模式要求非空登记分母上全部评分完整，精修前后指标、判定、方法、漂移、图像诊断与旧值精确相同。退出码必须为零且 metrics.json 的 equivalence_status 为 PASS，compared 和 exact 均等于 total。两次一致只说明可重复。执行状态、评分完整性、历史一致性、末态物理判定分列，unresolved 可以等价，物理失败仍保留。
+- 普通 --mode score 允许历史数据缺席或不一致，仍需封条、输入和获授权的评分参考。此时 equivalence_status 为 NOT_REQUIRED，不授予历史等价。已知来源外的新输入不进入历史回归。
+- score1、score2 保持兼容。独立重评应使用外部新审计目录名（architecture-r5a1- 加 UTC 时间戳，预先创建），保留原预测批次身份。evaluation_id 取 eval- 加 1–63 位英数、连字符或下划线，首位英数。目录独占，evaluation.json 绑定输入、封条、参考、策略、线程、评分器版本与源码摘要。保存审计目录时连同来源批次一并保留，禁止覆盖。
+
+```text
+python -B -m experiments.score_candidates PROJECT RUN INPUT_HASH SEAL_HASH REFERENCES_HASH eval-third --output-run NEW_AUDIT --mode historical
+python -B -m experiments.expanded_scope PROJECT LOCK_FILE [LOCK_FILE ...]
+```
+
+正式黄金资产复核以固定版本注册表摘要和 Expanded 的必需角色、资产包独立构造预期声明、验证及消费记录。逐个核对角色、版本、权限、摘要和访问范围。历史检查器的固定计数告警留档，不能删除资产或改写旧锁来消除。
