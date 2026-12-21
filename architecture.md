@@ -58,3 +58,19 @@ R4-D.1 与 R4-D.2 使用[分层观测身份与独立三角化策略](docs/decisi
 R4-D.2 由 pipeline 离线编译来源并编排独立研究重建。reconstruction 复用 camera、human 和公共观测，使用 pipeline 提供的 furniture 原网格。adapters 解析只读资产。CP2 校准与轮廓选支仅适用于显式研究路径，旧入口、物理验证与模型选择保持原状。
 
 R4-D.3 在固定列消费者统一校验 Pilot Body12，在三个研究命令统一预检项目内新运行目标。通用三角化继续接受不同合法点集。见 [ADR-008](docs/decisions/ADR-008-observation.md)。
+
+## R4-E.1 独立物理验证
+
+R4-D 已由 PR #6 合入。环境验证从指定模板和候选原姿独立前向，保留历史盒策略与原 CAD 的不同判据和数值精度。新证书不替换默认输出。见 [ADR-009](docs/decisions/ADR-009-environment-verification.md) 和[验证契约](docs/contracts/verification.md)。
+
+## R4-E.2 独立人体检查
+
+研究入口 `azimuth.pipeline.verify_pose` 增加可选的 `body/1`。与环境检查共享同一次候选前向。human 生成区域，verification 负责双策略自交证据、限位和分域聚合。接触和静力继续未检。依据见 [ADR-009](docs/decisions/ADR-009-environment-verification.md) 与[验证契约](docs/contracts/verification.md)。
+
+## R4-E.2.1 与 R4-E.3 独立交互验证
+
+见 [ADR-009](docs/decisions/ADR-009-environment-verification.md)。人体自交在根姿归零后测量，历史 SAT、接触与力矩仍使用家具系。pipeline 独立绑定候选、模板、家具及交互声明。interaction 校验任务，human 给出固定采样，verification 使用 furniture 有限面并独立复核力和力矩。算法不提供验收结果。新策略仅在显式调用时产生版本 3 证书。
+
+### R4-E.4 声明与判定边界
+
+`core.intent_record` 共享不可变数据与唯一的声明格式校验。验证器在消费端复核原文、摘要及资源身份。接触与各层证书采用相同的判定优先级，有限面法向逐壳复核。完整任务授权仍关闭。

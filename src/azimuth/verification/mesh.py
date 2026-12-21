@@ -71,19 +71,7 @@ def assess_mesh(vertices, faces, chair, template):
             or faces.min() < 0 or faces.max() >= len(vertices)):
         raise ValueError("Expected a finite indexed mesh aligned with the rest template")
 
-    triangles = vertices[faces]
-    midpoints = ((triangles + np.roll(triangles, -1, axis=1)) * 0.5).reshape(-1, 3)
-    samples = np.concatenate([vertices, midpoints, triangles.mean(axis=1)])
-    depth_by_box, counts, enclosed = {}, {}, []
-    for box in chair["collision_boxes"]:
-        name, low, high = box["name"], box["min"], box["max"]
-        depth_by_box[name] = max(0.0, -1000 * float(box_signed_distance(samples, box).min()))
-        counts[name] = triangle_box_hits(triangles, low, high)
-        if not counts[name]:
-            center = (np.asarray(low) + np.asarray(high)) / 2
-            if abs(_mesh_winding(triangles, center)) >= 0.5:
-                enclosed.append(name)
-
+    components = component_metrics(vertices, faces, chair["collision_boxes"])
     seat = chair["seat_contact"]
     floor = chair["floor_z"]
     seat_minimum, foot_minimum = {}, {}
@@ -100,13 +88,35 @@ def assess_mesh(vertices, faces, chair, template):
         }
     floor_minimum = float(1000 * (vertices[:, 2].min() - floor))
     return {
-        "triangle_inset_tolerance_mm": TRIANGLE_TOLERANCE_M * 1000,
-        "intersecting_triangles_by_component": counts,
-        "components_enclosed_by_human_mesh": enclosed,
-        "sampled_penetration_mm_by_component": depth_by_box,
-        "maximum_sampled_penetration_mm": max(depth_by_box.values(), default=0.),
+        **components,
         "seat_gap_mm": seat_minimum,
         "feet_gap_mm": foot_minimum,
         "floor_minimum_gap_mm": floor_minimum,
         "ground_penetration_mm": max(0., -floor_minimum),
+    }
+
+
+def component_metrics(vertices, faces, boxes, *, enclosure=True):
+    """Preserve caller precision: Expanded uses float64, Placement float32."""
+    if not boxes:
+        raise ValueError("Missing collision boxes")
+    triangles = vertices[faces]
+    midpoints = ((triangles + np.roll(triangles, -1, axis=1)) * 0.5).reshape(-1, 3)
+    samples = np.concatenate([vertices, midpoints, triangles.mean(axis=1)])
+    depth_by_box, counts, enclosed = {}, {}, []
+    for box in boxes:
+        name, low, high = box["name"], box["min"], box["max"]
+        depth_by_box[name] = max(0.0, -1000 * float(box_signed_distance(samples, box).min()))
+        counts[name] = triangle_box_hits(triangles, low, high)
+        if enclosure and not counts[name]:
+            center = (np.asarray(low) + np.asarray(high)) / 2
+            if abs(_mesh_winding(triangles, center)) >= 0.5:
+                enclosed.append(name)
+
+    return {
+        "triangle_inset_tolerance_mm": TRIANGLE_TOLERANCE_M * 1000,
+        "intersecting_triangles_by_component": counts,
+        **({"components_enclosed_by_human_mesh": enclosed} if enclosure else {}),
+        "sampled_penetration_mm_by_component": depth_by_box,
+        "maximum_sampled_penetration_mm": max(depth_by_box.values(), default=0.),
     }

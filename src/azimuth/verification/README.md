@@ -36,3 +36,27 @@
 ## 归属记录
 
 机器可读定义位于 [modules.json](../../../configs/architecture/modules.json)，全量所有权表见 `outputs/local_audit/architecture-r2-20261216T030536Z/module_ownership.csv`（本地审计）。总架构索引见 [模块地图](../../../docs/architecture/module_map.md)。
+
+## 离线验证一份项目内输出
+
+在项目工作树设置 `PYTHONPATH=src`，原 CAD 策略还需要按安装指南加入已配置的 SciPy、libigl 与 rtree。替换下列项目根、已有姿态路径与全新运行名。
+
+```powershell
+python -B -m azimuth.pipeline.verify_pose outputs/runs/example/baseline.npz furniture.table_variant outputs/runs/verify-example/certificate.json --project-root $ProjectRoot --policy cad/1
+```
+
+硬椅可使用 `furniture.legacy_hard_chair` 与 `expanded/1` 或 `placement/1`。策略 PASS 仅证明本次环境项目通过。[验证契约](../../../docs/contracts/verification.md)规定输出、状态和兼容范围。
+
+## 同时检查人体
+
+在上面的命令追加 `--body-policy body/1`，输出改用全新运行名。需本地注册的中性模板和关节表，以及 SciPy、libigl、rtree。检查 `environment_status`、`body_status`、`policy_status` 和逐项证据。退出 2 包括无法解释的相交，退出 0 也不代表完整物理认证。
+
+## 验证预先声明的交互
+
+在项目根的开发工作树设置 PYTHONPATH 为 src 和可选几何依赖。以独立任务摘要为准，输出目录须全新。示例命令使用 PowerShell 已绑定的项目路径与摘要变量。
+
+```powershell
+python -B -m azimuth.pipeline.verify_pose $pose furniture.table_variant outputs/runs/check-contact/result.json --project-root $project --policy cad/1 --body-policy body/1 --interaction-policy static/1 --intent $task --intent-sha256 $pin
+```
+
+任务按[交互契约](../../../docs/contracts/interaction.md)生成，放在项目 outputs 下。省略任务和摘要只做距离诊断。硬椅可改用 expanded/1 配 seat，或 placement/1 配 sit_seat、lean_back、touch_back、stand_beside，不带任务文件。核对 checks.contact、support 和 statics，未覆盖范围返回 NOT_CHECKED。退出 0 只代表策略通过。

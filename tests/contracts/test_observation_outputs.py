@@ -17,7 +17,7 @@ class ResearchOutputTests(unittest.TestCase):
         self.addCleanup(tmp.cleanup)
         self.root = root = Path(tmp.name).resolve()
         self.context = ProjectContext(root, root, root, None)
-        self.enterContext(patch.object(observation_source, "resolve_project_context",
+        self.enterContext(patch("azimuth.pipeline.research_output.resolve_project_context",
                                        return_value=self.context))
         self.dir = root / "outputs/local_audit/run"
         self.dir.mkdir(parents=True)

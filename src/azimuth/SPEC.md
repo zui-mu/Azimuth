@@ -49,3 +49,19 @@ R3-C 通过 C1–C6 逐项消融证明了丢弃初始化/冗余加载移除的�
 ### R4-D.3
 
 公共观测和固定列消费分层，研究写入使用显式 ProjectRoot。
+
+### R4-E.1
+
+新增独立研究验证入口。pipeline 解析项目输入和新目标，verification 依赖 core、human、furniture 重算并判定环境子集。正式入口不消费新证书。见 [ADR-009](../../docs/decisions/ADR-009-environment-verification.md)。
+
+### R4-E.2
+
+人体区域属于 human，验证策略与证书属于 verification，pipeline 使用 adapters 完成权限与输入绑定。独立验证可显式追加人体检查，仍不认证承重和静力。
+
+### R4-E.3
+
+[交互输入](interaction/SPEC.md)通过 [pipeline](pipeline/SPEC.md) 绑定任务。[验证](verification/SPEC.md)只消费数据，重新计算有限表面接触和单位体重静力。研究命令显式选择，正式入口不变。
+
+### R4-E.4 声明与判定边界
+
+`core` 持有声明的纯数据契约。interaction 与 verification 分别校验同一份原文，pipeline 编排绑定，不增加业务层反向依赖。

@@ -53,3 +53,19 @@ observation_replay 接受三视 e3-body12/1 和独立图像摘要，严格校验
 ### R4-D.3
 
 研究命令统一使用 observation_source.research_output 和 adapters.assets 的项目根与目标路径检查，输出仅限项目 outputs/local_audit 或 outputs/runs 下新运行，拒绝追加到历史归档。
+
+### R4-E.1
+
+`verify_pose.request_for` 注入项目内已登记人体和家具，Stage 2 只接受显式目录与独立锁定的两份摘要。`verify_pose.run` 写独立环境证书，检查和判决交给 verification。D.3 写入守卫提取为 `research_output.research_output`，原导入保持有效。CLI 契约见[验证契约](../../../docs/contracts/verification.md)。
+
+### R4-E.2
+
+`verify_pose --body-policy body/1` 通过现有资产解析器另绑定关节表，返回独立环境、人体及联合判决。未指定时保持 E.1。输入与新证书均沿用 D.3 项目内路径规则。
+
+### E.3 联合证书
+
+`verify_pose` 可显式追加交互策略及独立任务文件与 SHA-256。输入仍经项目路径校验。具体字段和退出语义见[验证契约](../../../docs/contracts/verification.md)。候选归档无权选择采样点或覆盖检查。
+
+### R4-E.4 声明与判定边界
+
+`request_for` 传递 `BoundIntent`，声明随模板和家具成员一起交由验证器复核。非法绑定按无效输入处理，命令退出码只代表策略结果。

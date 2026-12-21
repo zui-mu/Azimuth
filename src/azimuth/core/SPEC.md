@@ -37,3 +37,7 @@ owns: [src/azimuth/core/, src/azimuth/core/README.md, src/azimuth/core/SPEC.md]
 ## 关键取舍与已知边界（Decisions & Known Limits）
 
 本模块只统一 R4-A 坐标/旋转/刚体变换原语与冻结展开所需兼容导出；历史 `code/azimuth/body.py`、Unified `_core` 与 Placement 不修改，三角化/碰撞/网格几何完整统一留待后续 R4 专项。见 [ADR-002](../../../docs/decisions/ADR-002-coordinates-and-camera.md)、[坐标契约](../../../docs/contracts/coordinates.md) 与 [依赖规则](../../../docs/architecture/dependencies.md)。
+
+### R4-E.4 声明与判定边界
+
+`intent_record` 定义 `azimuth.intent/1` 的只读数据格式、必填字段和校验函数。只处理调用方提供的字节与身份，不接触文件、几何、求解与授权。
