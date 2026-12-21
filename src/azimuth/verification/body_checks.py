@@ -1,4 +1,6 @@
 """Additional mandatory checks for the opt-in body/1 scope."""
+from time import perf_counter
+
 import torch
 
 from azimuth.human.ownership import attribution
@@ -52,10 +54,19 @@ def evaluate(body, vertices, q, binding, policy):
             names=JOINT_NAMES, components="native axis-angle XYZ rad -> deg",
             placement=ranges, static_prior=prior)
     try:
-        # Only a second, neutral reference. The posed forward belongs to environment.verify.
-        reference, _ = body(torch.zeros(55, 3, dtype=torch.float32), torch.zeros(3, dtype=torch.float32))
+        # Undoing the root after float32 skinning cannot restore lost low bits.
+        zero = torch.zeros(3, dtype=torch.float32)
+        reference, _ = body(torch.zeros(55, 3, dtype=torch.float32), zero)
+        local = torch.from_numpy(q.copy())
+        local[0].zero_()
+        posed = bool(local.any())
+        start = perf_counter()
+        intrinsic = body(local, zero)[0] if posed else reference
+        elapsed = (perf_counter() - start) * 1000 if posed else 0.
         checks["self_intersection"] = sc.analyze(
-            vertices, reference.numpy(), body.faces, weights, labels, q)
+            intrinsic.numpy(), reference.numpy(), body.faces, weights, labels, local.numpy())
+        checks["self_intersection"].update(space="zero_root_and_translation/1",
+                                           intrinsic_forward_ms=elapsed)
     except (ImportError, OSError):
         checks["self_intersection"] = dict(status="NOT_CHECKED", reason="missing_geometry_dependency")
     except (RuntimeError, FloatingPointError):

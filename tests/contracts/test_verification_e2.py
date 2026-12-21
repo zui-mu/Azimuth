@@ -152,6 +152,22 @@ class BodyChecks(unittest.TestCase):
         self.assertEqual(len(raw["regions"]["excluded_faces"]["boundary"]), 469)
         self.assertEqual(len(raw["regions"]["excluded_faces"]["unassigned"]), 130)
 
+    def test_intrinsic_ignores_root_but_not_elbow(self):
+        root = next((p for p in Path(__file__).resolve().parents if (p / ".git").is_dir()), None)
+        if root is None or not (root / "model/characters/smplx_neutral/SMPLX_NEUTRAL.npz").is_file():
+            self.skipTest("Local neutral body not installed")
+        for bend in (0., 2.4):
+            results = []
+            for x, angle in ((-.4, 0.), (-2., 0.), (2., .9)):
+                q = np.zeros((55, 3))
+                q[0, 1], q[18, 1] = angle, bend
+                req = request_for(root, BodyPose(q, [x, .8518, 0]), "furniture.legacy_hard_chair",
+                                  policy="placement/1", body_policy="body/1")
+                raw = env.verify(req)["checks"]["self_intersection"]
+                results.append([raw[k] for k in ("current", "blocking", "unexplained", "status")])
+                self.assertEqual(bool(raw["new"]), bool(bend))
+            self.assertEqual(results, [results[0]] * 3)
+
     def test_missing_geometry_libraries(self):
         with patch.dict("sys.modules", {"scipy.spatial.transform": None, "igl": None}):
             with self.assertRaises(ImportError):
