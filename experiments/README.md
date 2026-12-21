@@ -10,3 +10,7 @@
 - 正式运行时 `src/azimuth/` 不得导入本目录；历史 403 个 outputs Python 仅分类登记/原位保留（分类≠全部迁移），完整登记见 `configs/architecture/outputs_python_registry.json`，规则与后续迁移批次见 `configs/architecture/outputs_python_rules.json` 与 [R3-D 记录](../docs/migration/r3d_history_classification.md)。
 - 相关契约与指南：[docs/migration/overview.md](../docs/migration/overview.md)、[模块地图](../docs/architecture/module_map.md)、[依赖规则](../docs/architecture/dependencies.md)、[迁移路线](../docs/migration/overview.md)。
 - 本目录不允许存放本机绝对路径、密钥或未登记的大文件；许可资产、权重与缓存按 [资产准备指南](../docs/guides/asset_preparation.md) 管理。
+
+## 候选重放
+
+[运行方式与信任边界](../docs/contracts/prediction.md)涵盖 freeze_candidates、predict_candidates 与 score_candidates 三个独立进程。

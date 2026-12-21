@@ -28,3 +28,7 @@
 ## 第一批拆分文件（与 R3 衔接）
 
 `outputs/training/combined_motion_study/{predict,run_study}.py`、`full_body_refinement_study/{refine,assess}.py`、`full_body_pose_study/full_body.py`、`full_body_geometry_study/geometry_study.py`、`direct_arm_pose_study/{direct_arm_study,arm_ik}.py`、lower_body 研究链 runtime 模块；以及 `research/video_guided_pose/training/wholebody_eval.py`（pilot 分支）。具体逐路径目标见本地审计迁移矩阵。
+
+## 预测与评分交接
+
+[独立重放](../contracts/prediction.md) 复用原计算模块与原生档案，历史 assess 对照和 R4-E 评分在 experiments 运行。后续训练损失、检查点选择、晋升、研究链编排及统一 CLI 分阶段处理。原历史入口继续只读。
