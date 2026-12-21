@@ -19,7 +19,7 @@ owns: [src/azimuth/interaction/]
 
 ## 依赖与越界禁令（Allowed Dependencies & Forbidden Reaches）
 
-只依赖标准库。不接收姿态、顶点列表或自报结论，不生成姿态，不求解静力。
+仅依赖 `azimuth.core.intent_record` 的纯数据契约及标准库。不接收姿态、顶点列表或自报结论，不生成姿态，不求解静力。
 
 ## 数据契约与不变量（Data Contract & Invariants）
 
