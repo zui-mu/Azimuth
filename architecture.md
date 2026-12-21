@@ -66,3 +66,7 @@ R4-D 已由 PR #6 合入。环境验证从指定模板和候选原姿独立前�
 ## R4-E.2 独立人体检查
 
 研究入口 `azimuth.pipeline.verify_pose` 增加可选的 `body/1`。与环境检查共享同一次候选前向。human 生成区域，verification 负责双策略自交证据、限位和分域聚合。接触和静力继续未检。依据见 [ADR-009](docs/decisions/ADR-009-environment-verification.md) 与[验证契约](docs/contracts/verification.md)。
+
+## R4-E.2.1 与 R4-E.3 独立交互验证
+
+见 [ADR-009](docs/decisions/ADR-009-environment-verification.md)。人体自交在根姿归零后测量，历史 SAT、接触与力矩仍使用家具系。pipeline 独立绑定候选、模板、家具及交互声明。interaction 校验任务，human 给出固定采样，verification 使用 furniture 有限面并独立复核力和力矩。算法不提供验收结果。新策略仅在显式调用时产生版本 3 证书。
