@@ -1631,6 +1631,30 @@ def check_asset_governance(root: Path) -> tuple[list[str], dict]:
 # aggregate run
 # ---------------------------------------------------------------------------
 
+def check_training_boundary(root: Path) -> list[str]:
+    """Offline optimization may use public math but not scoring or historical executables."""
+    failures = []
+    for path in (root / "training").rglob("*.py"):
+        rel = path.relative_to(root).as_posix()
+        tree = ast.parse(path.read_text(encoding="utf-8"))
+        for node in ast.walk(tree):
+            modules = []
+            if isinstance(node, ast.Import):
+                modules = [entry.name for entry in node.names]
+            elif isinstance(node, ast.ImportFrom):
+                modules = [node.module or ""]
+                modules.extend(f"{node.module}.{item.name}" for item in node.names)
+            for name in modules:
+                if (name.split(".")[0] in {"outputs", "experiments", "research", "runpy", "importlib"}
+                        or name.startswith(("azimuth.training", "azimuth.verification"))):
+                    failures.append(f"{rel}:{node.lineno} forbidden training dependency {name}")
+            if isinstance(node, ast.Constant) and isinstance(node.value, str):
+                if any(term in node.value for term in ("held_out.json", "outcome.json", "decision.json",
+                                                       "development.json", "selected_fast")):
+                    failures.append(f"{rel}:{node.lineno} training reads evaluation or release field")
+    return failures
+
+
 def run_checks(root: Path = ROOT, expected_baseline_sha: str = EXPECTED_BASELINE_SHA256) -> dict:
     configs = root / "configs/architecture"
     baseline_path = configs / "legacy_baseline.json"
@@ -1650,6 +1674,7 @@ def run_checks(root: Path = ROOT, expected_baseline_sha: str = EXPECTED_BASELINE
         modules = load_json(modules_path)
         failures = check_target_modules(modules, root)
         result["target_graph"]["failures"].extend(failures)
+    result["target_graph"]["failures"].extend(check_training_boundary(root))
     formal_failures = scan_formal_sources(root, modules) if modules else []
     result["target_graph"]["checks"]["formal_source_forbidden_reference_failures"] = formal_failures
     if formal_failures:
