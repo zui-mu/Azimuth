@@ -28,3 +28,7 @@ owns: [src/azimuth/interaction/]
 ## 关键取舍与已知边界（Decisions & Known Limits）
 
 缺图时不从实测倒推任务。哈希只证明字节一致，完整授权需独立登记。
+
+### R4-E.4 声明与判定边界
+
+`intent.bind` 通过 `core.intent_record.declaration` 校验并返回 `BoundIntent`。冻结字节、独立摘要和四项资源身份，不传递可变解析结果或授权状态。

@@ -50,3 +50,7 @@ pipeline 在候选归档之外校验独立 JSON 原文和任务方预先固定�
 每条关系需要 body_part、target_object（家具 ID、ground 或 body）、target_surface、role。部位名包含左右身份，地面目标和面名均为 ground。所有必需关系取交集。support/load 允许附加 minimum_load（0.01 至 1 个体重，沿法向）。touch 与 incidental 至少命中一点。allowed 记录可选接触，unknown 保留未检。clearance、free、hover 至少净空 10 mm，forbidden 排除包含 10 mm 边界的窗口。proximity 为正侧有限距离 (5,50] mm。人体内部关系单列未检，不允许施加外力。Placement 固定任务另用历史 ALL、ANY、FORBIDDEN 集合。
 
 采样不接受候选传入的顶点号。human.contact_sites 绑定中性 10475 顶点域，使用 Placement 皮重最大归属、Expanded 既定座臀和跟/前掌规则，以及历史 P5C 的骨盆四点、足底 16 mm 带、掌部 12 点与静息法向邻域、膝肘和背点。无可信部位则保留未检。原始三角形、来源多边形、组件和最近点来自固定区域图。相同身体部位、顶点集合、接触位置及法向完全相同的重复支撑只建一组，取更大最低载荷。部分重叠共用顶点且无法独立归组时保留不确定。不同身份不因空间邻近合并。
+
+### R4-E.4 声明与判定边界
+
+`task` 是可打印、非空、无首尾空白的任务标识。可执行任务由环境与 `interaction_policy` 的封闭组合决定，声明仅支持 `static/1`。`bind` 返回不可变 `BoundIntent`，绑定原始字节、独立摘要、家具 ID、模板、CAD 与区域文件摘要。消费者复核同一契约及实际资源，拒绝普通元组、重复键、额外字段、非法角色、错配表面与调用者提供的采样。声明引用未登记的部位或有限面属于无效输入。已知部位缺少可信测量则保留未检。原文摘要不能授予认证资格。

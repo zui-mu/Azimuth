@@ -14,7 +14,7 @@
 | 架构基础 PR #2 合并（历史完成） | 合并已验证架构基础候选并建立里程碑 | PR #2 已合并（merge commit `a619cbb1276b01277ab6a21be04ab15002daa22d`，Git tree `303f141be2f8e6bdf4aa56d7166ab6a6aa2b4eb5`）；`milestone/architecture-foundation` 已建立；R4-B.6.2 独立复核 PASS；实时进度与默认/后续边界见当前状态 | [当前状态](current_status.md) |
 | R4-C | 家具资产身份、单位、地面、原始网格、渲染网格、碰撞代理、有限表面与几何查询统一 | PR #5 已合并。含 `load_chair` 实际输入合法性、硬椅/通用家具契约与负控；不改变物理阈值与历史数字 | [R4 计划](../migration/r4_core_interfaces.md) |
 | R4-D | 公共几何与观测接口、关节映射、三角化、置信度、遮挡、缓存身份及重复计算治理 | D.1–D.3 已独立复核并在 PR #6 合入 main | [R4 计划](../migration/r4_core_interfaces.md) |
-| R4-E | 独立物理验证体系（碰撞/自交/地面/净空/限位/有限面接触/承重/静力） | E.1–E.3 已接入研究入口，E.4 独立复核待授权。必检项缺证据不得通过 | [验证契约](../contracts/verification.md) |
+| R4-E | 独立物理验证体系（碰撞/自交/地面/净空/限位/有限面接触/承重/静力） | E.1–E.4 已接入研究验证入口并核对历史兼容性。完整认证未开放。必检项缺证据不得通过 | [验证契约](../contracts/verification.md) |
 | R4-F | 历史实验、训练数据、监督、权重与评分结论影响范围审计 | 待单独授权。按实际依赖证据区分重评分、重制标签或重训 | [实验契约](../contracts/experiment.md) |
 | R5 | 拆分训练、推理、评分与流程编排 | 待授权。`pipeline`/`cli` 与 `training`/`experiments` 分离；推理无评分标签可运行 | [R5 计划](../migration/r5_pipeline_separation.md) |
 | R6 | 统一模块、算法能力、模型、数据资产、实验结果五类登记与追溯 | 待授权。优先扩展已有注册表；许可资产不入 Git | [R6 计划](../migration/r6_asset_registry.md) |

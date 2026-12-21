@@ -47,3 +47,7 @@ owns: [src/azimuth/verification/, src/azimuth/verification/README.md, src/azimut
 
 全网格自交采用去根姿和位移的独立前向，静息局部姿复用零姿。历史 SAT 保持家具系。
 `legacy_contact` 处理原座面与 Placement 集合，`contact` 查询原始有限面和外部支撑，`statics` 复核非负摩擦力和力矩。版本 3 不导入 interaction，接收 pipeline 已绑定的字节与摘要。未登记完整任务不能签发完整通过。
+
+### R4-E.4 声明与判定边界
+
+`Request.intent` 只接受 `BoundIntent` 或无声明。消费端从原文复核数据契约和资源身份，拒绝普通元组。接触、支撑与联合判定采用 `policies.aggregate`，壳体按共边连通检查朝外性。

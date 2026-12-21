@@ -61,3 +61,7 @@ R3-C 通过 C1–C6 逐项消融证明了丢弃初始化/冗余加载移除的�
 ### R4-E.3
 
 [交互输入](interaction/SPEC.md)通过 [pipeline](pipeline/SPEC.md) 绑定任务。[验证](verification/SPEC.md)只消费数据，重新计算有限表面接触和单位体重静力。研究命令显式选择，正式入口不变。
+
+### R4-E.4 声明与判定边界
+
+`core` 持有声明的纯数据契约。interaction 与 verification 分别校验同一份原文，pipeline 编排绑定，不增加业务层反向依赖。
