@@ -57,3 +57,7 @@ R3-C 通过 C1–C6 逐项消融证明了丢弃初始化/冗余加载移除的�
 ### R4-E.2
 
 人体区域属于 human，验证策略与证书属于 verification，pipeline 使用 adapters 完成权限与输入绑定。独立验证可显式追加人体检查，仍不认证承重和静力。
+
+### R4-E.3
+
+[交互输入](interaction/SPEC.md)通过 [pipeline](pipeline/SPEC.md) 绑定任务。[验证](verification/SPEC.md)只消费数据，重新计算有限表面接触和单位体重静力。研究命令显式选择，正式入口不变。

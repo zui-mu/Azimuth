@@ -42,3 +42,11 @@
 
 - 目标所有者：`interaction`（语义/候选/承重/镜像定义）；`verification`（独立接触判定实现与阈值消费）；`furniture`（表面几何）；禁止在 `refinement`/`generation` 中私改验收条件。
 - 晋升回归：R1 四类语义/有限面/正反例夹具与历史数字保持；接触/支撑/侧带阈值版本哈希；镜像商类与去重唯一性；运行时不读参考；`scripts/check_architecture.py` 检查依赖方向。
+
+## 独立声明 azimuth.intent/1
+
+pipeline 在候选归档之外校验独立 JSON 原文和任务方预先固定的 SHA-256。必填 schema、policy（static/1）、task、source、furniture（逻辑 ID）、template、cad、surfaces（后三个分别为模板、网格原文件和区域文件摘要）及非空 relations。来源 user、task 为先验任务，hypothesis 为待测假说，reference 只供隔离评分。声明和实测证据分栏。自带散列仅校验完整性，不能证明授权。
+
+每条关系需要 body_part、target_object（家具 ID、ground 或 body）、target_surface、role。部位名包含左右身份，地面目标和面名均为 ground。所有必需关系取交集。support/load 允许附加 minimum_load（0.01 至 1 个体重，沿法向）。touch 与 incidental 至少命中一点。allowed 记录可选接触，unknown 保留未检。clearance、free、hover 至少净空 10 mm，forbidden 排除包含 10 mm 边界的窗口。proximity 为正侧有限距离 (5,50] mm。人体内部关系单列未检，不允许施加外力。Placement 固定任务另用历史 ALL、ANY、FORBIDDEN 集合。
+
+采样不接受候选传入的顶点号。human.contact_sites 绑定中性 10475 顶点域，使用 Placement 皮重最大归属、Expanded 既定座臀和跟/前掌规则，以及历史 P5C 的骨盆四点、足底 16 mm 带、掌部 12 点与静息法向邻域、膝肘和背点。无可信部位则保留未检。原始三角形、来源多边形、组件和最近点来自固定区域图。相同身体部位、顶点集合、接触位置及法向完全相同的重复支撑只建一组，取更大最低载荷。部分重叠共用顶点且无法独立归组时保留不确定。不同身份不因空间邻近合并。
