@@ -78,3 +78,6 @@ R4-D 已由 PR #6 合入。环境验证从指定模板和候选原姿独立前�
 ## 候选重放与独立评分
 
 [ADR-010](docs/decisions/ADR-010-prediction-seal.md) 在 pipeline 封存候选，在 experiments 独立重评。历史等价回归额外验证原研究输入锁、评分依据及完整分母，普通评分不授予历史等价。训练、选权和正式发布仍有各自授权边界。两个 Control 历史文件仅用于研究，详见[预测契约](docs/contracts/prediction.md)。
+
+Expanded 的数据与梯度归 training，候选选择和留出复核归 experiments，正式晋升单独授权。见[训练与选择契约](docs/contracts/expanded_training.md)。
+研究选权在实验层复用项目路径解析和 replay_safety 的未封存审计根校验。内存训练候选封装独立于正式权重格式，回放完成、历史等价与发布授权分别核验。

@@ -45,3 +45,5 @@
 [预测结果契约](prediction.md)规定独立运行、封存、分母、评分授权与留存。Control 仅新增两项原址研究登记，不计入正式默认依赖。
 
 历史重评按[封存与重评契约](prediction.md)使用独占评价目录。历史等价回归须同时核验完整分母与逐项精确匹配。普通评分与物理认证各自独立。
+
+Expanded 的数据与梯度归 training，候选选择和留出复核归 experiments，正式晋升单独授权。见[训练与选择契约](expanded_training.md)。
