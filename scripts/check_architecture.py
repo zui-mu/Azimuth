@@ -1437,7 +1437,20 @@ def check_asset_governance(root: Path) -> tuple[list[str], dict]:
         compat = set(entry.get("compatibility", []))
         if rel.startswith("outputs/"):
             allowed_compat = "historical_default_entry_path_required" in compat and legacy_default_paths.get(lid) == rel
-            if not allowed_compat:
+            # Two existing research files stay in place. No runtime roles or path wildcards.
+            research_pins = {
+                "control_weights": ("weights.pt", "28f693e2032a150fa4115ac9b80c259249ff0b18b4b1eccc210a57f1afab67e1"),
+                "control_training": ("training.json", "d5ad37496c752fb53badcff84bbcda9d23ac0ce65fd357df9a866ba73ed7aec6"),
+            }
+            allowed_research = (
+                lid in research_pins and ver == "v1"
+                and (rel, sha) == ("outputs/training/combined_motion_study/results/control/" +
+                                   research_pins[lid][0], research_pins[lid][1])
+                and entry.get("asset_kind") == "research_artifact"
+                and entry.get("lifecycle_status") == "historical_training_output"
+                and entry.get("consumer_roles") == ["research_" + lid]
+                and compat == {"research_candidate_only"})
+            if not (allowed_compat or allowed_research):
                 if any(r in RUNTIME_ASSET_ROLES for r in entry.get("consumer_roles", [])):
                     failures.append(f"runtime role still depends on historical outputs path without protected default-entry exception: {lid} -> {rel}")
                 else:

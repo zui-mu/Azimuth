@@ -273,7 +273,7 @@ class ProjectAssetRegistryTests(unittest.TestCase):
         registry = ROOT / "configs/assets/project_assets_v1.json"
         doc = json.loads(registry.read_text(encoding="utf-8"))
         manifest = AssetManifest.from_file(registry)
-        self.assertEqual(len(manifest.entries), 72)
+        self.assertEqual(len(manifest.entries), 74)
         self.assertEqual(len(manifest.bundles), 13)
         self.assertEqual(doc["registry_id"], PROJECT_ASSET_REGISTRY_ID)
         self.assertEqual(doc["registry_version"], PROJECT_ASSET_REGISTRY_VERSION)

@@ -69,3 +69,7 @@ observation_replay 接受三视 e3-body12/1 和独立图像摘要，严格校验
 ### R4-E.4 声明与判定边界
 
 `request_for` 传递 `BoundIntent`，声明随模板和家具成员一起交由验证器复核。非法绑定按无效输入处理，命令退出码只代表策略结果。
+
+### 独立预测
+
+按[预测契约](../../../docs/contracts/prediction.md)，candidate_replay 编排显式候选，prediction 独占写入、封存与重载。初姿复制早于精修。失败、候选存在、精修接受和独立物理通过分开记录。默认 expanded_selection 保持原选择链。

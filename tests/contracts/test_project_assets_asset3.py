@@ -88,7 +88,7 @@ class Asset3UnifiedStoreTests(unittest.TestCase):
         doc = json.loads((ROOT / "configs/assets/project_assets_v1.json").read_text(encoding="utf-8"))
         self.assertEqual(doc["schema_version"], 3)
         self.assertEqual(doc["registry_version"], "Asset-3-v1")
-        self.assertEqual(len(doc["assets"]), 72)
+        self.assertEqual(len(doc["assets"]), 74)
         self.assertEqual(len(doc["bundles"]), 13)
         legacy = json.loads((ROOT / "configs/architecture/expanded_runtime_assets.json").read_text(encoding="utf-8"))
         legacy_paths = {e["logical_id"]: e["path"] for e in legacy["assets"]}
@@ -115,7 +115,7 @@ class Asset3UnifiedStoreTests(unittest.TestCase):
         guard = _load_guard()
         failures, report = guard.check_asset_governance(ROOT)
         self.assertEqual(failures, [])
-        self.assertEqual(report["asset_count"], 72)
+        self.assertEqual(report["asset_count"], 74)
         self.assertEqual(report["bundle_count"], 13)
         self.assertEqual(len(report["historical_default_entry_layout_exceptions"]), 11)
         self.assertTrue(report["incremental_only"])
