@@ -20,6 +20,10 @@ from .rules import clear, seat_gap, supported
 from .policies import PENDING, SCHEMA, SURFACE_EPS_M, strategy
 
 
+# No historical or caller-provided graph is registered for full certification.
+APPROVED_TASKS = frozenset()
+
+
 @dataclass(frozen=True)
 class Binding:
     logical_id: str
@@ -38,6 +42,8 @@ class Request:
     policy: str
     body_policy: str | None = None
     limits: Binding | None = None
+    interaction_policy: str | None = None
+    intent: tuple[bytes, str] | None = None
 
 
 def body_parameters(name, policy):
@@ -83,12 +89,18 @@ def ground(lowest_m, floor_m, policy):
                         penetration_mm=depth), decision, dict(max_mm=limit), ok, "ground_penetration")
 
 
-def _certificate(policy, checks, *, interruption=None, body_policy=None):
+def _certificate(policy, checks, *, interruption=None, body_policy=None, interaction=None):
     params = strategy(policy)
     extra = body_parameters(body_policy, policy)
     if extra:
         params["body"] = extra
         params["required"] += extra["required"]
+    if interaction:
+        from .contact import REQUIRED
+        if not extra:
+            raise ValueError("Interaction requires body/1")
+        params["interaction"] = interaction
+        params["required"] += list(REQUIRED)
     items = dict(checks)
     for k in params["required"]:
         items.setdefault(k, dict(status="NOT_CHECKED", reason=interruption or "missing_result"))
@@ -109,12 +121,27 @@ def _certificate(policy, checks, *, interruption=None, body_policy=None):
                       body_status=_aggregate(extra["required"], items),
                       uncertain=[k for k, v in items.items() if v["status"] == "UNCERTAIN"],
                       not_checked=[k for k, v in items.items() if v["status"] == "NOT_CHECKED"])
+    if interaction:
+        from .contact import REQUIRED
+        combined = _aggregate(params["required"], items)
+        result.update(schema="azimuth.verification/3", verifier="azimuth.verification.environment/3",
+                      scope=result["scope"] + " + " + interaction["task"],
+                      interaction_status=_aggregate(REQUIRED, items), policy_status=combined,
+                      certification_scope="independent replay")
+        # A submitted file and its own checksum do not constitute authorization.
+        declaration = interaction.get("declaration", {})
+        approved = (interaction["task"] == "static/1" and policy == "cad/1"
+                    and declaration.get("source") in ("user", "task")
+                    and interaction.get("intent_sha256") in APPROVED_TASKS)
+        result.update(full_physics_certified=approved and combined == "PASS" and not interruption,
+                      certification_basis="registered_task" if approved else "no_registered_full_task")
     return result
 
 
-def interrupted(policy, code, detail, *, body_policy=None):
+def interrupted(policy, code, detail, *, body_policy=None, interaction_policy=None):
     """No measurements from an interrupted request may count as a pass."""
-    result = _certificate(policy, {}, interruption=code, body_policy=body_policy)
+    interaction = dict(task=interaction_policy) if interaction_policy and body_policy else None
+    result = _certificate(policy, {}, interruption=code, body_policy=body_policy, interaction=interaction)
     result["error"] = dict(kind=code, detail=detail)
     return result
 
@@ -198,6 +225,14 @@ def verify(request):
     body_parameters(request.body_policy, policy)
     if request.limits is not None and request.body_policy is None:
         raise ValueError("Limits require an explicit body policy")
+    interaction = None
+    if request.interaction_policy is not None:
+        from . import contact
+        if not request.body_policy:
+            raise ValueError("Interaction requires body/1")
+        interaction = contact.parameters(policy, request.interaction_policy, request.intent)
+    elif request.intent is not None:
+        raise ValueError("Missing interaction policy")
     q, t, pose = decode(request.pose)
     template = request.template
     if not template.logical_id or not template.version or not template.digest:
@@ -239,7 +274,9 @@ def verify(request):
         if request.body_policy is not None:
             from .body_checks import evaluate
             checks.update(evaluate(body, vertices, q, request.limits, policy))
-    result = _certificate(policy, checks, body_policy=request.body_policy)
+        if interaction:
+            checks.update(contact.evaluate(interaction, body, vertices, joints, furniture, compatibility, checks))
+    result = _certificate(policy, checks, body_policy=request.body_policy, interaction=interaction)
     result.update(pose=pose, compatibility=compatibility,
                   template=dict(logical_id=template.logical_id, version=template.version,
                                 sha256=body.template_sha256, vertices=10475, joints=55,

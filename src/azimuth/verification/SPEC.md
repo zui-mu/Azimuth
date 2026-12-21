@@ -42,3 +42,8 @@ owns: [src/azimuth/verification/, src/azimuth/verification/README.md, src/azimut
 ### R4-E.2
 
 `body_checks` 在同一验证请求中复用已重算的人体，独立生成同模板零姿参照。`self_collision` 同时计算历史 SAT 与原面非邻接相交，`joint_limits` 分别处理 Placement 分量与 StaticVerifier 局部先验。必检项和不确定证据由[验证契约](../../../docs/contracts/verification.md)约束。
+
+### E.2.1 与 E.3
+
+全网格自交采用去根姿和位移的独立前向，静息局部姿复用零姿。历史 SAT 保持家具系。
+`legacy_contact` 处理原座面与 Placement 集合，`contact` 查询原始有限面和外部支撑，`statics` 复核非负摩擦力和力矩。版本 3 不导入 interaction，接收 pipeline 已绑定的字节与摘要。未登记完整任务不能签发完整通过。
