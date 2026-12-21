@@ -25,3 +25,13 @@ def strategy(name):
                 inset_mm=TRIANGLE_TOLERANCE_M*1000, max_hits=0, round_mm=None if expanded else 3,
                 seat_window_mm=list(SEAT_WINDOW_MM) if expanded else None,
                 winding_abs_gte=.5 if expanded else None)
+
+
+def aggregate(states):
+    """Conjunction across mandatory checks, relations or support sets."""
+    states = tuple(states)
+    if "FAIL" in states:
+        return "FAIL"
+    if not states or "NOT_CHECKED" in states:
+        return "NOT_CHECKED"
+    return "PASS" if all(s == "PASS" for s in states) else "UNCERTAIN"

@@ -10,6 +10,7 @@ from time import perf_counter
 import numpy as np
 import torch
 
+from azimuth.core.intent_record import BoundIntent
 from azimuth.core.math import box_signed_distance
 from azimuth.furniture.geometry import load_furniture
 from azimuth.human.body import BodyModel
@@ -17,7 +18,7 @@ from azimuth.human.pose import BodyPose
 from azimuth.human.serialization import load_pose_archive
 from .mesh import assess_mesh, component_metrics
 from .rules import clear, seat_gap, supported
-from .policies import PENDING, SCHEMA, SURFACE_EPS_M, strategy
+from .policies import PENDING, SCHEMA, SURFACE_EPS_M, aggregate, strategy
 
 
 # No historical or caller-provided graph is registered for full certification.
@@ -43,7 +44,7 @@ class Request:
     body_policy: str | None = None
     limits: Binding | None = None
     interaction_policy: str | None = None
-    intent: tuple[bytes, str] | None = None
+    intent: BoundIntent | None = None
 
 
 def body_parameters(name, policy):
@@ -63,12 +64,7 @@ def verdict(policy, checks, *, body_policy=None):
 def _aggregate(required, checks):
     if not required:
         raise ValueError("No mandatory checks")
-    states = [checks.get(k, {}).get("status", "NOT_CHECKED") for k in required]
-    if "FAIL" in states:
-        return "FAIL"
-    if "NOT_CHECKED" in states:
-        return "NOT_CHECKED"
-    return "PASS" if all(s == "PASS" for s in states) else "UNCERTAIN"
+    return aggregate(checks.get(k, {}).get("status", "NOT_CHECKED") for k in required)
 
 
 def measure(raw, value, limit, passed, reason):
@@ -233,6 +229,12 @@ def verify(request):
         interaction = contact.parameters(policy, request.interaction_policy, request.intent)
     elif request.intent is not None:
         raise ValueError("Missing interaction policy")
+    if request.intent is not None:
+        pin = request.intent
+        if (pin.furniture != request.furniture_id or pin.template != request.template.digest
+                or set(request.members) != {"cad_mesh", "surfaces"}
+                or pin.cad != request.members["cad_mesh"][1] or pin.surfaces != request.members["surfaces"][1]):
+            raise ValueError("Request and task identity mismatch")
     q, t, pose = decode(request.pose)
     template = request.template
     if not template.logical_id or not template.version or not template.digest:
@@ -248,6 +250,9 @@ def verify(request):
         if any(not Path(path).is_file() for path, _ in request.members.values()):
             raise FileNotFoundError("furniture member")
         furniture = load_furniture(request.furniture_id, request.version, request.members)
+        if request.intent is not None:
+            contact.check_geometry(interaction["declaration"], furniture)
+            contact.check_sites(interaction["declaration"], contact.skin_sites(body))
         vertices, joints = body(torch.from_numpy(q), torch.from_numpy(t))
         vertices, joints = vertices.numpy(), joints.numpy()
         if (vertices.shape != (10475, 3) or joints.shape != (55, 3)
@@ -275,7 +280,8 @@ def verify(request):
             from .body_checks import evaluate
             checks.update(evaluate(body, vertices, q, request.limits, policy))
         if interaction:
-            checks.update(contact.evaluate(interaction, body, vertices, joints, furniture, compatibility, checks))
+            checks.update(contact.evaluate(interaction, body, vertices, joints, furniture, compatibility, checks,
+                                           intent=request.intent))
     result = _certificate(policy, checks, body_policy=request.body_policy, interaction=interaction)
     result.update(pose=pose, compatibility=compatibility,
                   template=dict(logical_id=template.logical_id, version=template.version,

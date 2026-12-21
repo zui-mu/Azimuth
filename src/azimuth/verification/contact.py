@@ -1,14 +1,13 @@
 """Finite skin evidence and external support assembly. No inferred task or force labels."""
-from hashlib import sha256
-import json
 import math
 
 import numpy as np
 
+from azimuth.core.intent_record import declaration, validate_relation
 from azimuth.furniture.geometry import Rectangle
 from azimuth.human.contact_sites import skin_sites
 from .joint_limits import TEMPLATE
-from .policies import SURFACE_EPS_M
+from .policies import SURFACE_EPS_M, aggregate
 from .statics import equilibrium, estimated_com
 
 
@@ -20,7 +19,7 @@ REQUIRED = ("contact", "support", "statics")
 def parameters(policy, task, intent):
     allowed = {"expanded/1": ("seat",), "placement/1": ("sit_seat", "lean_back", "touch_back", "stand_beside"),
                "cad/1": ("static/1",)}
-    if task not in allowed[policy] or (intent is not None and task != "static/1"):
+    if task not in allowed.get(policy, ()) or (intent is not None and task != "static/1"):
         raise ValueError("Interaction incompatible with environment")
     config = dict(task=task, required=list(REQUIRED), surface="finite/1", template=TEMPLATE,
                   world="furniture metres", load_measurement=False)
@@ -29,11 +28,10 @@ def parameters(policy, task, intent):
                       required_support="max(min(3,n),ceil(.15*n))", minimum_load=.01,
                       friction=.5, statics="unit_weight/1", aggregation="ALL")
         if intent is not None:
-            raw, expected = intent
-            if sha256(raw).hexdigest() != expected:
-                raise ValueError("Changed intent")
-            doc = json.loads(raw)
-            config.update(intent_sha256=expected, declaration=doc)
+            doc = declaration(intent)
+            if doc["template"] != TEMPLATE:
+                raise ValueError("Unverified skin topology")
+            config.update(intent_sha256=intent.digest, declaration=doc)
     else:
         config.update(contact="expanded-seat/1" if task == "seat" else "placement-contact/2",
                       window_mm=[-.1, 5.], source="historical", statics=None)
@@ -44,14 +42,20 @@ def missing(reason):
     return dict(status="NOT_CHECKED", reason=reason)
 
 
+def _edges(face):
+    a, b, c = face
+    for u, v in ((a, b), (b, c), (c, a)):
+        yield min(u, v), max(u, v)
+
+
 def outward(cad):
     """Require positive signed volume on every connected shell, not just paired edges."""
     if not cad.oriented_closed:
         return False
     links = {}
     for i, face in enumerate(cad.faces):
-        for vertex in face:
-            links.setdefault(vertex, []).append(i)
+        for edge in _edges(face):
+            links.setdefault(edge, []).append(i)
     remaining = set(range(len(cad.faces)))
     while remaining:
         stack = [remaining.pop()]
@@ -59,8 +63,8 @@ def outward(cad):
         while stack:
             i = stack.pop()
             shell.append(i)
-            for v in cad.faces[i]:
-                for j in links.pop(v, ()):
+            for edge in _edges(cad.faces[i]):
+                for j in links.pop(edge, ()):
                     if j in remaining:
                         remaining.remove(j)
                         stack.append(j)
@@ -72,6 +76,7 @@ def outward(cad):
 
 
 def measure(vertices, sites, cad, edge):
+    validate_relation(edge, getattr(cad, "logical_id", None))
     part, surface, role = (edge[k] for k in ("body_part", "target_surface", "role"))
     ids = sites.get(part)
     if edge["target_object"] == "body":
@@ -138,7 +143,7 @@ def support_sets(rows, com):
     if not supports:
         return missing("no_external_support_declared"), missing("no_support_samples")
     if any(r["status"] != "PASS" for r in supports):
-        state = "FAIL" if any(r["status"] == "FAIL" for r in supports) else "NOT_CHECKED"
+        state = aggregate(r["status"] for r in supports)
         return dict(status=state, reason="declared_support_contact_missing"), missing("missing_groups")
     seen, groups, minima, samples = {}, [], {}, []
     for r in supports:
@@ -160,9 +165,29 @@ def support_sets(rows, com):
                 role="external_contact_coverage"), result
 
 
-def evaluate(config, body, vertices, joints, cad, compat, checks):
+def check_geometry(doc, cad):
+    if (doc["furniture"] != cad.logical_id or doc["surfaces"] != cad.member_hashes["surfaces"]
+            or doc["cad"] != cad.cad_sha256):
+        raise ValueError("Task not bound to geometry")
+    for edge in doc["relations"]:
+        if edge["target_object"] == cad.logical_id and edge["target_surface"] not in cad.regions:
+            raise ValueError("Unknown furniture surface")
+
+
+def check_sites(doc, sites):
+    for edge in doc["relations"]:
+        if (edge["body_part"] not in sites or
+                (edge["target_object"] == "body" and edge["target_surface"] not in sites)):
+            raise ValueError("Unknown skin site")
+
+
+def evaluate(config, body, vertices, joints, cad, compat, checks, *, intent=None):
     from .legacy_contact import placement, expanded
     task = config["task"]
+    policy = "cad/1" if task == "static/1" else "expanded/1" if task == "seat" else "placement/1"
+    pinned = parameters(policy, task, intent)
+    if config != pinned:
+        raise ValueError("Changed contact parameters or intent")
     if body.template_sha256 != TEMPLATE:
         raise ValueError("Unverified skin topology")
     if task != "static/1":
@@ -175,7 +200,7 @@ def evaluate(config, body, vertices, joints, cad, compat, checks):
         return dict(contact=contact, support=coverage,
                     statics=missing("no_force_contract"))
     sites = skin_sites(body)
-    doc = config.get("declaration")
+    doc = pinned.get("declaration")
     if not doc:
         # Diagnostic only. Minima over the entire CAD cannot authorize a contact.
         distances = {}
@@ -186,16 +211,14 @@ def evaluate(config, body, vertices, joints, cad, compat, checks):
                                                  for k in cad.regions})
         return dict(contact=dict(**missing("no_intent"), diagnostics=distances),
                     support=missing("no_intent"), statics=missing("no_intent"))
-    if (doc["template"] != body.template_sha256 or doc["furniture"] != cad.logical_id
-            or doc["surfaces"] != cad.member_hashes["surfaces"] or doc["cad"] != cad.cad_sha256):
-        raise ValueError("Task not bound to geometry")
+    check_geometry(doc, cad)
+    check_sites(doc, sites)
     rows = [measure(vertices, sites, cad, edge) for edge in doc["relations"]]
     states = [r["status"] for r in rows if r["role"] != "allowed"]
-    status = next((s for s in ("FAIL", "UNCERTAIN", "NOT_CHECKED") if s in states),
-                  "PASS" if states else "NOT_CHECKED")
     if not outward(cad):
-        contact = dict(status="UNCERTAIN", reason="untrusted_orientation", rows=rows)
+        contact = dict(status=aggregate([*states, "UNCERTAIN"]), reason="untrusted_orientation", rows=rows)
         return dict(contact=contact, support=missing("invalid_normals"), statics=missing("invalid_normals"))
+    status = aggregate(states)
     com = estimated_com(joints)
     support, statics = support_sets(rows, com)
     statics.setdefault("estimated_com_m", com.tolist())
