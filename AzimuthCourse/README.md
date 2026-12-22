@@ -45,6 +45,18 @@ python -B main.py --views <三视图目录> --furniture <家具描述> --output 
 - `configs/`：课程资产清单、源码清单与模型清单
 - `examples/`：三例小型固定输入与已注册扶手椅
 - `tests/`：输入、资产身份、隔离运行与不覆盖测试
-- `docs/`：运行与训练说明
+- `training/`：四份自训练模型的独立训练源码、数据/损失辅助与零更新 CLI（不执行 `optimizer.step()`）
+- `docs/`：运行、训练说明与模型/数据来源记录
+
+## 训练源码课程标准（Course-2）
+
+```powershell
+python -B -m training.train_classifier --inspect|--dry-run|--evaluate
+python -B -m training.train_local --inspect|--dry-run|--evaluate
+python -B -m training.train_regression --inspect|--dry-run|--evaluate
+python -B -m training.train_decoder --inspect|--dry-run|--evaluate
+```
+
+训练模块只从 `src/azimuth/prediction/unified/` 导入共享网络定义；推理不导入 `training/`。详情见 `docs/training.md`、`docs/models.md`、`docs/datasets.md`。
 
 原始研究目录保持只读；原冻结 `research/unified_v1/manifest.json` 未修改。
