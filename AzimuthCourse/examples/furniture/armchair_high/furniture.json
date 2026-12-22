@@ -1,0 +1,303 @@
+{
+  "units": "m",
+  "dimensions_source": "synthetic",
+  "coordinate_system": {
+    "origin": "seat top center",
+    "+X": "sitter's right",
+    "+Y": "chair forward",
+    "+Z": "up"
+  },
+  "floor_z": -0.45,
+  "seat_contact": {
+    "z": 0.0,
+    "x": [
+      -0.23,
+      0.23
+    ],
+    "y": [
+      -0.22,
+      0.22
+    ]
+  },
+  "collision_boxes": [
+    {
+      "name": "seat",
+      "min": [
+        -0.23,
+        -0.22,
+        -0.028
+      ],
+      "max": [
+        0.23,
+        0.22,
+        0.0
+      ],
+      "material": "wood"
+    },
+    {
+      "name": "backrest",
+      "min": [
+        -0.213,
+        -0.181,
+        0.215
+      ],
+      "max": [
+        0.213,
+        -0.155,
+        0.414
+      ],
+      "material": "wood"
+    },
+    {
+      "name": "leg_left_front",
+      "min": [
+        -0.205,
+        0.168,
+        -0.45
+      ],
+      "max": [
+        -0.177,
+        0.196,
+        -0.028
+      ],
+      "material": "wood"
+    },
+    {
+      "name": "leg_left_rear",
+      "min": [
+        -0.205,
+        -0.209,
+        -0.45
+      ],
+      "max": [
+        -0.177,
+        -0.181,
+        -0.028
+      ],
+      "material": "wood"
+    },
+    {
+      "name": "back_post_left",
+      "min": [
+        -0.205,
+        -0.209,
+        0.0
+      ],
+      "max": [
+        -0.177,
+        -0.181,
+        0.396
+      ],
+      "material": "wood"
+    },
+    {
+      "name": "rail_left",
+      "min": [
+        -0.205,
+        -0.181,
+        -0.071
+      ],
+      "max": [
+        -0.177,
+        0.168,
+        -0.028
+      ],
+      "material": "wood"
+    },
+    {
+      "name": "leg_right_front",
+      "min": [
+        0.177,
+        0.168,
+        -0.45
+      ],
+      "max": [
+        0.205,
+        0.196,
+        -0.028
+      ],
+      "material": "wood"
+    },
+    {
+      "name": "leg_right_rear",
+      "min": [
+        0.177,
+        -0.209,
+        -0.45
+      ],
+      "max": [
+        0.205,
+        -0.181,
+        -0.028
+      ],
+      "material": "wood"
+    },
+    {
+      "name": "back_post_right",
+      "min": [
+        0.177,
+        -0.209,
+        0.0
+      ],
+      "max": [
+        0.205,
+        -0.181,
+        0.396
+      ],
+      "material": "wood"
+    },
+    {
+      "name": "rail_right",
+      "min": [
+        0.177,
+        -0.181,
+        -0.071
+      ],
+      "max": [
+        0.205,
+        0.168,
+        -0.028
+      ],
+      "material": "wood"
+    },
+    {
+      "name": "rail_front",
+      "min": [
+        -0.177,
+        0.174,
+        -0.071
+      ],
+      "max": [
+        0.177,
+        0.192,
+        -0.028
+      ],
+      "material": "wood"
+    },
+    {
+      "name": "rail_rear",
+      "min": [
+        -0.177,
+        -0.205,
+        -0.071
+      ],
+      "max": [
+        0.177,
+        -0.187,
+        -0.028
+      ],
+      "material": "wood"
+    },
+    {
+      "name": "armrest_left",
+      "min": [
+        -0.288,
+        -0.154,
+        0.24100000000000002
+      ],
+      "max": [
+        -0.216,
+        0.154,
+        0.265
+      ],
+      "material": "wood"
+    },
+    {
+      "name": "left_rear_armrest_post",
+      "min": [
+        -0.258,
+        -0.138,
+        -0.014
+      ],
+      "max": [
+        -0.215,
+        -0.114,
+        0.24100000000000002
+      ],
+      "material": "wood"
+    },
+    {
+      "name": "left_front_armrest_post",
+      "min": [
+        -0.258,
+        0.11,
+        -0.014
+      ],
+      "max": [
+        -0.215,
+        0.134,
+        0.24100000000000002
+      ],
+      "material": "wood"
+    },
+    {
+      "name": "armrest_right",
+      "min": [
+        0.216,
+        -0.154,
+        0.24100000000000002
+      ],
+      "max": [
+        0.288,
+        0.154,
+        0.265
+      ],
+      "material": "wood"
+    },
+    {
+      "name": "right_rear_armrest_post",
+      "min": [
+        0.215,
+        -0.138,
+        -0.014
+      ],
+      "max": [
+        0.258,
+        -0.114,
+        0.24100000000000002
+      ],
+      "material": "wood"
+    },
+    {
+      "name": "right_front_armrest_post",
+      "min": [
+        0.215,
+        0.11,
+        -0.014
+      ],
+      "max": [
+        0.258,
+        0.134,
+        0.24100000000000002
+      ],
+      "material": "wood"
+    }
+  ],
+  "id": "armchair_high",
+  "kind": "armchair",
+  "mesh": "furniture.obj",
+  "armrests": {
+    "left": {
+      "x": [
+        -0.288,
+        -0.216
+      ],
+      "y": [
+        -0.154,
+        0.154
+      ],
+      "z": 0.265
+    },
+    "right": {
+      "x": [
+        0.216,
+        0.288
+      ],
+      "y": [
+        -0.154,
+        0.154
+      ],
+      "z": 0.265
+    }
+  }
+}

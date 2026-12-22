@@ -1,0 +1,62 @@
+{
+  "schema_version": 1,
+  "status": "FROZEN",
+  "runtime": {
+    "python": "3.12",
+    "device": "cpu",
+    "torch_threads": 4,
+    "torch_interop_threads": 1
+  },
+  "assets": {
+    "smplx_neutral": {
+      "path": "model/smplx/SMPLX_NEUTRAL.npz",
+      "bytes": 108752058,
+      "sha256": "376021446ddc86e99acacd795182bbef903e61d33b76b9d8b359c2b0865bd992"
+    },
+    "unified.config": {
+      "path": "research/unified_v1/assets/config.json",
+      "bytes": 111,
+      "sha256": "26016a3ec81471287fea96ce463a37a7a93bd9fd6ce93609b908263808c03abe"
+    },
+    "unified.decoder_30": {
+      "path": "research/unified_v1/assets/decoder_30.pt",
+      "bytes": 53559,
+      "sha256": "7c287b6d069f08bad3f2fbafcbd9276047c10e8c58e4ea10452db7f7722b7454"
+    },
+    "unified.dwpose": {
+      "path": "research/unified_v1/assets/dw-ll_ucoco_384.onnx",
+      "bytes": 134399116,
+      "sha256": "724f4ff2439ed61afb86fb8a1951ec39c6220682803b4a8bd4f598cd913b1843"
+    },
+    "unified.gate_240": {
+      "path": "research/unified_v1/assets/gate_240.pt",
+      "bytes": 3192,
+      "sha256": "b00ebb5f4af91cb4b42c3b18127a3838fae1f1d77af7b009307dd8064a6158a8"
+    },
+    "unified.local": {
+      "path": "research/unified_v1/assets/local.pt",
+      "bytes": 726327,
+      "sha256": "c74fa3b275f9ea84bbef1a77293bdbb9cdd26e6e0f93da518fddc0b2b941b474"
+    },
+    "unified.local_constants": {
+      "path": "research/unified_v1/assets/local_constants.json",
+      "bytes": 155953,
+      "sha256": "8cbc94afbb88ba20e4ae319cf011917f3a5a9d095f121993d3780c765d4db300"
+    },
+    "unified.palm_regions": {
+      "path": "research/unified_v1/assets/palm_regions.json",
+      "bytes": 492,
+      "sha256": "320399aca869b7904bb81b29f565a2ead5180d608b54f11418f8fc3726685d10"
+    },
+    "unified.regress900": {
+      "path": "research/unified_v1/assets/regress900.pt",
+      "bytes": 4991171,
+      "sha256": "b016cdfe0aec36228da304d2b0766f367de6409119038e967f01aa6d48f0837f"
+    },
+    "unified.yolox_l": {
+      "path": "research/unified_v1/assets/yolox_l.onnx",
+      "bytes": 216746733,
+      "sha256": "7860ae79de6c89a3c1eb72ae9a2756c0ccfbe04b7791bb5880afabd97855a411"
+    }
+  }
+}

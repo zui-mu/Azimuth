@@ -1,0 +1,297 @@
+{
+  "format_version": 1,
+  "name": "Azimuth Course Unified runtime",
+  "status": "FROZEN",
+  "files": [
+    {
+      "path": "main.py",
+      "bytes": 4204,
+      "sha256": "28b0cac47193b93a313271cc7c22811248595e7f119be818293a462cf54d013e"
+    },
+    {
+      "path": "src/azimuth/__init__.py",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "src/azimuth/contracts.py",
+      "bytes": 1810,
+      "sha256": "6443ea507ee636c8a4e44650c9edafe1614b796483b7d63b01d77ee0b7cea795"
+    },
+    {
+      "path": "src/azimuth/export.py",
+      "bytes": 2168,
+      "sha256": "10aed576161ea2d8d04e959611fdc5299defeef9db85ea8272e9b54a2da808d9"
+    },
+    {
+      "path": "src/azimuth/pipeline.py",
+      "bytes": 8543,
+      "sha256": "bdf355d7371bff9cbbe5f0e4e39b150242b86d076ab61a5a66fc9b1b1cdfed09"
+    },
+    {
+      "path": "src/azimuth/core/__init__.py",
+      "bytes": 72,
+      "sha256": "0eacb34851b034ed86f64aed48f85cd77437967b700aae9ab6dfb0733a97f4c4"
+    },
+    {
+      "path": "src/azimuth/core/assets.py",
+      "bytes": 4292,
+      "sha256": "263bb4c28cc723c1d2cabe61b33601d2f51b3a894e19dac133f1eee5607e33fc"
+    },
+    {
+      "path": "src/azimuth/core/collision.py",
+      "bytes": 5182,
+      "sha256": "268d3a07a85f7e8cc232375391fb7ecd9ab89d889e2f19c1caf6f026e661e59d"
+    },
+    {
+      "path": "src/azimuth/core/geometry.py",
+      "bytes": 423,
+      "sha256": "b5fa0e332cec1e6f0af063a427c9829100854eee368f2af68861fa0348cf7ab5"
+    },
+    {
+      "path": "src/azimuth/prediction/__init__.py",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "src/azimuth/prediction/unified/__init__.py",
+      "bytes": 927,
+      "sha256": "c84c3a5773cb01c2e16f79dea834880ee26d535e3cb6f28236e25033c8e2d4d0"
+    },
+    {
+      "path": "src/azimuth/prediction/unified/_core/__init__.py",
+      "bytes": 40,
+      "sha256": "47b374bdde17e5ed7c64a0f98eb394b7c14ede834a9338e46a4fc228e9b91e24"
+    },
+    {
+      "path": "src/azimuth/prediction/unified/_core/body.py",
+      "bytes": 4683,
+      "sha256": "9f741c9f9788ed47a0b0d892ec175498d13b2857639930323c4c255d7fec4af9"
+    },
+    {
+      "path": "src/azimuth/prediction/unified/_core/c1_model.py",
+      "bytes": 5823,
+      "sha256": "b803319dae2fe4d0346012c212acd9b862ebb73b27195d9a027b793f86e1e419"
+    },
+    {
+      "path": "src/azimuth/prediction/unified/_core/case.py",
+      "bytes": 3224,
+      "sha256": "2dbea5c79ead47c949243f7bb19b97e955d746c50aa5ee0783cde947904d7c4c"
+    },
+    {
+      "path": "src/azimuth/prediction/unified/_core/collision.py",
+      "bytes": 846,
+      "sha256": "0aa194b0cc12b16446437102e864c3764fad919397ee12e509ce37c3df1fd445"
+    },
+    {
+      "path": "src/azimuth/prediction/unified/_core/contact_data.py",
+      "bytes": 6154,
+      "sha256": "2ead0e7a0e01381a5e88f814f74a705e7ce0731de71cfb93a5224f17d5e6d1d2"
+    },
+    {
+      "path": "src/azimuth/prediction/unified/_core/contact_model.py",
+      "bytes": 11489,
+      "sha256": "f265490b3d3aa6ae2b6e1845c55d74e136ba1a70d4811abb4e9851b5a4206fb9"
+    },
+    {
+      "path": "src/azimuth/prediction/unified/_core/detect.py",
+      "bytes": 331,
+      "sha256": "7ffc6c98d6772e54a921d691766df4e0dcbc4ef76f247ee2a850fb8bdac7a4fc"
+    },
+    {
+      "path": "src/azimuth/prediction/unified/_core/dwpose.py",
+      "bytes": 5797,
+      "sha256": "45b75e0ab60e9482bc113f933fe7876c39f305e09993e6b411e43613ae9fdb3a"
+    },
+    {
+      "path": "src/azimuth/prediction/unified/_core/forward_rail.py",
+      "bytes": 10110,
+      "sha256": "0218122e975dca4b8b099eb961b831ae947b6a2ffd571655f835f75a08bf5194"
+    },
+    {
+      "path": "src/azimuth/prediction/unified/_core/frontend_quality.py",
+      "bytes": 1339,
+      "sha256": "9e021cb806462df4426febbd85d0b2343865a6261492936e126498522bfb9ffd"
+    },
+    {
+      "path": "src/azimuth/prediction/unified/_core/geometry.py",
+      "bytes": 1063,
+      "sha256": "ed9a240bf0690a077370845798fee4c9ed639c82734659735c411393823b7d8e"
+    },
+    {
+      "path": "src/azimuth/prediction/unified/_core/geometry_pilot.py",
+      "bytes": 238,
+      "sha256": "5945f8390e26700aef946190cf5321b53cc535ee92cfcccf1e3925e46aac75f0"
+    },
+    {
+      "path": "src/azimuth/prediction/unified/_core/geometry_pose_net.py",
+      "bytes": 2380,
+      "sha256": "4ef3dc1f3a67798aba5ae89d66e8ff27881c07557733810a68e457f827e45c35"
+    },
+    {
+      "path": "src/azimuth/prediction/unified/_core/hand_geometry.py",
+      "bytes": 642,
+      "sha256": "ec1e9217afe78a81ad1d8278845ef5f2382584b65b347881228bb2f17d3056ef"
+    },
+    {
+      "path": "src/azimuth/prediction/unified/_core/keypoint_observation.py",
+      "bytes": 829,
+      "sha256": "404d740d049f75b8272aa73dde49d0805e2097bab3406f8cde7d08285566f341"
+    },
+    {
+      "path": "src/azimuth/prediction/unified/_core/local_calibration.py",
+      "bytes": 12562,
+      "sha256": "e563198833e1f3e505d185612123e52806f01a3530b648e726bb9a51252b595b"
+    },
+    {
+      "path": "src/azimuth/prediction/unified/_core/measure_thigh_contact.py",
+      "bytes": 1174,
+      "sha256": "b97ea85c753c73cb5220cd1c4277bea044427f6473e9e78bdeb31ae832bd10d2"
+    },
+    {
+      "path": "src/azimuth/prediction/unified/_core/mesh_training.py",
+      "bytes": 3178,
+      "sha256": "0fafa72b79330be97db4546c31681f6a49ff864d1dd1330de6f9a12062f2f94e"
+    },
+    {
+      "path": "src/azimuth/prediction/unified/_core/mirror_decoder.py",
+      "bytes": 11885,
+      "sha256": "94e53430adcb39cd72c7a5e65df53198b0ee1369c256aa9a6063a9368dab776e"
+    },
+    {
+      "path": "src/azimuth/prediction/unified/_core/mirror_frame.py",
+      "bytes": 6198,
+      "sha256": "f15da8e2cb78d05a848a4d6eefc6291d95ada7ce9268b8b69fa1c4e9b3629be0"
+    },
+    {
+      "path": "src/azimuth/prediction/unified/_core/mirror_gate.py",
+      "bytes": 4923,
+      "sha256": "021bff07da71c917b5ccad05cb2cae2b6f45c4d7cf162ab35c4ce77ee2cf5b47"
+    },
+    {
+      "path": "src/azimuth/prediction/unified/_core/pose_net.py",
+      "bytes": 510,
+      "sha256": "87d5f6e5d0aef1ad0840d59921b7d6e60a189208859449eb024cd96cceb0ced6"
+    },
+    {
+      "path": "src/azimuth/prediction/unified/_core/pose_train.py",
+      "bytes": 191,
+      "sha256": "c37971f1229bad0c7c0d06ee684ce83bc023e4b57ba9486a4d2e75fa736f4266"
+    },
+    {
+      "path": "src/azimuth/prediction/unified/_core/rail_box.py",
+      "bytes": 5535,
+      "sha256": "8a5d6c00e523e049de7209d980331ebc88b33db27261cb3df7b42731d7937228"
+    },
+    {
+      "path": "src/azimuth/prediction/unified/_core/stability_model.py",
+      "bytes": 5138,
+      "sha256": "2cc81d6c109adecb0d42b7685c9a71b600b3277f206ad54ef8157ce1726413b1"
+    },
+    {
+      "path": "src/azimuth/prediction/unified/_core/triangulation.py",
+      "bytes": 6153,
+      "sha256": "af15e5a098d9e90b80693fb3dfb647ef28e28cdf6ba76242225f836a35991e48"
+    },
+    {
+      "path": "src/azimuth/prediction/unified/_core/unified_kinematic.py",
+      "bytes": 5942,
+      "sha256": "4dac7d30721fc6632abaaf5e28e511b229627f8975138548ac743e540b64fcf2"
+    },
+    {
+      "path": "src/azimuth/prediction/unified/_core/unified_pose.py",
+      "bytes": 5439,
+      "sha256": "74461f21e32d0f9309a4e86d290b16e476e0d8b73b593329e5aaf1ab6b994ac9"
+    },
+    {
+      "path": "src/azimuth/prediction/unified/_core/unified_sole_transfer.py",
+      "bytes": 3197,
+      "sha256": "cf381d801b3a9c5cc6c3da502c72c1773367a637b689e35ae2037afa60c2e7a8"
+    },
+    {
+      "path": "src/azimuth/prediction/unified/_core/unified_study.py",
+      "bytes": 795,
+      "sha256": "6808b8a4924a01aa6fe9c07952cbae5977180f70f969d557d84e684d67fc1752"
+    },
+    {
+      "path": "src/azimuth/prediction/unified/_core/upper_ik.py",
+      "bytes": 793,
+      "sha256": "baf5310ade4f38e1aa97399ac38cdab5890f23f8183e136382035a5ef83c368f"
+    },
+    {
+      "path": "src/azimuth/prediction/unified/_core/upper_model.py",
+      "bytes": 2791,
+      "sha256": "783f2461fc004ace0cfe0112571cf6eb059d78c3390da6c3d6165217db37e878"
+    },
+    {
+      "path": "src/azimuth/prediction/unified/_core/upper_surface.py",
+      "bytes": 3220,
+      "sha256": "bd9cbe2d33ef24d6573f0ddfaeebf1e785adef7e7a364d1bfac0a49eca5a5abc"
+    },
+    {
+      "path": "src/azimuth/prediction/unified/_core/wrist_decoder.py",
+      "bytes": 12477,
+      "sha256": "29aec7202530b9a38aebb8df0d3dd6d3fc9d47c41ba8e321e5a897658e6004fa"
+    },
+    {
+      "path": "src/azimuth/prediction/unified/_core/wrist_targets.py",
+      "bytes": 6273,
+      "sha256": "743b49711d900d78e7834aff079f72b492bf714aa9a731511956f9f4f5376998"
+    },
+    {
+      "path": "src/azimuth/prediction/unified/cad_contract.py",
+      "bytes": 4173,
+      "sha256": "e03d57db07458c57753fdbf0546d8ef0d64ef639109364575275a3cf936f52d3"
+    },
+    {
+      "path": "src/azimuth/prediction/unified/evidence_contract.py",
+      "bytes": 9000,
+      "sha256": "668f1e36d0603853b167585fed7a37631b0bc24f5b388bc6ba335721ecf675b3"
+    },
+    {
+      "path": "src/azimuth/prediction/unified/frontend.py",
+      "bytes": 3826,
+      "sha256": "ee3db50fbc97b7fc1b4ac954522bbe2752de9dbe9011fd531ea611b920d754d6"
+    },
+    {
+      "path": "src/azimuth/prediction/unified/manifest.py",
+      "bytes": 1073,
+      "sha256": "81c6cc5419af1dbbd1941fc190e2eb1fd7e1d4b3ec2d506fee1217b2f2bdf5fb"
+    },
+    {
+      "path": "src/azimuth/prediction/unified/runtime.py",
+      "bytes": 9748,
+      "sha256": "b078f4c5a75e34d6e065a05a076aa55792ded13e5e4986c3a01e0bf962cfa4f3"
+    },
+    {
+      "path": "src/azimuth/solver/refiner/__init__.py",
+      "bytes": 169,
+      "sha256": "3eb31faead58cc5226e8091782215b4a8726ed4bb8081a0fed2a08a7d1a5c83c"
+    },
+    {
+      "path": "src/azimuth/solver/refiner/contact_geometry.py",
+      "bytes": 8251,
+      "sha256": "fcc004a230c6ff1711e422aa41a33ea205581189f98878d2ab59956bb804031d"
+    },
+    {
+      "path": "src/azimuth/solver/refiner/geometry_refiner.py",
+      "bytes": 18100,
+      "sha256": "46c84e8ce54f38d278c1270735c8ab4264146abbfed53735e47eb3cbbd14b35c"
+    },
+    {
+      "path": "src/azimuth/solver/refiner/lower_refiner.py",
+      "bytes": 18767,
+      "sha256": "f96e127c7d648943689434e6747af6c7921f01f002de267892cd6ee0209849f4"
+    },
+    {
+      "path": "src/azimuth/solver/refiner/upper_refiner.py",
+      "bytes": 37896,
+      "sha256": "7735db94bbaa70d36a40768f1d67edd6a04ee6f85e96dcdb74a1823585a4c622"
+    }
+  ],
+  "external_neutral_template": {
+    "path": "model/smplx/SMPLX_NEUTRAL.npz",
+    "bytes": 108752058,
+    "sha256": "376021446ddc86e99acacd795182bbef903e61d33b76b9d8b359c2b0865bd992"
+  }
+}
