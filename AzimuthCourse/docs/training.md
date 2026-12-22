@@ -1,6 +1,12 @@
 # 课程训练源码使用与验证说明
 
-Course-2 的目标是把原研究项目已有的神经网络成果整理为课程项目中能阅读、配置、运行和复核的独立训练体系，而不是启动新一轮正式训练。所有命令只执行 `--inspect`、`--dry-run`、`--evaluate`，**不创建优化器、不执行 `optimizer.step()`、不更新参数、不覆盖 checkpoint、不生成新 checkpoint**。
+Course-2 的目标是把原研究项目已有的神经网络成果整理为课程项目中能阅读、配置、运行和复核的独立训练体系，而不是启动新一轮正式训练。`--inspect`、`--dry-run`、`--evaluate` 均不执行真实优化器更新；**不更新参数、不覆盖 checkpoint、不生成新 checkpoint**（Contact Gate 完整训练循环代码已存在，本轮零更新验证实际更新次数为 0）。
+
+## 0. Course-2.1 配置与完整训练控制
+
+- **Contact Gate**：`training/config.py` 读取 `configs/training/contact_gate.yaml`，校验 features/order、seed、train_steps=240、lr=0.03、wd=0.03、label_smoothing=0.04、inactive_weight=0.25、grad clip=5、augmentation 与数据分集计数。完整 `training_loop()` 含 AdamW 构造、前向、损失、反向、梯度裁剪、`optimizer.step()` 调用、开发评价函数及检查点保存/恢复；`--dry-run` 使用 `InterceptingOptimizer` 走完 240 步控制流但不修改参数，并做内存序列化/恢复等价比对和四份 checkpoint 哈希核对。`--fit` 仅在显式 `AZIMUTH_COURSE_AUTHORIZE_REAL_TRAINING=1` 时允许，本轮未执行。输出 `config.meta`、`consumed_fields`、`metadata_only_fields`。
+- **Local / Regression / Decoder**：同样读取各自 YAML；实际消费 seed、gradient_clip（Local 还消费 loss_terms，Decoder 消费 loss_weights、checkpoint_step、training_clearance_margin_m、second_palm_ceiling_mm）；其余如 steps/lr/selection 等为 `metadata_only_fields`，不会伪装成已执行训练预算。未知字段被拒绝。
+- 训练配置不改变推理模型结构、权重或阈值；不调用 Blind/holdout；不进行真实参数更新。
 
 ## 1. 运行环境与目录
 
@@ -84,4 +90,4 @@ python -B -m training.train_classifier --evaluate
 - 所有 dry-run 均比较参数名/数量与更新前后 state hash，确认 `parameters_unchanged=true`、`parameter_state_unchanged=true`、`optimizer_steps=0`。
 - 没有创建 `torch.optim` 对象用于执行更新；没有执行真实 `optimizer.step()`；没有写新 checkpoint；没有改变网络结构、损失权重、特征顺序或监督定义。
 - 不读取原始 Blind 数据或封存 holdout；历史训练数据只记录来源与规模，Contact Gate 96/48 特征集单独冻结保存。
-- 限制说明（按最小充分验证原则）：Course-2 未重跑 Local/Regression/Decoder 的完整历史训练数据与 541 组正式评估；其 dry-run 使用确定性验证夹具，已验证真实网络、真实损失、反向梯度与零更新结构，但不把夹具分数宣称成历史指标。Contact Gate 则完成了完整 48 组开发集独立复核。
+- 限制说明（按最小充分验证原则）：Course-2 未重跑 Local/Regression/Decoder 的完整历史训练数据与 541 组正式评估；其 dry-run 使用确定性验证夹具，已验证真实网络、真实损失、反向梯度与零更新结构，但不把夹具分数宣称成历史指标。Contact Gate 则完成了完整 48 组开发集独立复核，并补齐完整训练控制代码（实际参数更新 0 次）。

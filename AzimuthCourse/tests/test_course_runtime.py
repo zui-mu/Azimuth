@@ -17,10 +17,21 @@ COURSE_ROOT = Path(__file__).resolve().parents[1]
 if str(COURSE_ROOT / "src") not in sys.path:
     sys.path.insert(0, str(COURSE_ROOT / "src"))
 
-from azimuth.contracts import validate_case_inputs
+from contextlib import contextmanager
+
+
+@contextmanager
+def temp_course_dir():
+    """Create a test directory without requiring a pre-existing results/ folder."""
+    with tempfile.TemporaryDirectory(dir=COURSE_ROOT) as raw:
+        yield Path(raw)
+
+
+from azimuth.contracts import validate_case_inputs, validate_output_path
 from azimuth.core.assets import (AssetError, AssetStore, asset_hash, asset_path,
                                  configure_asset_root, course_root, digest,
                                  get_asset_root, verify_all_assets)
+from azimuth.runtime_config import configure_torch_runtime, read_runtime_config
 from azimuth.prediction.unified.manifest import verify_manifest
 from azimuth.prediction.unified._core.contact_data import read_triplet
 from azimuth.pipeline import run_case
@@ -49,8 +60,7 @@ class CourseRuntimeContracts(unittest.TestCase):
         self.assertEqual(len(verify_all_assets()), 10)
 
     def test_missing_and_wrong_hash_are_rejected(self):
-        with tempfile.TemporaryDirectory(dir=COURSE_ROOT / "results") as raw:
-            tmp = Path(raw)
+        with temp_course_dir() as tmp:
             payload = tmp / "fixture.txt"
             correct = b"course-asset\n"
             manifest_path = tmp / "manifest.json"
@@ -81,8 +91,7 @@ class CourseRuntimeContracts(unittest.TestCase):
             self.assertIn("fixture", AssetStore(tmp, manifest_path).verify())
 
     def test_invalid_inputs_are_rejected(self):
-        with tempfile.TemporaryDirectory(dir=COURSE_ROOT / "results") as raw:
-            tmp = Path(raw)
+        with temp_course_dir() as tmp:
             case = tmp / "fresh_rest"
             shutil.copytree(COURSE_ROOT / "examples" / "cases" / "fresh_rest", case)
             furniture = COURSE_ROOT / "examples" / "furniture" / "armchair_high" / "furniture.json"
@@ -107,7 +116,7 @@ class CourseRuntimeContracts(unittest.TestCase):
                 read_triplet(case, furniture)
 
     def test_asset_root_missing_rejected(self):
-        with tempfile.TemporaryDirectory(dir=COURSE_ROOT / "results") as raw:
+        with temp_course_dir() as raw:
             saved = get_asset_root()
             try:
                 configure_asset_root(raw)
@@ -117,8 +126,8 @@ class CourseRuntimeContracts(unittest.TestCase):
                 configure_asset_root(saved)
 
     def test_output_directory_is_not_overwritten(self):
-        with tempfile.TemporaryDirectory(dir=COURSE_ROOT / "results") as raw:
-            output = Path(raw) / "existing"
+        with temp_course_dir() as raw:
+            output = raw / "existing"
             output.mkdir()
             with self.assertRaisesRegex(ValueError, "already exists"):
                 run_case(COURSE_ROOT / "examples" / "cases" / "fresh_rest",

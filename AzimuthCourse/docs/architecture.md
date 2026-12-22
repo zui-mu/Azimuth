@@ -31,4 +31,15 @@
 
 ## 资产访问
 
-课程源码通过 `configs/assets_manifest.json` 的逻辑 ID 读取资产；不按文件名、mtime 或目录搜索挑选权重。`configs/unified_manifest.json` 记录课程运行源码与资产的课程版身份，不冒充原始冻结包清单。
+课程源码通过 `configs/assets_manifest.json` 的逻辑 ID 读取资产；不按文件名、mtime 或目录搜索挑选权重。支持开发模式与独立课程模式，二者共用同一逻辑 ID 与内容哈希；`configs/unified_manifest.json` 记录课程运行源码与资产清单的 LF 字节身份，不冒充原始冻结包清单。
+
+## 五个业务模块与调用关系
+
+1. **视觉感知**：`Frontend` 真实读取三张标定 RGB → YOLOX ONNX 检测 → DWPose ONNX 关键点 → 三角化/视觉证据融合 → `local.pt` 修正几何证据。输出 observations、fused evidence、local calibration。
+2. **自训练模型预测**：`UnifiedV1` 调用 `regress900.pt` 得到 v1 初始姿态与手状态 logits；`gate_240.pt` 输出接触路线；仅当家具含双扶手且路线非 free/free 时调用 `decoder_30.pt` 更新 active 手臂关节；其他 49 关节保持冻结。
+3. **约束搜索与 IK**：`GeometryRefiner` 使用 v1 预测、视觉证据、家具与路线执行下半身/上半身搜索、IK、碰撞/接触/动作保护与候选排序；若需要，v1 arm resolve 分支再次调用共享 decoder。选择结果或回退 v1 均记录在 decision。
+4. **几何检测与候选评价**：`physical_metrics` 计算座面/脚部间隙、碰撞三角面、闭合包容、采样穿深与地面穿入；`geometry_checks` 记录精修网格的 guard 谓词，不宣称完整静力/自交认证。
+5. **结果输出与展示**：`export.py` 写 11 数组和四个核心文件；`visualization.py` 用真实原图/真实检测点/同一注册相机投影 v1 与精修骨架及轻量网格轮廓；`report.py` 生成离线中文 HTML，严格分层当前测量、历史等价、独立评分与未评估项。
+
+模块契约与单位见 `src/azimuth/contracts.py` 的 `STAGE_CONTRACTS`。
+
