@@ -21,7 +21,11 @@ def difference_loss(actual, expected, mask, pairs, scale):
     return torch.where(common, penalty, 0.).sum() / common.sum().clamp_min(1)
 
 
-def supervision(predictions, data, pairs=(), palm_pairs=()):
+def supervision(predictions, data, pairs=(), palm_pairs=(), weights=None):
+    weights = {
+        "foot_m": 1.0, "hand_m": 1.0, "palm_normal": 0.35, "pelvis_z_m": 0.65,
+        "foot_pair_vertical": 0.45, "hand_pairs": 0.25,
+    } if weights is None else weights
     masks, terms = {}, {}
     for key in OUTPUTS:
         actual, expected = predictions[key], data["target"][key]
@@ -44,8 +48,11 @@ def supervision(predictions, data, pairs=(), palm_pairs=()):
                                      masks["foot_m"], pairs, 0.008)
     palm_pair_loss = difference_loss(predictions["hand_m"], data["target"]["hand_m"],
                                      masks["hand_m"], palm_pairs, 0.015)
-    loss = (terms["foot_m"] + terms["hand_m"] + 0.35 * terms["palm_normal"] + 0.65 * terms["pelvis_z_m"]
-            + 0.45 * foot_pair_loss + 0.25 * palm_pair_loss)
+    loss = (weights["foot_m"] * terms["foot_m"] + weights["hand_m"] * terms["hand_m"]
+            + weights["palm_normal"] * terms["palm_normal"]
+            + weights["pelvis_z_m"] * terms["pelvis_z_m"]
+            + weights["foot_pair_vertical"] * foot_pair_loss
+            + weights["hand_pairs"] * palm_pair_loss)
     details = {f"{name}_loss": float(value.detach()) for name, value in terms.items()}
     details.update(
         foot_count=int(masks["foot_m"].sum()), hand_count=int(masks["hand_m"].sum()),

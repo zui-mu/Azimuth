@@ -9,13 +9,26 @@ frozen_backbone: regress900.pt (step 900)
 frozen_components: [backbone, body, fingers]
 trainable_components: [mapping]
 init: prior step-150 decoder checkpoint (zero-training counterfactual)
-loss_weights: {final_wrist_z: 0.32, proposed_xy: 1.15, final_xy: 0.85, final_world_wrist: 1.15,
-  elbow: 0.72, palm_contact: 0.62, surface: 0.65, whole_hand_clearance: 1.75,
-  sdf_buffer: 1.50, sdf_inside: 12.0, second_palm_ceiling: 0.35,
-  rail_wrist_xy: 0.18, rail_wrist_rotation: 0.22, total_positive_raise: 0.28, combined_valve: 0.46}
-clearance_m: 0.0006
-max_shift_m: 0.0035
-second_palm_ceiling_m: 0.0083
+loss_weights:
+  final_wrist_z: 0.32
+  proposed_xy: 1.15
+  final_xy: 0.85
+  final_world_wrist: 1.15
+  elbow: 0.72
+  palm_contact: 0.62
+  surface: 0.65
+  whole_hand_clearance: 1.75
+  sdf_buffer: 1.5
+  sdf_inside: 12.0
+  second_palm_ceiling: 0.35
+  rail_wrist_xy: 0.18
+  rail_wrist_rotation: 0.22
+  total_positive_raise: 0.28
+  combined_valve: 0.46
+training_clearance_margin_m: 0.0009
+forward_clearance_mm: 0.6
+max_shift_mm: 3.5
+second_palm_ceiling_mm: 8.3
 optimizer: AdamW
 lr: 0.00018
 min_lr: 0.00004
@@ -23,6 +36,7 @@ weight_decay: 0.002
 gradient_clip: 4.0
 decoder_steps: [30, 60, 90, 120, 150, 180, 210, 240]
 short_steps: 12
+seed: 91423
 data:
   train_rows: 96
   dev_rows: 48

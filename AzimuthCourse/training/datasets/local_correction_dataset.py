@@ -117,9 +117,9 @@ def hand_pairs(rows):
     return pairs
 
 
-def verification_rows(count=8):
+def verification_rows(count=8, seed=37):
     """Deterministic geometry fixture (not historical data or labels)."""
-    rng = np.random.default_rng(37)
+    rng = np.random.default_rng(seed)
     rows = []
     base = np.array([[0.0, 0.0, 0.45], [0.0, -0.02, 0.42], [0.0, 0.02, 0.42],
                      [0.0, -0.04, 0.40], [0.0, 0.04, 0.40], [0.0, 0.0, 0.25],

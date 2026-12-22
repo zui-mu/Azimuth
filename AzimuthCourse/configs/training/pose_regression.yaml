@@ -3,6 +3,7 @@ status: FROZEN
 model_class: TrainableUpperPose
 shared_inference_network: azimuth.prediction.unified._core.upper_model.UpperPose
 variant: regress
+seed: 91423
 checkpoint_step: 900
 checkpoint_sha256: b016cdfe0aec36228da304d2b0766f367de6409119038e967f01aa6d48f0837f
 initializer: azimuth-c1-stabilize-20261125T002422-0600/formal/frozen/unified.pt (step 1200)

@@ -58,7 +58,10 @@ def match(actual, reference, tolerance, mask):
     return F.smooth_l1_loss(actual[mask] / tolerance, reference[mask] / tolerance)
 
 
-def training_loss(decoder, resources, entries, noise=None):
+def training_loss(decoder, resources, entries, noise=None, loss_weights=None):
+    weights = LOSS if loss_weights is None else loss_weights
+    if set(weights) != set(LOSS):
+        raise ValueError("Decoder loss_weights fields differ from training_loss terms")
     items = [entry["item"] for entry in entries]
     furniture = items[0]["row"].furniture
     mesh, asset = resources.meshes[furniture], resources.assets[furniture]
@@ -112,4 +115,4 @@ def training_loss(decoder, resources, entries, noise=None):
         rail_wrist_xy=match(joints[:, WRISTS, :2], ref_joints[:, WRISTS, :2], 0.016, rail),
         rail_wrist_rotation=match(frames[:, WRISTS], ref_frames[:, WRISTS], 0.20, rail),
     )
-    return sum(parts[key] * weight for key, weight in LOSS.items()), {**parts, **details}
+    return sum(parts[key] * weight for key, weight in weights.items()), {**parts, **details}

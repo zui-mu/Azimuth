@@ -17,6 +17,7 @@ from azimuth.prediction.unified._core.mesh_training import MeshTraining
 from azimuth.prediction.unified._core.mirror_gate import MirrorGateInference
 from azimuth.prediction.unified._core.mirror_frame import SagittalFrame, sagittal_basis
 from training.checkpoints import load_checkpoint, parameter_summary, state_hash
+from training.config import load_training_config, validate_fields
 from training.losses.pose_regression_loss import TrainingUpperSurfaceContact
 from training.losses.target_decoder_loss import FROZEN, LOSS, training_loss
 from training.models.target_decoder import (
@@ -26,6 +27,31 @@ from training.models.target_decoder import (
 
 COURSE_ROOT = Path(__file__).resolve().parents[1]
 FURNITURE = COURSE_ROOT / "examples/furniture/armchair_high/furniture.json"
+CONFIG_PATH = COURSE_ROOT / "configs" / "training" / "target_decoder.yaml"
+DECODER_CONSUMED = ("loss_weights", "gradient_clip", "seed", "checkpoint_step",
+                    "training_clearance_margin_m", "second_palm_ceiling_mm")
+DECODER_METADATA = ("schema", "status", "model_class", "shared_inference_network",
+                    "checkpoint_sha256", "checkpoint_origin", "frozen_backbone",
+                    "frozen_components", "trainable_components", "init",
+                    "forward_clearance_mm", "max_shift_mm", "optimizer", "lr",
+                    "min_lr", "weight_decay", "decoder_steps", "short_steps", "data",
+                    "selection")
+
+
+def _config():
+    config, meta = load_training_config(CONFIG_PATH)
+    fields = validate_fields(config, consumed=DECODER_CONSUMED, metadata=DECODER_METADATA,
+                             required=DECODER_CONSUMED)
+    if not isinstance(config["loss_weights"], dict) or set(config["loss_weights"]) != set(LOSS):
+        raise ValueError("Target Decoder loss_weights fields differ")
+    if any(not isinstance(v, (int, float)) or v < 0 for v in config["loss_weights"].values()):
+        raise ValueError("Target Decoder loss_weights must be non-negative")
+    if (type(config["seed"]) is not int or type(config["checkpoint_step"]) is not int
+            or config["checkpoint_step"] < 1 or config["gradient_clip"] <= 0
+            or config["training_clearance_margin_m"] <= 0
+            or config["second_palm_ceiling_mm"] <= 0):
+        raise ValueError("Target Decoder scalar config fields invalid")
+    return config, {"meta": meta, **fields}
 
 
 class DecoderResources:
@@ -40,8 +66,10 @@ class DecoderResources:
         self.palm_ceiling = palm_ceiling
 
 
-def _setup():
+def _setup(training_config):
     saved, identity = load_checkpoint("decoder_30")
+    if saved.get("step") != training_config["checkpoint_step"]:
+        raise ValueError("Frozen decoder checkpoint step disagrees with training config")
     body = BodyModel(asset_path("smplx_neutral"))
     config = read(asset_path("unified.config"))
     regions = read(asset_path("unified.palm_regions"))
@@ -65,21 +93,26 @@ def _setup():
     decoder.eval()
     resources = DecoderResources(
         body, contact_train, mesh, asset, rail_box,
-        rail_margin=0.0009, forward_config=config["decoder"], palm_ceiling=0.0083,
+        rail_margin=training_config["training_clearance_margin_m"],
+        forward_config=config["decoder"],
+        palm_ceiling=training_config["second_palm_ceiling_mm"] / 1000.,
     )
     return decoder, resources, saved, identity
 
 
 def inspect():
-    decoder, resources, saved, identity = _setup()
+    training_config, config_info = _config()
+    decoder, resources, saved, identity = _setup(training_config)
     return {
         "stage": "inspect",
         "checkpoint": identity,
+        "config": config_info,
         "step": saved.get("step"),
         "model_class": f"{ForwardRailTargets.__module__}.{ForwardRailTargets.__qualname__}",
         "shared_inference_class": "azimuth.prediction.unified._core.forward_rail.ForwardRailTargets",
         "model": parameter_summary(decoder),
-        "loss_weights": LOSS,
+        "loss_weights": training_config["loss_weights"],
+        "loss_weights_default_constant": LOSS,
         "frozen_joint_ids": FROZEN,
         "frozen_backbone": "regress900.pt",
         "shared_components": ["ForwardRailTargets", "RailBoxSDF", "MirrorGateInference"],
@@ -89,11 +122,12 @@ def inspect():
 
 
 def dry_run():
-    decoder, resources, saved, identity = _setup()
+    training_config, config_info = _config()
+    decoder, resources, saved, identity = _setup(training_config)
     asset = resources.assets["armchair_high"]
     mesh = resources.meshes["armchair_high"]
     body = resources.body
-    torch.manual_seed(30 + 1)
+    torch.manual_seed(training_config["seed"])
     pose = torch.zeros(1, 55, 3)
     translation = torch.zeros(1, 3)
     supports = contact_geometry_inputs(asset, 1, "cpu")[2]
@@ -119,10 +153,12 @@ def dry_run():
     before = {name: value.detach().clone() for name, value in decoder.named_parameters()}
     before_hash = state_hash(decoder.state_dict())
     decoder.zero_grad(set_to_none=True)
-    generator = torch.Generator().manual_seed(30 + 1)
-    loss, parts = training_loss(decoder, resources, [entry], generator)
+    generator = torch.Generator().manual_seed(training_config["seed"] + 1)
+    loss, parts = training_loss(decoder, resources, [entry], generator,
+                                loss_weights=training_config["loss_weights"])
     loss.backward()
-    gradient_norm = torch.nn.utils.clip_grad_norm_(decoder.parameters(), 4.0,
+    gradient_norm = torch.nn.utils.clip_grad_norm_(decoder.parameters(),
+                                                    training_config["gradient_clip"],
                                                     error_if_nonfinite=True)
     gradients = {
         name: {"finite": bool(p.grad is not None and torch.isfinite(p.grad).all()),
@@ -134,6 +170,7 @@ def dry_run():
     return {
         "stage": "dry-run",
         "checkpoint": identity,
+        "config": config_info,
         "step": saved.get("step"),
         "optimizer_steps": 0,
         "updated": False,
@@ -153,7 +190,8 @@ def dry_run():
 
 
 def evaluate():
-    decoder, resources, saved, identity = _setup()
+    training_config, config_info = _config()
+    decoder, resources, saved, identity = _setup(training_config)
     asset = resources.assets["armchair_high"]
     mesh = resources.meshes["armchair_high"]
     pose = torch.zeros(1, 55, 3)
@@ -170,6 +208,7 @@ def evaluate():
         "stage": "evaluate",
         "evaluation_scope": "single shared-decoder forward smoke; historical 48-group development scoring not re-run in Course-2 (TS)",
         "checkpoint": identity,
+        "config": config_info,
         "step": saved.get("step"),
         "frozen_body_preserved": frozen_equal,
         "output_shape": list(out.shape),

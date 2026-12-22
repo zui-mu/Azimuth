@@ -16,6 +16,7 @@ from azimuth.prediction.unified._core.mesh_training import MeshTraining
 from azimuth.prediction.unified._core.pose_train import EVAL_JOINTS
 from azimuth.prediction.unified._core.upper_surface import mesh_lookup
 from training.checkpoints import load_checkpoint, parameter_summary, state_hash
+from training.config import load_training_config, validate_fields
 from training.losses.pose_regression_loss import (
     TrainingUpperSurfaceContact, reconstruct_joints, upper_loss,
 )
@@ -24,10 +25,30 @@ from training.models.pose_regression import SharedUpperPose, TrainableUpperPose
 COURSE_ROOT = Path(__file__).resolve().parents[1]
 CASE = COURSE_ROOT / "examples/cases/fresh_rest"
 FURNITURE = COURSE_ROOT / "examples/furniture/armchair_high/furniture.json"
+CONFIG_PATH = COURSE_ROOT / "configs" / "training" / "pose_regression.yaml"
+REGRESSION_CONSUMED = ("variant", "seed", "checkpoint_step", "gradient_clip")
+REGRESSION_METADATA = ("schema", "status", "model_class", "shared_inference_network",
+                       "checkpoint_sha256", "initializer", "frozen_components",
+                       "trainable_components", "loss", "loss_weights", "optimizer",
+                       "learning_rate", "weight_decay", "steps", "short_steps",
+                       "checkpoint_steps", "variants", "selection", "data")
 
 
-def _load_model():
+def _config():
+    config, meta = load_training_config(CONFIG_PATH)
+    fields = validate_fields(config, consumed=REGRESSION_CONSUMED, metadata=REGRESSION_METADATA,
+                             required=("variant", "seed", "checkpoint_step", "gradient_clip"))
+    if config["variant"] not in ("regress", "ik") or type(config["seed"]) is not int:
+        raise ValueError("Pose Regression variant/seed invalid")
+    if type(config["checkpoint_step"]) is not int or config["checkpoint_step"] < 1 or config["gradient_clip"] <= 0:
+        raise ValueError("Pose Regression checkpoint_step/gradient_clip invalid")
+    return config, {"meta": meta, **fields}
+
+
+def _load_model(config):
     saved, identity = load_checkpoint("regress900")
+    if saved.get("variant") != config["variant"] or saved.get("step") != config["checkpoint_step"]:
+        raise ValueError("Frozen regression checkpoint disagrees with training config")
     body = BodyModel(asset_path("smplx_neutral"))
     model = TrainableUpperPose(body, saved["model_state"])
     model.load_state_dict(saved["model_state"], strict=True)
@@ -36,10 +57,12 @@ def _load_model():
 
 
 def inspect():
-    model, body, saved, identity = _load_model()
+    config, config_info = _config()
+    model, body, saved, identity = _load_model(config)
     return {
         "stage": "inspect",
         "checkpoint": identity,
+        "config": config_info,
         "variant": saved.get("variant"),
         "step": saved.get("step"),
         "model_class": f"{TrainableUpperPose.__module__}.{TrainableUpperPose.__qualname__}",
@@ -54,7 +77,8 @@ def inspect():
 
 
 def dry_run():
-    model, body, saved, identity = _load_model()
+    config, config_info = _config()
+    model, body, saved, identity = _load_model(config)
     asset = read(FURNITURE)
     regions = read(asset_path("unified.palm_regions"))
     triplet = read_triplet(CASE, FURNITURE)
@@ -91,8 +115,8 @@ def dry_run():
         pose, translation, joints, reference,
         torch.zeros(1, 2, dtype=torch.bool), torch.zeros(1, 2, dtype=torch.bool), None,
     )
-    generator = torch.Generator().manual_seed(900 + 1)
-    noise = torch.Generator().manual_seed(900 + 23)
+    generator = torch.Generator().manual_seed(config["seed"] + 1)
+    noise = torch.Generator().manual_seed(config["seed"] + 23)
     model.train()
     loss, terms = upper_loss(
         model, body, contact, packed, asset, mesh, palm_ids, generator,
@@ -100,8 +124,8 @@ def dry_run():
         thigh_known=torch.ones(1, 2, dtype=torch.bool), pairs=[], noise=noise,
     )
     loss.backward()
-    gradient_norm = torch.nn.utils.clip_grad_norm_(model.trainable_parameters(), 5.0,
-                                                    error_if_nonfinite=True)
+    gradient_norm = torch.nn.utils.clip_grad_norm_(model.trainable_parameters(),
+                                                    config["gradient_clip"], error_if_nonfinite=True)
     trainable_grads = {
         name: {"finite": bool(p.grad is not None and torch.isfinite(p.grad).all()),
                "norm": float(p.grad.norm()) if p.grad is not None else None}
@@ -114,6 +138,7 @@ def dry_run():
     return {
         "stage": "dry-run",
         "checkpoint": identity,
+        "config": config_info,
         "variant": saved.get("variant"),
         "step": saved.get("step"),
         "optimizer_steps": 0,
@@ -138,7 +163,8 @@ def dry_run():
 
 
 def evaluate():
-    model, body, saved, identity = _load_model()
+    config, config_info = _config()
+    model, body, saved, identity = _load_model(config)
     asset = read(FURNITURE)
     regions = read(asset_path("unified.palm_regions"))
     triplet = read_triplet(CASE, FURNITURE)
@@ -159,6 +185,7 @@ def evaluate():
         "stage": "evaluate",
         "evaluation_scope": "single real-course RGB/CAD smoke; no historical 541-group re-score in Course-2",
         "checkpoint": identity,
+        "config": config_info,
         "variant": saved.get("variant"),
         "step": saved.get("step"),
         "output_pose_shape": list(pose.shape),
