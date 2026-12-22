@@ -1,0 +1,1 @@
+﻿torch>=2.5\nnumpy>=2.0\nopencv-python>=4.10\nPillow>=10\n
