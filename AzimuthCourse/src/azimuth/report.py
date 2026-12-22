@@ -116,7 +116,7 @@ def _render_case(case_name, case_dir, run_root, historical):
                 parts.append(_img(case_dir / files["comparison"], run_root,
                                   f"{case_name} / {cam['camera_id']} / Unified v1 vs Geometry Refiner v2"))
         parts.append("</div>")
-        parts.append("<h3>轻量人体网格投影轮廓（可选展示）</h3><div class='grid'>")
+        parts.append("<h3>真实三角面投影轮廓（无家具遮挡）</h3><div class='grid'>")
         for cam in cameras:
             files = cam.get("files", {}) or {}
             for key, caption in (("mesh_v1", "Unified v1 网格投影"), ("mesh_refined", "Geometry Refiner v2 网格投影")):
@@ -124,7 +124,32 @@ def _render_case(case_name, case_dir, run_root, historical):
                     parts.append(_img(case_dir / files[key], run_root,
                                       f"{case_name} / {cam['camera_id']} / {caption}"))
         parts.append("</div>")
-    parts.append("<h3>当前几何测量</h3><p class='note'>以下为当前程序直接计算的几何量；单位已标明。手部物理接触与全身静力、自交全认证不在本轮测量范围。</p>")
+    parts.append("<p class='note'>图片中的轮廓来自真实 SMPL-X 三角面投影栅格化（无家具遮挡的轮廓展示）；"
+                 "并非二维凸包。骨架左侧青色=解剖学左侧，右侧橙色=解剖学右侧；主要身体骨架与手指细节使用不同线宽/点大小。</p>")
+    blender_dir = case_dir / "blender"
+    if (blender_dir / "verification.json").is_file():
+        bver = _json(blender_dir / "verification.json", {}) or {}
+        parts.append("<h3>Blender 可编辑三维交互场景</h3>")
+        parts.append(
+            f"<p>验证状态：<b>{_safe(bver.get('status'))}</b>；Blender {_safe(bver.get('blender_version'))}。"
+            "语义区分：NPZ 为原始数值结果，OBJ 为静态网格交换，BLEND 为可编辑人体家具场景。</p>")
+        parts.append(f"<p>工程文件：<code>{_safe((blender_dir / 'interaction.blend').relative_to(run_root).as_posix()) if (blender_dir / 'interaction.blend').is_file() else '未生成'}</code></p>")
+        parts.append("<div class='grid'>")
+        for name, caption in (("preview_comparison.png", "Blender 精修前后同机位对比"),
+                              ("preview_initial.png", "Blender 初始姿态"),
+                              ("preview_refined.png", "Blender 精修姿态"),
+                              ("preview_rig_overlay.png", "Blender 骨骼绑定叠加展示"),
+                              ("preview_edit_left_elbow.png", "Blender 左肘局部编辑效果"),
+                              ("preview_front.png", "正面展示"), ("preview_side.png", "侧面展示"),
+                              ("preview_oblique.png", "斜侧面展示"),
+                              ("preview_hand_closeup.png", "手部与扶手局部"),
+                              ("preview_foot_closeup.png", "脚部与地面局部")):
+            if (blender_dir / name).is_file():
+                parts.append(_img(blender_dir / name, run_root, f"{case_name} / {caption}"))
+        parts.append("</div>")
+        stage_status = bver.get("stage_status", {}) or {}
+        parts.append("<ul>" + "".join(f"<li>{_safe(k)}：{_safe(v)}</li>" for k, v in stage_status.items()) + "</ul>")
+    parts.append("<h3>当前几何测量</h3><p class='note'>以下为当前程序直接计算的几何量；左右两侧分别读取，缺测不填充。手部物理接触与全身静力、自交全认证不在本轮测量范围。</p>")
     parts.append("<table><tr><th>阶段</th><th>左座面间隙</th><th>右座面间隙</th><th>左脚跟距地</th><th>左前掌距地</th><th>右脚跟距地</th><th>右前掌距地</th><th>最大采样穿入</th><th>地面穿入</th><th>相交部件</th><th>闭合包容部件</th></tr>")
     for row in _metric_rows(metrics):
         parts.append("<tr>" + "".join(f"<td>{cell}</td>" for cell in row) + "</tr>")
@@ -144,10 +169,13 @@ def _render_case(case_name, case_dir, run_root, historical):
     parts.append(f"<li>精修是否采用：{_safe(summary.get('refinement_applied', '未测量'))}</li>")
     parts.append(f"<li>几何检查结果：{_safe(json.dumps(geometry_checks, ensure_ascii=False)) if geometry_checks else 'NOT_EVALUATED'}</li>")
     if history:
-        parts.append(f"<li>历史协议联合结果：{_safe('通过' if history.get('historical_joint_success') else '失败')}（已核对与封存预测逐字节等价：{_safe(history.get('equivalent'))}）</li>")
+        parts.append(f"<li>输出与封存基线等价：{_safe(history.get('equivalent'))}（11 数组逐字节 / 5 决策字段 / 输入与权重身份核对）</li>")
+        parts.append(f"<li>历史协议联合结果（历史来源）：{_safe('通过' if history.get('historical_joint_success') else '失败')}</li>")
     else:
-        parts.append("<li>历史协议联合结果：NOT_EVALUATED（未完成与封存预测的身份与输出等价比对）</li>")
-    parts.append("<li>当前独立评分：NOT_EVALUATED（本轮没有重新计算独立评分）</li>")
+        parts.append("<li>输出与封存基线等价：NOT_EVALUATED</li>")
+        parts.append("<li>历史协议联合结果（历史来源）：NOT_EVALUATED（未完成与封存预测的身份与输出等价比对）</li>")
+    independent = (metrics.get("independent_score") or {}).get("status", "NOT_EVALUATED")
+    parts.append(f"<li>当前独立评分：{_safe(independent)}（本轮没有重新计算独立评分）</li>")
     parts.append("<li>缺失证据：" + _safe(", ".join(metrics.get("evidence_insufficient") or []) or "无") + "</li>")
     parts.append("<li>失败原因：" + _safe(metrics.get("failure_reason") or summary.get("failure_reason") or "无") + "</li></ul>")
     proposals = decision.get("proposals", []) or []
@@ -172,10 +200,11 @@ def _tradeoff_section(historical):
     for case, item in sorted(historical.items()):
         if not isinstance(item, dict):
             continue
+        projection = item.get("historical_projection_px") or {}
         rows.append(
             f"<tr><td>{_safe(case)}</td>"
-            f"<td>{_fmt(item.get('v1_projection_px'), 3)}</td>"
-            f"<td>{_fmt(item.get('refined_projection_px'), 3)}</td>"
+            f"<td>{_fmt(projection.get('v1'), 3)}</td>"
+            f"<td>{_fmt(projection.get('refined'), 3)}</td>"
             f"<td>{_safe('通过' if item.get('historical_joint_success') else '失败')}</td>"
             f"<td>{_safe('通过' if item.get('equivalent') else '未通过')}</td></tr>")
     return ("<section><h2>模型与搜索的权衡</h2>"
@@ -216,18 +245,34 @@ figcaption{{font-size:12px;color:#475569;margin-top:5px}}
         html_parts.append(f"<tr><td>{_safe(logical)} / {_safe(label)}</td><td>{_safe(label)}</td>"
                           f"<td>{_safe(params)}</td><td>{_safe(io_text)}</td><td>{_safe(role)}</td></tr>")
     html_parts.append("</table><p class='note'>模型是否被加载不等于实际参与最终姿态；各案例下方记录本模型的真实调用与条件。</p></section>")
-    html_parts.append("<section><h2>案例总览</h2><p>计算完成率与物理联合通过率是不同口径；下表仅汇总本轮计算状态。</p><ul>")
-    summary_path = run_root / "summary.json"
-    demo_summary = _json(summary_path)
-    if demo_summary and not single_case:
-        html_parts.append(f"<li>本轮案例分母：{_safe(demo_summary.get('denominator'))}；计算成功："
-                          f"{_safe(demo_summary.get('completed'))}；历史等价联合通过："
-                          f"{_safe((demo_summary.get('historical_equivalent') or {}).get('status', 'NOT_EVALUATED'))}</li>")
+    actual_cases = len(case_dirs)
+    actual_completed = 0
+    for case_name, case_dir in case_dirs.items():
+        run = _json(Path(case_dir) / "run.json", {}) or {}
+        if run.get("status") == "success":
+            actual_completed += 1
+    hist = historical_doc.get("cases", {}) if isinstance(historical_doc, dict) else {}
+    hist_equiv_count = sum(1 for item in hist.values()
+                           if isinstance(item, dict) and item.get("equivalent"))
+    hist_joint_count = sum(1 for item in hist.values()
+                           if isinstance(item, dict) and item.get("historical_joint_success"))
+    hist_denominator = len(hist) if hist else None
+    html_parts.append(
+        "<section><h2>案例总览</h2>"
+        f"<p>本轮当前运行计算完成：<b>{actual_completed}/{actual_cases}</b>（仅说明程序执行与输出生成，不代表物理联合通过）。</p><ul>")
+    if hist:
+        html_parts.append(
+            f"<li>输出与封存基线等价比对（当前运行）：{hist_equiv_count}/{hist_denominator}</li>"
+            f"<li>历史联合验收通过（历史来源，仅在等价后关联）：{hist_joint_count}/{hist_denominator}</li>")
+    else:
+        html_parts.append("<li>历史等价与历史联合验收：NOT_EVALUATED（尚无封存基线等价比对收据）</li>")
     for case in case_dirs:
         html_parts.append(f"<li><a href='#{_safe(case)}'>{_safe(case)}</a></li>")
-    html_parts.append("</ul><p class='note'>口径说明：Contact Gate 活动手分类准确率 47/48 仅针对意图分类；"
-                      "历史基础留出联合验收 28/36 与三例 AI 参考图历史联合验收 1/3 分母不同；"
-                      "本轮三例计算完成率 3/3 仅说明程序执行成功。这些指标不得合并。</p></section>")
+    html_parts.append(
+        "</ul><p class='note'>指标口径（历史常量单独标注，不表示任意新输入的当前成绩）："
+        "历史来源 Contact Gate 活动手开发分类 47/48；历史基础留出联合验收 28/36；"
+        "三例 AI 参考图历史联合验收 1/3；当前运行完成数见上方动态分母。"
+        "当前独立评分未执行时为 NOT_EVALUATED。</p></section>")
     for case_name, case_dir in case_dirs.items():
         html_parts.append(_render_case(case_name, Path(case_dir), run_root, historical))
     html_parts.append(_tradeoff_section(historical))

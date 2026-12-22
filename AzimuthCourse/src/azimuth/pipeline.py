@@ -145,25 +145,45 @@ def _case_summary(case_name, run_record, decision, metrics, summary):
     }
 
 
-def _prediction_summary(case_name, before, after, frontend_trace, trace, run_record, metrics, asset):
+def _prediction_summary(case_name, before, after, frontend_trace, trace, run_record, metrics, asset,
+                        invocation_stats=None):
     v1 = before.get("trace", {})
     route = v1.get("route", [2, 2])
     active = v1.get("active", [False, False])
     has_rails = bool(v1.get("has_rails", False))
     gate = v1.get("gate", {})
-    decoder_v1 = bool(has_rails and route != [2, 2])
+    chosen = str(trace.get("chosen", ""))
     upper_seed = trace.get("upper_seed")
-    decoder_refiner = bool(upper_seed and "v1_arm_resolve" in str(upper_seed))
-    vis_path = Path(run_record.get("output_dir", ".")) / "visualization" / "metadata.json"
-
-    def _vis_metadata():
-        return json.loads(vis_path.read_text(encoding="utf-8-sig")) if vis_path.is_file() else None
-
+    stats = invocation_stats or {}
+    local_count = int(stats.get("local_invocation_count", 0))
+    regress_count = int(stats.get("regress_invocation_count", 0))
+    gate_count = int(stats.get("gate_invocation_count", 0))
+    decoder_records = list(stats.get("decoder_invocation_records", []))
+    v1_decoder_records = [row for row in decoder_records if row.get("origin") == "v1_forward"]
+    refiner_records = [row for row in decoder_records if row.get("origin") == "refiner_arm_seed"]
+    for row in decoder_records:
+        if row["origin"] == "refiner_arm_seed":
+            row["selected"] = bool("v1_arm_resolve" in chosen)
+            row["selection_evidence"] = {"matched_token": "v1_arm_resolve" in chosen,
+                                         "decision.chosen": chosen,
+                                         "decision.upper_seed": upper_seed}
+        else:
+            row["selected"] = bool(chosen == "v1")
+            row["selection_evidence"] = {"decision.chosen": chosen}
+    decoder_selected = any(row.get("selected") for row in decoder_records)
+    decoder_used = decoder_selected
+    decoder_v1 = bool(has_rails and route != [2, 2])
+    decoder_refiner = bool(refiner_records)
     proposals = trace.get("proposals", []) or []
     rejected = Counter(row.get("rejected") for row in proposals
                        if isinstance(row, dict) and row.get("rejected"))
     changed = bool(not torch.equal(before["pose"], after["pose"])
                    or not torch.equal(before["translation"], after["translation"]))
+    vis_path = Path(run_record.get("output_dir", ".")) / "visualization" / "metadata.json"
+
+    def _vis_metadata():
+        return json.loads(vis_path.read_text(encoding="utf-8-sig")) if vis_path.is_file() else None
+
     return {
         "case": case_name,
         "computation_status": "success",
@@ -171,28 +191,49 @@ def _prediction_summary(case_name, before, after, frontend_trace, trace, run_rec
         "input_images": before.get("input_identity", {}).get("rgb_sha256"),
         "model_usage": {
             "local.pt": {
-                "invoked": True, "stage": "2_perception",
+                "loaded": True, "invoked": local_count > 0, "invocation_count": local_count,
+                "candidate_generated": False, "selected": local_count > 0,
+                "used_in_final_result": local_count > 0,
+                "stage": "2_perception",
                 "used_for": "Frontend.read -> predict_rows(local) geometric evidence calibration",
                 "evidence_kind": before.get("evidence_identity", {}).get("kind"),
             },
             "regress900.pt": {
-                "invoked": True, "stage": "3_prediction",
+                "loaded": True, "invoked": regress_count > 0, "invocation_count": regress_count,
+                "candidate_generated": regress_count > 0, "selected": regress_count > 0,
+                "used_in_final_result": regress_count > 0,
+                "stage": "3_prediction",
                 "used_for": "UpperPose forward -> seed/final initial pose and contact-state logits",
                 "step": 900,
             },
             "gate_240.pt": {
-                "invoked": True, "stage": "3_prediction",
+                "loaded": True, "invoked": gate_count > 0, "invocation_count": gate_count,
+                "candidate_generated": False, "selected": gate_count > 0,
+                "used_in_final_result": gate_count > 0,
+                "stage": "3_prediction",
                 "used_for": "contact intent route; controls mutable arm joints and decoder condition",
                 "route": route, "has_rails": has_rails, "sides": gate.get("sides"),
             },
             "decoder_30.pt": {
-                "invoked": decoder_v1 or decoder_refiner,
-                "stage": "3_prediction" if decoder_v1 else ("3_refiner_seed" if decoder_refiner else "conditional_not_invoked"),
-                "used_for": "v1 arm joint update where active; refiner upper seed when called",
-                "condition": "has_arms and route != [2,2]; refiner seed if upper_seed includes v1_arm_resolve",
+                "loaded": True, "invoked": bool(decoder_records),
+                "invocation_count": len(decoder_records),
+                "invocation_count_v1_forward": len(v1_decoder_records),
+                "invocation_count_refiner_seed": len(refiner_records),
+                "candidate_generated": bool(decoder_records),
+                "candidates": decoder_records,
+                "selected": decoder_selected,
+                "used_in_final_result": decoder_used,
+                "stage": "3_prediction" if decoder_v1 else ("5_search_seed" if decoder_refiner else "conditional_not_invoked"),
+                "used_for": "v1 arm joint update where active; refiner arm-seed candidate when called",
+                "condition": "has_arms and route != [2,2]; refiner arm seed when candidate generated",
                 "v1_invoked": decoder_v1, "v1_active": active,
-                "refiner_v1_arm_resolve_invoked": decoder_refiner, "refiner_upper_seed": upper_seed,
+                "refiner_v1_arm_resolve_invoked": decoder_refiner,
+                "refiner_upper_seed": upper_seed,
                 "v1_exact_regress_output": v1.get("exact_regress_output"),
+                "selection_evidence": {
+                    "decision.chosen": chosen, "decision.upper_seed": upper_seed,
+                    "proposal_stages": [row.get("stage") for row in proposals if isinstance(row, dict)],
+                },
             },
         },
         "decision": {field: trace.get(field) for field in
@@ -253,10 +294,15 @@ def run_case(views, furniture, output_dir, *, camera_ids=None, config_path=None,
     finish(1, begun)
 
     begun = begin(2)
+    regress_before = int(getattr(baseline_model, "regress_invocation_count", 0))
+    gate_before = int(getattr(baseline_model, "gate_invocation_count", 0))
+    decoder_before = int(getattr(baseline_model, "decoder_invocation_count", 0))
+    records_before = len(getattr(baseline_model, "decoder_invocation_records", []))
     triplet = read_triplet(views, furniture, camera_ids=camera_ids)
     identity = input_identity(triplet)
     frontend = Frontend(unified_asset_files(), baseline_model.config["keypoint_confidence_min"])
     evidence, frontend_trace = frontend.read(triplet)
+    local_invocations = int(getattr(frontend, "local_invocation_count", 0))
     images, cameras = load_inputs(triplet)
     finish(2, begun)
 
@@ -280,6 +326,15 @@ def run_case(views, furniture, output_dir, *, camera_ids=None, config_path=None,
     after = refiner.refine(before, asset, evidence)
     refined_metrics = physical_metrics(after["vertices"], baseline_model.body, asset)
     finish(5, begun)
+    invocation_stats = {
+        "local_invocation_count": local_invocations,
+        "regress_invocation_count": int(getattr(baseline_model, "regress_invocation_count", 0)) - regress_before,
+        "gate_invocation_count": int(getattr(baseline_model, "gate_invocation_count", 0)) - gate_before,
+        "decoder_invocation_count": int(getattr(baseline_model, "decoder_invocation_count", 0)) - decoder_before,
+        "decoder_invocation_records": [
+            dict(row) for row in getattr(baseline_model, "decoder_invocation_records", [])[records_before:]
+        ],
+    }
 
     begun = begin(6)
     asset_manifest_resolver = __import__("azimuth.core.assets", fromlist=["asset_status_manifest"]).asset_status_manifest()
@@ -360,7 +415,8 @@ def run_case(views, furniture, output_dir, *, camera_ids=None, config_path=None,
     generate_visualizations(views, furniture, triplet, before, after, frontend_trace,
                             output_dir, baseline_model.body.faces)
     prediction_summary = _prediction_summary(views.name, before, after, frontend_trace,
-                                             trace, run_record, metrics, asset)
+                                             trace, run_record, metrics, asset,
+                                             invocation_stats=invocation_stats)
     _save_json(output_dir / "prediction_summary.json", prediction_summary)
     if write_report:
         summary = {

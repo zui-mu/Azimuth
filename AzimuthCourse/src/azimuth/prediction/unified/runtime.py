@@ -64,6 +64,10 @@ class UnifiedV1(torch.nn.Module):
         self.decoder.load_state_dict(_checkpoint(asset_path("unified.decoder_30"), 30)["decoder"], strict=True)
         self.meshes = OrderedDict()
         self.frontend = None
+        self.regress_invocation_count = 0
+        self.gate_invocation_count = 0
+        self.decoder_invocation_count = 0
+        self.decoder_invocation_records = []
         self.requires_grad_(False)
         self.eval()
 
@@ -80,7 +84,7 @@ class UnifiedV1(torch.nn.Module):
             self.meshes.popitem(last=False)
         return mesh
 
-    def _arm_forward(self, q, t, supports, evidence, asset, route):
+    def _arm_forward(self, q, t, supports, evidence, asset, route, origin="v1_forward"):
         rails = supports[0, 6:].reshape(2, 6)
         measured = torch.nan_to_num(evidence["hand_xyz_m"])
         quality = evidence["hand_confidence"] * evidence["hand_valid"]
@@ -89,16 +93,23 @@ class UnifiedV1(torch.nn.Module):
         basis_joints, _ = self.decoder.frames(q, t)
         anchors = basis_joints[0, [20, 21]].lerp(measured[:, 0], .65 * quality[:, 0, None])
         thigh = self.decoder.thigh_cue(q, t, mesh, anchors[None, :, :2])[0]
-        return self.decoder(
+        result = self.decoder(
             q, t, rails[None], torch.tensor([route], dtype=torch.long), measured[None],
             quality[None], torch.nan_to_num(evidence["palm_normal"])[None],
             normal_quality[None], thigh[None], mesh,
         )
+        self.decoder_invocation_count += 1
+        self.decoder_invocation_records.append({
+            "origin": origin, "route": list(route),
+            "active": result[1].get("active", torch.zeros(1, 2, dtype=torch.bool))[0].tolist(),
+        })
+        return result
 
     @torch.inference_mode()
     def refine_arm_seed(self, pose, translation, supports, evidence, asset, route):
         """Replay the frozen wrist solve on a placement seed with a fixed contact route."""
-        return self._arm_forward(pose, translation, supports, evidence, asset, route)
+        return self._arm_forward(pose, translation, supports, evidence, asset, route,
+                                 origin="refiner_arm_seed")
 
     @torch.inference_mode()
     def forward(self, images, cameras, asset, evidence):
@@ -116,19 +127,22 @@ class UnifiedV1(torch.nn.Module):
             images[None].float() / 127.5 - 1., cameras[None], boxes, mask, supports,
             evidence={name: value[None] for name, value in evidence.items()},
         )
+        self.regress_invocation_count += 1
         shot = diagnostic["upper"]
         seed_q, seed_t = shot["seed_pose"][0], shot["translation"][0]
         vertices, joints = self.body(seed_q, seed_t)
         rotation = self.body.model_to_chair @ axis_angle_to_matrix(seed_q[0])
         frame = SagittalFrame(sagittal_basis(rotation[None], hip_right_minus_left=(joints[2] - joints[1])[None]))
         answer = self.gate.predict(evidence, vertices, asset, frame, joints[0])
+        self.gate_invocation_count += 1
         route = [STATES[answer["sides"][side]["state"]] for side in SIDES]
         has_rails = all(side in asset.get("armrests", {}) for side in SIDES)
         stats = self.regress.checkpoint_stats()
         q, t = parameters(raw, stats)
         output, active, wrist = raw, [False, False], {}
         if has_rails and route != [2, 2]:
-            fixed, wrist = self._arm_forward(q, t, supports, evidence, asset, route)
+            fixed, wrist = self._arm_forward(q, t, supports, evidence, asset, route,
+                                             origin="v1_forward")
             active = wrist["active"][0].tolist()
             if not torch.equal(t, wrist["translation"]) or not torch.equal(q[:, LOCKED], fixed[:, LOCKED]):
                 raise ValueError("Rail decoder changed frozen body parameters")

@@ -104,7 +104,7 @@ class Course21Course3(unittest.TestCase):
                            cwd=COURSE_ROOT, capture_output=True, text=True, encoding="utf-8", errors="replace")
         self.assertNotEqual(p.returncode, 0)
         self.assertIn("Course asset missing", p.stderr)
-        self.assertIn("SMPLX_NEUTRAL.npz", p.stderr)
+        self.assertIn("expected standalone file", p.stderr)
         self.assertIn("assets", p.stderr)
 
     def test_output_path_boundaries_and_no_results_prerequisite(self):
