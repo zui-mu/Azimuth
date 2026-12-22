@@ -1,0 +1,46 @@
+schema: pose_regression_v1
+status: FROZEN
+model_class: TrainableUpperPose
+shared_inference_network: azimuth.prediction.unified._core.upper_model.UpperPose
+variant: regress
+checkpoint_step: 900
+checkpoint_sha256: b016cdfe0aec36228da304d2b0766f367de6409119038e967f01aa6d48f0837f
+initializer: azimuth-c1-stabilize-20261125T002422-0600/formal/frozen/unified.pt (step 1200)
+frozen_components:
+  - backbone
+  - backbone.base
+  - body.float fixed SMPL-X neutral template
+trainable_components:
+  - regressors
+  - states
+loss: upper_loss
+loss_weights:
+  pose: 0.20
+  joints: 0.70
+  wrists: 0.42
+  palm: 0.45
+  palm_normal: 0.11
+  projection: 0.30
+  rail_positive: 0.28
+  rail_negative: 0.20
+  hand_state: 0.12
+  pair_hand: 0.15
+  surface: 0.25
+  ik_regularization: 0.015
+optimizer: AdamW
+learning_rate: 0.00015
+weight_decay: 0.001
+gradient_clip: 5.0
+steps: 1200
+short_steps: 12
+checkpoint_steps: [300, 600, 900, 1200]
+variants: [regress, ik]
+selection: validation guard rank; selected regress checkpoint step 900
+data:
+  training_splits: [old_train, new_train]
+  training_rows: 531 + 96 = 627
+  development_groups: 48
+  evaluation_groups: 541
+  old_train_rows: 531
+  new_train_rows: 96
+  fixed_hand_rows: [780, 778]

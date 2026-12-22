@@ -1,0 +1,36 @@
+schema: local_correction_v1
+status: FROZEN
+model_class: ResidualModel
+input_size: 211
+hidden_widths: [96, 96]
+output_dim: 43
+bounded_caps:
+  foot_m: 0.015
+  hand_m: 0.025
+  palm_normal: 0.35
+  pelvis_z_m: 0.015
+seed: 37
+steps: 600
+short_steps: 12
+batch_size: 16
+learning_rate: 0.0015
+weight_decay: 0.0001
+gradient_clip: 4.0
+candidate_modes: [world, local]
+selected_weights: [formal/world/model.pt, formal/local/model.pt]
+loss_terms:
+  foot_m: 1.0
+  hand_m: 1.0
+  palm_normal: 0.35
+  pelvis_z_m: 0.65
+  foot_pair_vertical: 0.45
+  hand_pairs: 0.25
+data:
+  source: historical Stage-1 geometry-cached rows
+  training_rows: 531
+  validation_rows: 123
+  internal_test_rows: 138
+  archived_regression_rows: 176
+  known_decoder_cases: 26
+  training_families_disjoint: true
+selection: validation loss; both world and local selected step 540
