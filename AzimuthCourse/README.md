@@ -52,6 +52,16 @@ python -B main.py --views <三视图目录> --furniture <家具描述> --output 
 
 可选参数：`--asset-root`、`--asset-mode development|standalone`、`--config <runtime.json>`、可重复三次的 `--camera-id`。
 
+Blender 导出（需要本机 Blender，可用 `--blender` 或 `AZIMUTH_BLENDER` 指定）：
+
+```powershell
+python -B main.py --case fresh_rest --export-blender
+python -B main.py --demo-all --export-blender
+python -B main.py --export-result <已有运行目录> --export-blender
+```
+
+导出不重新推理，不覆盖已有结果；输出 `blender/interaction.blend`、静态 OBJ、Blender 预览图与回读/编辑验证收据。详情见 `docs/blender.md`。
+
 `--config` 仅支持实际生效字段 `torch_threads` 和 `torch_interop_threads`；未知字段（包括试图修改权重、阈值或算法）会被明确拒绝，不会静默忽略。
 
 ## 输出
