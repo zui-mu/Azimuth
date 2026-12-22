@@ -45,9 +45,22 @@ def _frontend_assets():
 
 
 def verify_frontend_assets(assets):
-    """Check the pinned frontend assets before an unverified Python caller creates cues."""
+    """Check the pinned frontend assets by logical ID/hash in either asset layout."""
+    if hasattr(assets, "path") and callable(assets.path):
+        paths = {name: Path(assets.path(name)) for name in FRONTEND_ASSETS}
+    else:
+        attr = {
+            "config.json": "config", "dw-ll_ucoco_384.onnx": "dwpose",
+            "local.pt": "local", "local_constants.json": "local_constants",
+            "yolox_l.onnx": "yolox",
+        }
+        paths = {
+            name: (Path(getattr(assets, attr[name])) if hasattr(assets, attr[name])
+                   else Path(assets) / name)
+            for name in FRONTEND_ASSETS
+        }
     for name, expected in _frontend_assets().items():
-        path = assets / name
+        path = paths[name]
         if not path.is_file() or digest(path) != expected:
             raise ValueError(f"Unified v1 frontend asset verification failed for {path}")
 

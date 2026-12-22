@@ -16,8 +16,11 @@ if hasattr(sys.stdout, "reconfigure"):
 if hasattr(sys.stderr, "reconfigure"):
     sys.stderr.reconfigure(encoding="utf-8", errors="replace")
 
-from azimuth.core.assets import configure_asset_root, course_root
-from azimuth.pipeline import run_case, verify_only
+from azimuth.core.assets import (asset_status_manifest, configure_asset_root,
+                                 course_root)
+from azimuth.core.asset_preparation import standalone_plan
+from azimuth.pipeline import run_case, run_demo, verify_only
+from azimuth.runtime_config import apply_runtime_config
 
 
 CASES = ("fresh_rest", "fresh_lap", "test_high")
@@ -27,13 +30,20 @@ def build_parser():
     parser = ArgumentParser(description="Azimuth standalone course interaction runtime")
     parser.add_argument("--verify-only", action="store_true",
                         help="verify source, assets, weights and model loading without inference")
+    parser.add_argument("--asset-plan", action="store_true",
+                        help="print the standalone course asset preparation plan")
     parser.add_argument("--case", choices=CASES,
                         help="run one of the three registered example cases")
+    parser.add_argument("--demo-all", action="store_true",
+                        help="run all three cases, comparison visuals and offline HTML report in one command")
     parser.add_argument("--views", type=Path, help="registered three-view input directory")
     parser.add_argument("--furniture", type=Path, help="furniture descriptor JSON")
     parser.add_argument("--output", type=Path, help="new output directory")
     parser.add_argument("--asset-root", type=Path, help="explicit authoritative asset root")
-    parser.add_argument("--config", type=Path, help="optional runtime config JSON to record")
+    parser.add_argument("--asset-mode", choices=("development", "standalone"),
+                        help="development project assets or course-local assets layout")
+    parser.add_argument("--config", type=Path,
+                        help="runtime JSON config; supported fields: torch_threads, torch_interop_threads")
     parser.add_argument("--camera-id", action="append", dest="camera_ids",
                         help="ordered camera id; repeat exactly three times")
     return parser
@@ -44,53 +54,67 @@ def main(argv=None):
     args = parser.parse_args(argv)
     if args.camera_ids is not None and len(args.camera_ids) != 3:
         parser.error("--camera-id must occur three times")
+    if args.asset_plan:
+        configure_asset_root(args.asset_root, mode=args.asset_mode or "development")
+        print(json.dumps(standalone_plan() if args.asset_mode != "standalone" else standalone_plan(),
+                         indent=2, ensure_ascii=False, allow_nan=False))
+        return 0
     if args.verify_only:
-        if args.case or args.views or args.furniture or args.output or args.camera_ids:
+        if args.case or args.demo_all or args.views or args.furniture or args.output or args.camera_ids:
             parser.error("--verify-only cannot be combined with inference inputs")
-        configure_asset_root(args.asset_root)
         try:
+            configure_asset_root(args.asset_root, mode=args.asset_mode)
+            apply_runtime_config(args.config)
             result = verify_only(args.config)
         except Exception as exc:
             print(f"verify-only failed: {exc}", file=sys.stderr)
             return 1
         print(json.dumps(result, indent=2, ensure_ascii=False))
         return 0
+    if args.demo_all and (args.case or args.views or args.furniture):
+        parser.error("--demo-all cannot be combined with --case or --views/--furniture")
+    if args.demo_all and args.camera_ids is not None:
+        parser.error("--demo-all does not accept per-case --camera-id")
     if args.case and (args.views or args.furniture):
         parser.error("--case cannot be combined with --views/--furniture")
     if bool(args.views) != bool(args.furniture):
         parser.error("--views and --furniture must be supplied together")
-    if args.case is None and not args.views:
-        parser.error("provide --case, or --views with --furniture, or --verify-only")
-    if args.config is not None:
-        try:
-            config = json.loads(args.config.read_text(encoding="utf-8"))
-        except (OSError, json.JSONDecodeError) as exc:
-            print(f"invalid --config: {exc}", file=sys.stderr)
-            return 2
-        if not isinstance(config, dict):
-            print("invalid --config: expected a JSON object", file=sys.stderr)
-            return 2
-    configure_asset_root(args.asset_root)
-    if args.case:
-        views = course_root() / "examples" / "cases" / args.case
-        furniture = course_root() / "examples" / "furniture" / "armchair_high" / "furniture.json"
-        case_name = args.case
-    else:
-        views, furniture = args.views, args.furniture
-        case_name = Path(args.views).name
-    if args.output is not None:
-        output = args.output
-    else:
-        stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
-        output = course_root() / "results" / f"{case_name}-{stamp}"
+    if not args.demo_all and args.case is None and not args.views:
+        parser.error("provide --case, --demo-all, --views with --furniture, --verify-only or --asset-plan")
     try:
-        result_dir = run_case(views, furniture, output,
-                              camera_ids=args.camera_ids, config_path=args.config)
+        configure_asset_root(args.asset_root, mode=args.asset_mode)
+        runtime_config = apply_runtime_config(args.config)
+    except Exception as exc:
+        print(f"configuration failed: {exc}", file=sys.stderr)
+        return 2
+    try:
+        if args.demo_all:
+            output = args.output
+            if output is not None:
+                output = Path(output).resolve()
+            result_dir = run_demo(CASES, output, config_path=args.config)
+        else:
+            if args.case:
+                views = course_root() / "examples" / "cases" / args.case
+                furniture = course_root() / "examples" / "furniture" / "armchair_high" / "furniture.json"
+                case_name = args.case
+            else:
+                views, furniture = args.views, args.furniture
+                case_name = Path(args.views).name
+            if args.output is not None:
+                output = args.output
+            else:
+                stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+                output = course_root() / "results" / f"{case_name}-{stamp}"
+            result_dir = run_case(views, furniture, output, camera_ids=args.camera_ids,
+                                  config_path=args.config)
     except Exception as exc:
         print(f"course runtime failed: {exc}", file=sys.stderr)
         traceback.print_exc()
         return 1
-    print(json.dumps({"status": "success", "output": str(result_dir)}, ensure_ascii=False))
+    print(json.dumps({"status": "success", "output": str(result_dir),
+                      "runtime_config": runtime_config,
+                      "asset_mode": asset_status_manifest()["mode"]}, ensure_ascii=False))
     return 0
 
 

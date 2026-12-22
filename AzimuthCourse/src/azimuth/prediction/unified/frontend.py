@@ -1,6 +1,7 @@
 """Read registered RGB images through the frozen whole-body observation chain."""
 
 from io import BytesIO
+from pathlib import Path
 
 import cv2
 import numpy as np
@@ -16,17 +17,33 @@ from ._core.triangulation import group, local_cameras
 from .evidence_contract import verify_frontend_assets
 
 
+def _asset_file(assets, name):
+    if hasattr(assets, "path") and callable(assets.path):
+        return Path(assets.path(name))
+    attr = {
+        "config.json": "config", "dw-ll_ucoco_384.onnx": "dwpose",
+        "local.pt": "local", "local_constants.json": "local_constants",
+        "yolox_l.onnx": "yolox",
+    }[name]
+    if hasattr(assets, attr):
+        return Path(getattr(assets, attr))
+    return Path(assets) / name
+
+
 class Frontend:
     def __init__(self, assets, threshold):
         verify_frontend_assets(assets)
-        if threshold != read(assets / "config.json")["keypoint_confidence_min"]:
+        if threshold != read(_asset_file(assets, "config.json"))["keypoint_confidence_min"]:
             raise ValueError("Expected the frozen Unified v1 frontend confidence cutoff")
         self.threshold = threshold
         cv2.setNumThreads(2)
-        self.detector = DWPose(assets)
-        self.constants = read(assets / "local_constants.json")
+        self.detector = DWPose(
+            detector_path=_asset_file(assets, "yolox_l.onnx"),
+            pose_path=_asset_file(assets, "dw-ll_ucoco_384.onnx"),
+        )
+        self.constants = read(_asset_file(assets, "local_constants.json"))
         self.local_checkpoint = torch.load(
-            assets / "local.pt", map_location="cpu", weights_only=True,
+            _asset_file(assets, "local.pt"), map_location="cpu", weights_only=True,
         )
 
     def _observe(self, views, camera, *, image_bytes=None):

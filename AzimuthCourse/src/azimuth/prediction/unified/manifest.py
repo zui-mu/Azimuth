@@ -20,4 +20,6 @@ def verify_manifest(*, smplx_path=None):
     path = Path(smplx_path) if smplx_path else asset_path("smplx_neutral")
     if not path.is_file() or path.stat().st_size != neutral["bytes"] or digest(path) != neutral["sha256"]:
         raise ValueError(f"Course Unified v1 manifest verification failed for {path.resolve()}")
+    if manifest.get("line_ending") != "LF":
+        raise ValueError("Course manifest must declare LF line endings")
     return manifest

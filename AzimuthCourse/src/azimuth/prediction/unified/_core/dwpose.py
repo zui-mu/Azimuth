@@ -108,10 +108,15 @@ def _read_cpu_net(path):
 class DWPose:
     """Read the highest-scoring person in a native uint8 OpenCV BGR frame."""
 
-    def __init__(self, weights_folder):
-        weights_folder = Path(weights_folder)
-        self.detector = _read_cpu_net(weights_folder / DETECTOR_NAME)
-        self.pose = _read_cpu_net(weights_folder / POSE_NAME)
+    def __init__(self, weights_folder=None, *, detector_path=None, pose_path=None):
+        if detector_path is None or pose_path is None:
+            if weights_folder is None:
+                raise ValueError("DWPose requires either an asset folder or explicit ONNX paths")
+            weights_folder = Path(weights_folder)
+            detector_path = weights_folder / DETECTOR_NAME
+            pose_path = weights_folder / POSE_NAME
+        self.detector = _read_cpu_net(Path(detector_path))
+        self.pose = _read_cpu_net(Path(pose_path))
         self.detector_outputs = self.detector.getUnconnectedOutLayersNames()
         self.pose_outputs = self.pose.getUnconnectedOutLayersNames()
 

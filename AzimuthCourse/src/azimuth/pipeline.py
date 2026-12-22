@@ -1,7 +1,8 @@
-"""Stage-ordered standalone course inference and constrained refinement."""
+"""Stage-ordered standalone course inference, refinement and presentation."""
 
 from __future__ import annotations
 
+from collections import Counter
 from datetime import datetime, timezone
 from hashlib import file_digest
 import json
@@ -17,9 +18,10 @@ import torch
 import cv2
 import PIL
 
-from .contracts import validate_case_inputs
-from .core.assets import (asset_path, course_root, get_asset_root,
-                          verify_all_assets, unified_assets_dir)
+from .contracts import (STAGE_CONTRACTS, validate_case_inputs, validate_decision,
+                        validate_output_path)
+from .core.assets import (asset_mode, asset_path, course_root, get_asset_root,
+                          unified_asset_files, verify_all_assets)
 from .export import export_run
 from .prediction.unified.evidence_contract import (CACHE_VERSION, evidence_digest,
                                                    input_identity)
@@ -27,7 +29,10 @@ from .prediction.unified.runtime import UnifiedV1
 from .prediction.unified._core.contact_data import load_inputs, read_triplet
 from .prediction.unified.frontend import Frontend
 from .prediction.unified.manifest import verify_manifest
-from .solver.refiner.geometry_refiner import GeometryRefiner, physical_metrics
+from .solver.refiner.geometry_refiner import GeometryRefiner, SEAT_CAP_MM, TOL_MM, physical_metrics
+from .runtime_config import apply_runtime_config
+from .visualization import generate_visualizations
+from .report import generate_report
 
 
 VERIFY_ONLY_WEIGHTS = ("unified.local", "unified.regress900",
@@ -37,6 +42,12 @@ VERIFY_ONLY_WEIGHTS = ("unified.local", "unified.regress900",
 def _sha256(path):
     with Path(path).open("rb") as stream:
         return file_digest(stream, "sha256").hexdigest()
+
+
+def _save_json(path: Path, value):
+    with Path(path).open("x", encoding="utf-8") as destination:
+        json.dump(value, destination, indent=2, ensure_ascii=False, allow_nan=False)
+        destination.write("\n")
 
 
 def _module_origins():
@@ -54,8 +65,10 @@ def _module_origins():
         azimuth.solver.refiner.lower_refiner,
         azimuth.solver.refiner.upper_refiner,
     )
-    return {module.__name__: {"file": str(Path(module.__file__).resolve()),
-                              "sha256": _sha256(module.__file__)} for module in modules}
+    root = Path(__file__).resolve().parents[3]
+    return {module.__name__: {"file": Path(module.__file__).resolve().relative_to(root).as_posix(),
+                              "sha256": _sha256(module.__file__)}
+            for module in modules}
 
 
 def _software():
@@ -69,7 +82,18 @@ def _software():
     }
 
 
+def create_session():
+    model = UnifiedV1()
+    return {
+        "manifest": verify_manifest(),
+        "asset_paths": verify_all_assets(),
+        "baseline_model": model,
+        "refiner": GeometryRefiner(model),
+    }
+
+
 def verify_only(config_path=None):
+    runtime_config = apply_runtime_config(config_path)
     verify_all_assets()
     manifest = verify_manifest()
     model = UnifiedV1()
@@ -80,17 +104,121 @@ def verify_only(config_path=None):
         "status": "verified",
         "manifest_entries_checked": len(manifest["files"]),
         "model_weights": weights,
+        "asset_mode": asset_mode(),
         "asset_root": str(get_asset_root()),
+        "runtime_config": runtime_config,
+        "stage_contracts": sorted(STAGE_CONTRACTS),
     }
 
 
-def run_case(views, furniture, output_dir, *, camera_ids=None, config_path=None):
+def _geometry_checks(metrics):
+    counts = metrics.get("intersecting_triangles_by_component", {}) or {}
+    gaps = [value for value in (metrics.get("seat_gap_mm") or {}).values() if value is not None]
+    return {
+        "no_triangle_intersections": all(value == 0 for value in counts.values()),
+        "no_enclosed_components": not metrics.get("components_enclosed_by_human_mesh"),
+        "sampled_penetration_within_tol": metrics.get("maximum_sampled_penetration_mm", 0.) <= TOL_MM + 1e-5,
+        "seat_gap_in_window": bool(gaps) and all(-TOL_MM <= value <= SEAT_CAP_MM for value in gaps),
+        "ground_penetration_within_tol": metrics.get("ground_penetration_mm", 0.) <= TOL_MM + 1e-5,
+        "thresholds_mm": {"triangle_inset_tolerance": TOL_MM, "seat_cap": SEAT_CAP_MM},
+        "scope": "refiner guard predicates computed from the current mesh; not a full static-balance or complete self-intersection certification",
+    }
+
+
+def _case_summary(case_name, run_record, decision, metrics, summary):
+    return {
+        "case": case_name,
+        "computation_status": run_record.get("status"),
+        "success": run_record.get("status") == "success",
+        "refinement_applied": summary.get("refinement_applied"),
+        "chosen": decision.get("chosen"),
+        "applied_route": decision.get("applied_route"),
+        "geometry_checks": (metrics.get("current_measured") or {}).get("geometry_checks"),
+        "evaluation": {
+            "current_measured": bool(metrics.get("current_measured")),
+            "historical_equivalent": (metrics.get("historical_equivalent") or {}).get("status", "NOT_EVALUATED"),
+            "independent_score": (metrics.get("independent_score") or {}).get("status", "NOT_EVALUATED"),
+        },
+        "stage_times_ms": run_record.get("stage_times_ms"),
+        "input_identity": run_record.get("input_identity"),
+        "failure_reason": run_record.get("failure_reason"),
+    }
+
+
+def _prediction_summary(case_name, before, after, frontend_trace, trace, run_record, metrics, asset):
+    v1 = before.get("trace", {})
+    route = v1.get("route", [2, 2])
+    active = v1.get("active", [False, False])
+    has_rails = bool(v1.get("has_rails", False))
+    gate = v1.get("gate", {})
+    decoder_v1 = bool(has_rails and route != [2, 2])
+    upper_seed = trace.get("upper_seed")
+    decoder_refiner = bool(upper_seed and "v1_arm_resolve" in str(upper_seed))
+    vis_path = Path(run_record.get("output_dir", ".")) / "visualization" / "metadata.json"
+
+    def _vis_metadata():
+        return json.loads(vis_path.read_text(encoding="utf-8-sig")) if vis_path.is_file() else None
+
+    proposals = trace.get("proposals", []) or []
+    rejected = Counter(row.get("rejected") for row in proposals
+                       if isinstance(row, dict) and row.get("rejected"))
+    changed = bool(not torch.equal(before["pose"], after["pose"])
+                   or not torch.equal(before["translation"], after["translation"]))
+    return {
+        "case": case_name,
+        "computation_status": "success",
+        "input_identity": before.get("input_identity"),
+        "input_images": before.get("input_identity", {}).get("rgb_sha256"),
+        "model_usage": {
+            "local.pt": {
+                "invoked": True, "stage": "2_perception",
+                "used_for": "Frontend.read -> predict_rows(local) geometric evidence calibration",
+                "evidence_kind": before.get("evidence_identity", {}).get("kind"),
+            },
+            "regress900.pt": {
+                "invoked": True, "stage": "3_prediction",
+                "used_for": "UpperPose forward -> seed/final initial pose and contact-state logits",
+                "step": 900,
+            },
+            "gate_240.pt": {
+                "invoked": True, "stage": "3_prediction",
+                "used_for": "contact intent route; controls mutable arm joints and decoder condition",
+                "route": route, "has_rails": has_rails, "sides": gate.get("sides"),
+            },
+            "decoder_30.pt": {
+                "invoked": decoder_v1 or decoder_refiner,
+                "stage": "3_prediction" if decoder_v1 else ("3_refiner_seed" if decoder_refiner else "conditional_not_invoked"),
+                "used_for": "v1 arm joint update where active; refiner upper seed when called",
+                "condition": "has_arms and route != [2,2]; refiner seed if upper_seed includes v1_arm_resolve",
+                "v1_invoked": decoder_v1, "v1_active": active,
+                "refiner_v1_arm_resolve_invoked": decoder_refiner, "refiner_upper_seed": upper_seed,
+                "v1_exact_regress_output": v1.get("exact_regress_output"),
+            },
+        },
+        "decision": {field: trace.get(field) for field in
+                     ("mode", "chosen", "frozen_hand_route", "applied_route", "motion")},
+        "refinement_applied": bool(changed),
+        "refined_pose_changed_from_v1": changed,
+        "frozen_hand_route": trace.get("frozen_hand_route"),
+        "applied_route": trace.get("applied_route"),
+        "fallback_or_protection": {
+            "rail_abstentions_considered": trace.get("rail_abstentions_considered", []),
+            "candidate_count": len(proposals),
+            "rejected_reasons": dict(rejected),
+            "selected_stage": trace.get("chosen"),
+            "limits": trace.get("limits"),
+        },
+        "stage_times_ms": run_record.get("stage_times_ms"),
+        "search_trace": trace,
+        "visualization": _vis_metadata(),
+    }
+
+
+def run_case(views, furniture, output_dir, *, camera_ids=None, config_path=None,
+             session=None, write_report=True):
     views, furniture = validate_case_inputs(Path(views), Path(furniture))
-    output_dir = Path(output_dir).resolve()
-    if output_dir.exists():
-        raise ValueError(f"Output directory already exists and will not be overwritten: {output_dir}")
-    torch.set_num_threads(4)
-    torch.set_num_interop_threads(1)
+    runtime_config = apply_runtime_config(config_path)
+    output_dir = validate_output_path(output_dir)
     started = datetime.now(timezone.utc)
     stage_ms = {}
     messages = (
@@ -113,16 +241,21 @@ def run_case(views, furniture, output_dir, *, camera_ids=None, config_path=None)
         return elapsed
 
     begun = begin(1)
-    manifest = verify_manifest()
-    asset_paths = verify_all_assets()
-    baseline_model = UnifiedV1()
-    refiner = GeometryRefiner(baseline_model)
+    reused_session = session is not None
+    if session is None:
+        session = create_session()
+    manifest = session["manifest"]
+    asset_paths = session["asset_paths"]
+    baseline_model = session["baseline_model"]
+    refiner = session["refiner"]
+    if refiner.model is None:
+        refiner.model = baseline_model
     finish(1, begun)
 
     begun = begin(2)
     triplet = read_triplet(views, furniture, camera_ids=camera_ids)
     identity = input_identity(triplet)
-    frontend = Frontend(unified_assets_dir(), baseline_model.config["keypoint_confidence_min"])
+    frontend = Frontend(unified_asset_files(), baseline_model.config["keypoint_confidence_min"])
     evidence, frontend_trace = frontend.read(triplet)
     images, cameras = load_inputs(triplet)
     finish(2, begun)
@@ -132,11 +265,8 @@ def run_case(views, furniture, output_dir, *, camera_ids=None, config_path=None)
     before["evidence"] = evidence
     before["input_identity"] = identity
     before["evidence_identity"] = dict(
-        kind="fresh",
-        source_fingerprint=identity["fingerprint"],
-        cache_key=None,
-        schema_version=CACHE_VERSION,
-        payload_sha256=evidence_digest(evidence),
+        kind="fresh", source_fingerprint=identity["fingerprint"], cache_key=None,
+        schema_version=CACHE_VERSION, payload_sha256=evidence_digest(evidence),
     )
     before["trace"]["frontend"] = frontend_trace
     finish(3, begun)
@@ -152,14 +282,14 @@ def run_case(views, furniture, output_dir, *, camera_ids=None, config_path=None)
     finish(5, begun)
 
     begun = begin(6)
-    asset_manifest = json.loads((course_root() / "configs" / "assets_manifest.json")
-                                .read_text(encoding="utf-8"))
-    manifest_asset = asset_manifest["assets"]
+    asset_manifest_resolver = __import__("azimuth.core.assets", fromlist=["asset_status_manifest"]).asset_status_manifest()
+    manifest_asset = {row["logical_id"]: row for row in asset_manifest_resolver["assets"]}
     trace = dict(after["refiner_trace"])
     trace["receipt"] = {
         "schema_version": 1,
         "course_manifest_sha256": _sha256(course_root() / "configs" / "unified_manifest.json"),
         "asset_manifest_sha256": _sha256(course_root() / "configs" / "assets_manifest.json"),
+        "asset_mode": asset_mode(),
         "input_identity": identity,
         "evidence_identity": before["evidence_identity"],
         "coordinates": {
@@ -169,56 +299,146 @@ def run_case(views, furniture, output_dir, *, camera_ids=None, config_path=None)
             "vertices_and_joints": "furniture_xyz_m",
             "furniture_from_native": "(-x,z,y)",
         },
-        "npz": {
-            "filename": "result.npz",
-            "stages": {"v1_": "unified_v1", "refined_": "geometry_refiner_v2_selected"},
-            "shared_faces": "smplx_neutral_indexed_topology",
-        },
+        "npz": {"filename": "result.npz",
+                "stages": {"v1_": "unified_v1", "refined_": "geometry_refiner_v2_selected"},
+                "shared_faces": "smplx_neutral_indexed_topology"},
     }
     run_id = started.strftime("%Y%m%dT%H%M%SZ") + "-" + uuid.uuid4().hex[:8]
     run_record = {
-        "run_id": run_id,
-        "started_utc": started.isoformat(),
-        "status": "success",
-        "case": views.name,
+        "run_id": run_id, "started_utc": started.isoformat(), "status": "success",
+        "case": views.name, "output_dir": str(output_dir),
         "command": [sys.executable, "-B", "main.py", *sys.argv[1:]],
         "input_identity": identity,
-        "model_assets": {name: {"path": str(path),
+        "asset_mode": asset_mode(),
+        "model_assets": {name: {"asset_id": name, "mode": asset_mode(),
+                                "path": manifest_asset[name]["standalone_path"]
+                                if asset_mode() == "standalone" else manifest_asset[name]["development_path"],
                                 "sha256": manifest_asset[name]["sha256"],
                                 "bytes": manifest_asset[name]["bytes"]}
-                         for name, path in asset_paths.items()},
+                         for name in sorted(asset_paths)},
         "manifest": {"path": "configs/unified_manifest.json",
                      "sha256": _sha256(course_root() / "configs" / "unified_manifest.json"),
                      "files": len(manifest["files"])},
         "module_origins": _module_origins(),
-        "software": _software(),
-        "device": "cpu",
+        "software": _software(), "device": "cpu",
         "threads": {"torch": torch.get_num_threads(),
                     "torch_interop": torch.get_num_interop_threads(),
                     "opencv": cv2.getNumThreads()},
-        "stage_times_ms": {
-            **stage_ms,
-            "refiner_reported": after.get("refiner_trace", {}).get("stage_times_ms"),
-        },
+        "runtime_config": runtime_config,
+        "config_sha256": runtime_config["sha256"],
+        "session_reused": reused_session,
+        "stage_times_ms": {**stage_ms,
+                           "refiner_reported": after.get("refiner_trace", {}).get("stage_times_ms")},
         "model_updates": 0,
-        "config_sha256": _sha256(config_path) if config_path else None,
+        "stage_contracts": STAGE_CONTRACTS,
         "decision_summary": {field: trace[field] for field in
                              ("mode", "chosen", "frozen_hand_route", "applied_route")},
     }
+    geometry_checks = _geometry_checks(refined_metrics)
     metrics = {
+        "case": views.name,
         "current_measured": {
-            "v1": v1_metrics,
-            "refined": refined_metrics,
+            "v1": v1_metrics, "refined": refined_metrics,
             "decision": {field: trace[field] for field in
                          ("mode", "chosen", "frozen_hand_route", "applied_route", "motion")},
+            "geometry_checks": geometry_checks,
         },
-        "historical_equivalent": None,
-        "independent_score": None,
+        "historical_equivalent": {
+            "status": "NOT_EVALUATED",
+            "reason": "sealed baseline identity/output equivalence check is not performed by inference runtime",
+        },
+        "independent_score": {
+            "status": "NOT_EVALUATED",
+            "reason": "no independent evaluation inputs recomputed in this run",
+        },
         "unmeasured": ["projection error", "reference-pose distance",
-                       "historical joint pass classification"],
+                       "physical hand contact certification", "full static balance",
+                       "complete self-intersection certification"],
         "evidence_insufficient": [],
     }
-    export_run(output_dir, before, after, baseline_model.body.faces,
-               trace, run_record, metrics)
+    export_run(output_dir, before, after, baseline_model.body.faces, trace, run_record, metrics)
+    generate_visualizations(views, furniture, triplet, before, after, frontend_trace,
+                            output_dir, baseline_model.body.faces)
+    prediction_summary = _prediction_summary(views.name, before, after, frontend_trace,
+                                             trace, run_record, metrics, asset)
+    _save_json(output_dir / "prediction_summary.json", prediction_summary)
+    if write_report:
+        summary = {
+            "schema_version": 1, "status": "success", "denominator": 1, "completed": 1,
+            "cases": {views.name: _case_summary(views.name, run_record, trace, metrics, prediction_summary)},
+            "historical_equivalent": {"status": "NOT_EVALUATED"},
+        }
+        _save_json(output_dir / "summary.json", summary)
+        generate_report(output_dir, {views.name: output_dir}, single_case=True)
     finish(6, begun)
     return output_dir
+
+
+def run_demo(cases, output_root=None, *, camera_ids=None, config_path=None, write_report=True):
+    from .core.assets import course_root
+    if output_root is None:
+        stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+        output_root = course_root() / "results" / f"demo-all-{stamp}"
+    output_root = validate_output_path(output_root)
+    runtime_config = apply_runtime_config(config_path)
+    output_root.mkdir(parents=True, exist_ok=False)
+    session = create_session()
+    case_dirs = {}
+    summary_cases = {}
+    failures = {}
+    for case in cases:
+        views = course_root() / "examples" / "cases" / case
+        furniture = course_root() / "examples" / "furniture" / "armchair_high" / "furniture.json"
+        case_dir = output_root / case
+        try:
+            run_case(views, furniture, case_dir, camera_ids=camera_ids,
+                     config_path=config_path, session=session, write_report=False)
+            case_dirs[case] = case_dir
+            decision = json.loads((case_dir / "decision.json").read_text(encoding="utf-8"))
+            metrics = json.loads((case_dir / "metrics.json").read_text(encoding="utf-8"))
+            run_record = json.loads((case_dir / "run.json").read_text(encoding="utf-8"))
+            summary = json.loads((case_dir / "prediction_summary.json").read_text(encoding="utf-8"))
+            summary_cases[case] = _case_summary(case, run_record, decision, metrics, summary)
+        except Exception as exc:
+            reason = f"{type(exc).__name__}: {exc}"
+            failures[case] = reason
+            case_dir.mkdir(parents=True, exist_ok=True)
+            failure_record = {
+                "status": "failed", "case": case, "failure_reason": reason,
+                "denominator": 1, "model_updates": 0,
+                "computation_status": "failed", "evaluation_status": "NOT_EVALUATED",
+            }
+            (case_dir / "failure.json").write_text(
+                json.dumps(failure_record, indent=2, ensure_ascii=False) + "\n", encoding="utf-8",
+                errors="strict")
+            if not (case_dir / "run.json").exists():
+                (case_dir / "run.json").write_text(
+                    json.dumps(failure_record, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+            if not (case_dir / "metrics.json").exists():
+                (case_dir / "metrics.json").write_text(json.dumps({
+                    "case": case, "failure_reason": reason, "current_measured": {},
+                    "historical_equivalent": {"status": "NOT_EVALUATED"},
+                    "independent_score": {"status": "NOT_EVALUATED"},
+                    "evidence_insufficient": [reason],
+                }, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+            summary_cases[case] = {
+                "case": case, "computation_status": "failed", "success": False,
+                "failure_reason": reason, "refinement_applied": None,
+            }
+            case_dirs[case] = case_dir
+            print(f"case failed: {case}: {reason}", file=sys.stderr, flush=True)
+    completed = sum(1 for value in summary_cases.values() if value.get("success"))
+    summary = {
+        "schema_version": 1, "status": "complete" if completed == len(cases) else "partial",
+        "denominator": len(cases), "completed": completed,
+        "cases": summary_cases,
+        "failures": failures,
+        "runtime_config": runtime_config,
+        "session_initialized_once": True,
+        "historical_equivalent": {"status": "NOT_EVALUATED"},
+        "stage_contracts": STAGE_CONTRACTS,
+    }
+    _save_json(output_root / "summary.json", summary)
+    if write_report:
+        generate_report(output_root, case_dirs)
+    return output_root

@@ -1,0 +1,16 @@
+# AzimuthCourse stable text identity: every course text file uses LF in Git
+# regardless of Windows core.autocrlf settings. Binary example images are untouched.
+* text=auto eol=lf
+*.py text eol=lf
+*.json text eol=lf
+*.yaml text eol=lf
+*.md text eol=lf
+*.txt text eol=lf
+*.css text eol=lf
+*.html text eol=lf
+.gitattributes text eol=lf
+.gitignore text eol=lf
+*.png binary
+*.npz binary
+*.onnx binary
+*.pt binary

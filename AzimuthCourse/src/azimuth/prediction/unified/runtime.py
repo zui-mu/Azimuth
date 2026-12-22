@@ -20,7 +20,7 @@ from ._core.upper_model import UpperPose
 from ._core.upper_surface import UpperSurfaceContact
 from .cad_contract import validate_cad
 from .evidence_contract import CACHE_VERSION, BoundEvidence, evidence_digest, input_identity, validate_evidence
-from azimuth.core.assets import asset_path, unified_assets_dir
+from azimuth.core.assets import asset_path, unified_asset_files
 
 PACKAGE = Path(__file__).resolve().parent
 SIDES = ("left", "right")
@@ -170,7 +170,7 @@ class UnifiedV1(torch.nn.Module):
             from .frontend import Frontend
 
             if self.frontend is None:
-                self.frontend = Frontend(unified_assets_dir(), self.config["keypoint_confidence_min"])
+                self.frontend = Frontend(unified_asset_files(), self.config["keypoint_confidence_min"])
             evidence, frontend_trace = self.frontend.read(triplet)
         result = self.predict_tensors(images, cameras, triplet.asset, evidence)
         result["evidence"] = evidence

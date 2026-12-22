@@ -1,1 +1,4 @@
-﻿torch>=2.5\nnumpy>=2.0\nopencv-python>=4.10\nPillow>=10\n
+torch>=2.5
+numpy>=2.0
+opencv-contrib-python>=4.10
+Pillow>=10
