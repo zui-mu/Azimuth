@@ -20,6 +20,8 @@ from azimuth.core.assets import (asset_status_manifest, configure_asset_root,
                                  course_root)
 from azimuth.core.asset_preparation import standalone_plan
 from azimuth.pipeline import run_case, run_demo, verify_only
+from azimuth.presentation.blender_export import export_run_or_demo
+from azimuth.report import generate_report
 from azimuth.runtime_config import apply_runtime_config
 
 
@@ -36,6 +38,11 @@ def build_parser():
                         help="run one of the three registered example cases")
     parser.add_argument("--demo-all", action="store_true",
                         help="run all three cases, comparison visuals and offline HTML report in one command")
+    parser.add_argument("--export-blender", action="store_true",
+                        help="after inference, export editable Blender scenes and previews")
+    parser.add_argument("--export-result", type=Path,
+                        help="export an existing result directory to Blender without rerunning inference")
+    parser.add_argument("--blender", type=Path, help="explicit Blender executable path")
     parser.add_argument("--views", type=Path, help="registered three-view input directory")
     parser.add_argument("--furniture", type=Path, help="furniture descriptor JSON")
     parser.add_argument("--output", type=Path, help="new output directory")
@@ -60,7 +67,7 @@ def main(argv=None):
                          indent=2, ensure_ascii=False, allow_nan=False))
         return 0
     if args.verify_only:
-        if args.case or args.demo_all or args.views or args.furniture or args.output or args.camera_ids:
+        if args.case or args.demo_all or args.views or args.furniture or args.output or args.camera_ids or args.export_result or args.export_blender:
             parser.error("--verify-only cannot be combined with inference inputs")
         try:
             configure_asset_root(args.asset_root, mode=args.asset_mode)
@@ -70,6 +77,27 @@ def main(argv=None):
             print(f"verify-only failed: {exc}", file=sys.stderr)
             return 1
         print(json.dumps(result, indent=2, ensure_ascii=False))
+        return 0
+    if args.export_result is not None:
+        if args.case or args.demo_all or args.views or args.furniture or args.output or args.camera_ids:
+            parser.error("--export-result cannot be combined with inference inputs")
+        try:
+            configure_asset_root(args.asset_root, mode=args.asset_mode)
+            result = export_run_or_demo(args.export_result, blender=args.blender)
+            root = Path(args.export_result).resolve()
+            if (root / "result.npz").is_file():
+                case = json.loads((root / "run.json").read_text(encoding="utf-8")).get("case", root.name)
+                generate_report(root, {case: root}, single_case=True)
+            else:
+                case_dirs = {p.name: p for p in sorted(root.iterdir())
+                             if p.is_dir() and (p / "result.npz").is_file()}
+                generate_report(root, case_dirs)
+        except Exception as exc:
+            print(f"Blender export failed: {exc}", file=sys.stderr)
+            traceback.print_exc()
+            return 1
+        print(json.dumps({"status": "exported", "result": str(Path(args.export_result).resolve()),
+                          "exported_cases": sorted(result)}, ensure_ascii=False))
         return 0
     if args.demo_all and (args.case or args.views or args.furniture):
         parser.error("--demo-all cannot be combined with --case or --views/--furniture")
@@ -112,6 +140,21 @@ def main(argv=None):
         print(f"course runtime failed: {exc}", file=sys.stderr)
         traceback.print_exc()
         return 1
+    if args.export_blender:
+        try:
+            exported = export_run_or_demo(result_dir, blender=args.blender)
+            if (Path(result_dir) / "result.npz").is_file():
+                case = json.loads((Path(result_dir) / "run.json").read_text(encoding="utf-8")).get(
+                    "case", Path(result_dir).name)
+                generate_report(Path(result_dir), {case: Path(result_dir)}, single_case=True)
+            else:
+                case_dirs = {p.name: p for p in sorted(Path(result_dir).iterdir())
+                             if p.is_dir() and (p / "result.npz").is_file()}
+                generate_report(Path(result_dir), case_dirs)
+        except Exception as exc:
+            print(f"Blender export failed (inference outputs preserved): {exc}", file=sys.stderr)
+            traceback.print_exc()
+            return 1
     print(json.dumps({"status": "success", "output": str(result_dir),
                       "runtime_config": runtime_config,
                       "asset_mode": asset_status_manifest()["mode"]}, ensure_ascii=False))
