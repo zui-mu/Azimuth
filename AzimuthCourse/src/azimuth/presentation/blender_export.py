@@ -85,7 +85,7 @@ def validate_inputs(run_dir, views_dir=None):
     if not (views_dir / "cameras.json").is_file() or not (views_dir / "registration.json").is_file():
         raise BlenderExportError(f"Missing case cameras/registration for {case}: {views_dir}")
     furniture_descriptor = COURSE_ROOT / "examples" / "furniture" / "armchair_high" / "furniture.json"
-    furniture_obj = asset_path("furniture.armchair_high_mesh")
+    furniture_obj = COURSE_ROOT / "examples" / "furniture" / "armchair_high" / "furniture.obj"
     descriptor, furniture_vertices, furniture_faces, furniture_info = validate_furniture(
         furniture_descriptor, furniture_obj)
     template = asset_path("smplx_neutral")

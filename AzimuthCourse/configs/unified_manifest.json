@@ -292,8 +292,8 @@
     },
     {
       "path": "src/azimuth/presentation/blender_export.py",
-      "bytes": 22707,
-      "sha256": "4549ccb8ad56c8d1c6511e74c1f1d18735c9b9a3c0ef7fe54fa91b2258c56d80"
+      "bytes": 22739,
+      "sha256": "2c63692486ec9961fed2144af829e41fc72d32b0645dedd733d86ff526a59c5f"
     },
     {
       "path": "src/azimuth/presentation/mesh_export.py",
