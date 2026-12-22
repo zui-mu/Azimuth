@@ -42,4 +42,3 @@
 5. **结果输出与展示**：`export.py` 写 11 数组和四个核心文件；`visualization.py` 用真实原图/真实检测点/同一注册相机投影 v1 与精修骨架及轻量网格轮廓；`report.py` 生成离线中文 HTML，严格分层当前测量、历史等价、独立评分与未评估项。
 
 模块契约与单位见 `src/azimuth/contracts.py` 的 `STAGE_CONTRACTS`。
-

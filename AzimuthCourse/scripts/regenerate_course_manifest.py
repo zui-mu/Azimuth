@@ -35,6 +35,6 @@ manifest = {
         "sha256": "376021446ddc86e99acacd795182bbef903e61d33b76b9d8b359c2b0865bd992",
     },
 }
-(course / "configs" / "unified_manifest.json").write_text(
-    json.dumps(manifest, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+(course / "configs" / "unified_manifest.json").write_bytes(
+    (json.dumps(manifest, indent=2, ensure_ascii=False) + "\n").encode("utf-8"))
 print("manifest files", len(files), "bytes", sum(row["bytes"] for row in files))
