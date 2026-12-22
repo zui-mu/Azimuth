@@ -251,4 +251,3 @@ class UpperSurfaceContact(nn.Module):
 
     def forward(self, predicted, reference, mesh, asset, **labels):
         return self.loss(predicted, reference, mesh, asset, **labels)
-
