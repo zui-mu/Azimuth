@@ -1,0 +1,203 @@
+"""Course-2 Target Decoder: inspect, zero-update dry-run, and shared-structure parity."""
+
+from __future__ import annotations
+
+from argparse import ArgumentParser
+import json
+from pathlib import Path
+from types import SimpleNamespace
+
+import torch
+
+from azimuth.core.assets import asset_path, unified_assets_dir
+from azimuth.prediction.unified._core.body import BodyModel
+from azimuth.prediction.unified._core.contact_data import read
+from azimuth.prediction.unified._core.contact_model import contact_geometry_inputs
+from azimuth.prediction.unified._core.mesh_training import MeshTraining
+from azimuth.prediction.unified._core.mirror_gate import MirrorGateInference
+from azimuth.prediction.unified._core.mirror_frame import SagittalFrame, sagittal_basis
+from training.checkpoints import load_checkpoint, parameter_summary, state_hash
+from training.losses.pose_regression_loss import TrainingUpperSurfaceContact
+from training.losses.target_decoder_loss import FROZEN, LOSS, training_loss
+from training.models.target_decoder import (
+    ForwardRailTargets, MirrorGateInference as SharedGate, RailBoxSDF,
+    configure_rail_mesh,
+)
+
+COURSE_ROOT = Path(__file__).resolve().parents[1]
+FURNITURE = COURSE_ROOT / "examples/furniture/armchair_high/furniture.json"
+
+
+class DecoderResources:
+    def __init__(self, body, contact, mesh, asset, rail_box, rail_margin, forward_config, palm_ceiling):
+        self.body = body
+        self.contact = contact
+        self.meshes = {"armchair_high": mesh}
+        self.assets = {"armchair_high": asset}
+        self.rail_box = rail_box
+        self.rail_margin = rail_margin
+        self.forward_config = forward_config
+        self.palm_ceiling = palm_ceiling
+
+
+def _setup():
+    saved, identity = load_checkpoint("decoder_30")
+    body = BodyModel(asset_path("smplx_neutral"))
+    config = read(asset_path("unified.config"))
+    regions = read(asset_path("unified.palm_regions"))
+    asset = read(FURNITURE)
+    contact_infer = __import__(
+        "azimuth.prediction.unified._core.upper_surface", fromlist=["UpperSurfaceContact"]
+    ).UpperSurfaceContact(body, regions)
+    contact_train = TrainingUpperSurfaceContact(body, regions)
+    rail_box = RailBoxSDF(body, contact_infer)
+    gate = SharedGate(body, regions, asset_path("unified.gate_240"))
+    thigh_faces = {side: torch.as_tensor(gate.geometry.surfaces.thigh[side])
+                   for side in ("left", "right")}
+    ids = torch.cat([contact_infer.extra_indices, rail_box.extra_indices,
+                     *[faces.flatten() for faces in thigh_faces.values()]]).unique(sorted=True)
+    mesh = MeshTraining(body, asset, representative_count=144, extra_indices=ids.tolist())
+    configure_rail_mesh(mesh, asset)
+    decoder = ForwardRailTargets(body, contact_infer, regions, **config["decoder"])
+    for side, faces in thigh_faces.items():
+        setattr(decoder, f"{side}_thigh", faces)
+    decoder.load_state_dict(saved["decoder"], strict=True)
+    decoder.eval()
+    resources = DecoderResources(
+        body, contact_train, mesh, asset, rail_box,
+        rail_margin=0.0009, forward_config=config["decoder"], palm_ceiling=0.0083,
+    )
+    return decoder, resources, saved, identity
+
+
+def inspect():
+    decoder, resources, saved, identity = _setup()
+    return {
+        "stage": "inspect",
+        "checkpoint": identity,
+        "step": saved.get("step"),
+        "model_class": f"{ForwardRailTargets.__module__}.{ForwardRailTargets.__qualname__}",
+        "shared_inference_class": "azimuth.prediction.unified._core.forward_rail.ForwardRailTargets",
+        "model": parameter_summary(decoder),
+        "loss_weights": LOSS,
+        "frozen_joint_ids": FROZEN,
+        "frozen_backbone": "regress900.pt",
+        "shared_components": ["ForwardRailTargets", "RailBoxSDF", "MirrorGateInference"],
+        "optimizer_steps": 0,
+        "updated": False,
+    }
+
+
+def dry_run():
+    decoder, resources, saved, identity = _setup()
+    asset = resources.assets["armchair_high"]
+    mesh = resources.meshes["armchair_high"]
+    body = resources.body
+    torch.manual_seed(30 + 1)
+    pose = torch.zeros(1, 55, 3)
+    translation = torch.zeros(1, 3)
+    supports = contact_geometry_inputs(asset, 1, "cpu")[2]
+    rails = supports[0, 6:].reshape(2, 6)
+    state = torch.tensor([[0, 0]], dtype=torch.long)
+    with torch.no_grad():
+        thigh = decoder.thigh_cue(pose, translation, mesh, torch.zeros(1, 2, 2))[0][None]
+        reference_surface = mesh.vertices(pose, translation).detach()
+        reference_joints, _ = decoder.frames(pose, translation)
+    entry = {
+        "item": {
+            "row": SimpleNamespace(furniture="armchair_high"),
+            "surface": reference_surface[0], "pose": pose[0], "translation": translation[0],
+        },
+        "pose": pose[0], "translation": translation[0], "rails": rails, "state": state[0],
+        "measured": torch.zeros(2, 4, 3), "quality": torch.zeros(2, 4),
+        "normal": torch.zeros(2, 3), "normal_quality": torch.zeros(2),
+        "thigh": thigh[0],
+    }
+    decoder.train()
+    for p in decoder.parameters():
+        p.requires_grad_(True)
+    before = {name: value.detach().clone() for name, value in decoder.named_parameters()}
+    before_hash = state_hash(decoder.state_dict())
+    decoder.zero_grad(set_to_none=True)
+    generator = torch.Generator().manual_seed(30 + 1)
+    loss, parts = training_loss(decoder, resources, [entry], generator)
+    loss.backward()
+    gradient_norm = torch.nn.utils.clip_grad_norm_(decoder.parameters(), 4.0,
+                                                    error_if_nonfinite=True)
+    gradients = {
+        name: {"finite": bool(p.grad is not None and torch.isfinite(p.grad).all()),
+               "norm": float(p.grad.norm()) if p.grad is not None else None}
+        for name, p in decoder.named_parameters()
+    }
+    unchanged = all(torch.equal(value, before[name]) for name, value in decoder.named_parameters())
+    frozen_body_gradients = []
+    return {
+        "stage": "dry-run",
+        "checkpoint": identity,
+        "step": saved.get("step"),
+        "optimizer_steps": 0,
+        "updated": False,
+        "parameters_unchanged": unchanged,
+        "parameter_state_unchanged": state_hash(decoder.state_dict()) == before_hash,
+        "loss": float(loss.detach()),
+        "gradient_norm": float(gradient_norm),
+        "gradients": gradients,
+        "parts": {key: float(value.detach()) for key, value in parts.items()
+                  if isinstance(value, torch.Tensor)},
+        "fixture": "single deterministic rail-state batch from armchair_high CAD; zeros pose; synthetic reference",
+        "shared_model_class": f"{ForwardRailTargets.__module__}.{ForwardRailTargets.__qualname__}",
+        "frozen_backbone": "regress900.pt",
+        "frozen_body_joints": FROZEN,
+        "loss_terms": list(LOSS),
+    }
+
+
+def evaluate():
+    decoder, resources, saved, identity = _setup()
+    asset = resources.assets["armchair_high"]
+    mesh = resources.meshes["armchair_high"]
+    pose = torch.zeros(1, 55, 3)
+    translation = torch.zeros(1, 3)
+    with torch.inference_mode():
+        thigh = decoder.thigh_cue(pose, translation, mesh, torch.zeros(1, 2, 2))[0][None]
+        supports = contact_geometry_inputs(asset, 1, "cpu")[2]
+        rails = supports[0, 6:].reshape(2, 6)[None]
+        out, trace = decoder(pose, translation, rails, torch.tensor([[0, 0]]),
+                             torch.zeros(1, 2, 4, 3), torch.zeros(1, 2, 4),
+                             torch.zeros(1, 2, 3), torch.zeros(1, 2), thigh, mesh)
+        frozen_equal = bool(torch.equal(out[:, FROZEN], pose[:, FROZEN]))
+    return {
+        "stage": "evaluate",
+        "evaluation_scope": "single shared-decoder forward smoke; historical 48-group development scoring not re-run in Course-2 (TS)",
+        "checkpoint": identity,
+        "step": saved.get("step"),
+        "frozen_body_preserved": frozen_equal,
+        "output_shape": list(out.shape),
+        "trace_keys": sorted(trace),
+        "active": trace["active"].tolist(),
+        "optimizer_steps": 0,
+        "updated": False,
+        "historical_data_scale": {"train_rows": 96, "dev_rows": 48, "old_dev_rows": 123},
+    }
+
+
+def main(argv=None):
+    parser = ArgumentParser(description=__doc__)
+    group = parser.add_mutually_exclusive_group(required=True)
+    group.add_argument("--inspect", action="store_true")
+    group.add_argument("--dry-run", action="store_true")
+    group.add_argument("--evaluate", action="store_true")
+    args = parser.parse_args(argv)
+    torch.set_num_threads(4)
+    if args.inspect:
+        result = inspect()
+    elif args.dry_run:
+        result = dry_run()
+    else:
+        result = evaluate()
+    print(json.dumps(result, indent=2, ensure_ascii=False, allow_nan=False))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

@@ -1,0 +1,31 @@
+schema: target_decoder_v1
+status: FROZEN
+model_class: ForwardRailTargets
+shared_inference_network: azimuth.prediction.unified._core.forward_rail.ForwardRailTargets
+checkpoint_step: 30
+checkpoint_sha256: 7c287b6d069f08bad3f2fbafcbd9276047c10e8c58e4ea10452db7f7722b7454
+checkpoint_origin: azimuth-upper-rail-forward-20261125T061138-0600/decoder_training/formal/decoder_30.pt
+frozen_backbone: regress900.pt (step 900)
+frozen_components: [backbone, body, fingers]
+trainable_components: [mapping]
+init: prior step-150 decoder checkpoint (zero-training counterfactual)
+loss_weights: {final_wrist_z: 0.32, proposed_xy: 1.15, final_xy: 0.85, final_world_wrist: 1.15,
+  elbow: 0.72, palm_contact: 0.62, surface: 0.65, whole_hand_clearance: 1.75,
+  sdf_buffer: 1.50, sdf_inside: 12.0, second_palm_ceiling: 0.35,
+  rail_wrist_xy: 0.18, rail_wrist_rotation: 0.22, total_positive_raise: 0.28, combined_valve: 0.46}
+clearance_m: 0.0006
+max_shift_m: 0.0035
+second_palm_ceiling_m: 0.0083
+optimizer: AdamW
+lr: 0.00018
+min_lr: 0.00004
+weight_decay: 0.002
+gradient_clip: 4.0
+decoder_steps: [30, 60, 90, 120, 150, 180, 210, 240]
+short_steps: 12
+data:
+  train_rows: 96
+  dev_rows: 48
+  old_dev_rows: 123
+  scope: [new_train, new_validation]
+selection: development gates and rank; selected decoder_30.pt
