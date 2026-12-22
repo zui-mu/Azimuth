@@ -98,6 +98,26 @@
       "license": "project-authored research weights",
       "distribution_status": "project internal; not committed to git"
     },
+    "blender.authoring_rig": {
+      "path": "assets/humans/smplx_neutral/v1/authoring_rig.blend",
+      "course_path": "assets/blender/authoring_rig.blend",
+      "bytes": 2077237,
+      "sha256": "7858e682ecc4bba489d32401f1077d4df66c68d62447dbdb8708ec68ae032cda",
+      "purpose": "registered SMPL-X bound armature and skin editable authoring rig",
+      "source": "Azimuth R4-B.1 bound human asset",
+      "license": "project-bound asset derived from licensed SMPL-X template; local-only",
+      "distribution_status": "development_reference; requires licensed standalone preparation and Blender dependency"
+    },
+    "furniture.armchair_high_mesh": {
+      "path": "outputs/training/armrest_interaction_study/furniture/armchair_high/furniture.obj",
+      "course_path": "examples/furniture/armchair_high/furniture.obj",
+      "bytes": 7623,
+      "sha256": "04c3329e0962fda2d46dc04315f8e008d50e67adba8d74ba78d5017df81c1d74",
+      "purpose": "armchair_high public metric furniture mesh (144 vertices, 108 quads)",
+      "source": "Azimuth project-authored parametric armchair",
+      "license": "project-authored small furniture mesh",
+      "distribution_status": "small public project asset; committed under AzimuthCourse examples"
+    },
     "unified.yolox_l": {
       "path": "research/unified_v1/assets/yolox_l.onnx",
       "course_path": "assets/detectors/yolox_l.onnx",

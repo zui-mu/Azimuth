@@ -57,7 +57,7 @@ class CourseRuntimeContracts(unittest.TestCase):
             path = asset_path(name)
             self.assertEqual(digest(path), expected)
             self.assertEqual(asset_hash(name), expected)
-        self.assertEqual(len(verify_all_assets()), 10)
+        self.assertEqual(len(verify_all_assets()), 12)
 
     def test_missing_and_wrong_hash_are_rejected(self):
         with temp_course_dir() as tmp:
