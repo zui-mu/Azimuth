@@ -1,0 +1,37 @@
+schema: contact_gate_v1
+status: FROZEN
+seed: 91423
+short_steps: 12
+train_steps: 240
+learning_rate: 0.03
+weight_decay: 0.03
+label_smoothing: 0.04
+inactive_weight: 0.25
+gradient_clip: 5.0
+train_groups: 96
+dev_groups: 48
+train_families: 8
+dev_families: 4
+active_per_class_train: 32
+active_per_class_dev: 16
+train_rows: 192
+dev_rows: 96
+features:
+  - rail_second_patch_m
+  - thigh_second_patch_m
+  - valid_patch_fraction
+  - multi_view_palm_confidence
+  - normal_available
+  - canonical_normal_down
+order:
+  - rail
+  - thigh
+  - free
+augmentation:
+  distance_std_m: 0.0005
+  confidence_std: 0.025
+  normal_mask_probability: 0.25
+gates:
+  minimum_recall_per_class_of_16: 15
+  inactive_false_activation_max_of_48: 0
+teacher_metric_name: 活动手接触意图开发分类准确率
