@@ -368,11 +368,15 @@ def evaluate_model(net, rows, *, gates=None):
     }
 
 
-def evaluate_checkpoint(rows):
+def evaluate_checkpoint(rows, checkpoint=None):
     data = read()
     config, meta, config_fields = load_and_validate_config(data)
-    saved, identity = load_checkpoint("gate_240")
+    if checkpoint is None:
+        _, identity = load_checkpoint("gate_240")
+    else:
+        identity = {"path": str(checkpoint), "sha256": _file_sha(checkpoint)}
     net, state = load_gate(identity["path"])
+    saved = state
     if saved.get("steps") != config["train_steps"] or state["state_order"] != list(ORDER) or state["features"] != list(FEATURES):
         raise ValueError("Frozen Contact Gate checkpoint schema differs from course config")
     result = evaluate_model(net, rows, gates=config["gates"])
@@ -1070,17 +1074,10 @@ def prepare_gate_data(*, data_root, manifest, evidence_root, out_dir, reference_
         "output_file": {"path": _relative_project_path(built_path), "sha256": _file_sha(built_path)},
     }
     _write_json(output_dir / "feature_identity.json", feature_identity)
-    reference_rows = None
-    if reference_data is not None:
-        reference_rows = compare_gate_data(built, read(Path(reference_data).resolve()), tolerance=1e-6)["rows"]
-    else:
-        reference_rows = path_b_identity["rows"]
+    reference_rows = (path_b_reference or path_b_identity)["rows"]
     columns = ["split", "uid", "side", "family", "appearance", "camera_ids", "active", "label", "valid",
                "feature_00", "feature_01", "feature_02", "feature_03", "feature_04", "feature_05",
                "reference_max_abs_diff", "metadata_equal"]
-    by_key = {(row["uid"], row["side"]): row for row in (read(Path(reference_data).resolve())["new_train"] +
-                                                          read(Path(reference_data).resolve())["new_validation"])
-              if reference_data is not None}
     ref_diff = {(row["uid"], row["side"]): row for row in reference_rows}
     lines = [",".join(columns)]
     for split in ("new_train", "new_validation"):
@@ -1227,7 +1224,7 @@ def main(argv=None):
     else:
         data = read(args.data_json if args.data_json is not None else DATA_PATH)
         validate(data)
-        result = evaluate_checkpoint(data["new_validation"])
+        result = evaluate_checkpoint(data["new_validation"], args.checkpoint)
     print(json.dumps(result, indent=2, ensure_ascii=False, allow_nan=False))
     return 0
 
