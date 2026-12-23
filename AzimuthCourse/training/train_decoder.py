@@ -225,6 +225,12 @@ def evaluate():
 def main(argv=None):
     parser = ArgumentParser(description=__doc__)
     group = parser.add_mutually_exclusive_group(required=False)
+    parser.add_argument("--rail-inputs", type=Path)
+    parser.add_argument("--rail-candidate", type=Path)
+    parser.add_argument("--allow-last", action="store_true")
+    group.add_argument("--forward-rail", choices=("draft","prepare","freeze","diagnose","attest",
+                                                 "score-existing","short","formal","recovery","evaluate"),
+                       help="SDF step150 continuation, independent of Course-6 --fit")
     group.add_argument("--inspect", action="store_true")
     group.add_argument("--dry-run", action="store_true")
     group.add_argument("--evaluate", action="store_true")
@@ -251,6 +257,15 @@ def main(argv=None):
                         help="explicit validation evidence cache (env AZIMUTH_COURSE_VALIDATION_EVIDENCE)")
     args = parser.parse_args(argv)
     torch.set_num_threads(4)
+    if ((args.allow_last or args.rail_inputs) and args.forward_rail != "draft"
+            or bool(args.rail_candidate) != (args.forward_rail == "score-existing")):
+        parser.error("Rail inputs and --allow-last require draft, --rail-candidate requires score-existing")
+    if args.forward_rail:
+        from training.decoder_reproduction import run
+        if not args.protocol or args.steps or args.arm or args.resume or args.no_hash_verify or args.config:
+            parser.error("Use --forward-rail PHASE --protocol FILE with the frozen recipe")
+        return run(args.forward_rail, args.protocol, _config()[0], manifest=args.rail_inputs,
+                   candidate=args.rail_candidate, allow_last=args.allow_last)
     if args.prepare_data:
         if args.output is None:
             parser.error("--prepare-data requires --output")
