@@ -126,3 +126,34 @@ Local 训练入口现支持 `--fit-constants`、`--fit`、`--train`/`--validatio
 - 表达边界与最终系统：anchors 23.845/59.916 mm，margins 12.118/54.779 mm，边界可调 ±4%（23.360–24.329 / 57.725–62.107 mm），温度范围 margins×[0.12,0.40)；开发集落入任一可调区间的记录 0/96，解析可达标签集合均为单元素（96/96 固定），256 组极端参数采样无违例。E0（封存 R1）/E1（G240）/E2（G0）48 例最终指标与路由完全相同：strict 47/48、MPJPE22 11.8913 mm；G0→G240 41 只活动手概率改变但标签改变 0，说明当前开发集上概率改善未改变求解行为。
 - 错误案例：index19 真实 rail，p_rail 0.580、第二近扶手距离 22.79 mm、掌区最小间隙 15.25 mm 不满足 abstention 全≥18 mm，v1 保持 rail 且 strict true；index40 真实 hover 但 p_rail 0.612/p_free 0.384 被判 rail（第二近 22.55 mm，同姿 plain 外观 index13 则判 free），初始 route [2,0]，几何求解器因弱阳性+可见手掌间隙均≥18 mm 触发 lower+rail_abstention，applied route [2,2]，strict 由 false 变 true、right_hand_pass 由 false 变 true、MPJPE55 16.416→10.912 mm；index7 Gate 判 thigh 正确（p_thigh 0.981），但 feet_correct/action 失败的最终下肢问题与 Gate 无直接关系。
 - 文档与测试：新增 `tests/test_course82_gate_training.py`（配置消费、校验负控、授权、候选契约/负控/前向消费、损失项）；全课程测试 124 通过、`main.py --verify-only`、`verify_specs.py`、`git diff --check` 通过。未替换正式权重、未改变默认 `expanded`/legacy、未提交/推送/合并；停止在 Course-8.2。完整表格、协议、失败尝试与范围见 `docs/course82_gate_training.md` 与审计目录。
+
+## Course-8.3 历史 forward-rail 续训
+
+在课程根目录设置 PYTHONPATH 包含 src、当前目录与本地依赖。使用 Python 3.12。运行 `python -B -m training.train_decoder --forward-rail PHASE --protocol FILE`，原 Course-6 命令保持有效。每轮先在新的项目实验目录绑定新协议、授权、数据、保护基线与源码摘要。不要用历史授权重跑。完整的本机准备命令和参数记录在该次实验 run.md。
+
+1. prepare 校验已冻结缓存，diagnose 做零更新前后向、状态重载与梯度诊断。验证技术测试和首步一致后签收 preflight.json。
+2. 经新授权设置 AZIMUTH_COURSE_RUN_ID、AZIMUTH_COURSE_PROTOCOL_SHA256 和 AZIMUTH_COURSE_AUTHORIZE_REAL_TRAINING=1。依次用 short、formal、recovery 跑 12、240、2 步，统一 SQLite 预占与确认，失败也计入，禁止重置。正式训练从 SDF-150 重新开始。恢复仅用正式 step12。
+3. 撤销授权环境变量后用 evaluate，独立重载并发布带验收收据的实验候选。开发 48 条只按门槛通过者的联合、扶手、大腿、负碰撞及身体净空字典序选权，平局取早，无合格则退出选权。123 条旧记录只提供下肢保护。最终评价分开报告已知类别、真实 Gate 直接预测和 obstacle_v5 配对结果。
+
+## Course-8.3.1 独立零更新入口
+
+课程目录按 README 设置 Python 与资产路径。以下变量均由数据保管者提供，输出使用全新路径。旧 531/123 与新增 96/48 分别按已登记训练和开发划分，禁止引入盲测。Local 从旧训练行生成常量，Regression 组合 627/171 条，Gate 在新数据生成 192/96 条左右侧特征。可另用三个模块的 --dry-run 和 --evaluate --checkpoint 运行技术检查，Local 与 Regression 的 evaluate 是夹具和单例检查，完整开发结果用 joint 评价。
+
+```powershell
+python -B -m training.prepare_supervision local --stage1-root $stage --output $localDraft
+python -B -m training.train_local --fit-constants --train "$stage/data/train" --data-root $root --out-dir $constants
+python -B -m training.prepare_supervision regression --stage1-root $stage --manifest $manifest --initializer $lower1200 --evidence-root $contactRun --output $regDraft
+python -B -m training.train_classifier --prepare-data --data-root $root --manifest $manifest --evidence-root $contactRun --out-dir $gateData
+python -B -m training.train_decoder --forward-rail draft --rail-inputs $inputs --protocol $draft
+python -B -m training.train_decoder --forward-rail prepare --protocol $draft
+python -B -m training.train_decoder --forward-rail diagnose --protocol $draft
+python -B -m training.train_decoder --forward-rail score-existing --protocol $draft --rail-candidate $selected
+python -B -m unittest discover -s tests -v *> "$run/course_tests.log"
+python -B -m training.train_decoder --forward-rail attest --protocol $draft
+```
+
+$draft 指向 outputs/experiments 下新实验的 draft.json，$run 为其父目录。$inputs 为 JSON 字典，每键对应 {"path":"项目内相对路径","sha256":"外部核定值"}。必需键为 init、manifest、scope、new_train、new_validation、lower、previous_protocol、reference_probe、smplx_neutral、unified.local、unified.regress900、unified.gate_240、unified.decoder_30、unified.config、unified.palm_regions。scope 提供两组 UID 顺序及缓存哈希，lower 提供已封存的 contract、baseline、teacher、maximum、short，reference_probe 为原始首批损失与梯度记录。开发观测清单是按开发顺序排列的 48 个 path 和 sha256 对象，指向含 meta、observations 和 visual_context 的原始缓存。开发参考取准备后的 scoped.pt。
+
+以上操作均无更新。将来若获单独授权，在全新实验的 draft 与 prepare 后、diagnose 前运行 --forward-rail freeze。只能使用外部新提供的 authorization.json 和已批准的预算。用生成的 frozen.json 替代草案并由外部固定协议摘要，再执行诊断和测试并 attest。独立保管者复查后设置 AZIMUTH_DECODER_PREFLIGHT_SHA256。校验同时绑定实际源码、配置、输入、缓存、初始化、首批梯度、测试日志和授权。草案预检不可转用。末步默认仅诊断，只有 draft 显式 --allow-last 且冻结、过全门槛、胜出并重载通过才可用于普通候选。历史选择不变。
+
+四项正式训练阶段合计 2280 步。另计每项短跑 12 步和恢复 2 步。Course-8.2 首次失败另耗 12 步，实际 266/254 超限。前置下肢训练、SDF 阶段、Course-6 微调均不计入 2280。已知正确接触的 Decoder strict 36/48，真实 Gate 直接预测 35/48，几何精修后 47/48。活动手分类准确率与完整姿态 strict 分开计算。精修可能掩盖直接预测差异，须同时检查两阶段。缓存观测耗时不含检测，原图 CLI 另计。

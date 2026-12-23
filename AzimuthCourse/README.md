@@ -190,3 +190,24 @@ python -B main.py --case fresh_rest --solver-policy obstacle_v5 --decoder-checkp
 开发集 47/48（`new_development`）不等于通用泛化；历史 `blind_plain` 35/36 与 `blind_varied` 11/12 是已曝光回归，历史 AI 仅报告可用字段且无三维真值。当前不宣称静力平衡、完整物理承重认证或任意家具/体型/真实场景适用；接触语义、双掌区几何支撑与物理承重分别报告。
 
 原始研究目录保持只读；原冻结 `research/unified_v1/manifest.json` 未修改。
+
+## Decoder 原历史续训
+
+课程训练入口 `python -B -m training.train_decoder --forward-rail PHASE --protocol FILE` 通过独立的 forward_rail 配方复现 SDF 第 150 步之后的 240 步。阶段和授权见 [训练说明](docs/training.md)。课程仍默认 legacy 和正式四权重。历史续训、Course-6 微调、显式候选推理分别管理。
+
+## Course-8.3.1 四模型联合复现
+
+输入为同一动作的三张标定 RGB、对应 cameras.json 与 registration.json、公制家具 JSON（地面、座面、碰撞盒和可选扶手）、中性 SMPL-X。目标是生成可编辑的坐姿交互。姿态与网格写到 result.npz，run.json 记录输入及模型身份，prediction_summary.json 记录实际调用和保留原姿的原因。Blender 导出仍使用上文的 --export-result。
+
+原始四模型省略 --model-bundle，求解策略默认 legacy。复现本次实验需 Python 3.12、课程依赖、许可人体、YOLOX、DWPose、原始权重和四份独立训练产物。按资产说明挂载，另设 AZIMUTH_PROJECT_ROOT 指向本地数据根。以下 PowerShell 从课程目录执行。变量由独立验收记录提供，禁止从待验文件即时生成可信摘要。
+
+```powershell
+$env:PYTHONPATH="$PWD/src;$PWD;$env:AZIMUTH_DEPS"
+$env:AZIMUTH_MODEL_BUNDLE_SHA256=$trustedBundleDigest
+$env:AZIMUTH_DECODER_RECEIPT_SHA256=$trustedDecoderReview
+python -B main.py --case fresh_rest --solver-policy obstacle_v5 --model-bundle $bundle --output $freshOutput
+python -B -P -m training.evaluation.joint predict $observations $predictions --model-bundle $bundle
+python -B -P -m training.evaluation.joint score $predictions $preparedCache $scores
+```
+
+联合清单格式见 docs/models.md，训练与评分见 docs/training.md。四个独立 checkpoint 参数仍可用于单项诊断，不与联合清单混用。复现使用原始视觉观测、同一家具与图片及冻结物理规则，48 条开发输入覆盖 36 姿、4 个姿态家族、2 件家具。真实 Gate 直接预测 strict 为 35/48，obstacle_v5 后为 47/48。唯一最终失败为 index7，足部与动作未通过。开发成绩没有新盲测效力。课程 strict 不提供全身接触、静力或自交认证。

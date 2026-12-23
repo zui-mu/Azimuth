@@ -52,3 +52,13 @@
 3. **历史研究诊断**：`azimuth.diagnostics.course61` 只作为独立可选工具，路径必须通过显式参数或 `AZIMUTH_HISTORY_*` 指定；不嵌入本机绝对路径或封存审计目录；正式推理不导入该模块。
 
 Course-7.1 复核结论：`decoder_30.pt` 原始 A + `obstacle_v5`（A5）与 B30 + `obstacle_v5`（B5）在开发集均为严格 47/48、布尔通过与碰撞保护一致；A4/B4 为 46/48。A5 可仅用原始四份权重取得开发集 47/48，但已曝光历史回归 `blind_plain` 为 34/36（比 B5 少一个严格成功、hands_both 少一个、forearm_torso 多一个），B5 保持 35/36 且具有可复核收益。因此最终推荐 **B5（B30 研究 checkpoint + `obstacle_v5`）**，课程交付显式依赖 Course-6 B30 候选；A5 保留为不依赖研究 checkpoint 的备选。默认 `legacy`、正式 `expanded` 与正式权重保持不变，不自动替换权重。详细数据与已知限制见 `docs/course71_workflow.md`。
+
+## Forward-rail 的训练与消费边界
+
+数据模块 forward_rail.prepare 按顺序和摘要绑定训练、开发视觉证据，复用冻结 Regression、已指定人体与 CAD。训练用标签构造条件，评估时分别保留已知类别与运行时 Gate。训练与推理共享 ForwardRailTargets，优化器只接触 mapping。历史前臂采样覆盖分区全部三角面顶点，维持 Course-6 的独立构造。训练、预算、选权在 training 侧。预测加载只验证候选及外部固定的验收收据，不导入训练器。三图推理阶段不读取目标网格或参考动作，独立评分在预测封存后运行。
+
+## Course-8.3.1 运行边界
+
+main.py 在分配任务前用 azimuth.bundle 核对外部摘要、四个角色、文件及 Decoder 独立验收，再传入已有 pipeline。Frontend 实际校准原始视觉观测，UnifiedV1 执行 Regression、Gate 和有条件的 Decoder。求解器搜索、IK 及保留原姿逻辑不变。正式预测不反向导入 training。联合开发入口位于 training.evaluation.joint，predict 仅消费原始观测、图像、标定、CAD 与视觉上下文，先写每例预测再封存。score 独立进程校验完整文件集合与摘要后才加载参考缓存。评分端需自行保管 seal.json 的可信副本或摘要。
+
+训练准备生成草案，独立授权与预算仍由 training_budget 负责。零步预检负责技术证据，短跑收据负责真实短跑完成性，独立重载验收负责候选资格。四者互不替代。课程可不加载历史研究 Python，仍需通过本地资产提供历史声明、数据和前置模型。

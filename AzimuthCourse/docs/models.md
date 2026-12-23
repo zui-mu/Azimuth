@@ -82,3 +82,26 @@ gate_240.pt (DistanceGate 接触意图)   decoder_30.pt (ForwardRailTargets 腕/
 - 候选接入：`--gate-checkpoint` 支持 `course82_gate_checkpoint_v1`，默认 `gate_240.pt` 的 legacy 格式保持读取兼容；G240 候选正式验收（240 步、backend/gates passed、state order/feature、身份与 SHA、重载一致），G12 短跑与 G0 初始化候选明确标记 diagnostic，非法候选全部在推理前拒绝。CLI 正控实际加载 G240/G0 并记录前向次数 1、logits/概率变化（index12 最大概率差 0.100213）与身份；负控 5 类 CLI 全部失败且未创建输出。
 - E0/E1/E2 端到端：E0 封存 R1 证据经身份核对（回归候选与正式 tensor 相同、本地哈希一致、obstacle_v5、48 行、Gate 概率差 0）复用；E1（G240）与 E2（G0）实际执行 48 例，E0/E1/E2 均为 strict 47/48、MPJPE22 11.8913 mm、唯一失败 index7；G0 与 G240 在 41 只活动手概率变化但 0 标签/路由/求解结果变化；Gate 输出概率通过 `gate_sides` 被 `unsupported_rail_indices` 与 `upper_refiner` 阶段预算实际读取。
 - 表达限制与错误样例：见 `docs/models.md` §3 与 `docs/course82_gate_training.md`；Gref 与 G240 相同但 G0/G12/G240/Gref 均未在开发集改变分类标签；index19/index40/index7 的具体几何与求解器行为已分阶段记录。详细审计见 `outputs/experiments/course82-gate-training-20261223T142219Z/`。
+
+## Decoder 的三个权重来源
+
+正式 decoder_30.pt 继续默认启用。Course-6 B/C 属于从正式权重开始的微调。Course-8.3 从 SDF-150 续训，使用独立的 `course83_decoder_candidate_v1`。部署时显式提供 `--decoder-checkpoint`，同目录保留 acceptance.json，将独立核对过的验收摘要传入 AZIMUTH_DECODER_RECEIPT_SHA256。路径、参数或收据不匹配均报错。未选中、初始、临时及历史协议末步仅允许加 `--allow-diagnostic-checkpoint` 作诊断。训练状态不能直接充当推理候选。
+
+共享映射从每侧 48 维特征给出 7 维原始量，位置、轴角和肘摆在 tanh 后分别按 0.17 m、1.2 rad、π/4 缩放。活动肩肘腕经 IK、扶手或腿面保护后更新。运行记录保留映射输出、腕目标、旋转、摆角、关节位置与实际权重摘要。
+
+## 四模型清单 v1
+
+|角色|输入与输出|初始化和正式阶段|选权|
+|---|---|---|---|
+|local|211 维局部特征到 43 维掌足、法向及根高修正|seed 37，末层零初始化，600 步|验证损失最小，540|
+|regression|RGB、相机、家具与纠正观测到姿态和平移|冻结下肢 1200 步初始化，仅更新上身，1200 步|通过保护后排序，900|
+|gate|每侧 6 个距离特征到扶手、大腿和自由三类概率|训练侧锚与间隔，网络零初始化，240 步|正式验收 G240|
+|decoder|每侧 48 维到 7 维腕目标、旋转和肘摆|SDF-150 后 forward-rail 续训 240 步|通过开发门槛并独立重载，30|
+
+生成清单时登记 schema_version=1、非空 bundle_id、kind=reproduction、models。models 恰含上表的四个键。每行字段如下，文件路径以项目资产根为基准，摘要通过独立审阅的交接数据取得。示意单行如下。
+
+```json
+{"role":"decoder","model_id":"unified.decoder_30","checkpoint_type":"course83_decoder_candidate_v1","path":"outputs/experiments/RUN/checkpoints/decoder_30.pt","training_source":"RUN","sha256":"<file digest>","step":30,"config_sha256":"<training config digest>","diagnostic":false,"acceptance_sha256":"<external review digest>"}
+```
+
+其余三行分别使用 unified.local / course8_local_checkpoint_v1、unified.regress900 / course81_regression_checkpoint_v1、unified.gate_240 / course82_gate_checkpoint_v1，省略 acceptance_sha256。training_source 为相对路径中的实验目录名。Decoder 同目录保留 acceptance.json，指定独立摘要。由保管者在核实四个来源与选择后封存整个清单摘要。任一身份不符会拒绝运行。课程默认与正式 expanded 未变。
