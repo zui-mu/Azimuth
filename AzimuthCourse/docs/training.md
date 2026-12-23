@@ -10,7 +10,7 @@ Course-2 的目标是把原研究项目已有的神经网络成果整理为课�
 
 ## 1. 运行环境与目录
 
-- 环境：Python 3.12 Azimuth 环境（`E:/Applications/Develop/conda/miniforge/envs/azimuth/python.exe`）。
+- 环境：Python 3.12 Azimuth 环境（使用 PATH 中的 `python` 或显式设置运行解释器；源码不硬编码本机路径）。
 - 工作目录：`AzimuthCourse/`。
 - 推理共享网络位于 `src/azimuth/prediction/unified/`；训练模块只从 `training/` 导入推理定义，推理从不反向导入 `training/`。
 - 训练 CLI 通过 `python -B -m training.<module>` 运行；`training/__init__.py` 仅将本课程 `src/` 放入进程导入路径，不使用历史 outputs 或旧 research 路径。
@@ -91,3 +91,9 @@ python -B -m training.train_classifier --evaluate
 - 没有创建 `torch.optim` 对象用于执行更新；没有执行真实 `optimizer.step()`；没有写新 checkpoint；没有改变网络结构、损失权重、特征顺序或监督定义。
 - 不读取原始 Blind 数据或封存 holdout；历史训练数据只记录来源与规模，Contact Gate 96/48 特征集单独冻结保存。
 - 限制说明（按最小充分验证原则）：Course-2 未重跑 Local/Regression/Decoder 的完整历史训练数据与 541 组正式评估；其 dry-run 使用确定性验证夹具，已验证真实网络、真实损失、反向梯度与零更新结构，但不把夹具分数宣称成历史指标。Contact Gate 则完成了完整 48 组开发集独立复核，并补齐完整训练控制代码（实际参数更新 0 次）。
+
+## Course-7.1 训练真实性与显式数据路径
+
+- Course-6 Decoder 真实微调收据：B/C 各 60 个 optimizer.step、12,391 mapping 参数、初始/最终 mapping SHA 改变、非 mapping 冻结张量未变、B30 SHA-256 `602265554a8b3706bcfa558d09ce02c793ce74d97cf77539fac8eee859edafd9`，完整记录在 `outputs/experiments/course6-decoder-finetune-*`；本轮不重训、不覆盖原始 `decoder_30.pt`。
+- 课程训练数据加载支持显式 `--data-root`、`--manifest`、`--evidence-train`、`--evidence-validation`（或 `AZIMUTH_COURSE_DATA_ROOT`、`AZIMUTH_COURSE_TRAIN_MANIFEST`、`AZIMUTH_COURSE_TRAIN_EVIDENCE`、`AZIMUTH_COURSE_VALIDATION_EVIDENCE`），不再以固定时间戳目录作为唯一定位方式；训练复现模式与正式推理模式导入闭包分离。
+- 四个模型训练入口完成度：Local/Regression 仅 `inspect/dry-run/evaluate`；Gate 完整循环与需授权的 `--fit`；Decoder Course-6 mapping 微调入口可用但本轮未训练；历史真实训练存在不等于当前版本重新训练。

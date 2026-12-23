@@ -42,3 +42,13 @@
 5. **结果输出与展示**：`export.py` 写 11 数组和四个核心文件；`visualization.py` 用真实原图/真实检测点/同一注册相机投影 v1 与精修骨架及轻量网格轮廓；`report.py` 生成离线中文 HTML，严格分层当前测量、历史等价、独立评分与未评估项。
 
 模块契约与单位见 `src/azimuth/contracts.py` 的 `STAGE_CONTRACTS`。
+
+## Course-7.1 独立运行模式与边界
+
+课程源码现明确区分三种运行方式，共享模型定义、人体模板、几何与基础函数，但依赖闭包与访问权限独立：
+
+1. **独立课程推理**：`main.py`、`pipeline.py`、`src/azimuth/**` 与 `configs/`；不导入 `training/`、`diagnostics/course61.py`、历史 `outputs/`、旧工作树或历史审计脚本；不需要历史训练数据与参考标签。资产只经显式 `assets_manifest.json` 逻辑 ID/哈希与显式根读取；课程家具网格使用 `development_base=course` 本地路径。
+2. **训练与训练复现**：`training/**` 读取显式 `--data-root`/`--manifest` 或 `AZIMUTH_COURSE_*` 环境变量，按清单身份与 SHA-256 加载；不把固定时间戳历史目录作为唯一定位方式；训练监督/参考姿态不进入推理。
+3. **历史研究诊断**：`azimuth.diagnostics.course61` 只作为独立可选工具，路径必须通过显式参数或 `AZIMUTH_HISTORY_*` 指定；不嵌入本机绝对路径或封存审计目录；正式推理不导入该模块。
+
+Course-7.1 复核结论：`decoder_30.pt` 原始 A + `obstacle_v5`（A5）与 B30 + `obstacle_v5`（B5）在开发集均为严格 47/48、布尔通过与碰撞保护一致；A4/B4 为 46/48。A5 可仅用原始四份权重取得开发集 47/48，但已曝光历史回归 `blind_plain` 为 34/36（比 B5 少一个严格成功、hands_both 少一个、forearm_torso 多一个），B5 保持 35/36 且具有可复核收益。因此最终推荐 **B5（B30 研究 checkpoint + `obstacle_v5`）**，课程交付显式依赖 Course-6 B30 候选；A5 保留为不依赖研究 checkpoint 的备选。默认 `legacy`、正式 `expanded` 与正式权重保持不变，不自动替换权重。详细数据与已知限制见 `docs/course71_workflow.md`。

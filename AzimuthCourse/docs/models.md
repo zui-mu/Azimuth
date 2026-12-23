@@ -51,3 +51,9 @@ gate_240.pt (DistanceGate 接触意图)   decoder_30.pt (ForwardRailTargets 腕/
 ```
 
 所有四份权重均从相同来源历史运行提取，文件本身未修改；权重哈希与原始 manifest 一致。
+
+## 5. Course-7.1 组合确认与训练能力登记
+
+- 严格配对（48 条开发输入，独立评分器、4/1/2 线程、冻结阈值）：A4（原始 A + `stable_v4`）46/48；B4（B30 + `stable_v4`）46/48；A5（原始 A + `obstacle_v5`）47/48；B5（B30 + `obstacle_v5`）47/48。A5 与 B5 在开发集的 `strict/action/feet_correct/hands_both/seat_ok/collision_free/body_clear/左右手通过` 完全一致；A5 平均 MPJPE22 11.8913 vs B5 11.8908 mm（差 +0.0005 mm 以内），平均右腕 10.0437 vs B5 10.0008 mm（+0.0429 mm，均在预注册无实质退化阈值内）。
+- 已曝光历史回归揭示 B5 的可复核收益：`blind_plain` B5 35/36、A5 34/36（A5 丢失 `contact_test_high_right_01_thigh_left`，`hands_both` 35 vs B5 36，`forearm_torso` 2 vs B5 1）；`blind_varied` 两者 11/12；历史 AI 仅可用字段、无三维真值。因此最终推荐 **B5（B30 研究 checkpoint + `obstacle_v5`）**，交付显式依赖 B30 候选；A5 保留为仅用原始四份权重取得开发集 47/48 的备选，不作为最终推荐。不自动替换权重。
+- 训练真实性登记：四份权重均有历史真实训练来源（见上表）；课程训练入口完成度分别为：`local.pt` 与 `regress900.pt` 仅有 `inspect/dry-run/evaluate`（真实 `--fit` 待完善），`gate_240.pt` 有完整训练控制及需显式授权的 `--fit`，`decoder_30.pt` 有 Course-6 mapping 微调真实收据（60 步、12,391 可训练参数、冻结张量未变、B30/B60 SHA 可追溯）。本轮未执行任何真实训练或 `optimizer.step()`。权重存在或 dry-run 通过不等同于当前版本完成真实训练。
