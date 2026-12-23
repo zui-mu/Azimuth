@@ -324,8 +324,13 @@ def run_case(views, furniture, output_dir, *, camera_ids=None, config_path=None,
         if decoder_checkpoint is not None:
             requested = Path(decoder_checkpoint).resolve()
             existing = (session.get("decoder_checkpoint") or {})
-            if existing.get("kind") != "course6_research_candidate" or Path(existing.get("path", "")).resolve() != requested:
+            if (existing.get("kind") not in ("course6_research_candidate","course83_decoder_candidate")
+                    or Path(existing.get("path", "")).resolve() != requested
+                    or existing.get("sha256") != _sha256(requested)
+                    or (existing.get("is_diagnostic") and not allow_diagnostic_checkpoint)):
                 raise ValueError("Reused session decoder candidate differs from requested --decoder-checkpoint")
+        elif (session.get("decoder_checkpoint") or {}).get("kind") == "course83_decoder_candidate":
+            raise ValueError("Explicit Decoder checkpoint required for reused session")
         existing_local = session.get("local_checkpoint") or {}
         if local_checkpoint is not None:
             requested_local = Path(local_checkpoint).resolve()

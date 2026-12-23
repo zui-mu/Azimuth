@@ -60,7 +60,7 @@ def build_parser():
                         default="legacy",
                         help="geometric refiner policy; legacy preserves the previous solver semantics")
     parser.add_argument("--decoder-checkpoint", type=Path,
-                        help="Course-6 validated research candidate decoder checkpoint; default original decoder_30")
+                        help="Course-6 or receipt-pinned Course-8.3 candidate decoder checkpoint; default original decoder_30")
     parser.add_argument("--local-checkpoint", type=Path,
                         help="validated Course-8 Local candidate checkpoint; default original local.pt")
     parser.add_argument("--regression-checkpoint", type=Path,
@@ -68,14 +68,20 @@ def build_parser():
     parser.add_argument("--allow-diagnostic-checkpoint", action="store_true")
     parser.add_argument("--gate-checkpoint", type=Path,
                         help="validated Course-8.2 Gate candidate checkpoint; default original gate_240")
+    parser.add_argument("--model-bundle", type=Path, help="externally pinned four-model manifest")
     return parser
 
 
 def main(argv=None):
     parser = build_parser()
     args = parser.parse_args(argv)
-    if args.allow_diagnostic_checkpoint and not args.gate_checkpoint:
-        parser.error("--allow-diagnostic-checkpoint requires --gate-checkpoint")
+    if args.model_bundle and any((args.decoder_checkpoint, args.regression_checkpoint,
+                                  args.local_checkpoint, args.gate_checkpoint,
+                                  args.allow_diagnostic_checkpoint, args.verify_only,
+                                  args.asset_plan, args.export_result)):
+        parser.error("model bundle requires standalone inference without checkpoint overrides")
+    if args.allow_diagnostic_checkpoint and not (args.gate_checkpoint or args.decoder_checkpoint):
+        parser.error("--allow-diagnostic-checkpoint requires --gate-checkpoint or --decoder-checkpoint")
     if args.camera_ids is not None and len(args.camera_ids) != 3:
         parser.error("--camera-id must occur three times")
     if args.asset_plan:
@@ -129,6 +135,9 @@ def main(argv=None):
     try:
         configure_asset_root(args.asset_root, mode=args.asset_mode)
         runtime_config = apply_runtime_config(args.config)
+        if args.model_bundle:
+            from azimuth.bundle import resolve_bundle
+            vars(args).update(resolve_bundle(args.model_bundle))
     except Exception as exc:
         print(f"configuration failed: {exc}", file=sys.stderr)
         return 2

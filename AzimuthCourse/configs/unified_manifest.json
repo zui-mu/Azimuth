@@ -7,8 +7,8 @@
   "files": [
     {
       "path": "main.py",
-      "bytes": 11045,
-      "sha256": "87863c5044d3b72a3cf22f3ea5c756936650bd58d445d96779d9f221a1924562"
+      "bytes": 11777,
+      "sha256": "d50f51a5bb68969fe73d1d3fc812d25f9fbd9325e9ad3e6d30bfa7d1214ea0a1"
     },
     {
       "path": "configs/assets_manifest.json",
@@ -24,6 +24,11 @@
       "path": "src/azimuth/__init__.py",
       "bytes": 0,
       "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "src/azimuth/bundle.py",
+      "bytes": 3030,
+      "sha256": "93f86092183fe0db99a46d46f67ef33698b1377837f647cf151bfedf97dcde94"
     },
     {
       "path": "src/azimuth/contracts.py",
@@ -77,8 +82,8 @@
     },
     {
       "path": "src/azimuth/pipeline.py",
-      "bytes": 32520,
-      "sha256": "32a56e9b249d7edb2bda2a7aa6e9f8bc63519dbfd811312ae0aa6462b2bd6644"
+      "bytes": 32924,
+      "sha256": "36d8bd84ec1ec509fd1a602b8f5fa505426433be12e239dc4ca02496a4ece5bd"
     },
     {
       "path": "src/azimuth/prediction/__init__.py",
@@ -292,8 +297,8 @@
     },
     {
       "path": "src/azimuth/prediction/unified/runtime.py",
-      "bytes": 21052,
-      "sha256": "dbbc7fcd4dcd2a2a1fbb0049eacbc4403f3ba1decbbcdb1211e3c9f74a068f26"
+      "bytes": 23320,
+      "sha256": "78b316ba10671fd049e924a9123f367b4395a6670f06205fc90d78cae8daef52"
     },
     {
       "path": "src/azimuth/presentation/__init__.py",

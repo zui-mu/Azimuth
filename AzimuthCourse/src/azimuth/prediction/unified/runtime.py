@@ -4,6 +4,8 @@ from collections import OrderedDict
 import json
 from pathlib import Path
 import hashlib
+import os
+import io
 
 import torch
 
@@ -52,13 +54,53 @@ def _file_sha256(path):
     return h.hexdigest()
 
 
-def load_candidate_decoder(path, base_state, *, base_sha256):
+FORWARD_SCHEMA = "course83_decoder_candidate_v1"
+SDF_SHA = "f18a07b42c8e12d4a1301526069769b931a1e310640dade0fd8c5183ea27d681"
+
+
+def selectable_step(step, allow_last=False):
+    """Legacy reviews keep the last checkpoint diagnostic unless explicitly enabled."""
+    return type(step) is int and step in range(30, 241, 30) and (step < 240 or allow_last is True)
+
+
+def _forward_identity(path, payload, file_sha, diagnostic):
+    # An independently pinned review receipt, outside the payload.
+    receipt = path.parent / "acceptance.json"
+    raw = receipt.read_bytes()
+    pinned = os.environ.get("AZIMUTH_DECODER_RECEIPT_SHA256")
+    if hashlib.sha256(raw).hexdigest() != pinned:
+        raise ValueError("Decoder acceptance receipt is not pinned")
+    proof = json.loads(raw)
+    step = payload["step"]
+    row = proof["artifacts"].get(str(step), {})
+    if (proof["schema"] != "course83_review_v1" or type(step) is not int
+            or step not in (0,12,*range(30,241,30)) or row.get("sha256") != file_sha
+            or row["mapping"] != payload["mapping_parameter_sha256"]
+            or payload["model"] != "ForwardRailTargets" or payload["recipe"] != "forward_rail"
+            or payload["initializer"] != SDF_SHA or payload["real_updates"] != step
+            or payload["protocol_sha256"] != proof["protocol_sha256"]
+            or payload["dataset_manifest_sha256"] != proof["dataset_manifest_sha256"]):
+        raise ValueError("Unverified forward-rail candidate")
+    accepted = (selectable_step(step, proof.get("allow_last", False)) and proof["selected"]==step
+                and row["eligible"] is True and proof["reload_exact_48"] is True)
+    if not accepted and not diagnostic:
+        raise ValueError("Diagnostic decoder requires explicit opt-in")
+    return dict(kind="course83_decoder_candidate", is_diagnostic=not accepted,
+                protocol_sha256=proof["protocol_sha256"], acceptance_sha256=pinned)
+
+
+def load_candidate_decoder(path, base_state, *, base_sha256, diagnostic=False):
     """Validate and load a Course-6 research candidate decoder state dictionary."""
     path = Path(path).resolve()
     if not path.is_file():
         raise FileNotFoundError(path)
-    payload = torch.load(path, map_location="cpu", weights_only=False)
-    if payload.get("schema") != CANDIDATE_SCHEMA:
+    raw = path.read_bytes()
+    digest = hashlib.sha256(raw).hexdigest()
+    payload = torch.load(io.BytesIO(raw), map_location="cpu", weights_only=True)
+    identity = {}
+    if payload.get("schema") == FORWARD_SCHEMA:
+        identity = _forward_identity(path, payload, digest, diagnostic)
+    elif payload.get("schema") != CANDIDATE_SCHEMA:
         raise ValueError(f"Unsupported decoder candidate schema: {payload.get('schema')!r}")
     required = ("schema", "decoder", "arm", "step", "seed", "base_checkpoint_sha256",
                 "dataset_manifest_sha256", "source_identity", "mapping_parameter_count",
@@ -97,7 +139,7 @@ def load_candidate_decoder(path, base_state, *, base_sha256):
         mapping_digest.update(state[key].detach().cpu().contiguous().numpy().tobytes())
     metadata = dict(
         schema=payload["schema"], kind="course6_research_candidate", path=str(path),
-        sha256=_file_sha256(path), arm=payload["arm"], step=int(payload["step"]),
+        sha256=digest, arm=payload["arm"], step=int(payload["step"]),
         seed=int(payload["seed"]), base_checkpoint_sha256=payload["base_checkpoint_sha256"],
         dataset_manifest_sha256=payload["dataset_manifest_sha256"],
         mapping_parameter_count=parameter_count,
@@ -108,6 +150,7 @@ def load_candidate_decoder(path, base_state, *, base_sha256):
     )
     if metadata["computed_mapping_parameter_sha256"] != metadata["mapping_parameter_sha256"]:
         raise ValueError("Decoder candidate mapping parameter digest mismatch")
+    metadata.update(identity)
     return {key: value.clone() for key, value in state.items()}, metadata
 
 
@@ -174,7 +217,8 @@ class UnifiedV1(torch.nn.Module):
             }
         else:
             decoder_state, metadata = load_candidate_decoder(
-                decoder_checkpoint, decoder_saved["decoder"], base_sha256=base_sha)
+                decoder_checkpoint, decoder_saved["decoder"], base_sha256=base_sha,
+                diagnostic=allow_diagnostic_checkpoint)
             self.decoder_checkpoint_identity = metadata
         self.decoder.load_state_dict(decoder_state, strict=True)
         self.meshes = OrderedDict()
