@@ -20,16 +20,20 @@
 - 结构：共享推理 `UpperPose(body, state)`：冻结 `StabilityPose` 主干（包含 `base`、脚部/骨盆站姿校正等）+ 两个手臂 `regressors`（`side_hand` 残差头）+ `states` 分类头（rail/thigh/free 三状态 logits）。
 - 参数量（`regress900.pt`）：总参数 1,178,772，其中可训练 `regressors.*` + `states.*` 共 24,485，冻结 `backbone.*` 共 1,154,287。
 - 训练更新范围：只更新 `regressors` 与 `states`；`backbone`、根平移、脊椎与双腿保持冻结。`ik` 变体额外可训练手臂 IK 分支，但推理正式使用 `regress` 变体。
-- 来源关系：从冻结足点 1200 步检查点初始化；1200 步训练，开发 guard/rank 选择 step 900；`regress900.pt` 用于 Unified v1 初始姿态与接触头上游。
+- 来源关系：真实训练从冻结足点 1200 步检查点初始化；1200 步训练，开发 guard/rank 自动选择 step 900；`regress900.pt` 用于 Unified v1 初始姿态与接触头上游。Course-8.1 已恢复该初始化流程：`from_lower_checkpoint` 加载 `formal/frozen/unified.pt`（variant=frozen, step=1200, SHA `40b87e...`）并冻结 backbone、深拷贝手部 regressors、新建零权重/[-1,-1,1] bias 的 `states=Linear(174,3)`，不使用已完成训练的 `regress900.pt` 作为初始参数；`from_regression_checkpoint` 只用于恢复/评价/显式微调。
 - 训练与推理共享：`training.models.pose_regression.TrainableUpperPose` 继承推理 `UpperPose`，只改变 requires_grad 标记，不复制网络结构、参数名或前向公式。
+- Course-8.1 真实训练结果（`docs/course81_regression_training.md`）：24,485 可训练 / 1,154,287 冻结；12 步短跑与 1200 步正式真实更新；四节点 300/600/900/1200 自动选权，600 guard 失败，900 通过并选中（rank `[29,13,35,118,13,10,159,-29.25]`）；历史日志节点、四份开发报告/guard、采样计数、best/last 模型与优化器逐张量一致。新 `best.pt` step900 与正式 `regress900.pt` 张量完全相同，因此 R0/R1 48 例开发集均为 strict 47/48、MPJPE22 11.8913 mm，不代表精度提升；通过 `--regression-checkpoint` 显式加载候选，正式权重未替换。
 
 ## 3. Contact Gate
 
 - 结构：`DistanceGate(anchors_m, margins_m)`，6 维输入；`confidence = Linear(4,2)` 作用于 `features[2:] - 0.5`，经 tanh 限制在训练间隔的 4% 内修正两个距离边界；`scale` 2 参数学习温度 `margins*(0.12+0.28*sigmoid(scale))`；输出 rail/thigh/free 三 logits（第三类恒为 0），logits 经温度后取 softmax/argmax。
-- 参数量：12（`confidence.weight` 8、`confidence.bias` 2、`scale` 2），缓冲区 `anchors_m`/`margins_m` 各 2。
-- 训练：240 步 AdamW，lr 0.03，weight decay 0.03，label smoothing 0.04，seed 91423，梯度裁剪 5；active CE + 0.25 inactive CE；训练分布增强（距离/置信度扰动、法向缺失 25%）。
-- 开发指标：活动手分类 **47/48 = 97.92%**（混淆矩阵 16/0/0，0/16/0，1/0/15），非活动手误激活 0/48。该指标名称为“活动手接触意图开发分类准确率”，不是系统级交互成功率。
-- 来源关系：输入几何特征由冻结 `UpperPose` 上游姿态/SMPL-X 前向、镜像规范与 `GeometryFeatures` 提取；推理与训练共享 `DistanceGate` 与 `support_features`。
+- 参数量：12（`confidence.weight` 8、`confidence.bias` 2、`scale` 2），缓冲区 `anchors_m`/`margins_m` 各 2（由 `new_train` 活动手计算 anchors 23.845/59.916 mm、margins 12.118/54.779 mm；开发集不参与；不从 `gate_240.pt` 初始化）。
+- 训练：短跑 12 步、正式固定 240 步 AdamW，lr 0.03，weight decay 0.03，label smoothing 0.04，seed 91423，增强 generator seed 91434，梯度裁剪 5；active CE + 0.25 inactive CE；训练分布增强（距离/置信度扰动、法向缺失 25%）；CPU 3 torch threads。
+- 开发指标：活动手分类 **47/48 = 97.92%**（混淆矩阵 16/0/0，0/16/0，1/0/15），非活动手误激活 0/48；分类标签不是系统级交互成功率。
+- 概率质量（未平滑真实标签，开发活动手 48 / 非活动 48）：G0 NLL 0.0916508 / Brier 0.0369788；G12 0.0809796 / 0.0355601；G240 0.0603180 / 0.0294358；非活动手三者相同（概率未被训练改变）。活动手正确概率均值改善，但离散标签与 48 例最终求解结果不变。
+- 表达边界：边界偏移严格限于 `margins*0.04`，开发 96 条记录落入扶手/大腿可调区间的数量为 0/96、0/96、同时落入 0/96；给定 `free_logit=0`、logit clamp ±4.5，开发 96/96 记录的可达标签集合为单元素，任何 12 参数排列都不能改变其类别标签。模型实际可学习的是边界微调、条件温度和置信度校准。
+- 来源关系：输入几何特征由冻结 `UpperPose` 的 `upper.seed_pose`/SMPL-X 前向、镜像规范与 `GeometryFeatures` 提取；训练/推理共享 `DistanceGate` 与 `support_features`。Course-8.2 通过 `--prepare-data` 仅打开 `new_train/new_validation` 重建 288 条特征，Path A 夹具与历史 `data.json` 逐字段一致、Path B 对历史最大绝对误差 0。G240 与历史 `gate_240.pt` 逐张量一致（max abs diff 0）。
+- 候选与推理：新增 `course82_gate_checkpoint_v1`（12 参数/5 状态张量、state_order/features、anchors/margins、optimizer/RNG/augmentation state、data/upstream/config/protocol/model_state SHA、validation_metrics/passed/short_passed）；`--gate-checkpoint` 在 main/pipeline/UnifiedV1/MirrorGateInference 中先严格校验再前向，区分 `legacy_formal`、`course82_formal_accepted_candidate`、`course82_short_diagnostic_candidate`、`course82_initial_diagnostic_candidate`；不合法候选（错误 schema/顺序/特征/shape/NaN/Inf/非正 margin/缺 buffer/身份/上游/步数用途冲突/formal 未达标）全部在推理前拒绝；默认仍加载 `gate_240.pt`。Gate 概率通过 `gate_sides` 实际进入 `unsupported_rail_indices`（p_rail≤0.72、p_free≥0.25、可见间隙≥18 mm）与 `upper_refiner._real_contact_evidence` 的分阶段预算。详见 `docs/course82_gate_training.md`。
 
 ## 4. Target Decoder
 
@@ -56,4 +60,25 @@ gate_240.pt (DistanceGate 接触意图)   decoder_30.pt (ForwardRailTargets 腕/
 
 - 严格配对（48 条开发输入，独立评分器、4/1/2 线程、冻结阈值）：A4（原始 A + `stable_v4`）46/48；B4（B30 + `stable_v4`）46/48；A5（原始 A + `obstacle_v5`）47/48；B5（B30 + `obstacle_v5`）47/48。A5 与 B5 在开发集的 `strict/action/feet_correct/hands_both/seat_ok/collision_free/body_clear/左右手通过` 完全一致；A5 平均 MPJPE22 11.8913 vs B5 11.8908 mm（差 +0.0005 mm 以内），平均右腕 10.0437 vs B5 10.0008 mm（+0.0429 mm，均在预注册无实质退化阈值内）。
 - 已曝光历史回归揭示 B5 的可复核收益：`blind_plain` B5 35/36、A5 34/36（A5 丢失 `contact_test_high_right_01_thigh_left`，`hands_both` 35 vs B5 36，`forearm_torso` 2 vs B5 1）；`blind_varied` 两者 11/12；历史 AI 仅可用字段、无三维真值。因此最终推荐 **B5（B30 研究 checkpoint + `obstacle_v5`）**，交付显式依赖 B30 候选；A5 保留为仅用原始四份权重取得开发集 47/48 的备选，不作为最终推荐。不自动替换权重。
-- 训练真实性登记：四份权重均有历史真实训练来源（见上表）；课程训练入口完成度分别为：`local.pt` 与 `regress900.pt` 仅有 `inspect/dry-run/evaluate`（真实 `--fit` 待完善），`gate_240.pt` 有完整训练控制及需显式授权的 `--fit`，`decoder_30.pt` 有 Course-6 mapping 微调真实收据（60 步、12,391 可训练参数、冻结张量未变、B30/B60 SHA 可追溯）。本轮未执行任何真实训练或 `optimizer.step()`。权重存在或 dry-run 通过不等同于当前版本完成真实训练。
+- 训练真实性登记：四份权重均有历史真实训练来源（见上表）；课程训练入口完成度分别为：`local.pt` 已有 Course-8 真实 Local `--fit`（12 步短跑 + 600 步正式训练、训练常数、恢复、候选加载；新训练 `best.pt` 与正式权重逐张量一致但不自动替换），`regress900.pt` 已有 Course-8.1 真实 Regression `--fit`（12 步短跑 + 1200 步正式训练、冻结协议、开发 guard/自动选权、恢复一致性、历史逐张量复现与 `--regression-checkpoint` 候选加载；新 `best.pt` 与正式权重逐张量一致但不自动替换），`gate_240.pt` 已有 Course-8.2 真实 Gate `--fit`（12 步短跑 + 独立 240 步正式训练、冻结协议、G0/诊断/正式候选区分、恢复一致性、历史逐张量复现与 `--gate-checkpoint` 候选加载；新 G240 与正式权重逐张量一致但不自动替换），`decoder_30.pt` 有 Course-6 mapping 微调真实收据（60 步、12,391 可训练参数、冻结张量未变、B30/B60 SHA 可追溯）。Course-8.1 未训练其他模型，Course-8.2 仅训练 Gate，未执行其他正式权重替换。权重存在或 dry-run 通过不等同于当前版本完成真实训练。
+
+## 6. Course-8 Local 真实训练结果与候选
+
+- 数据：历史 Stage-1 只读显式加载 531 训练/123 验证；训练常数仅由训练集拟合，与历史 `formal/constants.json` 逐字段完全一致（SHA-256 `8cbc94afbb88ba20e4ae319cf011917f3a5a9d095f121993d3780c765d4db300`）。
+- 真实更新：短跑 12 步（12 次 `optimizer.step()`，8 个参数张量变化，参数变化范数 1.1594，检查点/优化器/RNG 恢复通过）；正式训练 600 步（600 次更新，8 个参数张量变化，参数变化范数 10.4288），自动验证最小值为 step 540（0.3502218723297119），最终 step 600 为 0.42749813199043274。
+- 复现结果：全部 600 步采样索引、训练/子损失、梯度范数、11 个验证点、最佳/最终模型与优化器张量、123 条验证预测与历史精确一致（max abs diff 0）；整文件 SHA 因新增元数据不同，元数据与张量分别登记。
+- 候选接入：`--local-checkpoint` 校验 `course8_local_checkpoint_v1` 结构、mode、211/43 维度、34,027 参数、finite、常数身份与 SHA-256；L0（正式 local）与 L1（新训练 `best.pt`）在 48 条开发输入上均为 strict 47/48、collision 48/48，所有逐例布尔/指标与 Local 误差一致。新权重路径为审计输出 `formal/best.pt`（SHA-256 `7550a2ba9fa50cefbdfd1cb1defe9724afab5f8212bd9e3c831fb77d5a677993`），未写回 `research/unified_v1/assets/local.pt`。
+
+## 7. Course-8.1 Regression 真实训练、复现与候选
+
+- 真实训练协议 `protocol_course81.json` 在短跑前冻结（SHA `88a0c4da...`）；真实初始化只接受冻结下肢 `formal/frozen/unified.pt`（variant=frozen, step=1200, SHA `40b87e...`），`regress900.pt` 仅用于历史对照/默认推理。
+- 真实结果：短跑 12 次更新；正式 1200 次更新，10 个 trainable 张量变化，参数变化范数 1.1967，冻结 backbone 不变；四节点 300/600/900/1200，600 guard 失败，自动选 step900；best/last SHA `6e40ff7a975086df412571f3c8b0b256bb27ba9f91f695c0fe4b9ec77b42fee5` / `0b240c505e3dc15d7fbfb7777e741dce13e6deec78dffca73dbc996352b86d56`。历史 short 12 步、日志节点、四份开发报告/guard、采样计数、best/last model_state/optimizer 张量全部精确一致（整文件 SHA 因元数据不同，不作判据）。
+- 候选校验：`--regression-checkpoint` 要求 `course81_regression_checkpoint_v1`、variant=regress、192 张量 keys/shape/dtype/finite、冻结 backbone 与正式模型一致、输出统计 identity、冻结下肢身份、24,485+1,154,287 参数、model_state SHA 与文件 SHA；默认仍加载 `regress900.pt`。新 best 与正式 `regress900.pt` 张量相同，R0/R1 开发集均 strict 47/48、MPJPE22 11.8913 mm、失败例 index7；负控 short/last 参数不同、实际改变输出、不参与选权。完整细节见 `docs/course81_regression_training.md`。
+
+## 8. Course-8.2 Contact Gate 真实训练与候选结果
+
+- 真实初始化与更新：训练 anchors/margins 仅来自 new_train（23.845/59.916 mm、12.118/54.779 mm），网络 12 个参数零初始化；短跑 12 次、正式 240 次、额外恢复 2 次均执行真实 AdamW/反向/裁剪/`optimizer.step()`；3 个参数张量（12 标量）均发生变化，冻结 buffer 未变。
+- 历史复现：短跑权重和正式权重均与历史 short/formal 逐张量一致（max abs diff 0），历史保存的首末损失、梯度范围、anchors/margins、开发混淆矩阵、历史 `predictions_dev.json` 96 只手概率/状态均一致；只比较历史实际存在的字段，未虚构逐步日志。
+- 候选接入：`--gate-checkpoint` 支持 `course82_gate_checkpoint_v1`，默认 `gate_240.pt` 的 legacy 格式保持读取兼容；G240 候选正式验收（240 步、backend/gates passed、state order/feature、身份与 SHA、重载一致），G12 短跑与 G0 初始化候选明确标记 diagnostic，非法候选全部在推理前拒绝。CLI 正控实际加载 G240/G0 并记录前向次数 1、logits/概率变化（index12 最大概率差 0.100213）与身份；负控 5 类 CLI 全部失败且未创建输出。
+- E0/E1/E2 端到端：E0 封存 R1 证据经身份核对（回归候选与正式 tensor 相同、本地哈希一致、obstacle_v5、48 行、Gate 概率差 0）复用；E1（G240）与 E2（G0）实际执行 48 例，E0/E1/E2 均为 strict 47/48、MPJPE22 11.8913 mm、唯一失败 index7；G0 与 G240 在 41 只活动手概率变化但 0 标签/路由/求解结果变化；Gate 输出概率通过 `gate_sides` 被 `unsupported_rail_indices` 与 `upper_refiner` 阶段预算实际读取。
+- 表达限制与错误样例：见 `docs/models.md` §3 与 `docs/course82_gate_training.md`；Gref 与 G240 相同但 G0/G12/G240/Gref 均未在开发集改变分类标签；index19/index40/index7 的具体几何与求解器行为已分阶段记录。详细审计见 `outputs/experiments/course82-gate-training-20261223T142219Z/`。

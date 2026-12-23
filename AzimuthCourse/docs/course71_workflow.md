@@ -117,8 +117,8 @@ python -B -m training.train_decoder --prepare-data --output <目录> --dataset-c
 
 | 模型 | 历史真实训练证据 | 课程训练源码/入口 | 当前能力边界 |
 |---|---|---|---|
-| `local.pt` | 历史研究存在真实训练记录 | `training/train_local.py` | 课程入口仅 `inspect/dry-run/evaluate`；无真实 `--fit` |
-| `regress900.pt` | 历史研究存在真实训练记录 | `training/train_regression.py` | 仅 `inspect/dry-run/evaluate`；无真实 `--fit` |
+| `local.pt` | 历史研究存在真实训练记录 | `training/train_local.py` | Course-8 已补齐真实 `--fit-constants/--fit`、恢复与候选 `--local-checkpoint`；12 步短跑 + 600 步正式训练完成并与历史逐张量一致；默认正式权重未替换 |
+| `regress900.pt` | 历史研究存在真实训练记录 | `training/train_regression.py` | Course-8.1 已补齐真实 `--fit`、冻结下肢初始化、冻结协议、开发 guard/自动选权、恢复一致性与 `--regression-checkpoint`；12 步短跑 + 1200 步正式训练完成并与历史逐张量一致；默认正式权重未替换 |
 | `gate_240.pt` | 历史研究存在真实训练记录 | `training/train_classifier.py` | 完整训练循环与 `--fit`（需显式授权环境变量），本轮未执行真实训练 |
 | `decoder_30.pt` | 历史研究存在真实训练记录 | `training/train_decoder.py` | Course-6 真实 `mapping` 微调入口（12,391 参数）已有 B/C 收据；未重训原始全量 decoder，本轮未训练 |
 
