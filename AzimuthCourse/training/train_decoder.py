@@ -10,6 +10,7 @@ from types import SimpleNamespace
 import torch
 
 from azimuth.core.assets import asset_path, unified_assets_dir
+from azimuth.prediction.unified.runtime import UnifiedV1
 from azimuth.prediction.unified._core.body import BodyModel
 from azimuth.prediction.unified._core.contact_data import read
 from azimuth.prediction.unified._core.contact_model import contact_geometry_inputs
@@ -18,6 +19,7 @@ from azimuth.prediction.unified._core.mirror_gate import MirrorGateInference
 from azimuth.prediction.unified._core.mirror_frame import SagittalFrame, sagittal_basis
 from training.checkpoints import load_checkpoint, parameter_summary, state_hash
 from training.config import load_training_config, validate_fields
+from training.datasets.target_decoder_dataset import default_data_paths, load_manifest_rows
 from training.losses.pose_regression_loss import TrainingUpperSurfaceContact
 from training.losses.target_decoder_loss import FROZEN, LOSS, training_loss
 from training.models.target_decoder import (
@@ -222,12 +224,108 @@ def evaluate():
 
 def main(argv=None):
     parser = ArgumentParser(description=__doc__)
-    group = parser.add_mutually_exclusive_group(required=True)
+    group = parser.add_mutually_exclusive_group(required=False)
     group.add_argument("--inspect", action="store_true")
     group.add_argument("--dry-run", action="store_true")
     group.add_argument("--evaluate", action="store_true")
+    group.add_argument("--prepare-data", action="store_true",
+                       help="build/validate the real Course-6 train/development decoder dataset cache")
+    group.add_argument("--fit", action="store_true",
+                       help="run real Course-6 ForwardRailTargets.mapping fine-tuning")
+    parser.add_argument("--arm", choices=("B", "C"), help="Course-6 training arm (B original loss, C + arm-torso loss)")
+    parser.add_argument("--output", type=Path, help="new project-internal experiment output directory")
+    parser.add_argument("--config", type=Path, default=None,
+                        help="Course-6 finetune YAML (default configs/training/decoder_finetune_course6.yaml)")
+    parser.add_argument("--dataset-cache", type=Path, help="shared real dataset cache path")
+    parser.add_argument("--steps", type=int, default=None, help="override total training steps (short run)")
+    parser.add_argument("--resume", type=Path, default=None, help="resume from Course-6 training checkpoint")
+    parser.add_argument("--protocol", type=Path, default=None, help="frozen protocol_course6.json path")
+    parser.add_argument("--no-hash-verify", action="store_true", help="skip manifest image/pose hash validation")
+    parser.add_argument("--data-root", type=Path, default=None,
+                        help="explicit root resolving manifest row paths (env AZIMUTH_COURSE_DATA_ROOT)")
+    parser.add_argument("--manifest", type=Path, default=None,
+                        help="explicit training manifest JSON (env AZIMUTH_COURSE_TRAIN_MANIFEST)")
+    parser.add_argument("--evidence-train", type=Path, default=None,
+                        help="explicit train evidence cache (env AZIMUTH_COURSE_TRAIN_EVIDENCE)")
+    parser.add_argument("--evidence-validation", type=Path, default=None,
+                        help="explicit validation evidence cache (env AZIMUTH_COURSE_VALIDATION_EVIDENCE)")
     args = parser.parse_args(argv)
     torch.set_num_threads(4)
+    if args.prepare_data:
+        if args.output is None:
+            parser.error("--prepare-data requires --output")
+        from training.decoder_finetune import (
+            _prepare_or_load_dataset, build_resources, read_finetune_config,
+        )
+        from azimuth.core.assets import configure_asset_root
+        configure_asset_root(None)
+        config, config_info = read_finetune_config(args.config)
+        paths = default_data_paths(data_root=args.data_root, manifest_path=args.manifest,
+                                   evidence_train_path=args.evidence_train,
+                                   evidence_validation_path=args.evidence_validation)
+        model = UnifiedV1()
+        rows = load_manifest_rows("train", manifest_path=paths["manifest"],
+                                  data_root=paths["root"], verify_hashes=False) + load_manifest_rows(
+            "validation", manifest_path=paths["manifest"], data_root=paths["root"], verify_hashes=False)
+        resources = build_resources(model, rows, config, data_root=paths["root"])
+        output = Path(args.output).resolve()
+        output.mkdir(parents=True, exist_ok=True)
+        cache = Path(args.dataset_cache or (output / "work/dataset_cache.pt")).resolve()
+        train_entries, dev_entries, info = _prepare_or_load_dataset(
+            model, resources, config, cache, verify_hashes=not args.no_hash_verify,
+            data_root=paths["root"], manifest_path=paths["manifest"],
+            evidence_train_path=paths["evidence_train"],
+            evidence_validation_path=paths["evidence_validation"])
+        result = {
+            "stage": "prepare-data", "config": config_info, "dataset": info,
+            "train_entries": len(train_entries), "development_entries": len(dev_entries),
+            "train_unique_uids": len({e["item"]["row"].uid for e in train_entries}),
+            "development_unique_uids": len({e["item"]["row"].uid for e in dev_entries}),
+            "train_unique_poses": len({e["item"]["row"].pose_sha256 for e in train_entries}),
+            "development_unique_poses": len({e["item"]["row"].pose_sha256 for e in dev_entries}),
+            "train_families": sorted({e["item"]["row"].family for e in train_entries}),
+            "development_families": sorted({e["item"]["row"].family for e in dev_entries}),
+            "state_true_train": {
+                "rail": sum(1 for e in train_entries if 0 in e["state"].tolist()),
+                "thigh": sum(1 for e in train_entries if 1 in e["state"].tolist()),
+                "hover": sum(1 for e in train_entries if e["state"].tolist() == [2, 2]),
+            },
+            "state_gate_train": {
+                "rail": sum(1 for e in train_entries if 0 in e["state_gate"].tolist()),
+                "thigh": sum(1 for e in train_entries if 1 in e["state_gate"].tolist()),
+                "free": sum(1 for e in train_entries if e["state_gate"].tolist() == [2, 2]),
+            },
+            "state_gate_validation": {
+                "rail": sum(1 for e in dev_entries if 0 in e["state_gate"].tolist()),
+                "thigh": sum(1 for e in dev_entries if 1 in e["state_gate"].tolist()),
+                "free": sum(1 for e in dev_entries if e["state_gate"].tolist() == [2, 2]),
+            },
+        }
+        print(json.dumps(result, indent=2, ensure_ascii=False, allow_nan=False))
+        return 0
+    if args.fit:
+        if args.arm is None or args.output is None:
+            parser.error("--fit requires --arm B|C and --output")
+        from training.decoder_finetune import fit
+        summary = fit(args.arm, args.output, config_path=args.config,
+                      dataset_cache=args.dataset_cache, steps=args.steps,
+                      resume=args.resume, protocol_path=args.protocol,
+                      verify_hashes=not args.no_hash_verify,
+                      data_root=args.data_root, manifest_path=args.manifest,
+                      evidence_train_path=args.evidence_train,
+                      evidence_validation_path=args.evidence_validation)
+        print(json.dumps({
+            "stage": "fit", "arm": summary["arm"], "target_steps": summary["target_steps"],
+            "optimizer_steps": summary["optimizer_steps"],
+            "initial_mapping_parameter_sha256": summary["initial_mapping_parameter_sha256"],
+            "final_mapping_parameter_sha256": summary["final_mapping_parameter_sha256"],
+            "mapping_parameter_changed": summary["mapping_parameter_changed"],
+            "frozen_parameters_unchanged": summary["frozen_parameters_unchanged"],
+            "elapsed_s": summary["elapsed_s"], "checkpoints": summary["checkpoints"],
+        }, indent=2, ensure_ascii=False, allow_nan=False))
+        return 0
+    if not (args.inspect or args.dry_run or args.evaluate):
+        parser.error("provide one of --inspect, --dry-run, --evaluate, --prepare-data or --fit")
     if args.inspect:
         result = inspect()
     elif args.dry_run:

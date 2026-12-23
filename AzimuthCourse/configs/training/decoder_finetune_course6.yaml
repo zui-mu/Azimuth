@@ -1,0 +1,28 @@
+schema: decoder_finetune_course6_v1
+status: COURSE6_RESEARCH
+model_class: ForwardRailTargets
+trainable_component: mapping
+base_checkpoint: decoder_30
+base_checkpoint_sha256: 7c287b6d069f08bad3f2fbafcbd9276047c10e8c58e4ea10452db7f7722b7454
+frozen_components: [local, regress900, gate_240, body, fingers, root_translation]
+seed: 91423
+optimizer: AdamW
+learning_rate: 0.00003
+min_lr: 0.000005
+weight_decay: 0.002
+gradient_clip: 4.0
+scheduler: CosineAnnealingLR
+scheduler_t_max: 60
+batch_size: 8
+steps: 60
+short_steps: 5
+checkpoint_steps: [0, 5, 10, 15, 20, 30, 45, 60]
+noise_m: 0.00075
+arm_torso_weight_B: 0.0
+arm_torso_weight_C: 0.10
+arm_torso_hand_cap: 780
+arm_torso_clearance_m: 0.003
+arm_torso_scale_m: 0.005
+arm_torso_topk: 8
+arm_torso_adjacency_hops: 2
+loss_weights: {final_wrist_z: 0.32, proposed_xy: 1.15, final_xy: 0.85, final_world_wrist: 1.15, elbow: 0.72, palm_contact: 0.62, surface: 0.65, whole_hand_clearance: 1.75, sdf_buffer: 1.50, sdf_inside: 12.0, second_palm_ceiling: 0.35, rail_wrist_xy: 0.18, rail_wrist_rotation: 0.22, total_positive_raise: 0.28, combined_valve: 0.46}

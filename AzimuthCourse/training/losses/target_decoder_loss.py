@@ -54,11 +54,20 @@ def input_batch(batch, states=None):
     return values
 
 
+def _masked_mean(value, mask):
+    mask = mask.bool()
+    return value[mask].mean() if bool(mask.any()) else value.sum() * 0.0
+
+
 def match(actual, reference, tolerance, mask):
+    mask = mask.bool()
+    if not bool(mask.any()):
+        return actual.sum() * 0.0
     return F.smooth_l1_loss(actual[mask] / tolerance, reference[mask] / tolerance)
 
 
-def training_loss(decoder, resources, entries, noise=None, loss_weights=None):
+def training_loss(decoder, resources, entries, noise=None, loss_weights=None,
+                  *, arm_torso_loss=None, arm_torso_weight=0.0):
     weights = LOSS if loss_weights is None else loss_weights
     if set(weights) != set(LOSS):
         raise ValueError("Decoder loss_weights fields differ from training_loss terms")
@@ -95,8 +104,8 @@ def training_loss(decoder, resources, entries, noise=None, loss_weights=None):
         final_world_wrist=match(frames[:, WRISTS], ref_frames[:, WRISTS], 0.20, active),
         elbow=match(joints[:, ELBOWS], ref_joints[:, ELBOWS], 0.024, active),
         palm_contact=palm_fit(predicted, surface, decoder, mesh, asset, state), surface=shape,
-        total_positive_raise=(lift[active] / 0.020).square().mean(),
-        first_positive_raise=(first.relu()[active] / 0.020).square().mean(),
+        total_positive_raise=(lift[active] / 0.020).square().mean() if bool(active.any()) else lift.sum() * 0.0,
+        first_positive_raise=(first.relu()[active] / 0.020).square().mean() if bool(active.any()) else first.sum() * 0.0,
         whole_hand_clearance=details["hand_rail_clearance"] + details["hand_thigh_clearance"],
     )
     rail = state == 0
@@ -109,10 +118,19 @@ def training_loss(decoder, resources, entries, noise=None, loss_weights=None):
     parts.update(
         sdf_buffer=0.5 * early_buffer + 0.5 * late_buffer,
         sdf_inside=early_inside + 0.5 * late_inside,
-        combined_valve=(movement[rail] / 0.003).square().mean(),
-        avoidance=(trace["rail_avoidance"].norm(dim=-1)[rail] / 0.003).square().mean(),
+        combined_valve=(movement[rail] / 0.003).square().mean() if bool(rail.any()) else movement.sum() * 0.0,
+        avoidance=(trace["rail_avoidance"].norm(dim=-1)[rail] / 0.003).square().mean() if bool(rail.any()) else first.sum() * 0.0,
         second_palm_ceiling=rail_palm_ceiling(predicted, decoder, mesh, asset, state, resources.palm_ceiling),
         rail_wrist_xy=match(joints[:, WRISTS, :2], ref_joints[:, WRISTS, :2], 0.016, rail),
         rail_wrist_rotation=match(frames[:, WRISTS], ref_frames[:, WRISTS], 0.20, rail),
     )
-    return sum(parts[key] * weight for key, weight in weights.items()), {**parts, **details}
+    total = sum(parts[key] * weight for key, weight in weights.items())
+    arm_details = {}
+    if arm_torso_loss is not None:
+        full_reference, _ = torch.vmap(resources.body)(reference, reference_t)
+        full_predicted, _ = torch.vmap(resources.body)(pose, translation)
+        arm_value, arm_details = arm_torso_loss(full_predicted, full_reference, state)
+        parts["arm_torso"] = arm_value
+        total = total + float(arm_torso_weight) * arm_value
+        parts.update({key: value for key, value in arm_details.items() if key != "arm_torso"})
+    return total, {**parts, **details}
