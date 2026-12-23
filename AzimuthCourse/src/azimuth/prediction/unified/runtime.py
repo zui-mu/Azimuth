@@ -3,6 +3,7 @@
 from collections import OrderedDict
 import json
 from pathlib import Path
+import hashlib
 
 import torch
 
@@ -36,10 +37,84 @@ def _checkpoint(path, step, variant=None):
     return saved
 
 
+CANDIDATE_SCHEMA = "course6_decoder_candidate_v1"
+CANDIDATE_KEYS = ("mapping.0.weight", "mapping.0.bias", "mapping.1.weight",
+                  "mapping.1.bias", "mapping.4.weight", "mapping.4.bias",
+                  "mapping.6.weight", "mapping.6.bias")
+EXPECTED_MAPPING_PARAMETERS = 12391
+
+
+def _file_sha256(path):
+    h = hashlib.sha256()
+    with Path(path).open("rb") as handle:
+        for chunk in iter(lambda: handle.read(1 << 20), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def load_candidate_decoder(path, base_state, *, base_sha256):
+    """Validate and load a Course-6 research candidate decoder state dictionary."""
+    path = Path(path).resolve()
+    if not path.is_file():
+        raise FileNotFoundError(path)
+    payload = torch.load(path, map_location="cpu", weights_only=False)
+    if payload.get("schema") != CANDIDATE_SCHEMA:
+        raise ValueError(f"Unsupported decoder candidate schema: {payload.get('schema')!r}")
+    required = ("schema", "decoder", "arm", "step", "seed", "base_checkpoint_sha256",
+                "dataset_manifest_sha256", "source_identity", "mapping_parameter_count",
+                "mapping_parameter_sha256", "config_sha256", "trainable_keys")
+    missing = [key for key in required if key not in payload]
+    if missing:
+        raise ValueError(f"Decoder candidate missing metadata: {missing}")
+    if payload["base_checkpoint_sha256"] != base_sha256:
+        raise ValueError("Decoder candidate base checkpoint SHA-256 differs from original decoder_30")
+    state = payload["decoder"]
+    if not isinstance(state, dict) or set(state) != set(base_state):
+        raise ValueError("Decoder candidate state dictionary keys differ from frozen decoder")
+    mapping_keys = sorted(key for key in state if key.startswith("mapping."))
+    if tuple(mapping_keys) != tuple(sorted(CANDIDATE_KEYS)):
+        raise ValueError("Decoder candidate mapping keys differ from expected ForwardRailTargets.mapping")
+    parameter_count = sum(int(state[key].numel()) for key in mapping_keys)
+    if parameter_count != EXPECTED_MAPPING_PARAMETERS:
+        raise ValueError(f"Decoder candidate mapping parameter count {parameter_count} != {EXPECTED_MAPPING_PARAMETERS}")
+    if int(payload["mapping_parameter_count"]) != parameter_count:
+        raise ValueError("Decoder candidate mapping parameter count metadata mismatch")
+    if payload["trainable_keys"] != mapping_keys:
+        raise ValueError("Decoder candidate trainable keys metadata mismatch")
+    for key, base in base_state.items():
+        value = state[key]
+        if not isinstance(value, torch.Tensor):
+            raise ValueError(f"Decoder candidate value is not a tensor: {key}")
+        if tuple(value.shape) != tuple(base.shape) or value.dtype != base.dtype:
+            raise ValueError(f"Decoder candidate tensor shape/dtype mismatch: {key}")
+        if not bool(torch.isfinite(value).all()):
+            raise ValueError(f"Decoder candidate contains nonfinite values: {key}")
+        if key not in mapping_keys and not torch.equal(value, base):
+            raise ValueError(f"Decoder candidate changed frozen tensor: {key}")
+    mapping_digest = hashlib.sha256()
+    for key in mapping_keys:
+        mapping_digest.update(key.encode("utf-8"))
+        mapping_digest.update(state[key].detach().cpu().contiguous().numpy().tobytes())
+    metadata = dict(
+        schema=payload["schema"], kind="course6_research_candidate", path=str(path),
+        sha256=_file_sha256(path), arm=payload["arm"], step=int(payload["step"]),
+        seed=int(payload["seed"]), base_checkpoint_sha256=payload["base_checkpoint_sha256"],
+        dataset_manifest_sha256=payload["dataset_manifest_sha256"],
+        mapping_parameter_count=parameter_count,
+        mapping_parameter_sha256=payload["mapping_parameter_sha256"],
+        computed_mapping_parameter_sha256=mapping_digest.hexdigest(),
+        config_sha256=payload["config_sha256"],
+        source_identity=payload["source_identity"],
+    )
+    if metadata["computed_mapping_parameter_sha256"] != metadata["mapping_parameter_sha256"]:
+        raise ValueError("Decoder candidate mapping parameter digest mismatch")
+    return {key: value.clone() for key, value in state.items()}, metadata
+
+
 class UnifiedV1(torch.nn.Module):
     """Load the four packaged project weights and use the local neutral SMPL-X template."""
 
-    def __init__(self, *, smplx_path=None):
+    def __init__(self, *, smplx_path=None, decoder_checkpoint=None):
         super().__init__()
         self.config = read(asset_path("unified.config"))
         self.body = BodyModel(Path(smplx_path) if smplx_path else asset_path("smplx_neutral"))
@@ -61,13 +136,28 @@ class UnifiedV1(torch.nn.Module):
         self.decoder = ForwardRailTargets(self.body, contact, self.regions, **self.config["decoder"])
         for side, faces in thigh_faces.items():
             setattr(self.decoder, f"{side}_thigh", faces)
-        self.decoder.load_state_dict(_checkpoint(asset_path("unified.decoder_30"), 30)["decoder"], strict=True)
+        decoder_asset = asset_path("unified.decoder_30")
+        decoder_saved = _checkpoint(decoder_asset, 30)
+        base_sha = _file_sha256(decoder_asset)
+        if decoder_checkpoint is None:
+            decoder_state = decoder_saved["decoder"]
+            self.decoder_checkpoint_identity = {
+                "kind": "original", "asset": "unified.decoder_30",
+                "path": str(decoder_asset), "sha256": base_sha,
+                "mapping_parameter_count": EXPECTED_MAPPING_PARAMETERS,
+            }
+        else:
+            decoder_state, metadata = load_candidate_decoder(
+                decoder_checkpoint, decoder_saved["decoder"], base_sha256=base_sha)
+            self.decoder_checkpoint_identity = metadata
+        self.decoder.load_state_dict(decoder_state, strict=True)
         self.meshes = OrderedDict()
         self.frontend = None
         self.regress_invocation_count = 0
         self.gate_invocation_count = 0
         self.decoder_invocation_count = 0
         self.decoder_invocation_records = []
+        self.decoder_stage_records = []
         self.requires_grad_(False)
         self.eval()
 
@@ -99,9 +189,66 @@ class UnifiedV1(torch.nn.Module):
             normal_quality[None], thigh[None], mesh,
         )
         self.decoder_invocation_count += 1
+        trace = result[1]
+        stage2_vertices, stage2_joints = self.body(q[0], t[0])
+        if tuple(stage2_vertices.shape) != (10475, 3) or tuple(stage2_joints.shape) != (55, 3):
+            raise ValueError("Expected BodyModel vertices (10475,3) and joints (55,3)")
+        goal = trace["goal"][0]
+        supported = trace["supported_goal"][0]
+        avoidance = trace["rail_avoidance"][0]
+        thigh_raise = trace["thigh_z_raise"][0]
+        ik_target = supported + avoidance + torch.stack(
+            (thigh_raise.new_zeros(2), thigh_raise.new_zeros(2), thigh_raise), dim=-1)
+        reached = trace["reached"][0]
+        elbows = trace["elbow"][0]
+        swivel = trace["swivel"][0]
+        active_mask = trace.get("active", torch.zeros(1, 2, dtype=torch.bool))[0]
+        mapping_output = trace.get("raw_targets")
+        stage2_wrist = stage2_joints[[20, 21]]
+        stage2_elbow = stage2_joints[[18, 19]]
+        stage_record = {
+            "origin": origin,
+            "call_index": int(self.decoder_invocation_count),
+            "route": [int(value) for value in route],
+            "active": [bool(value) for value in active_mask.tolist()],
+            "stage2_wrist_m": stage2_wrist.detach().cpu().tolist(),
+            "stage2_elbow_m": stage2_elbow.detach().cpu().tolist(),
+            "decoder_delta_m": (goal - stage2_wrist).detach().cpu().tolist(),
+            "goal_m": goal.detach().cpu().tolist(),
+            "supported_goal_m": supported.detach().cpu().tolist(),
+            "rail_avoidance_m": avoidance.detach().cpu().tolist(),
+            "thigh_raise_m": thigh_raise.detach().cpu().tolist(),
+            "ik_target_m": ik_target.detach().cpu().tolist(),
+            "reached_m": reached.detach().cpu().tolist(),
+            "ik_elbow_m": elbows.detach().cpu().tolist(),
+            "ik_residual_mm": ((reached - ik_target).norm(dim=-1) * 1000.0).detach().cpu().tolist(),
+            "refined_wrist_m": None,
+            "refined_elbow_m": None,
+            "swivel_rad": swivel.detach().cpu().tolist(),
+            "mapping_output_7d": (mapping_output[0].detach().cpu().tolist()
+                                  if mapping_output is not None else None),
+            "mapping_anchor_m": (trace.get("anchor")[0].detach().cpu().tolist()
+                                 if trace.get("anchor") is not None else None),
+            "wrist_frame": (trace.get("wrist_frame")[0].detach().cpu().tolist()
+                            if trace.get("wrist_frame") is not None else None),
+            "support_normal": (trace.get("support_normal")[0].detach().cpu().tolist()
+                               if trace.get("support_normal") is not None else None),
+            "final_support_normal": (trace.get("final_support_normal")[0].detach().cpu().tolist()
+                                      if trace.get("final_support_normal") is not None else None),
+            "support_patches": (trace.get("support_patches")[0].detach().cpu().tolist()
+                                 if trace.get("support_patches") is not None else None),
+            "orientation_height_tradeoff": (trace.get("orientation_height_tradeoff")[0].detach().cpu().tolist()
+                                            if trace.get("orientation_height_tradeoff") is not None else None),
+            "decoder_checkpoint_sha256": self.decoder_checkpoint_identity.get("sha256"),
+            "decoder_mapping_sha256": self.decoder_checkpoint_identity.get("mapping_parameter_sha256"),
+        }
+        self.decoder_stage_records.append(stage_record)
         self.decoder_invocation_records.append({
             "origin": origin, "route": list(route),
-            "active": result[1].get("active", torch.zeros(1, 2, dtype=torch.bool))[0].tolist(),
+            "active": active_mask.tolist(),
+            "decoder_checkpoint_kind": self.decoder_checkpoint_identity.get("kind"),
+            "decoder_checkpoint_sha256": self.decoder_checkpoint_identity.get("sha256"),
+            "decoder_mapping_sha256": self.decoder_checkpoint_identity.get("mapping_parameter_sha256"),
         })
         return result
 
@@ -161,7 +308,7 @@ class UnifiedV1(torch.nn.Module):
             raw=output, vertices=vertices, joints=joints,
             trace=dict(route=route, active=active, gate=answer, has_rails=has_rails,
                        exact_regress_output=torch.equal(output, raw), diagnostic=diagnostic,
-                       wrist=wrist),
+                       wrist=wrist, decoder_candidate=self.decoder_checkpoint_identity),
         )
 
     def predict_tensors(self, images, cameras, asset, evidence):

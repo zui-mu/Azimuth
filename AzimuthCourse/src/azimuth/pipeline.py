@@ -30,7 +30,9 @@ from .prediction.unified._core.contact_data import load_inputs, read_triplet
 from .prediction.unified.frontend import Frontend
 from .prediction.unified.manifest import verify_manifest
 from .solver.refiner.geometry_refiner import GeometryRefiner, SEAT_CAP_MM, TOL_MM, physical_metrics
-from .runtime_config import apply_runtime_config
+from .solver.refiner.visual_fidelity import build_visual_context
+from .solver.policy import resolve_policy
+from .runtime_config import apply_runtime_config, runtime_identity
 from .visualization import generate_visualizations
 from .report import generate_report
 
@@ -82,13 +84,14 @@ def _software():
     }
 
 
-def create_session():
-    model = UnifiedV1()
+def create_session(decoder_checkpoint=None):
+    model = UnifiedV1(decoder_checkpoint=decoder_checkpoint)
     return {
         "manifest": verify_manifest(),
         "asset_paths": verify_all_assets(),
         "baseline_model": model,
         "refiner": GeometryRefiner(model),
+        "decoder_checkpoint": getattr(model, "decoder_checkpoint_identity", None),
     }
 
 
@@ -187,6 +190,7 @@ def _prediction_summary(case_name, before, after, frontend_trace, trace, run_rec
     return {
         "case": case_name,
         "computation_status": "success",
+        "decoder_candidate": before.get("trace", {}).get("decoder_candidate"),
         "input_identity": before.get("input_identity"),
         "input_images": before.get("input_identity", {}).get("rgb_sha256"),
         "model_usage": {
@@ -256,7 +260,7 @@ def _prediction_summary(case_name, before, after, frontend_trace, trace, run_rec
 
 
 def run_case(views, furniture, output_dir, *, camera_ids=None, config_path=None,
-             session=None, write_report=True):
+             session=None, write_report=True, policy=None, decoder_checkpoint=None):
     views, furniture = validate_case_inputs(Path(views), Path(furniture))
     runtime_config = apply_runtime_config(config_path)
     output_dir = validate_output_path(output_dir)
@@ -284,7 +288,12 @@ def run_case(views, furniture, output_dir, *, camera_ids=None, config_path=None,
     begun = begin(1)
     reused_session = session is not None
     if session is None:
-        session = create_session()
+        session = create_session(decoder_checkpoint=decoder_checkpoint)
+    elif decoder_checkpoint is not None:
+        requested = Path(decoder_checkpoint).resolve()
+        existing = (session.get("decoder_checkpoint") or {})
+        if existing.get("kind") != "course6_research_candidate" or Path(existing.get("path", "")).resolve() != requested:
+            raise ValueError("Reused session decoder candidate differs from requested --decoder-checkpoint")
     manifest = session["manifest"]
     asset_paths = session["asset_paths"]
     baseline_model = session["baseline_model"]
@@ -323,7 +332,14 @@ def run_case(views, furniture, output_dir, *, camera_ids=None, config_path=None,
     finish(4, begun)
 
     begun = begin(5)
-    after = refiner.refine(before, asset, evidence)
+    solver_policy = resolve_policy(policy)
+    visual_context = None
+    if solver_policy.visual_fidelity:
+        visual_context = build_visual_context(
+            frontend_trace["observations"], triplet.records, triplet.world,
+            camera_ids=list(triplet.camera_ids))
+    after = refiner.refine(before, asset, evidence, policy=solver_policy,
+                           visual_context=visual_context)
     refined_metrics = physical_metrics(after["vertices"], baseline_model.body, asset)
     finish(5, begun)
     invocation_stats = {
@@ -340,11 +356,15 @@ def run_case(views, furniture, output_dir, *, camera_ids=None, config_path=None,
     asset_manifest_resolver = __import__("azimuth.core.assets", fromlist=["asset_status_manifest"]).asset_status_manifest()
     manifest_asset = {row["logical_id"]: row for row in asset_manifest_resolver["assets"]}
     trace = dict(after["refiner_trace"])
+    decoder_candidate = getattr(baseline_model, "decoder_checkpoint_identity", None)
+    trace["decoder_candidate"] = decoder_candidate
     trace["receipt"] = {
         "schema_version": 1,
         "course_manifest_sha256": _sha256(course_root() / "configs" / "unified_manifest.json"),
         "asset_manifest_sha256": _sha256(course_root() / "configs" / "assets_manifest.json"),
         "asset_mode": asset_mode(),
+        "decoder_candidate_sha256": (decoder_candidate or {}).get("sha256"),
+        "decoder_candidate_mapping_sha256": (decoder_candidate or {}).get("mapping_parameter_sha256"),
         "input_identity": identity,
         "evidence_identity": before["evidence_identity"],
         "coordinates": {
@@ -380,12 +400,15 @@ def run_case(views, furniture, output_dir, *, camera_ids=None, config_path=None,
                     "torch_interop": torch.get_num_interop_threads(),
                     "opencv": cv2.getNumThreads()},
         "runtime_config": runtime_config,
+        "runtime_identity": runtime_identity(),
         "config_sha256": runtime_config["sha256"],
         "session_reused": reused_session,
         "stage_times_ms": {**stage_ms,
                            "refiner_reported": after.get("refiner_trace", {}).get("stage_times_ms")},
         "model_updates": 0,
         "stage_contracts": STAGE_CONTRACTS,
+        "decoder_candidate": decoder_candidate,
+        "solver_policy": trace.get("solver_policy"),
         "decision_summary": {field: trace[field] for field in
                              ("mode", "chosen", "frozen_hand_route", "applied_route")},
     }
@@ -430,7 +453,8 @@ def run_case(views, furniture, output_dir, *, camera_ids=None, config_path=None,
     return output_dir
 
 
-def run_demo(cases, output_root=None, *, camera_ids=None, config_path=None, write_report=True):
+def run_demo(cases, output_root=None, *, camera_ids=None, config_path=None, write_report=True,
+             policy=None, decoder_checkpoint=None):
     from .core.assets import course_root
     if output_root is None:
         stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
@@ -438,7 +462,7 @@ def run_demo(cases, output_root=None, *, camera_ids=None, config_path=None, writ
     output_root = validate_output_path(output_root)
     runtime_config = apply_runtime_config(config_path)
     output_root.mkdir(parents=True, exist_ok=False)
-    session = create_session()
+    session = create_session(decoder_checkpoint=decoder_checkpoint)
     case_dirs = {}
     summary_cases = {}
     failures = {}
@@ -448,7 +472,8 @@ def run_demo(cases, output_root=None, *, camera_ids=None, config_path=None, writ
         case_dir = output_root / case
         try:
             run_case(views, furniture, case_dir, camera_ids=camera_ids,
-                     config_path=config_path, session=session, write_report=False)
+                     config_path=config_path, session=session, write_report=False, policy=policy,
+                     decoder_checkpoint=decoder_checkpoint)
             case_dirs[case] = case_dir
             decision = json.loads((case_dir / "decision.json").read_text(encoding="utf-8"))
             metrics = json.loads((case_dir / "metrics.json").read_text(encoding="utf-8"))
@@ -491,6 +516,8 @@ def run_demo(cases, output_root=None, *, camera_ids=None, config_path=None, writ
         "failures": failures,
         "runtime_config": runtime_config,
         "session_initialized_once": True,
+        "decoder_candidate": getattr(session.get("baseline_model"), "decoder_checkpoint_identity", None),
+        "solver_policy": resolve_policy(policy).to_dict(),
         "historical_equivalent": {"status": "NOT_EVALUATED"},
         "stage_contracts": STAGE_CONTRACTS,
     }

@@ -50,9 +50,17 @@ def build_parser():
     parser.add_argument("--asset-mode", choices=("development", "standalone"),
                         help="development project assets or course-local assets layout")
     parser.add_argument("--config", type=Path,
-                        help="runtime JSON config; supported fields: torch_threads, torch_interop_threads")
+                        help="runtime JSON config; supported fields: torch_threads, torch_interop_threads, opencv_threads")
     parser.add_argument("--camera-id", action="append", dest="camera_ids",
                         help="ordered camera id; repeat exactly three times")
+    parser.add_argument("--solver-policy",
+                        choices=("legacy", "improved", "semantic", "semantic_ik", "improved_v2", "improved_v3",
+                                 "stable_v4", "joint_v4", "seat_v5", "obstacle_v5", "constrained_v5",
+                                 "seat_recovery_v5"),
+                        default="legacy",
+                        help="geometric refiner policy; legacy preserves the previous solver semantics")
+    parser.add_argument("--decoder-checkpoint", type=Path,
+                        help="Course-6 validated research candidate decoder checkpoint; default original decoder_30")
     return parser
 
 
@@ -67,7 +75,7 @@ def main(argv=None):
                          indent=2, ensure_ascii=False, allow_nan=False))
         return 0
     if args.verify_only:
-        if args.case or args.demo_all or args.views or args.furniture or args.output or args.camera_ids or args.export_result or args.export_blender:
+        if args.case or args.demo_all or args.views or args.furniture or args.output or args.camera_ids or args.export_result or args.export_blender or args.decoder_checkpoint:
             parser.error("--verify-only cannot be combined with inference inputs")
         try:
             configure_asset_root(args.asset_root, mode=args.asset_mode)
@@ -79,8 +87,8 @@ def main(argv=None):
         print(json.dumps(result, indent=2, ensure_ascii=False))
         return 0
     if args.export_result is not None:
-        if args.case or args.demo_all or args.views or args.furniture or args.output or args.camera_ids:
-            parser.error("--export-result cannot be combined with inference inputs")
+        if args.case or args.demo_all or args.views or args.furniture or args.output or args.camera_ids or args.decoder_checkpoint:
+            parser.error("--export-result cannot be combined with inference inputs or --decoder-checkpoint")
         try:
             configure_asset_root(args.asset_root, mode=args.asset_mode)
             result = export_run_or_demo(args.export_result, blender=args.blender)
@@ -120,7 +128,8 @@ def main(argv=None):
             output = args.output
             if output is not None:
                 output = Path(output).resolve()
-            result_dir = run_demo(CASES, output, config_path=args.config)
+            result_dir = run_demo(CASES, output, config_path=args.config,
+                                  policy=args.solver_policy, decoder_checkpoint=args.decoder_checkpoint)
         else:
             if args.case:
                 views = course_root() / "examples" / "cases" / args.case
@@ -135,7 +144,8 @@ def main(argv=None):
                 stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
                 output = course_root() / "results" / f"{case_name}-{stamp}"
             result_dir = run_case(views, furniture, output, camera_ids=args.camera_ids,
-                                  config_path=args.config)
+                                  config_path=args.config, policy=args.solver_policy,
+                                  decoder_checkpoint=args.decoder_checkpoint)
     except Exception as exc:
         print(f"course runtime failed: {exc}", file=sys.stderr)
         traceback.print_exc()

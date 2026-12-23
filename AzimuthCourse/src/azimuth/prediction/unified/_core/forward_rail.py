@@ -125,7 +125,8 @@ class ForwardRailTargets(RevisedWristTargets):
         wrist, frame = (joints[:, WRISTS], rotations[:, WRISTS])
         mirror = SagittalFrame(sagittal_basis(rotations[:, 0], joints[:, 2] - joints[:, 1]))
         features, anchor = self.canonical_features(joints, frame, rails, state, measured, quality, normal, normal_quality, thigh, mirror)
-        delta, alpha, swing = self.mapping(features).split((3, 3, 1), dim=-1)
+        raw_targets = self.mapping(features)
+        delta, alpha, swing = raw_targets.split((3, 3, 1), dim=-1)
         goal = anchor + 0.17 * mirror.vectors(delta.tanh(), inverse=True)
         visual_frame = axis_angle_to_matrix(1.2 * mirror.axial(alpha.tanh(), inverse=True)) @ frame
         swivel = pi / 4.0 * mirror.swivel(swing.squeeze(-1).tanh())
@@ -148,4 +149,4 @@ class ForwardRailTargets(RevisedWristTargets):
         first = placed.goal[..., 2] - goal[..., 2]
         total = target[..., 2] - goal[..., 2]
         current_normal, current_valid, surface = self.final_support(q, translation, mesh, state, rails, placed)
-        return (q, dict(goal=goal, supported_goal=placed.goal, reached=reached, elbow=elbows, wrist_frame=visual_frame, visual_frame=visual_frame, visual_normal=placed.visual_normal, early_support_normal=placed.early_normal, support_normal=placed.placed_normal, final_support_normal=current_normal, early_support_valid=placed.early_valid, support_valid=placed.placed_valid, final_support_valid=current_valid, orientation_height_tradeoff=placed.incompatible, support_patches=placed.count, swivel=swivel, active=active, rail_z_raise=shift[..., 2], thigh_z_raise=thigh_raise, unprotected_rail_gap=gap, first_raise=first.clamp_min(0.0), total_raise=total.clamp_min(0.0), first_vertical_delta=first, total_vertical_delta=total, translation=translation, final_pose=q, final_skin=surface, provisional_pose=provisional, rail_avoidance=shift, rail_sdf_shift=shift, rail_sdf_pre=gap, rail_sdf_witness=witness, rail_sdf_normal=outward))
+        return (q, dict(goal=goal, supported_goal=placed.goal, reached=reached, elbow=elbows, wrist_frame=visual_frame, visual_frame=visual_frame, visual_normal=placed.visual_normal, early_support_normal=placed.early_normal, support_normal=placed.placed_normal, final_support_normal=current_normal, early_support_valid=placed.early_valid, support_valid=placed.placed_valid, final_support_valid=current_valid, orientation_height_tradeoff=placed.incompatible, support_patches=placed.count, swivel=swivel, active=active, rail_z_raise=shift[..., 2], thigh_z_raise=thigh_raise, unprotected_rail_gap=gap, first_raise=first.clamp_min(0.0), total_raise=total.clamp_min(0.0), first_vertical_delta=first, total_vertical_delta=total, translation=translation, final_pose=q, final_skin=surface, provisional_pose=provisional, rail_avoidance=shift, rail_sdf_shift=shift, rail_sdf_pre=gap, rail_sdf_witness=witness, rail_sdf_normal=outward, raw_targets=raw_targets, anchor=anchor))
