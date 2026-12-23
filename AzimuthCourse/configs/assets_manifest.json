@@ -109,7 +109,8 @@
       "distribution_status": "development_reference; requires licensed standalone preparation and Blender dependency"
     },
     "furniture.armchair_high_mesh": {
-      "path": "outputs/training/armrest_interaction_study/furniture/armchair_high/furniture.obj",
+      "path": "examples/furniture/armchair_high/furniture.obj",
+      "development_base": "course",
       "course_path": "examples/furniture/armchair_high/furniture.obj",
       "bytes": 7623,
       "sha256": "04c3329e0962fda2d46dc04315f8e008d50e67adba8d74ba78d5017df81c1d74",

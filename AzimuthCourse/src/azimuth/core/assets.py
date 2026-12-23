@@ -100,12 +100,22 @@ class AssetResolver:
     def path(self, name: str) -> Path:
         entry = self.entry(name)
         relative = self.relative_path(name)
-        path = (self.root / relative).resolve()
-        try:
-            path.relative_to(self.root)
-        except ValueError as exc:
-            raise AssetError(
-                f"Course asset escapes configured asset root ({self.mode}): {name} -> {path}") from exc
+        base = (course_root().resolve()
+                if self.mode == "development" and entry.get("development_base") == "course"
+                else self.root)
+        path = (base / relative).resolve()
+        if base == self.root:
+            try:
+                path.relative_to(self.root)
+            except ValueError as exc:
+                raise AssetError(
+                    f"Course asset escapes configured asset root ({self.mode}): {name} -> {path}") from exc
+        else:
+            try:
+                path.relative_to(course_root().resolve())
+            except ValueError as exc:
+                raise AssetError(
+                    f"Course-local development asset escapes course root: {name} -> {path}") from exc
         if not path.is_file():
             hint = (
                 f" expected standalone file {self.root / entry.get('course_path', '<missing course_path>')}"
@@ -135,10 +145,14 @@ class AssetResolver:
         )
 
     def configured_paths(self):
-        return {
-            name: str(self.root / self.relative_path(name))
-            for name in sorted(self.manifest["assets"])
-        }
+        out = {}
+        for name in sorted(self.manifest["assets"]):
+            entry = self.entry(name)
+            base = (course_root().resolve()
+                    if self.mode == "development" and entry.get("development_base") == "course"
+                    else self.root)
+            out[name] = str(base / self.relative_path(name))
+        return out
 
 
 def _course_manifest_path() -> Path:

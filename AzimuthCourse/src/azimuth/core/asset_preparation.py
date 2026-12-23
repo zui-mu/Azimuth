@@ -51,7 +51,10 @@ def copy_standalone_assets(source_root, target_root=None, manifest=None, *, mani
     plan = []
     for name in sorted(data["assets"]):
         entry = data["assets"][name]
-        src = (source / entry["path"]).resolve()
+        if entry.get("development_base") == "course":
+            src = (course_root() / entry["path"]).resolve()
+        else:
+            src = (source / entry["path"]).resolve()
         dst = (target / entry["course_path"]).resolve()
         plan.append({"logical_id": name, "source": str(src), "target": str(dst),
                      "bytes": entry["bytes"], "sha256": entry["sha256"],

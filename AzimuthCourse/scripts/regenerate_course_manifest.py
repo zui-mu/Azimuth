@@ -2,7 +2,7 @@ import hashlib
 import json
 from pathlib import Path
 
-course = Path(r"E:/Coding/personal/Azimuth/.worktrees/azimuth-course/AzimuthCourse")
+course = Path(__file__).resolve().parents[1]
 # Normalize all course text files to LF before manifest generation and Git commit.
 text_suffixes = {".py", ".json", ".yaml", ".yml", ".md", ".txt", ".css", ".html", ".gitignore", ".gitattributes"}
 for path in sorted(course.rglob("*")):
