@@ -118,7 +118,7 @@ class Course21Course3(unittest.TestCase):
             sealed = root / "outputs/local_audit/course-1-extraction-20261222T034517Z/new-output"
             with self.assertRaisesRegex(ValueError, "sealed"):
                 validate_output_path(sealed)
-            outside = Path(tempfile.gettempdir()) / "azimuth-outside-output"
+            outside = root.parent / "azimuth-outside-output"  # TEMP may be inside the project
             with self.assertRaisesRegex(ValueError, "project root"):
                 validate_output_path(outside)
 
