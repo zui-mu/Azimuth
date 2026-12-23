@@ -17,7 +17,7 @@ from ._core.mirror_frame import SagittalFrame, sagittal_basis
 from ._core.mirror_gate import MirrorGateInference
 from ._core.pose_net import pack_pose
 from ._core.rail_box import RailBoxSDF
-from ._core.upper_model import UpperPose
+from ._core.upper_model import UpperPose, validate_regression_checkpoint
 from ._core.upper_surface import UpperSurfaceContact
 from .cad_contract import validate_cad
 from .evidence_contract import CACHE_VERSION, BoundEvidence, evidence_digest, input_identity, validate_evidence
@@ -114,16 +114,42 @@ def load_candidate_decoder(path, base_state, *, base_sha256):
 class UnifiedV1(torch.nn.Module):
     """Load the four packaged project weights and use the local neutral SMPL-X template."""
 
-    def __init__(self, *, smplx_path=None, decoder_checkpoint=None):
+    def __init__(self, *, smplx_path=None, decoder_checkpoint=None, regression_checkpoint=None,
+                 gate_checkpoint=None, allow_diagnostic_checkpoint=False):
         super().__init__()
         self.config = read(asset_path("unified.config"))
         self.body = BodyModel(Path(smplx_path) if smplx_path else asset_path("smplx_neutral"))
         self.regions = read(asset_path("unified.palm_regions"))
-        regress = _checkpoint(asset_path("unified.regress900"), 900, "regress")
-        self.regress = UpperPose(self.body, regress["model_state"]).eval()
-        self.gate = MirrorGateInference(self.body, self.regions, asset_path("unified.gate_240"))
-        if self.gate.saved["steps"] != 240:
-            raise ValueError("Expected the frozen 240-step mirror gate")
+        regress_path = asset_path("unified.regress900")
+        regress = _checkpoint(regress_path, 900, "regress")
+        base_state = regress["model_state"]
+        base_sha = _file_sha256(regress_path)
+        if regression_checkpoint is None:
+            regress_state = base_state
+            self.regression_checkpoint_identity = {
+                "kind": "original", "asset": "unified.regress900",
+                "path": str(regress_path), "sha256": base_sha,
+                "variant": "regress", "model_version": "upper_regress_v1", "step": 900,
+                "trainable_parameter_count": 24485, "frozen_parameter_count": 1154287,
+                "total_parameter_count": 1178772,
+            }
+        else:
+            regress_state, metadata = validate_regression_checkpoint(
+                regression_checkpoint, base_state=base_state, require_candidate=True)
+            self.regression_checkpoint_identity = metadata
+        self.regress = UpperPose(self.body, regress_state).eval()
+        gate_path = (Path(gate_checkpoint).resolve() if gate_checkpoint is not None
+                     else asset_path("unified.gate_240"))
+        self.gate = MirrorGateInference(self.body, self.regions, gate_path, require_accepted=not allow_diagnostic_checkpoint)
+        self.gate_checkpoint_identity = self.gate.checkpoint_identity
+        if gate_checkpoint is not None and self.gate_checkpoint_identity.get("is_diagnostic"):
+            # Diagnostic candidates are intentionally allowed through the explicit
+            # research entry; identity records that they are not formally accepted.
+            if self.gate_checkpoint_identity.get("kind") not in (
+                    "course82_short_diagnostic_candidate", "course82_initial_diagnostic_candidate"):
+                raise ValueError("Unsupported diagnostic Gate candidate")
+        if gate_checkpoint is None and self.gate_checkpoint_identity.get("kind") != "legacy_formal":
+            raise ValueError("Expected the frozen 240-step legacy mirror gate")
         contact = UpperSurfaceContact(self.body, self.regions)
         box = RailBoxSDF(self.body, contact)
         thigh_faces = {

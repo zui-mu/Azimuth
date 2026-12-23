@@ -32,11 +32,39 @@ optimizer: AdamW
 learning_rate: 0.00015
 weight_decay: 0.001
 gradient_clip: 5.0
+batch_size: 8
 steps: 1200
 short_steps: 12
 checkpoint_steps: [300, 600, 900, 1200]
+threads: 4
+device: cpu
+authorization_env: AZIMUTH_COURSE_AUTHORIZE_REAL_TRAINING
 variants: [regress, ik]
 selection: validation guard rank; selected regress checkpoint step 900
+sampling:
+  old_to_new: [2, 1]
+  batch_size: 8
+  seed: 91423
+  old_bucket_rule: class cycle with replacement
+  new_pair_rule: hand/foot pairs plus 2 varied slots
+augmentation:
+  rgb_gain: [0.85, 1.15]
+  rgb_offset: [-0.10, 0.10]
+  generator_seed_offset: 11
+evidence_perturbation:
+  dropout_probability: 0.15
+  spike_probability: 0.075
+  jitter_m: [0.002, 0.004]
+  generator_seed_offset: 23
+development_guard:
+  old_floor_min: 115
+  new_floor_min: 40
+  rail_exact_min: 7
+  thigh_exact_min: 1
+  hover_exact_min: 16
+  body_clear_min: 32
+  rank: [hand_exact_total, new_strict_joint, body_clear, lower_rank_tail]
+  no_eligible_checkpoint: NO_ELIGIBLE_CHECKPOINT
 data:
   training_splits: [old_train, new_train]
   training_rows: 531 + 96 = 627

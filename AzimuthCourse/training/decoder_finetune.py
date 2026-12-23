@@ -12,6 +12,7 @@ from time import perf_counter
 from types import SimpleNamespace
 
 import numpy as np
+from training.training_budget import attempt, preflight
 import torch
 import torch.nn.functional as F
 
@@ -542,6 +543,7 @@ def fit(arm, output_dir, *, config_path=None, dataset_cache=None, steps=None, re
         evidence_train_path=None, evidence_validation_path=None):
     if arm not in ("B", "C"):
         raise ValueError("Course-6 --fit supports only arm B (original loss) or arm C (arm-torso loss)")
+    preflight("decoder", protocol_path, output_dir)
     config, config_info = read_finetune_config(config_path)
     paths = default_data_paths(data_root=data_root, manifest_path=manifest_path,
                                evidence_train_path=evidence_train_path,
@@ -663,61 +665,63 @@ def fit(arm, output_dir, *, config_path=None, dataset_cache=None, steps=None, re
     if start_step == 1 and 0 in checkpoint_steps:
         evaluate_dev(0)
         save_state(0)
-    for step in range(start_step, target_steps + 1):
-        batch = next(sampler)
-        batch_rows = [entry["item"]["row"] for entry in batch]
-        categories = Counter(row.hand_state for row in batch_rows)
-        active_true_arms = int(sum(int(x) != 2 for entry in batch for x in entry["state"].tolist()))
-        active_sides = []
-        decoder.train()
-        optimizer.zero_grad(set_to_none=True)
-        loss, parts = training_loss(
-            decoder, resources, batch, noise=noise_generator,
-            loss_weights=config["loss_weights"],
-            arm_torso_loss=arm_supervisor, arm_torso_weight=arm_torso_weight)
-        if not bool(torch.isfinite(loss)):
-            raise ValueError(f"Nonfinite training loss at step {step}")
-        loss.backward()
-        preclip_norm = float(torch.nn.utils.clip_grad_norm_(
-            mapping_params, float(config["gradient_clip"]), error_if_nonfinite=True))
-        grad_norms = {name: float(parameter.grad.norm()) if parameter.grad is not None else 0.0
-                      for name, parameter in decoder.named_parameters()}
-        lr = float(optimizer.param_groups[0]["lr"])
-        optimizer.step()
-        scheduler.step()
-        change_norm = float(sum((p.detach() - initial_mapping[name]).norm().square()
-                                for name, p in decoder.named_parameters()
-                                if name.startswith("mapping.")).sqrt())
-        row_log = {
-            "step": step, "arm": arm, "loss": float(loss.detach()), "gradient_norm": preclip_norm,
-            "learning_rate": lr, "parameter_change_norm": change_norm,
-            "parameters": {key: (float(value.detach()) if torch.is_tensor(value) and value.numel() == 1 else None)
-                           for key, value in parts.items() if key in LOSS or key == "arm_torso"},
-            "arm_torso_details": {key: (float(value.detach()) if torch.is_tensor(value) and value.numel() == 1 else None)
-                                  for key, value in parts.items() if key.startswith("arm_") and key != "arm_torso"},
-            "mapping_gradient_norms": grad_norms,
-            "batch": {
-                "furniture": sorted({row.furniture for row in batch_rows}),
-                "sample_uids": [row.uid for row in batch_rows],
-                "categories": dict(categories),
-                "unique_samples": len({row.uid for row in batch_rows}),
-                "unique_poses": len({row.pose_sha256 for row in batch_rows}),
-                "active_true_arms": active_true_arms,
-                "sample_categories": [row.hand_state for row in batch_rows],
-            },
-            "elapsed_s": perf_counter() - started,
-        }
-        log_rows.append(row_log)
-        with log_path.open("a", encoding="utf-8") as handle:
-            handle.write(json.dumps(row_log, ensure_ascii=False, allow_nan=False) + "\n")
-        last_gradient = preclip_norm
-        last_components = row_log["parameters"]
-        if step in checkpoint_steps:
-            saved = save_state(step)
-            print(f"COURSE6_STEP {arm} {step} loss={row_log['loss']:.6f} grad={preclip_norm:.6f} "
-                  f"saved={saved['candidate']}", flush=True)
-        elif step == 1 or step % 10 == 0:
-            print(f"COURSE6_STEP {arm} {step} loss={row_log['loss']:.6f} grad={preclip_norm:.6f}", flush=True)
+    phase = "recovery" if resume else ("short" if target_steps < config["steps"] else "formal")
+    with attempt("decoder", protocol_path, output_dir, phase, target_steps - start_step + 1, digest=protocol_sha) as update:
+        for step in range(start_step, target_steps + 1):
+            batch = next(sampler)
+            batch_rows = [entry["item"]["row"] for entry in batch]
+            categories = Counter(row.hand_state for row in batch_rows)
+            active_true_arms = int(sum(int(x) != 2 for entry in batch for x in entry["state"].tolist()))
+            active_sides = []
+            decoder.train()
+            optimizer.zero_grad(set_to_none=True)
+            loss, parts = training_loss(
+                decoder, resources, batch, noise=noise_generator,
+                loss_weights=config["loss_weights"],
+                arm_torso_loss=arm_supervisor, arm_torso_weight=arm_torso_weight)
+            if not bool(torch.isfinite(loss)):
+                raise ValueError(f"Nonfinite training loss at step {step}")
+            loss.backward()
+            preclip_norm = float(torch.nn.utils.clip_grad_norm_(
+                mapping_params, float(config["gradient_clip"]), error_if_nonfinite=True))
+            grad_norms = {name: float(parameter.grad.norm()) if parameter.grad is not None else 0.0
+                          for name, parameter in decoder.named_parameters()}
+            lr = float(optimizer.param_groups[0]["lr"])
+            update(optimizer)
+            scheduler.step()
+            change_norm = float(sum((p.detach() - initial_mapping[name]).norm().square()
+                                    for name, p in decoder.named_parameters()
+                                    if name.startswith("mapping.")).sqrt())
+            row_log = {
+                "step": step, "arm": arm, "loss": float(loss.detach()), "gradient_norm": preclip_norm,
+                "learning_rate": lr, "parameter_change_norm": change_norm,
+                "parameters": {key: (float(value.detach()) if torch.is_tensor(value) and value.numel() == 1 else None)
+                               for key, value in parts.items() if key in LOSS or key == "arm_torso"},
+                "arm_torso_details": {key: (float(value.detach()) if torch.is_tensor(value) and value.numel() == 1 else None)
+                                      for key, value in parts.items() if key.startswith("arm_") and key != "arm_torso"},
+                "mapping_gradient_norms": grad_norms,
+                "batch": {
+                    "furniture": sorted({row.furniture for row in batch_rows}),
+                    "sample_uids": [row.uid for row in batch_rows],
+                    "categories": dict(categories),
+                    "unique_samples": len({row.uid for row in batch_rows}),
+                    "unique_poses": len({row.pose_sha256 for row in batch_rows}),
+                    "active_true_arms": active_true_arms,
+                    "sample_categories": [row.hand_state for row in batch_rows],
+                },
+                "elapsed_s": perf_counter() - started,
+            }
+            log_rows.append(row_log)
+            with log_path.open("a", encoding="utf-8") as handle:
+                handle.write(json.dumps(row_log, ensure_ascii=False, allow_nan=False) + "\n")
+            last_gradient = preclip_norm
+            last_components = row_log["parameters"]
+            if step in checkpoint_steps:
+                saved = save_state(step)
+                print(f"COURSE6_STEP {arm} {step} loss={row_log['loss']:.6f} grad={preclip_norm:.6f} "
+                      f"saved={saved['candidate']}", flush=True)
+            elif step == 1 or step % 10 == 0:
+                print(f"COURSE6_STEP {arm} {step} loss={row_log['loss']:.6f} grad={preclip_norm:.6f}", flush=True)
     final_mapping = _mapping_state(decoder)
     final_mapping_hash = _mapping_digest(final_mapping)
     frozen_unchanged = all(torch.equal(value, p.detach()) for name, value in frozen_before.items()

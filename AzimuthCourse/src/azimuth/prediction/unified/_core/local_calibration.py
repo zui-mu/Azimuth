@@ -1,5 +1,7 @@
 """Frozen inference subset of stage1.py."""
 
+import hashlib
+import json
 from pathlib import Path
 
 import numpy as np
@@ -19,6 +21,19 @@ VALID_KEYS = {'foot_m': 'foot_valid', 'hand_m': 'hand_valid', 'palm_normal': 'pa
 CAP = {'foot_m': 0.015, 'hand_m': 0.025, 'palm_normal': 0.35, 'pelvis_z_m': 0.015}
 
 INPUT_SIZE = 211
+
+OUTPUT_DIM = 43
+
+HIDDEN_WIDTHS = (96, 96)
+
+PARAMETER_COUNT = 34027
+
+STATE_SHAPES = {
+    'network.0.weight': (96, INPUT_SIZE), 'network.0.bias': (96,),
+    'network.1.weight': (96,), 'network.1.bias': (96,),
+    'network.3.weight': (96, 96), 'network.3.bias': (96,),
+    'network.5.weight': (OUTPUT_DIM, 96), 'network.5.bias': (OUTPUT_DIM,),
+}
 
 I = np.eye(3)
 
@@ -209,6 +224,135 @@ class ResidualModel(nn.Module):
         prior = data['baseline']
         return dict(foot_m=prior['foot_m'] + f, hand_m=prior['hand_m'] + h, palm_normal=F.normalize(prior['palm_normal'] + n, dim=-1), pelvis_z_m=prior['pelvis_z_m'] + CAP['pelvis_z_m'] * r[:, 0].tanh())
 
+def _constants_core(constants):
+    if not isinstance(constants, dict):
+        return None
+    return {key: constants.get(key) for key in
+            ('offsets', 'counts', 'n_train', 'pelvis_fit_banks', 'seed')}
+
+
+def constants_equivalent(actual, expected):
+    """Compare training constants numerically and by identity hashes, ignoring receipt paths."""
+    if not isinstance(actual, dict) or not isinstance(expected, dict):
+        return False
+    if _constants_core(actual) != _constants_core(expected):
+        return False
+    a_receipts = actual.get('train_receipts')
+    e_receipts = expected.get('train_receipts')
+    if a_receipts is not None and e_receipts is not None:
+        try:
+            if [row.get('sha256') for row in a_receipts] != [row.get('sha256') for row in e_receipts]:
+                return False
+        except AttributeError:
+            return False
+    return True
+
+
+def _state_digest(state):
+    hasher = hashlib.sha256()
+    for name in sorted(state):
+        value = state[name]
+        hasher.update(name.encode('utf-8'))
+        if isinstance(value, torch.Tensor):
+            tensor = value.detach().cpu().contiguous()
+            hasher.update(str(tensor.dtype).encode('ascii'))
+            hasher.update(str(tuple(tensor.shape)).encode('ascii'))
+            hasher.update(tensor.numpy().tobytes())
+        else:
+            hasher.update(repr(value).encode('utf-8'))
+    return hasher.hexdigest()
+
+
+def validate_local_checkpoint(checkpoint, *, expected_constants=None, expected_mode='local',
+                              require_candidate=False):
+    """Validate a legacy formal or Course-8 Local checkpoint without mutating RNG."""
+    path = None
+    raw_digest = None
+    if isinstance(checkpoint, (str, Path)):
+        path = Path(checkpoint).resolve()
+        if not path.is_file():
+            raise FileNotFoundError(path)
+        raw_digest = hashlib.sha256(path.read_bytes()).hexdigest()
+        try:
+            payload = torch.load(path, map_location='cpu', weights_only=True)
+        except Exception as exc:
+            raise ValueError(f'Unable to load Local checkpoint {path}') from exc
+    elif isinstance(checkpoint, dict):
+        payload = checkpoint
+    else:
+        raise ValueError('Local checkpoint must be a path or mapping')
+    if not isinstance(payload, dict):
+        raise ValueError('Local checkpoint must be a dictionary payload')
+    schema = payload.get('schema')
+    if schema is not None and schema not in ('course8_local_checkpoint_v1',):
+        raise ValueError(f'Unsupported Local checkpoint schema: {schema!r}')
+    if require_candidate and schema != 'course8_local_checkpoint_v1':
+        raise ValueError('Expected a Course-8 Local candidate checkpoint')
+    mode = payload.get('mode')
+    if mode not in ('world', 'local'):
+        raise ValueError(f'Unsupported Local checkpoint mode: {mode!r}')
+    if expected_mode is not None and mode != expected_mode:
+        raise ValueError(f'Local checkpoint mode {mode!r} differs from requested {expected_mode!r}')
+    state = payload.get('model_state')
+    if not isinstance(state, dict) or set(state) != set(STATE_SHAPES):
+        raise ValueError('Local checkpoint model_state keys differ from ResidualModel')
+    for name, shape in STATE_SHAPES.items():
+        value = state[name]
+        if not isinstance(value, torch.Tensor):
+            raise ValueError(f'Local checkpoint state is not a tensor: {name}')
+        if tuple(value.shape) != shape or value.dtype != torch.float32:
+            raise ValueError(f'Local checkpoint tensor shape/dtype mismatch: {name} {tuple(value.shape)} {value.dtype}')
+        if not bool(torch.isfinite(value).all()):
+            raise ValueError(f'Local checkpoint tensor contains nonfinite values: {name}')
+    parameter_count = int(sum(state[name].numel() for name in state))
+    if parameter_count != PARAMETER_COUNT:
+        raise ValueError(f'Local checkpoint parameter count {parameter_count} != {PARAMETER_COUNT}')
+    constants = payload.get('constants')
+    if not isinstance(constants, dict) or _constants_core(constants) is None:
+        raise ValueError('Local checkpoint lacks training constants')
+    for key in ('offsets', 'counts', 'n_train', 'pelvis_fit_banks', 'seed'):
+        if key not in constants:
+            raise ValueError(f'Local checkpoint constants missing {key}')
+    if expected_constants is not None and not constants_equivalent(constants, expected_constants):
+        raise ValueError('Local checkpoint constants differ from expected frozen training constants')
+    step = payload.get('step')
+    if step is not None and (type(step) is not int or step < 0):
+        raise ValueError('Local checkpoint step must be a nonnegative integer')
+    validation_loss = payload.get('validation_loss')
+    if validation_loss is not None and (not isinstance(validation_loss, (int, float)) or not np.isfinite(validation_loss)):
+        raise ValueError('Local checkpoint validation_loss must be finite')
+    if schema == 'course8_local_checkpoint_v1':
+        if payload.get('input_size') != INPUT_SIZE or payload.get('output_dim') != OUTPUT_DIM:
+            raise ValueError('Course-8 Local checkpoint feature/output dimensions differ')
+        if list(payload.get('hidden_widths', ())) != list(HIDDEN_WIDTHS):
+            raise ValueError('Course-8 Local checkpoint hidden widths differ')
+        if payload.get('bounded_caps') != CAP:
+            raise ValueError('Course-8 Local checkpoint bounded caps differ')
+        if not isinstance(payload.get('seed'), int):
+            raise ValueError('Course-8 Local checkpoint seed is missing or invalid')
+    metadata = {
+        'kind': 'course8_local_candidate' if schema == 'course8_local_checkpoint_v1' else 'legacy_formal',
+        'schema': schema,
+        'path': str(path) if path is not None else None,
+        'sha256': raw_digest,
+        'mode': mode,
+        'step': step,
+        'validation_loss': float(validation_loss) if validation_loss is not None else None,
+        'seed': payload.get('seed'),
+        'input_size': INPUT_SIZE,
+        'hidden_widths': list(HIDDEN_WIDTHS),
+        'output_dim': OUTPUT_DIM,
+        'parameter_count': parameter_count,
+        'bounded_caps': dict(CAP),
+        'constants_sha256': hashlib.sha256(json.dumps(constants, sort_keys=True, separators=(',', ':')).encode('utf-8')).hexdigest(),
+        'model_state_sha256': _state_digest(state),
+    }
+    for key in ('best_step', 'best_validation', 'config_sha256', 'feature_schema_sha256', 'data_identity'):
+        if key in payload:
+            metadata[key] = payload[key]
+    return payload, metadata
+
+
 def masked_list(array, mask):
     if isinstance(mask, bool):
         if mask:
@@ -220,11 +364,10 @@ def masked_list(array, mask):
 def predict_rows(rows, mode, constants, checkpoint=None, batch_size=64, device='cpu'):
     model = None
     if mode in ('world', 'local'):
-        saved = torch.load(checkpoint, map_location=device, weights_only=True) if isinstance(checkpoint, (str, Path)) else checkpoint
-        if saved is None or saved['mode'] != mode or saved['constants'] != constants:
-            raise ValueError('Prediction mode or fitted constants disagree with checkpoint')
+        validated, metadata = validate_local_checkpoint(
+            checkpoint, expected_constants=constants, expected_mode=mode)
         model = ResidualModel(mode).to(device)
-        model.load_state_dict(saved['model_state'])
+        model.load_state_dict(validated['model_state'], strict=True)
         model.eval()
     result = []
     for start in range(0, len(rows), batch_size):

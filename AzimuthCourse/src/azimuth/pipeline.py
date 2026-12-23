@@ -27,6 +27,7 @@ from .prediction.unified.evidence_contract import (CACHE_VERSION, evidence_diges
                                                    input_identity)
 from .prediction.unified.runtime import UnifiedV1
 from .prediction.unified._core.contact_data import load_inputs, read_triplet
+from .prediction.unified._core.local_calibration import validate_local_checkpoint
 from .prediction.unified.frontend import Frontend
 from .prediction.unified.manifest import verify_manifest
 from .solver.refiner.geometry_refiner import GeometryRefiner, SEAT_CAP_MM, TOL_MM, physical_metrics
@@ -84,14 +85,25 @@ def _software():
     }
 
 
-def create_session(decoder_checkpoint=None):
-    model = UnifiedV1(decoder_checkpoint=decoder_checkpoint)
+def create_session(decoder_checkpoint=None, local_checkpoint=None, regression_checkpoint=None,
+                   gate_checkpoint=None, allow_diagnostic_checkpoint=False):
+    constants = json.loads(asset_path("unified.local_constants").read_text(encoding="utf-8-sig"))
+    local_path = Path(local_checkpoint).resolve() if local_checkpoint is not None else asset_path("unified.local")
+    _, local_identity = validate_local_checkpoint(local_path, expected_constants=constants,
+                                                  expected_mode="local")
+    model = UnifiedV1(decoder_checkpoint=decoder_checkpoint,
+                      regression_checkpoint=regression_checkpoint,
+                      gate_checkpoint=gate_checkpoint,
+                             allow_diagnostic_checkpoint=allow_diagnostic_checkpoint)
     return {
         "manifest": verify_manifest(),
         "asset_paths": verify_all_assets(),
         "baseline_model": model,
         "refiner": GeometryRefiner(model),
         "decoder_checkpoint": getattr(model, "decoder_checkpoint_identity", None),
+        "local_checkpoint": local_identity,
+        "regression_checkpoint": getattr(model, "regression_checkpoint_identity", None),
+        "gate_checkpoint": getattr(model, "gate_checkpoint_identity", None),
     }
 
 
@@ -149,7 +161,8 @@ def _case_summary(case_name, run_record, decision, metrics, summary):
 
 
 def _prediction_summary(case_name, before, after, frontend_trace, trace, run_record, metrics, asset,
-                        invocation_stats=None):
+                        invocation_stats=None, local_checkpoint_identity=None,
+                        regress_checkpoint_identity=None, gate_checkpoint_identity=None):
     v1 = before.get("trace", {})
     route = v1.get("route", [2, 2])
     active = v1.get("active", [False, False])
@@ -191,31 +204,44 @@ def _prediction_summary(case_name, before, after, frontend_trace, trace, run_rec
         "case": case_name,
         "computation_status": "success",
         "decoder_candidate": before.get("trace", {}).get("decoder_candidate"),
+        "regression_candidate": regress_checkpoint_identity,
+        "gate_candidate": gate_checkpoint_identity,
         "input_identity": before.get("input_identity"),
         "input_images": before.get("input_identity", {}).get("rgb_sha256"),
         "model_usage": {
             "local.pt": {
                 "loaded": True, "invoked": local_count > 0, "invocation_count": local_count,
-                "candidate_generated": False, "selected": local_count > 0,
+                "candidate_generated": bool((local_checkpoint_identity or {}).get("kind") == "course8_local_candidate"),
+                "selected": local_count > 0,
                 "used_in_final_result": local_count > 0,
+                "checkpoint_identity": local_checkpoint_identity,
                 "stage": "2_perception",
                 "used_for": "Frontend.read -> predict_rows(local) geometric evidence calibration",
                 "evidence_kind": before.get("evidence_identity", {}).get("kind"),
             },
             "regress900.pt": {
                 "loaded": True, "invoked": regress_count > 0, "invocation_count": regress_count,
-                "candidate_generated": regress_count > 0, "selected": regress_count > 0,
+                "candidate_generated": bool((regress_checkpoint_identity or {}).get("kind") == "course81_regression_candidate"),
+                "selected": regress_count > 0,
                 "used_in_final_result": regress_count > 0,
+                "checkpoint_identity": regress_checkpoint_identity,
                 "stage": "3_prediction",
                 "used_for": "UpperPose forward -> seed/final initial pose and contact-state logits",
-                "step": 900,
+                "step": (regress_checkpoint_identity or {}).get("step", 900),
             },
             "gate_240.pt": {
                 "loaded": True, "invoked": gate_count > 0, "invocation_count": gate_count,
-                "candidate_generated": False, "selected": gate_count > 0,
+                "candidate_generated": bool((gate_checkpoint_identity or {}).get("kind") in (
+                    "course82_formal_accepted_candidate", "course82_short_diagnostic_candidate",
+                    "course82_initial_diagnostic_candidate")),
+                "selected": gate_count > 0,
                 "used_in_final_result": gate_count > 0,
+                "checkpoint_identity": gate_checkpoint_identity,
                 "stage": "3_prediction",
-                "used_for": "contact intent route; controls mutable arm joints and decoder condition",
+                "used_for": "contact intent route and gate probabilities; controls mutable arm joints, decoder condition and solver abstention/evidence",
+                "steps": (gate_checkpoint_identity or {}).get("steps"),
+                "is_formal_accepted": bool((gate_checkpoint_identity or {}).get("is_formal_accepted")),
+                "is_diagnostic": bool((gate_checkpoint_identity or {}).get("is_diagnostic")),
                 "route": route, "has_rails": has_rails, "sides": gate.get("sides"),
             },
             "decoder_30.pt": {
@@ -260,7 +286,8 @@ def _prediction_summary(case_name, before, after, frontend_trace, trace, run_rec
 
 
 def run_case(views, furniture, output_dir, *, camera_ids=None, config_path=None,
-             session=None, write_report=True, policy=None, decoder_checkpoint=None):
+             session=None, write_report=True, policy=None, decoder_checkpoint=None,
+             local_checkpoint=None, regression_checkpoint=None, gate_checkpoint=None, allow_diagnostic_checkpoint=False):
     views, furniture = validate_case_inputs(Path(views), Path(furniture))
     runtime_config = apply_runtime_config(config_path)
     output_dir = validate_output_path(output_dir)
@@ -288,12 +315,43 @@ def run_case(views, furniture, output_dir, *, camera_ids=None, config_path=None,
     begun = begin(1)
     reused_session = session is not None
     if session is None:
-        session = create_session(decoder_checkpoint=decoder_checkpoint)
-    elif decoder_checkpoint is not None:
-        requested = Path(decoder_checkpoint).resolve()
-        existing = (session.get("decoder_checkpoint") or {})
-        if existing.get("kind") != "course6_research_candidate" or Path(existing.get("path", "")).resolve() != requested:
-            raise ValueError("Reused session decoder candidate differs from requested --decoder-checkpoint")
+        session = create_session(decoder_checkpoint=decoder_checkpoint,
+                                 local_checkpoint=local_checkpoint,
+                                 regression_checkpoint=regression_checkpoint,
+                                 gate_checkpoint=gate_checkpoint,
+                             allow_diagnostic_checkpoint=allow_diagnostic_checkpoint)
+    else:
+        if decoder_checkpoint is not None:
+            requested = Path(decoder_checkpoint).resolve()
+            existing = (session.get("decoder_checkpoint") or {})
+            if existing.get("kind") != "course6_research_candidate" or Path(existing.get("path", "")).resolve() != requested:
+                raise ValueError("Reused session decoder candidate differs from requested --decoder-checkpoint")
+        existing_local = session.get("local_checkpoint") or {}
+        if local_checkpoint is not None:
+            requested_local = Path(local_checkpoint).resolve()
+            if Path(existing_local.get("path", "")).resolve() != requested_local:
+                raise ValueError("Reused session Local candidate differs from requested --local-checkpoint")
+        elif existing_local.get("kind") == "course8_local_candidate":
+            raise ValueError("Reused session contains a Local candidate; pass the same --local-checkpoint")
+        existing_reg = session.get("regression_checkpoint") or {}
+        if regression_checkpoint is not None:
+            requested_reg = Path(regression_checkpoint).resolve()
+            if (existing_reg.get("kind") != "course81_regression_candidate"
+                    or Path(existing_reg.get("path", "")).resolve() != requested_reg):
+                raise ValueError("Reused session Regression candidate differs from requested --regression-checkpoint")
+        elif existing_reg.get("kind") == "course81_regression_candidate":
+            raise ValueError("Reused session contains a Regression candidate; pass the same --regression-checkpoint")
+        existing_gate = session.get("gate_checkpoint") or {}
+        if gate_checkpoint is not None:
+            if existing_gate.get("is_diagnostic") and not allow_diagnostic_checkpoint:
+                raise ValueError("Diagnostic Gate session requires explicit permission")
+            requested_gate = Path(gate_checkpoint).resolve()
+            if _sha256(requested_gate) != existing_gate.get("sha256"):
+                raise ValueError("Reused Gate checkpoint content changed")
+            if Path(existing_gate.get("path", "")).resolve() != requested_gate:
+                raise ValueError("Reused session Gate candidate differs from requested --gate-checkpoint")
+        elif existing_gate.get("kind") != "legacy_formal":
+            raise ValueError("Reused session contains a Gate candidate; pass the same --gate-checkpoint")
     manifest = session["manifest"]
     asset_paths = session["asset_paths"]
     baseline_model = session["baseline_model"]
@@ -309,7 +367,9 @@ def run_case(views, furniture, output_dir, *, camera_ids=None, config_path=None,
     records_before = len(getattr(baseline_model, "decoder_invocation_records", []))
     triplet = read_triplet(views, furniture, camera_ids=camera_ids)
     identity = input_identity(triplet)
-    frontend = Frontend(unified_asset_files(), baseline_model.config["keypoint_confidence_min"])
+    frontend = Frontend(unified_asset_files(), baseline_model.config["keypoint_confidence_min"],
+                        local_checkpoint=local_checkpoint)
+    local_identity = frontend.local_checkpoint_identity
     evidence, frontend_trace = frontend.read(triplet)
     local_invocations = int(getattr(frontend, "local_invocation_count", 0))
     images, cameras = load_inputs(triplet)
@@ -357,7 +417,11 @@ def run_case(views, furniture, output_dir, *, camera_ids=None, config_path=None,
     manifest_asset = {row["logical_id"]: row for row in asset_manifest_resolver["assets"]}
     trace = dict(after["refiner_trace"])
     decoder_candidate = getattr(baseline_model, "decoder_checkpoint_identity", None)
+    regress_candidate = getattr(baseline_model, "regression_checkpoint_identity", None)
+    gate_candidate = getattr(baseline_model, "gate_checkpoint_identity", None)
     trace["decoder_candidate"] = decoder_candidate
+    trace["regression_candidate"] = regress_candidate
+    trace["gate_candidate"] = gate_candidate
     trace["receipt"] = {
         "schema_version": 1,
         "course_manifest_sha256": _sha256(course_root() / "configs" / "unified_manifest.json"),
@@ -365,6 +429,8 @@ def run_case(views, furniture, output_dir, *, camera_ids=None, config_path=None,
         "asset_mode": asset_mode(),
         "decoder_candidate_sha256": (decoder_candidate or {}).get("sha256"),
         "decoder_candidate_mapping_sha256": (decoder_candidate or {}).get("mapping_parameter_sha256"),
+        "regression_candidate_sha256": (regress_candidate or {}).get("sha256"),
+        "gate_candidate_sha256": (gate_candidate or {}).get("sha256"),
         "input_identity": identity,
         "evidence_identity": before["evidence_identity"],
         "coordinates": {
@@ -408,6 +474,9 @@ def run_case(views, furniture, output_dir, *, camera_ids=None, config_path=None,
         "model_updates": 0,
         "stage_contracts": STAGE_CONTRACTS,
         "decoder_candidate": decoder_candidate,
+        "regression_checkpoint": regress_candidate,
+        "gate_checkpoint": gate_candidate,
+        "local_checkpoint": local_identity,
         "solver_policy": trace.get("solver_policy"),
         "decision_summary": {field: trace[field] for field in
                              ("mode", "chosen", "frozen_hand_route", "applied_route")},
@@ -439,7 +508,10 @@ def run_case(views, furniture, output_dir, *, camera_ids=None, config_path=None,
                             output_dir, baseline_model.body.faces)
     prediction_summary = _prediction_summary(views.name, before, after, frontend_trace,
                                              trace, run_record, metrics, asset,
-                                             invocation_stats=invocation_stats)
+                                             invocation_stats=invocation_stats,
+                                             local_checkpoint_identity=local_identity,
+                                             regress_checkpoint_identity=regress_candidate,
+                                             gate_checkpoint_identity=gate_candidate)
     _save_json(output_dir / "prediction_summary.json", prediction_summary)
     if write_report:
         summary = {
@@ -454,7 +526,8 @@ def run_case(views, furniture, output_dir, *, camera_ids=None, config_path=None,
 
 
 def run_demo(cases, output_root=None, *, camera_ids=None, config_path=None, write_report=True,
-             policy=None, decoder_checkpoint=None):
+             policy=None, decoder_checkpoint=None, local_checkpoint=None,
+             regression_checkpoint=None, gate_checkpoint=None, allow_diagnostic_checkpoint=False):
     from .core.assets import course_root
     if output_root is None:
         stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
@@ -462,7 +535,11 @@ def run_demo(cases, output_root=None, *, camera_ids=None, config_path=None, writ
     output_root = validate_output_path(output_root)
     runtime_config = apply_runtime_config(config_path)
     output_root.mkdir(parents=True, exist_ok=False)
-    session = create_session(decoder_checkpoint=decoder_checkpoint)
+    session = create_session(decoder_checkpoint=decoder_checkpoint,
+                             local_checkpoint=local_checkpoint,
+                             regression_checkpoint=regression_checkpoint,
+                             gate_checkpoint=gate_checkpoint,
+                             allow_diagnostic_checkpoint=allow_diagnostic_checkpoint)
     case_dirs = {}
     summary_cases = {}
     failures = {}
@@ -473,7 +550,9 @@ def run_demo(cases, output_root=None, *, camera_ids=None, config_path=None, writ
         try:
             run_case(views, furniture, case_dir, camera_ids=camera_ids,
                      config_path=config_path, session=session, write_report=False, policy=policy,
-                     decoder_checkpoint=decoder_checkpoint)
+                     decoder_checkpoint=decoder_checkpoint, local_checkpoint=local_checkpoint,
+                     regression_checkpoint=regression_checkpoint, gate_checkpoint=gate_checkpoint,
+                             allow_diagnostic_checkpoint=allow_diagnostic_checkpoint)
             case_dirs[case] = case_dir
             decision = json.loads((case_dir / "decision.json").read_text(encoding="utf-8"))
             metrics = json.loads((case_dir / "metrics.json").read_text(encoding="utf-8"))
@@ -517,6 +596,8 @@ def run_demo(cases, output_root=None, *, camera_ids=None, config_path=None, writ
         "runtime_config": runtime_config,
         "session_initialized_once": True,
         "decoder_candidate": getattr(session.get("baseline_model"), "decoder_checkpoint_identity", None),
+        "regression_checkpoint": getattr(session.get("baseline_model"), "regression_checkpoint_identity", None),
+        "gate_checkpoint": getattr(session.get("baseline_model"), "gate_checkpoint_identity", None),
         "solver_policy": resolve_policy(policy).to_dict(),
         "historical_equivalent": {"status": "NOT_EVALUATED"},
         "stage_contracts": STAGE_CONTRACTS,

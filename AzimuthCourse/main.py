@@ -61,12 +61,21 @@ def build_parser():
                         help="geometric refiner policy; legacy preserves the previous solver semantics")
     parser.add_argument("--decoder-checkpoint", type=Path,
                         help="Course-6 validated research candidate decoder checkpoint; default original decoder_30")
+    parser.add_argument("--local-checkpoint", type=Path,
+                        help="validated Course-8 Local candidate checkpoint; default original local.pt")
+    parser.add_argument("--regression-checkpoint", type=Path,
+                        help="validated Course-8.1 Regression candidate checkpoint; default original regress900")
+    parser.add_argument("--allow-diagnostic-checkpoint", action="store_true")
+    parser.add_argument("--gate-checkpoint", type=Path,
+                        help="validated Course-8.2 Gate candidate checkpoint; default original gate_240")
     return parser
 
 
 def main(argv=None):
     parser = build_parser()
     args = parser.parse_args(argv)
+    if args.allow_diagnostic_checkpoint and not args.gate_checkpoint:
+        parser.error("--allow-diagnostic-checkpoint requires --gate-checkpoint")
     if args.camera_ids is not None and len(args.camera_ids) != 3:
         parser.error("--camera-id must occur three times")
     if args.asset_plan:
@@ -75,7 +84,7 @@ def main(argv=None):
                          indent=2, ensure_ascii=False, allow_nan=False))
         return 0
     if args.verify_only:
-        if args.case or args.demo_all or args.views or args.furniture or args.output or args.camera_ids or args.export_result or args.export_blender or args.decoder_checkpoint:
+        if args.case or args.demo_all or args.views or args.furniture or args.output or args.camera_ids or args.export_result or args.export_blender or args.decoder_checkpoint or args.local_checkpoint or args.regression_checkpoint or args.gate_checkpoint:
             parser.error("--verify-only cannot be combined with inference inputs")
         try:
             configure_asset_root(args.asset_root, mode=args.asset_mode)
@@ -87,8 +96,8 @@ def main(argv=None):
         print(json.dumps(result, indent=2, ensure_ascii=False))
         return 0
     if args.export_result is not None:
-        if args.case or args.demo_all or args.views or args.furniture or args.output or args.camera_ids or args.decoder_checkpoint:
-            parser.error("--export-result cannot be combined with inference inputs or --decoder-checkpoint")
+        if args.case or args.demo_all or args.views or args.furniture or args.output or args.camera_ids or args.decoder_checkpoint or args.local_checkpoint or args.regression_checkpoint or args.gate_checkpoint:
+            parser.error("--export-result cannot be combined with inference inputs or candidate checkpoints")
         try:
             configure_asset_root(args.asset_root, mode=args.asset_mode)
             result = export_run_or_demo(args.export_result, blender=args.blender)
@@ -129,7 +138,11 @@ def main(argv=None):
             if output is not None:
                 output = Path(output).resolve()
             result_dir = run_demo(CASES, output, config_path=args.config,
-                                  policy=args.solver_policy, decoder_checkpoint=args.decoder_checkpoint)
+                                  policy=args.solver_policy, decoder_checkpoint=args.decoder_checkpoint,
+                                  local_checkpoint=args.local_checkpoint,
+                                  regression_checkpoint=args.regression_checkpoint,
+                                  gate_checkpoint=args.gate_checkpoint,
+                                  allow_diagnostic_checkpoint=args.allow_diagnostic_checkpoint)
         else:
             if args.case:
                 views = course_root() / "examples" / "cases" / args.case
@@ -145,7 +158,11 @@ def main(argv=None):
                 output = course_root() / "results" / f"{case_name}-{stamp}"
             result_dir = run_case(views, furniture, output, camera_ids=args.camera_ids,
                                   config_path=args.config, policy=args.solver_policy,
-                                  decoder_checkpoint=args.decoder_checkpoint)
+                                  decoder_checkpoint=args.decoder_checkpoint,
+                                  local_checkpoint=args.local_checkpoint,
+                                  regression_checkpoint=args.regression_checkpoint,
+                                  gate_checkpoint=args.gate_checkpoint,
+                                  allow_diagnostic_checkpoint=args.allow_diagnostic_checkpoint)
     except Exception as exc:
         print(f"course runtime failed: {exc}", file=sys.stderr)
         traceback.print_exc()

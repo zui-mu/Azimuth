@@ -7,8 +7,8 @@
   "files": [
     {
       "path": "main.py",
-      "bytes": 9505,
-      "sha256": "94b3a59057ec0d008bcf1832a1fa6af2a52c0967fbc7f2d488954b7f851c6f50"
+      "bytes": 11045,
+      "sha256": "87863c5044d3b72a3cf22f3ea5c756936650bd58d445d96779d9f221a1924562"
     },
     {
       "path": "configs/assets_manifest.json",
@@ -77,8 +77,8 @@
     },
     {
       "path": "src/azimuth/pipeline.py",
-      "bytes": 26062,
-      "sha256": "603e154ec4206ea6ac9710e7b9316e056b21800ee0b44581c4d76e651d3eb99c"
+      "bytes": 32520,
+      "sha256": "32a56e9b249d7edb2bda2a7aa6e9f8bc63519dbfd811312ae0aa6462b2bd6644"
     },
     {
       "path": "src/azimuth/prediction/__init__.py",
@@ -172,8 +172,8 @@
     },
     {
       "path": "src/azimuth/prediction/unified/_core/local_calibration.py",
-      "bytes": 12315,
-      "sha256": "269c67e306b19feef4f9717782eb67bfcd62a9a11b29be8fa36f98e6806b0415"
+      "bytes": 19169,
+      "sha256": "4bab8a82a27846e41c4c48ffa669bad900f7e1175209e9fdf9c11b2100ac571f"
     },
     {
       "path": "src/azimuth/prediction/unified/_core/measure_thigh_contact.py",
@@ -197,8 +197,8 @@
     },
     {
       "path": "src/azimuth/prediction/unified/_core/mirror_gate.py",
-      "bytes": 4834,
-      "sha256": "0249f6f4c494fa5ed69bd2a309fa64b2506d94956181c3f87c2289c6940f4cf1"
+      "bytes": 22310,
+      "sha256": "060313cb498cbdb701a0208bface04febbb6d7fb426d1b9f4897a338547b4ce1"
     },
     {
       "path": "src/azimuth/prediction/unified/_core/pose_net.py",
@@ -252,8 +252,8 @@
     },
     {
       "path": "src/azimuth/prediction/unified/_core/upper_model.py",
-      "bytes": 2723,
-      "sha256": "85418dfdb63a33957989449a324297fb691d7c11a59940ad23e905f661c18d4c"
+      "bytes": 8947,
+      "sha256": "df3c41752a03ee0aa43031ee82b0ce1b5a2f22d5873eac0258d32a99d125ac9e"
     },
     {
       "path": "src/azimuth/prediction/unified/_core/upper_surface.py",
@@ -282,8 +282,8 @@
     },
     {
       "path": "src/azimuth/prediction/unified/frontend.py",
-      "bytes": 4532,
-      "sha256": "3cbff8754d7b9b0aa70f6b029a9465b8a9620014bae4b2c883d0611170219fe4"
+      "bytes": 5009,
+      "sha256": "8085039ca685f86fe6653ea0d57360ed1f0afbde485d32be0ed20c5e791340c8"
     },
     {
       "path": "src/azimuth/prediction/unified/manifest.py",
@@ -292,8 +292,8 @@
     },
     {
       "path": "src/azimuth/prediction/unified/runtime.py",
-      "bytes": 19262,
-      "sha256": "5f068ea1666a056393cb5ce44441a9ffdb340f2d5a1a3c4a26e0a81bed97b272"
+      "bytes": 21052,
+      "sha256": "dbbc7fcd4dcd2a2a1fbb0049eacbc4403f3ba1decbbcdb1211e3c9f74a068f26"
     },
     {
       "path": "src/azimuth/presentation/__init__.py",

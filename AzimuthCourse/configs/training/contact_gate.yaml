@@ -1,4 +1,4 @@
-schema: contact_gate_v1
+schema: contact_gate_v2
 status: FROZEN
 seed: 91423
 short_steps: 12
@@ -34,4 +34,10 @@ augmentation:
 gates:
   minimum_recall_per_class_of_16: 15
   inactive_false_activation_max_of_48: 0
+checkpoint_schema: course82_gate_checkpoint_v1
+device: cpu
+torch_threads: 3
+torch_interop_threads: 1
+checkpoint_policy: fixed_240_no_step_selection
+short_purpose: diagnostic_only
 teacher_metric_name: 活动手接触意图开发分类准确率

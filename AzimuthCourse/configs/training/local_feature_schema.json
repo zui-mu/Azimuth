@@ -1,0 +1,115 @@
+{
+  "schema": "course8_local_feature_schema_v1",
+  "input_size": 211,
+  "dtype": "float32",
+  "coordinate_system": "furniture metres; 22 landmark order frozen in local_calibration.POINT_NAMES",
+  "feature_order": [
+    {
+      "name": "points_centered_scaled",
+      "offset": 0,
+      "length": 66,
+      "shape": [22, 3],
+      "unit": "metres x2 relative to [0, 0, seat_z_m]",
+      "note": "invalid landmarks are zero-filled"
+    },
+    {
+      "name": "quality",
+      "offset": 66,
+      "length": 88,
+      "shape": [22, 4],
+      "fields": ["valid_mask", "mean_view_confidence", "used_view_fraction", "reprojection_ratio_div4"],
+      "note": "invalid landmarks have zero quality"
+    },
+    {
+      "name": "foot_frames",
+      "offset": 154,
+      "length": 18,
+      "shape": [2, 3, 3],
+      "fields": ["left_frame", "right_frame"],
+      "note": "per-foot local coordinate basis (lateral, forward, cross); 2 frames, not the repeated 4 plantar points"
+    },
+    {
+      "name": "palm_frames",
+      "offset": 172,
+      "length": 18,
+      "shape": [2, 3, 3],
+      "fields": ["left_frame", "right_frame"],
+      "note": "per-hand local coordinate basis (lateral, forward, normal)"
+    },
+    {
+      "name": "foot_reliable",
+      "offset": 190,
+      "length": 2,
+      "fields": ["left", "right"],
+      "unit": "boolean"
+    },
+    {
+      "name": "palm_normal_valid",
+      "offset": 192,
+      "length": 2,
+      "fields": ["left", "right"],
+      "unit": "boolean"
+    },
+    {
+      "name": "seat_floor",
+      "offset": 194,
+      "length": 2,
+      "fields": ["seat_z_m", "seat_z_m_minus_floor_z_m"],
+      "unit": "metres"
+    },
+    {
+      "name": "camera_elevation",
+      "offset": 196,
+      "length": 15,
+      "shape": [5, 3],
+      "groups": ["left_foot", "right_foot", "left_hand", "right_hand", "hips"],
+      "fields": ["mean_elevation", "std_elevation", "used_camera_fraction"],
+      "unit": "dimensionless"
+    }
+  ],
+  "outputs": [
+    {
+      "name": "foot_m",
+      "shape": ["B", 4, 3],
+      "split_length": 12,
+      "unit": "metres",
+      "cap": 0.015,
+      "meaning": "left heel, left forefoot, right heel, right forefoot"
+    },
+    {
+      "name": "hand_m",
+      "shape": ["B", 2, 4, 3],
+      "split_length": 24,
+      "unit": "metres",
+      "cap": 0.025,
+      "meaning": "per side wrist, palm heel, radial, ulnar patch centres"
+    },
+    {
+      "name": "palm_normal",
+      "shape": ["B", 2, 3],
+      "split_length": 6,
+      "unit": "unit vector",
+      "cap": 0.35,
+      "meaning": "left/right palm normal facing palm side"
+    },
+    {
+      "name": "pelvis_z_m",
+      "shape": ["B"],
+      "split_length": 1,
+      "unit": "metres",
+      "cap": 0.015,
+      "meaning": "pelvis root height in furniture frame"
+    }
+  ],
+  "output_dim": 43,
+  "network": {
+    "input_size": 211,
+    "hidden_widths": [96, 96],
+    "output_dim": 43,
+    "hidden_activation": "SiLU",
+    "normalization": "LayerNorm(96)",
+    "parameter_count": 34027,
+    "mode": "local",
+    "residual_bias": "baseline uses world_constant; learned residual is rotated into foot/palm local bases before adding"
+  }
+}

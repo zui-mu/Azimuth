@@ -12,7 +12,7 @@ from ._core.contact_data import read, tensor_evidence
 from ._core.dwpose import DWPose
 from ._core.frontend_quality import POINT_INDICES, POINT_NAMES, quality_of
 from ._core.keypoint_observation import observation
-from ._core.local_calibration import predict_rows
+from ._core.local_calibration import predict_rows, validate_local_checkpoint
 from ._core.triangulation import group, local_cameras
 from .evidence_contract import verify_frontend_assets
 
@@ -31,7 +31,7 @@ def _asset_file(assets, name):
 
 
 class Frontend:
-    def __init__(self, assets, threshold):
+    def __init__(self, assets, threshold, *, local_checkpoint=None):
         verify_frontend_assets(assets)
         if threshold != read(_asset_file(assets, "config.json"))["keypoint_confidence_min"]:
             raise ValueError("Expected the frozen Unified v1 frontend confidence cutoff")
@@ -42,9 +42,10 @@ class Frontend:
             pose_path=_asset_file(assets, "dw-ll_ucoco_384.onnx"),
         )
         self.constants = read(_asset_file(assets, "local_constants.json"))
-        self.local_checkpoint = torch.load(
-            _asset_file(assets, "local.pt"), map_location="cpu", weights_only=True,
-        )
+        checkpoint_path = (Path(local_checkpoint).resolve() if local_checkpoint is not None
+                           else _asset_file(assets, "local.pt"))
+        self.local_checkpoint, self.local_checkpoint_identity = validate_local_checkpoint(
+            checkpoint_path, expected_constants=self.constants, expected_mode="local")
         self.local_invocation_count = 0
 
     def _observe(self, views, camera, *, image_bytes=None):
@@ -65,11 +66,9 @@ class Frontend:
         }
         return dict(camera_id=camera["id"], points=points)
 
-    def read(self, triplet):
+    def calibrate(self, triplet, observations):
         views, raw, world = triplet.views, triplet.records, triplet.world
         cameras = local_cameras(raw, {"world_from_furniture": world.tolist()})
-        observations = [self._observe(views, camera, image_bytes=data)
-                        for camera, data in zip(cameras, triplet.rgb_bytes, strict=True)]
         fused = group(cameras, observations, POINT_NAMES)
         camera_centers = {}
         for camera in raw:
@@ -91,3 +90,10 @@ class Frontend:
         prediction, = predict_rows([row], "local", self.constants, self.local_checkpoint)
         self.local_invocation_count += 1
         return tensor_evidence(prediction, row), dict(observations=observations, fused=fused, calibrated=prediction)
+
+    def read(self, triplet):
+        raw = triplet.records
+        cameras = local_cameras(raw, {"world_from_furniture": triplet.world.tolist()})
+        observations = [self._observe(triplet.views, camera, image_bytes=data)
+                        for camera, data in zip(cameras, triplet.rgb_bytes, strict=True)]
+        return self.calibrate(triplet, observations)

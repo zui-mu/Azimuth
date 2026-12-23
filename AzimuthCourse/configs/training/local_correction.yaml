@@ -18,6 +18,9 @@ weight_decay: 0.0001
 gradient_clip: 4.0
 candidate_modes: [world, local]
 selected_weights: [formal/world/model.pt, formal/local/model.pt]
+validate_every: 60
+threads: 2
+device: cpu
 loss_terms:
   foot_m: 1.0
   hand_m: 1.0
