@@ -15,3 +15,5 @@
 *.onnx binary
 *.pt binary
 *.obj text eol=crlf
+examples/public/*/views/cameras.json text eol=crlf
+*.cmd text eol=crlf

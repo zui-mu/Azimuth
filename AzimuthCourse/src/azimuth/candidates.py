@@ -22,8 +22,13 @@ def resolve_candidate(name):
             if hashlib.sha256(asset_path(key).read_bytes()).hexdigest() != digest:
                 raise ValueError('Unexpected packaged model')
         return {}, None
+    from .deployment import deployed, pin_profile, asset_mode
+    pin_profile()
+    local = asset_mode() == "standalone"
     root = project_root()
     def checked(path, digest):
+        if local:
+            return deployed(path)
         file = (root / path).resolve()
         if not file.is_relative_to(root) or hashlib.sha256(file.read_bytes()).hexdigest() != digest:
             raise ValueError('Invalid candidate identity')
@@ -31,7 +36,7 @@ def resolve_candidate(name):
     bundle = checked(cfg['bundle'], cfg['sha256'])
     if json.loads(bundle.read_bytes())['models'] != cfg['models']:
         raise ValueError('Bundle disagrees with registry')
-    args = resolve_bundle(bundle)
+    args = resolve_bundle(bundle, standalone=local)
     if name == 'A':
         return args, None
     item = cfg['profiles']['B' if name == 'P3' else name]

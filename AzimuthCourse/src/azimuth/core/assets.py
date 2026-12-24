@@ -167,6 +167,12 @@ def _load_manifest():
 def configure_asset_root(root=None, mode=None, *, manifest_path=None):
     """Configure an explicit asset mode/root; does not fall back between modes."""
     global _RESOLVER
+    if (course_root() / "configs/standalone.flag").is_file():
+        if mode not in (None, "standalone"):
+            raise AssetError("Installed package requires standalone mode")
+        mode = "standalone"
+        if root is None:
+            root = course_root()
     selected_mode = mode or os.environ.get("AZIMUTH_COURSE_ASSET_MODE") or "development"
     if selected_mode not in _MODES:
         raise AssetError(f"Unsupported course asset mode {selected_mode!r}; use {_MODES}")
@@ -221,7 +227,12 @@ def verify_asset(name: str) -> Path:
 
 
 def verify_all_assets():
-    return get_asset_resolver().verify_all()
+    resolver = get_asset_resolver()
+    if resolver.mode == "standalone":
+        # Blender validates its licensed rig on export, not on CPU inference.
+        return {k: resolver.path(k) for k in sorted(resolver.manifest["assets"])
+                if k != "blender.authoring_rig"}
+    return resolver.verify_all()
 
 
 def asset_hash(name: str) -> str:

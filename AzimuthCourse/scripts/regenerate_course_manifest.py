@@ -5,7 +5,7 @@ from pathlib import Path
 course = Path(__file__).resolve().parents[1]
 # Normalize all course text files to LF before manifest generation and Git commit.
 text_suffixes = {".py", ".json", ".yaml", ".yml", ".md", ".txt", ".css", ".html", ".gitignore", ".gitattributes"}
-for path in sorted(course.rglob("*")):
+for path in sorted((course / "src").rglob("*.py")):
     if not path.is_file() or "__pycache__" in path.parts or "results" in path.parts:
         continue
     if path.suffix in text_suffixes or path.name in (".gitignore", ".gitattributes"):
@@ -14,7 +14,7 @@ for path in sorted(course.rglob("*")):
         if normalized != data:
             path.write_bytes(normalized)
 
-paths = [course / "main.py", course / "configs" / "assets_manifest.json", course / "configs" / "course_candidates.json"]
+paths = [course / "demo.py", course / "configs/deployment.json", course / "main.py", course / "configs" / "assets_manifest.json", course / "configs" / "course_candidates.json"]
 paths.extend(sorted((course / "src").rglob("*.py")))
 files = []
 for path in paths:

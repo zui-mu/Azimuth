@@ -99,7 +99,10 @@ def _pose_decode(outputs, center, scale):
 
 
 def _read_cpu_net(path):
-    net = cv2.dnn.readNetFromONNX(str(path.resolve(strict=True)))
+    # Windows OpenCV may pass filenames through an ANSI-only file API.
+    source = path.resolve(strict=True)
+    data = str(source) if str(source).isascii() else np.fromfile(source, dtype=np.uint8)
+    net = cv2.dnn.readNetFromONNX(data)
     net.setPreferableBackend(cv2.dnn.DNN_BACKEND_OPENCV)
     net.setPreferableTarget(cv2.dnn.DNN_TARGET_CPU)
     return net

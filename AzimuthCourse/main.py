@@ -38,6 +38,7 @@ class CourseParser(ArgumentParser):
 
 def build_parser():
     parser = CourseParser(description="Azimuth standalone course interaction runtime")
+    parser.add_argument("--verify-profile", choices=("A", "P3", "D300"))
     parser.add_argument("--verify-only", action="store_true",
                         help="verify source, assets, weights and model loading without inference")
     parser.add_argument("--asset-plan", action="store_true",
@@ -85,6 +86,18 @@ def build_parser():
 def main(argv=None):
     parser = build_parser()
     args = parser.parse_args(argv)
+    if args.verify_profile:
+        if any(v for k, v in vars(args).items() if k not in {
+                "verify_profile", "asset_mode", "asset_root", "config", "solver_policy"}) or args.solver_policy != "legacy":
+            parser.error("--verify-profile requires a separate invocation without inference overrides")
+        try:
+            from azimuth.deployment import verify_profile
+            configure_asset_root(args.asset_root, mode=args.asset_mode)
+            print(json.dumps(verify_profile(args.verify_profile, args.config), ensure_ascii=False))
+            return 0
+        except Exception as exc:
+            print(f"Profile verification failed: {exc}", file=sys.stderr)
+            return 1
     if args.candidate and (args.solver_policy not in (None, "obstacle_v5") or any((
             args.model_bundle, args.demo_all, args.export_result, args.verify_only, args.asset_plan,
             args.allow_diagnostic_checkpoint, args.local_checkpoint, args.regression_checkpoint,

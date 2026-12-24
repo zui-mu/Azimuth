@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from collections import Counter
 import html
+import math
 import json
 from pathlib import Path
 import re
@@ -50,6 +51,59 @@ def _img(path, run_root, alt):
     return f"<figure><img src='{_safe(rel)}' alt='{_safe(alt)}' loading='lazy'><figcaption>{_safe(alt)}</figcaption></figure>"
 
 
+GUARDS = ("no_triangle_intersections", "no_enclosed_components",
+          "sampled_penetration_within_tol", "seat_gap_in_window",
+          "ground_penetration_within_tol")
+
+
+def _number(x):
+    return type(x) in (float, int) and math.isfinite(x)
+
+
+def _valid_measurements(g):
+    counts = g['intersecting_triangles_by_component']
+    depths = g['sampled_penetration_mm_by_component']
+    enclosed = g['components_enclosed_by_human_mesh']
+    seat, feet = g['seat_gap_mm'], g['feet_gap_mm']
+    sides = {'left', 'right'}
+    return (isinstance(counts, dict) and bool(counts) and isinstance(depths, dict)
+            and counts.keys() == depths.keys()
+            and all(isinstance(k, str) and k and type(v) is int and v >= 0 for k, v in counts.items())
+            and isinstance(enclosed, list) and all(k in counts for k in enclosed)
+            and all(_number(v) and v >= 0 for v in depths.values())
+            and all(_number(g[k]) for k in ('triangle_inset_tolerance_mm', 'floor_minimum_gap_mm',
+                                            'maximum_sampled_penetration_mm', 'ground_penetration_mm'))
+            and g['maximum_sampled_penetration_mm'] == max(depths.values())
+            and g['ground_penetration_mm'] == max(0, -g['floor_minimum_gap_mm'])
+            and seat.keys() == feet.keys() == sides and all(_number(v) for v in seat.values())
+            and all(item.keys() == {'heel', 'forefoot'} and all(_number(v) for v in item.values())
+                    for item in feet.values()))
+
+
+def geometry_status(current):
+    """Validate recorded measures before reusing the inference predicates at full precision."""
+    from .pipeline import _geometry_checks
+    try:
+        if current == {'status': 'NOT_EVALUATED'}:
+            return 'NOT_EVALUATED'
+        checks = current['geometry_checks']
+        if not all(type(checks[k]) is bool for k in GUARDS):
+            return 'INVALID'
+        expected = _geometry_checks(current['refined'])
+        for stage in ('refined', 'v1'):
+            g = current[stage]
+            if not _valid_measurements(g) or (
+                    g['triangle_inset_tolerance_mm'] != expected['thresholds_mm']['triangle_inset_tolerance']):
+                return 'INVALID'
+        if (not all(_number(x) for x in checks['thresholds_mm'].values())
+                or checks['thresholds_mm'] != expected['thresholds_mm']
+                or any(checks[k] != expected[k] for k in GUARDS)):
+            return 'INVALID'
+        return 'PASS' if all(checks[k] for k in GUARDS) else 'FAIL'
+    except (KeyError, AttributeError, ValueError, TypeError, OverflowError):
+        return 'INVALID'
+
+
 def _metric_rows(metrics):
     rows = []
     for phase, label in (("v1", "Unified v1"), ("refined", "Geometry Refiner v2")):
@@ -79,6 +133,16 @@ def _render_case(case_name, case_dir, run_root, historical):
     vis_meta = _json(case_dir / "visualization" / "metadata.json", {}) or {}
     failed = run.get("status") != "success" or booleans(summary)
     parts = [f"<section id='{_safe(case_name)}'><h2>案例：{_safe(case_name)}</h2>"]
+    candidate = run.get("candidate") or {}
+    if candidate.get("profile"):
+        parts.append("<p>方案 " + _safe(candidate["profile"]) + " · 首摆选择 " +
+                     _safe(candidate.get("pre", candidate["profile"])) + " · 最终选择 " +
+                     _safe(candidate.get("post", candidate["profile"])) + "</p>")
+        parts.append("<p>图中初始姿态是最终分支精修前的姿态。切换分支时，独立首摆另存 pre_selected.npz。"
+                     "result.npz 保存精修前后姿态与网格，decision.json 记录搜索，metrics.json 记录几何检查。"
+                     "独立评分 NOT_EVALUATED，完整物理认证 NOT_CERTIFIED。</p>")
+        parts.append("<p>阶段耗时 (ms) " + _safe(run.get("stage_times_ms")) +
+                     " · 回退原因 " + _safe(decision.get("fallback_reason")) + "</p>")
     parts.append("<div class='status-grid'>")
     parts.append("<div><b>计算状态：</b>" + ("成功" if not failed else "失败/证据不足") + "</div>")
     parts.append("<div><b>精修采用：</b>" + _safe(summary.get("refinement_applied", decision.get("chosen", "未测量"))) + "</div>")
@@ -151,11 +215,12 @@ def _render_case(case_name, case_dir, run_root, historical):
         parts.append("<ul>" + "".join(f"<li>{_safe(k)}：{_safe(v)}</li>" for k, v in stage_status.items()) + "</ul>")
     parts.append("<h3>当前几何测量</h3><p class='note'>以下为当前程序直接计算的几何量；左右两侧分别读取，缺测不填充。手部物理接触与全身静力、自交全认证不在本轮测量范围。</p>")
     parts.append("<table><tr><th>阶段</th><th>左座面间隙</th><th>右座面间隙</th><th>左脚跟距地</th><th>左前掌距地</th><th>右脚跟距地</th><th>右前掌距地</th><th>最大采样穿入</th><th>地面穿入</th><th>相交部件</th><th>闭合包容部件</th></tr>")
-    for row in _metric_rows(metrics):
+    status = geometry_status(metrics.get("current_measured"))
+    for row in (_metric_rows(metrics) if status in ("PASS", "FAIL") else []):
         parts.append("<tr>" + "".join(f"<td>{cell}</td>" for cell in row) + "</tr>")
     parts.append("</table>")
     parts.append("<p class='note'>手部相关可测量的独立物理接触：NOT_EVALUATED（当前输出未包含独立手部物理接触测量；DistanceGate 仅提供接触意图分类）。</p>")
-    geometry_checks = metrics.get("current_measured", {}).get("geometry_checks", {}) or {}
+    geometry_checks = metrics["current_measured"]["geometry_checks"] if status in ("PASS","FAIL") else {}
     if geometry_checks:
         parts.append("<h4>精修后几何检查谓词</h4><ul>")
         for key, value in geometry_checks.items():
@@ -167,7 +232,7 @@ def _render_case(case_name, case_dir, run_root, historical):
     parts.append("<h3>综合结果分层</h3><ul>")
     parts.append(f"<li>推理是否成功：{'是' if not failed else '否'}</li>")
     parts.append(f"<li>精修是否采用：{_safe(summary.get('refinement_applied', '未测量'))}</li>")
-    parts.append(f"<li>几何检查结果：{_safe(json.dumps(geometry_checks, ensure_ascii=False)) if geometry_checks else 'NOT_EVALUATED'}</li>")
+    parts.append(f"<li>几何检查结果：{status}</li>")
     if history:
         parts.append(f"<li>输出与封存基线等价：{_safe(history.get('equivalent'))}（11 数组逐字节 / 5 决策字段 / 输入与权重身份核对）</li>")
         parts.append(f"<li>历史协议联合结果（历史来源）：{_safe('通过' if history.get('historical_joint_success') else '失败')}</li>")

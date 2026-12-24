@@ -19,7 +19,7 @@ ROLES = {
 }
 
 
-def resolve_bundle(path):
+def resolve_bundle(path, *, standalone=False):
     """Omit the option for packaged weights. Never fill missing roles."""
     raw = Path(path).read_bytes()
     if hashlib.sha256(raw).hexdigest() != os.environ.get("AZIMUTH_MODEL_BUNDLE_SHA256"):
@@ -40,6 +40,9 @@ def resolve_bundle(path):
                 or not item["training_source"] or item["training_source"] not in relative.parts
                 or file == asset_path(model_id).resolve()):
             raise ValueError(f"Invalid {role} provenance")
+        if standalone:
+            from .deployment import deployed
+            file = deployed(item["path"])
         data = file.read_bytes()
         sha = hashlib.sha256(data).hexdigest()
         if sha != item["sha256"]:

@@ -97,6 +97,9 @@ def validate_decision(decision: dict):
 
 
 def project_root(course_dir: Path = None) -> Path:
+    installed = Path(__file__).resolve().parents[2]
+    if (installed / "configs/standalone.flag").is_file():
+        return installed
     if os.environ.get("AZIMUTH_PROJECT_ROOT"):
         return Path(os.environ["AZIMUTH_PROJECT_ROOT"]).resolve()
     root = Path(course_dir).resolve() if course_dir else Path(__file__).resolve().parents[2]
@@ -111,7 +114,7 @@ SEALED_HISTORY_NAMES = (
     "course-1-extraction-20261222T034517Z",
     "course-2-training-20261222T063000Z",
 )
-PROTECTED_SOURCE_DIRS = ("src", "configs", "training", "tests", "examples", "docs", "tools")
+PROTECTED_SOURCE_DIRS = ("assets", "data_generation", "experiments", "src", "configs", "training", "tests", "examples", "docs", "tools")
 
 
 def validate_output_path(output_dir: Path, sprint_root: Path = None) -> Path:

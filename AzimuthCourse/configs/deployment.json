@@ -1,0 +1,50 @@
+{
+  "bundle": {
+    "origin": "outputs/experiments/course831-four-model-release-20261223T170920Z/four_model_bundle.json",
+    "location": "assets/candidates/bundle.json",
+    "bytes": 2376,
+    "sha256": "b48c0892e1e2a6f78a6053b0e354a26d77d69638a1523c0b3aa379948cb4b8a2"
+  },
+  "local": {
+    "origin": "outputs/experiments/course8-local-training-20261223T111846Z/formal/best.pt",
+    "location": "assets/candidates/local.pt",
+    "bytes": 874152,
+    "sha256": "7550a2ba9fa50cefbdfd1cb1defe9724afab5f8212bd9e3c831fb77d5a677993"
+  },
+  "regression": {
+    "origin": "outputs/experiments/course81-regression-training-20261223T122159Z/formal/best.pt",
+    "location": "assets/candidates/regression.pt",
+    "bytes": 5013117,
+    "sha256": "6e40ff7a975086df412571f3c8b0b256bb27ba9f91f695c0fe4b9ec77b42fee5"
+  },
+  "gate": {
+    "origin": "outputs/experiments/course82-gate-training-20261223T142219Z/formal/gate.pt",
+    "location": "assets/candidates/gate.pt",
+    "bytes": 35251,
+    "sha256": "fc698cd2ad7ed42d8f7fcd13131477c42f41ff1b0df1af13333a98c82773f6fa"
+  },
+  "decoder": {
+    "origin": "outputs/experiments/course83-decoder-reproduction-20261223t163048z/checkpoints/decoder_30.pt",
+    "location": "assets/candidates/decoder.pt",
+    "bytes": 54391,
+    "sha256": "5e1412a7526f33bd876e963f4f92d78c9fab49d5b754f1534e021f36378b2b1d"
+  },
+  "review": {
+    "origin": "outputs/experiments/course83-decoder-reproduction-20261223t163048z/checkpoints/acceptance.json",
+    "location": "assets/candidates/acceptance.json",
+    "bytes": 2469,
+    "sha256": "1096d63c0ec21d8dc3cda203358692076ae1843ed11e3414771c2fd154b1abe5"
+  },
+  "B": {
+    "origin": "outputs/experiments/course9t-local-20261223t182413z/formal/1200.pt",
+    "location": "assets/candidates/B.pt",
+    "bytes": 4976949,
+    "sha256": "b69bf41d576735552eb41a135eab831ad0d09321b3408be9c9c971908bbabc21"
+  },
+  "D300": {
+    "origin": "outputs/experiments/course9t2-geometry-training-20261224t013230z/D/formal/300.pt",
+    "location": "assets/candidates/D300.pt",
+    "bytes": 4976663,
+    "sha256": "97dba43d3706a51e771552e128e5a4f8ea1162b6844c0241de402830265e79f1"
+  }
+}
