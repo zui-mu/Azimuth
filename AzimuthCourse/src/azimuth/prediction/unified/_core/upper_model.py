@@ -170,7 +170,9 @@ class UpperPose(nn.Module):
         contexts = []
         for i, (side, joints) in enumerate(zip(SIDES, ARM, strict=True)):
             context, baseline = cache[side]
-            difference = (self.regressors[i](context) - baseline).reshape(-1, 4, 3) * scale[list(joints)]
+            residual = (torch.zeros_like(baseline) if getattr(self, "seed_only", False)
+                        else self.regressors[i](context) - baseline)
+            difference = residual.reshape(-1, 4, 3) * scale[list(joints)]
             pose[:, list(joints)] = seed[:, list(joints)] + 0.65 * (difference / 0.65).tanh()
             contexts.append(context)
         features = torch.stack(contexts, dim=1)

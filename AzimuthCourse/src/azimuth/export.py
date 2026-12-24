@@ -23,7 +23,7 @@ def _save_json_new(path: Path, value):
 
 
 def export_run(output_dir: Path, before: dict, after: dict, faces: np.ndarray,
-               decision: dict, run_record: dict, metrics: dict):
+               decision: dict, run_record: dict, metrics: dict, *, initial=None):
     output_dir = Path(output_dir)
     output_dir.mkdir(parents=True, exist_ok=False)
     validate_decision(decision)
@@ -40,6 +40,9 @@ def export_run(output_dir: Path, before: dict, after: dict, faces: np.ndarray,
     decision_path = output_dir / "decision.json"
     _save_json_new(decision_path, decision)
     run = dict(run_record)
+    if initial is not None:
+        from .stages import bind_stages
+        bind_stages(output_dir, run['candidate'], initial)
     run["outputs"] = {
         "result.npz": {"sha256": _digest(npz_path), "bytes": npz_path.stat().st_size},
         "decision.json": {"sha256": _digest(decision_path), "bytes": decision_path.stat().st_size},

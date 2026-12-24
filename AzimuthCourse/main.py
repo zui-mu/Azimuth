@@ -28,8 +28,16 @@ from azimuth.runtime_config import apply_runtime_config
 CASES = ("fresh_rest", "fresh_lap", "test_high")
 
 
+class CourseParser(ArgumentParser):
+    def parse_args(self, *args, **kwargs):
+        parsed = super().parse_args(*args, **kwargs)
+        if parsed.solver_policy is None:
+            parsed.solver_policy = "obstacle_v5" if parsed.candidate else "legacy"
+        return parsed
+
+
 def build_parser():
-    parser = ArgumentParser(description="Azimuth standalone course interaction runtime")
+    parser = CourseParser(description="Azimuth standalone course interaction runtime")
     parser.add_argument("--verify-only", action="store_true",
                         help="verify source, assets, weights and model loading without inference")
     parser.add_argument("--asset-plan", action="store_true",
@@ -53,11 +61,13 @@ def build_parser():
                         help="runtime JSON config; supported fields: torch_threads, torch_interop_threads, opencv_threads")
     parser.add_argument("--camera-id", action="append", dest="camera_ids",
                         help="ordered camera id; repeat exactly three times")
+    from azimuth.candidates import CHOICES
+    parser.add_argument("--candidate", choices=CHOICES)
     parser.add_argument("--solver-policy",
                         choices=("legacy", "improved", "semantic", "semantic_ik", "improved_v2", "improved_v3",
                                  "stable_v4", "joint_v4", "seat_v5", "obstacle_v5", "constrained_v5",
                                  "seat_recovery_v5"),
-                        default="legacy",
+                        default=None,
                         help="geometric refiner policy; legacy preserves the previous solver semantics")
     parser.add_argument("--decoder-checkpoint", type=Path,
                         help="Course-6 or receipt-pinned Course-8.3 candidate decoder checkpoint; default original decoder_30")
@@ -75,6 +85,11 @@ def build_parser():
 def main(argv=None):
     parser = build_parser()
     args = parser.parse_args(argv)
+    if args.candidate and (args.solver_policy not in (None, "obstacle_v5") or any((
+            args.model_bundle, args.demo_all, args.export_result, args.verify_only, args.asset_plan,
+            args.allow_diagnostic_checkpoint, args.local_checkpoint, args.regression_checkpoint,
+            args.gate_checkpoint, args.decoder_checkpoint))):
+        parser.error("candidate requires single inference, obstacle_v5 and no overrides")
     if args.model_bundle and any((args.decoder_checkpoint, args.regression_checkpoint,
                                   args.local_checkpoint, args.gate_checkpoint,
                                   args.allow_diagnostic_checkpoint, args.verify_only,
@@ -166,7 +181,7 @@ def main(argv=None):
                 stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
                 output = course_root() / "results" / f"{case_name}-{stamp}"
             result_dir = run_case(views, furniture, output, camera_ids=args.camera_ids,
-                                  config_path=args.config, policy=args.solver_policy,
+                                  config_path=args.config, policy=args.solver_policy, candidate=args.candidate,
                                   decoder_checkpoint=args.decoder_checkpoint,
                                   local_checkpoint=args.local_checkpoint,
                                   regression_checkpoint=args.regression_checkpoint,

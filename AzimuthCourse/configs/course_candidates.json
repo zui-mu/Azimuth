@@ -1,0 +1,110 @@
+{
+  "version": 1,
+  "bundle": "outputs/experiments/course831-four-model-release-20261223T170920Z/four_model_bundle.json",
+  "sha256": "b48c0892e1e2a6f78a6053b0e354a26d77d69638a1523c0b3aa379948cb4b8a2",
+  "models": {
+    "local": {
+      "role": "local",
+      "model_id": "unified.local",
+      "checkpoint_type": "course8_local_checkpoint_v1",
+      "path": "outputs/experiments/course8-local-training-20261223T111846Z/formal/best.pt",
+      "sha256": "7550a2ba9fa50cefbdfd1cb1defe9724afab5f8212bd9e3c831fb77d5a677993",
+      "step": 540,
+      "training_source": "course8-local-training-20261223T111846Z",
+      "diagnostic": false,
+      "config_sha256": "44b9d4e7f1b6062b2eacff8565928464ef460a14893c97f633febba9c17738aa"
+    },
+    "regression": {
+      "role": "regression",
+      "model_id": "unified.regress900",
+      "checkpoint_type": "course81_regression_checkpoint_v1",
+      "path": "outputs/experiments/course81-regression-training-20261223T122159Z/formal/best.pt",
+      "sha256": "6e40ff7a975086df412571f3c8b0b256bb27ba9f91f695c0fe4b9ec77b42fee5",
+      "step": 900,
+      "training_source": "course81-regression-training-20261223T122159Z",
+      "diagnostic": false,
+      "config_sha256": "349240aa994dd96146a6e7b6aa7bd9e8e6d78e4263450b90ff9d2701ce4c57d3"
+    },
+    "gate": {
+      "role": "gate",
+      "model_id": "unified.gate_240",
+      "checkpoint_type": "course82_gate_checkpoint_v1",
+      "path": "outputs/experiments/course82-gate-training-20261223T142219Z/formal/gate.pt",
+      "sha256": "fc698cd2ad7ed42d8f7fcd13131477c42f41ff1b0df1af13333a98c82773f6fa",
+      "step": 240,
+      "training_source": "course82-gate-training-20261223T142219Z",
+      "diagnostic": false,
+      "config_sha256": "1f85c237e1bd034cd00f97970c132b96c3eb68ec6a5406ff5ff93d9be516ac38"
+    },
+    "decoder": {
+      "role": "decoder",
+      "model_id": "unified.decoder_30",
+      "checkpoint_type": "course83_decoder_candidate_v1",
+      "path": "outputs/experiments/course83-decoder-reproduction-20261223t163048z/checkpoints/decoder_30.pt",
+      "sha256": "5e1412a7526f33bd876e963f4f92d78c9fab49d5b754f1534e021f36378b2b1d",
+      "step": 30,
+      "training_source": "course83-decoder-reproduction-20261223t163048z",
+      "diagnostic": false,
+      "config_sha256": "e252cd352e727eb704a4b998cf1fcaf82fbd81649f1e23ed2a74a9f3a01a9727",
+      "acceptance_sha256": "1096d63c0ec21d8dc3cda203358692076ae1843ed11e3414771c2fd154b1abe5"
+    }
+  },
+  "packaged": {
+    "unified.decoder_30": "7c287b6d069f08bad3f2fbafcbd9276047c10e8c58e4ea10452db7f7722b7454",
+    "unified.gate_240": "b00ebb5f4af91cb4b42c3b18127a3838fae1f1d77af7b009307dd8064a6158a8",
+    "unified.local": "c74fa3b275f9ea84bbef1a77293bdbb9cdd26e6e0f93da518fddc0b2b941b474",
+    "unified.regress900": "b016cdfe0aec36228da304d2b0766f367de6409119038e967f01aa6d48f0837f"
+  },
+  "profiles": {
+    "B": {
+      "id": "course.regression.B",
+      "schema": "course81_regression_checkpoint_v1",
+      "step": 1200,
+      "source": "outputs/experiments/course9t-local-20261223t182413z/formal/1200.pt",
+      "sha256": "b69bf41d576735552eb41a135eab831ad0d09321b3408be9c9c971908bbabc21",
+      "initializer": "A",
+      "permission": "research_only",
+      "usage": "dual"
+    },
+    "B1000": {
+      "id": "course.regression.B1000",
+      "schema": "course81_regression_checkpoint_v1",
+      "step": 1000,
+      "source": "outputs/experiments/course9t-local-20261223t182413z/formal/1000.pt",
+      "sha256": "fe29bc9d5a2c31bccdb90ef5245685f2a26a7d931e7f2dcec86c8fca10ade83b",
+      "initializer": "A",
+      "permission": "research_only",
+      "usage": "diagnostic"
+    },
+    "C200": {
+      "id": "course.regression.C200",
+      "schema": "course81_regression_checkpoint_v1",
+      "step": 200,
+      "source": "outputs/experiments/course9t2-geometry-training-20261224t013230z/C/formal/200.pt",
+      "sha256": "4f0b62e3f145f62c3e4aa240bfd0e86363bd790c67446ea54933c4af3d966821",
+      "initializer": "B1000",
+      "permission": "research_only",
+      "usage": "diagnostic"
+    },
+    "D300": {
+      "id": "course.regression.D300",
+      "schema": "course81_regression_checkpoint_v1",
+      "step": 300,
+      "source": "outputs/experiments/course9t2-geometry-training-20261224t013230z/D/formal/300.pt",
+      "sha256": "97dba43d3706a51e771552e128e5a4f8ea1162b6844c0241de402830265e79f1",
+      "initializer": "B1000",
+      "permission": "research_only",
+      "usage": "single"
+    }
+  },
+  "strategies": {
+    "original": "packaged",
+    "A": "bundle",
+    "P3": [
+      "A",
+      "B"
+    ]
+  },
+  "solver": "obstacle_v5",
+  "limitations": "Course armchair triplets only. Public development evidence, no promotion. Requires assets_manifest and pinned bundle + Decoder receipt for research."
+}

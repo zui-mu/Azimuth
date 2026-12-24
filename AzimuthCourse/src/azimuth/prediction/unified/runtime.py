@@ -357,7 +357,7 @@ class UnifiedV1(torch.nn.Module):
         stats = self.regress.checkpoint_stats()
         q, t = parameters(raw, stats)
         output, active, wrist = raw, [False, False], {}
-        if has_rails and route != [2, 2]:
+        if has_rails and route != [2, 2] and not getattr(self, "skip_decoder", False):
             fixed, wrist = self._arm_forward(q, t, supports, evidence, asset, route,
                                              origin="v1_forward")
             active = wrist["active"][0].tolist()

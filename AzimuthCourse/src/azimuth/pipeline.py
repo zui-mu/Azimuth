@@ -286,7 +286,7 @@ def _prediction_summary(case_name, before, after, frontend_trace, trace, run_rec
 
 
 def run_case(views, furniture, output_dir, *, camera_ids=None, config_path=None,
-             session=None, write_report=True, policy=None, decoder_checkpoint=None,
+             session=None, write_report=True, policy=None, candidate=None, decoder_checkpoint=None,
              local_checkpoint=None, regression_checkpoint=None, gate_checkpoint=None, allow_diagnostic_checkpoint=False):
     views, furniture = validate_case_inputs(Path(views), Path(furniture))
     runtime_config = apply_runtime_config(config_path)
@@ -313,6 +313,19 @@ def run_case(views, furniture, output_dir, *, camera_ids=None, config_path=None,
         return elapsed
 
     begun = begin(1)
+    alternate = None
+    choice = {}
+    if candidate:
+        from .candidates import resolve_candidate
+        if policy != "obstacle_v5" or session is not None or any((decoder_checkpoint, local_checkpoint,
+                gate_checkpoint, regression_checkpoint, allow_diagnostic_checkpoint)):
+            raise ValueError("Candidate requires isolated obstacle_v5 session")
+        paths, alternate = resolve_candidate(candidate)
+        local_checkpoint = paths.get("local_checkpoint")
+        decoder_checkpoint = paths.get("decoder_checkpoint")
+        regression_checkpoint = paths.get("regression_checkpoint")
+        gate_checkpoint = paths.get("gate_checkpoint")
+        choice = dict(profile=candidate, registry=_sha256(course_root() / "configs/course_candidates.json"))
     reused_session = session is not None
     if session is None:
         session = create_session(decoder_checkpoint=decoder_checkpoint,
@@ -381,7 +394,16 @@ def run_case(views, furniture, output_dir, *, camera_ids=None, config_path=None,
     finish(2, begun)
 
     begun = begin(3)
-    before = baseline_model.predict_tensors(images, cameras, triplet.asset, evidence)
+    if alternate:
+        from .prediction.dual_regression import DualRegression
+        from .solver.candidate_selection import measure, select
+        other = UnifiedV1(decoder_checkpoint=decoder_checkpoint, regression_checkpoint=alternate,
+                          gate_checkpoint=gate_checkpoint).eval().requires_grad_(False)
+        baseline_model.eval().requires_grad_(False)
+        (before, second), _ = DualRegression(baseline_model, other).predict(
+            images, cameras, triplet.asset, evidence)
+    else:
+        before = baseline_model.predict_tensors(images, cameras, triplet.asset, evidence)
     before["evidence"] = evidence
     before["input_identity"] = identity
     before["evidence_identity"] = dict(
@@ -403,8 +425,53 @@ def run_case(views, furniture, output_dir, *, camera_ids=None, config_path=None,
         visual_context = build_visual_context(
             frontend_trace["observations"], triplet.records, triplet.world,
             camera_ids=list(triplet.camera_ids))
+    initial = None
+    start_a = time.perf_counter()
     after = refiner.refine(before, asset, evidence, policy=solver_policy,
                            visual_context=visual_context)
+    if alternate:
+        end_a = time.perf_counter()
+        second.update({key: before[key] for key in ("evidence", "input_identity", "evidence_identity")})
+        second["trace"]["frontend"] = frontend_trace
+        start_b = time.perf_counter()
+        final = GeometryRefiner(other).refine(second, asset, evidence, policy=solver_policy,
+                                              visual_context=visual_context)
+        end_b = time.perf_counter()
+
+        def compare(a, b):
+            scores = [measure(net, result, asset, pre["trace"]["route"], visual_context)
+                      for net, result, pre in ((baseline_model, a, before), (other, b, second))]
+            return select(*scores, "P3"), [{k: x[k] for k in ("body", "environment", "missing", "px")}
+                                            for x in scores]
+        choice["pre"], choice["pre_scores"] = compare(before, second)
+        choice["post"], choice["post_scores"] = compare(after, final)
+        initial = before if choice["pre"][0] == "A" else second
+
+        def cost(net, output, seconds, offset):
+            tr = output["refiner_trace"]
+            hands = [h for attempt in tr.get("all_attempt_counts", [tr["hand_candidate_counts"]])
+                     for h in attempt.values()]
+            budgets = list((tr.get("joint_search", {}).get("budget_summary") or tr.get("upper_budget") or {}).values())
+            return dict(refine_s=seconds, regression=net.regress_invocation_count-offset[0],
+                        gate=net.gate_invocation_count-offset[1],
+                        decoder=net.decoder_invocation_count-offset[2],
+                        ik=sum(h.get("ik_trials_total", 0) for h in hands),
+                        generated=sum(h.get("generated_geometry_candidates_total", 0) for h in hands),
+                        retained=sum(h.get("retained_unique_candidates_total", 0) for h in hands),
+                        duplicates=sum(h["duplicate_candidates"] for h in budgets),
+                        exact=sum(h["exact_checked_total"] for h in budgets),
+                        unique=sum(h["unique_exact_candidates"] for h in budgets))
+
+        arbitration = time.perf_counter() - end_b
+        ca = cost(baseline_model, after, end_a-start_a, (regress_before, gate_before, decoder_before))
+        cb = cost(other, final, end_b-start_b, (0, 0, 0))
+        choice["cost"] = dict(shared=dict(local=local_invocations, frontend=1, backbone=1),
+                              branch_A=ca, branch_B=cb, selected_branch=choice["post"][0],
+                              total=dict(arbitration_s=arbitration, **{k: ca[k]+cb[k] for k in ca}))
+        choice["regression_sha256"] = [_sha256(regression_checkpoint), _sha256(alternate)]
+        if choice["post"][0] == "B":
+            baseline_model, before, after = other, second, final
+            v1_metrics = physical_metrics(before["vertices"], baseline_model.body, asset)
     refined_metrics = physical_metrics(after["vertices"], baseline_model.body, asset)
     finish(5, begun)
     invocation_stats = {
@@ -453,6 +520,8 @@ def run_case(views, furniture, output_dir, *, camera_ids=None, config_path=None,
     run_record = {
         "run_id": run_id, "started_utc": started.isoformat(), "status": "success",
         "case": views.name, "output_dir": str(output_dir),
+        "candidate": choice,
+        "scene_inputs": {"views": str(views), "furniture": str(furniture)},
         "command": [sys.executable, "-B", "main.py", *sys.argv[1:]],
         "input_identity": identity,
         "asset_mode": asset_mode(),
@@ -508,7 +577,7 @@ def run_case(views, furniture, output_dir, *, camera_ids=None, config_path=None,
                        "complete self-intersection certification"],
         "evidence_insufficient": [],
     }
-    export_run(output_dir, before, after, baseline_model.body.faces, trace, run_record, metrics)
+    export_run(output_dir, before, after, baseline_model.body.faces, trace, run_record, metrics, initial=initial)
     generate_visualizations(views, furniture, triplet, before, after, frontend_trace,
                             output_dir, baseline_model.body.faces)
     prediction_summary = _prediction_summary(views.name, before, after, frontend_trace,

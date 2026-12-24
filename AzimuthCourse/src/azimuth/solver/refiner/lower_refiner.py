@@ -1675,6 +1675,8 @@ def _refine_lower_beam_impl(model, result, asset, evidence, *, allow_large=True,
         solver_policy=policy.to_dict(), foot_intent=intent_details,
         plantar_before=_plantar_report(prior[0], lift, planted, known, intent_details),
         plantar_after=_plantar_report(prior[0], lift, planted, known, intent_details))
+    if getattr(model, "skip_lower", False):
+        return [], base_trace
     raw_items = []
     generated_hint = 0
     mode = "seated_root_and_legs"

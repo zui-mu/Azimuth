@@ -14,7 +14,7 @@ for path in sorted(course.rglob("*")):
         if normalized != data:
             path.write_bytes(normalized)
 
-paths = [course / "main.py", course / "configs" / "assets_manifest.json"]
+paths = [course / "main.py", course / "configs" / "assets_manifest.json", course / "configs" / "course_candidates.json"]
 paths.extend(sorted((course / "src").rglob("*.py")))
 files = []
 for path in paths:

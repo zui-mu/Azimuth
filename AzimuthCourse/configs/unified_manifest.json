@@ -7,13 +7,18 @@
   "files": [
     {
       "path": "main.py",
-      "bytes": 11777,
-      "sha256": "d50f51a5bb68969fe73d1d3fc812d25f9fbd9325e9ad3e6d30bfa7d1214ea0a1"
+      "bytes": 12610,
+      "sha256": "c6834d5786547d734b4b125da0d3433ae414ec9f893a81d6461fcbcc795c5a9b"
     },
     {
       "path": "configs/assets_manifest.json",
       "bytes": 6673,
       "sha256": "7b3c85cb405e5ef42f0515b6da7ba36cf26c8519254d116a0d7945ad8da3ce74"
+    },
+    {
+      "path": "configs/course_candidates.json",
+      "bytes": 4755,
+      "sha256": "f5359f67ff8d6efff07b826e4de4659d007b70d899f8a42e284fe5577946947b"
     },
     {
       "path": "src/__init__.py",
@@ -29,6 +34,11 @@
       "path": "src/azimuth/bundle.py",
       "bytes": 3030,
       "sha256": "93f86092183fe0db99a46d46f67ef33698b1377837f647cf151bfedf97dcde94"
+    },
+    {
+      "path": "src/azimuth/candidates.py",
+      "bytes": 1866,
+      "sha256": "03bdac0834aa5c2ee8cf78a472f764b1ce08eab3befc4d096780e764755dfbf1"
     },
     {
       "path": "src/azimuth/contracts.py",
@@ -72,8 +82,8 @@
     },
     {
       "path": "src/azimuth/export.py",
-      "bytes": 2168,
-      "sha256": "10aed576161ea2d8d04e959611fdc5299defeef9db85ea8272e9b54a2da808d9"
+      "bytes": 2312,
+      "sha256": "7773f17f439acb1a846b8dc72c7525bbd9b751622c46794850e7f4548b5bce40"
     },
     {
       "path": "src/azimuth/history_equivalence.py",
@@ -82,13 +92,18 @@
     },
     {
       "path": "src/azimuth/pipeline.py",
-      "bytes": 32924,
-      "sha256": "36d8bd84ec1ec509fd1a602b8f5fa505426433be12e239dc4ca02496a4ece5bd"
+      "bytes": 37351,
+      "sha256": "66e930c019e0444818a016996dc1246833c4fb81d9404df848e7e0f16faf2326"
     },
     {
       "path": "src/azimuth/prediction/__init__.py",
       "bytes": 0,
       "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "src/azimuth/prediction/dual_regression.py",
+      "bytes": 2985,
+      "sha256": "c6d13c9ea159f247d5ed2d1538fc9e9db9ddbf511a762c9836ea65c6171ae490"
     },
     {
       "path": "src/azimuth/prediction/unified/__init__.py",
@@ -257,8 +272,8 @@
     },
     {
       "path": "src/azimuth/prediction/unified/_core/upper_model.py",
-      "bytes": 8947,
-      "sha256": "df3c41752a03ee0aa43031ee82b0ce1b5a2f22d5873eac0258d32a99d125ac9e"
+      "bytes": 9072,
+      "sha256": "49e95073196681908a86bb90c37acbee8387efd0d190827b222026ae1a258df2"
     },
     {
       "path": "src/azimuth/prediction/unified/_core/upper_surface.py",
@@ -287,8 +302,8 @@
     },
     {
       "path": "src/azimuth/prediction/unified/frontend.py",
-      "bytes": 5009,
-      "sha256": "8085039ca685f86fe6653ea0d57360ed1f0afbde485d32be0ed20c5e791340c8"
+      "bytes": 5044,
+      "sha256": "f688e94da044a5b064f5b353d2e5fae2e5231d0a7e568bd87dc1c10b0b65266c"
     },
     {
       "path": "src/azimuth/prediction/unified/manifest.py",
@@ -297,8 +312,8 @@
     },
     {
       "path": "src/azimuth/prediction/unified/runtime.py",
-      "bytes": 23320,
-      "sha256": "78b316ba10671fd049e924a9123f367b4395a6670f06205fc90d78cae8daef52"
+      "bytes": 23365,
+      "sha256": "7d5dfedc27fb3ea59a38c2c5c044e8857f5ed50705ead81636b65bff8ae1cee7"
     },
     {
       "path": "src/azimuth/presentation/__init__.py",
@@ -307,8 +322,8 @@
     },
     {
       "path": "src/azimuth/presentation/blender_export.py",
-      "bytes": 22739,
-      "sha256": "2c63692486ec9961fed2144af829e41fc72d32b0645dedd733d86ff526a59c5f"
+      "bytes": 23793,
+      "sha256": "4927cdf2ff95fe3075ad0c803280e0b732f19ab7c5b557c4c730c3d110da1b50"
     },
     {
       "path": "src/azimuth/presentation/mesh_export.py",
@@ -317,8 +332,8 @@
     },
     {
       "path": "src/azimuth/presentation/scene_contract.py",
-      "bytes": 9705,
-      "sha256": "993376f1f3dfdeafd453a0e9a2eb82f71a55b7651ef024ae312a4e7edc069db6"
+      "bytes": 10467,
+      "sha256": "a1e0f6ad7530b8ffe33bd85dadc375408b65313375ff620737da1284b48b9f01"
     },
     {
       "path": "src/azimuth/report.py",
@@ -334,6 +349,11 @@
       "path": "src/azimuth/solver/__init__.py",
       "bytes": 0,
       "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "src/azimuth/solver/candidate_selection.py",
+      "bytes": 1806,
+      "sha256": "1345fb50e77ef665fa1e00ed721b25cb800192bb55ebf3d41dd8e2f52ba25b84"
     },
     {
       "path": "src/azimuth/solver/policy.py",
@@ -352,13 +372,13 @@
     },
     {
       "path": "src/azimuth/solver/refiner/geometry_refiner.py",
-      "bytes": 77030,
-      "sha256": "a715fb541e501bbf4845a949a369be9861207d302d2124d9eb9ad3b454b349a2"
+      "bytes": 77350,
+      "sha256": "38755fbd722c51ad2151a98efe71116afccf33e9836401016a9859c1913bcb72"
     },
     {
       "path": "src/azimuth/solver/refiner/lower_refiner.py",
-      "bytes": 105925,
-      "sha256": "2f4970caf3039b547ef0f2326eae77fc5f586ac2336def3175996bb7a34adad7"
+      "bytes": 105999,
+      "sha256": "e5dc9d15061f219ea302e19ad4cf4adadea333dcccff4488ed65df8c513c2dac"
     },
     {
       "path": "src/azimuth/solver/refiner/sample_separation.py",
@@ -374,6 +394,11 @@
       "path": "src/azimuth/solver/refiner/visual_fidelity.py",
       "bytes": 7580,
       "sha256": "36e831b25759d2b2fdf7d1fa0791c7cb8b662cca3505f951f694f3d325673dc6"
+    },
+    {
+      "path": "src/azimuth/stages.py",
+      "bytes": 1791,
+      "sha256": "55dfef83444acaf491915667cce87798e9f4d08842d80af8007930bcdaf97fd4"
     },
     {
       "path": "src/azimuth/visualization.py",

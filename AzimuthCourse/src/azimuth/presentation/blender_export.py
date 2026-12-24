@@ -79,6 +79,9 @@ def validate_inputs(run_dir, views_dir=None):
     decision = _read(run_dir / "decision.json")
     metrics = _read(run_dir / "metrics.json")
     case = run.get("case") or run_dir.name
+    source = run.get("scene_inputs", {})
+    if views_dir is None and source:
+        views_dir = source["views"]
     if views_dir is None:
         views_dir = COURSE_ROOT / "examples" / "cases" / case
     views_dir = Path(views_dir)
@@ -86,6 +89,15 @@ def validate_inputs(run_dir, views_dir=None):
         raise BlenderExportError(f"Missing case cameras/registration for {case}: {views_dir}")
     furniture_descriptor = COURSE_ROOT / "examples" / "furniture" / "armchair_high" / "furniture.json"
     furniture_obj = COURSE_ROOT / "examples" / "furniture" / "armchair_high" / "furniture.obj"
+    if source:
+        from azimuth.prediction.unified._core.contact_data import read_triplet
+        from azimuth.prediction.unified.evidence_contract import input_identity
+        furniture_descriptor = Path(source["furniture"])
+        furniture_obj = furniture_descriptor.with_name("furniture.obj")
+        identity = run["input_identity"]
+        triplet = read_triplet(views_dir, furniture_descriptor, camera_ids=identity["camera_ids"])
+        if input_identity(triplet)["fingerprint"] != identity["fingerprint"]:
+            raise BlenderExportError("Original views or CAD changed")
     descriptor, furniture_vertices, furniture_faces, furniture_info = validate_furniture(
         furniture_descriptor, furniture_obj)
     template = asset_path("smplx_neutral")
@@ -94,7 +106,7 @@ def validate_inputs(run_dir, views_dir=None):
         raise BlenderExportError("SMPL-X template identity mismatch")
     if sha256_file(rig) != asset_entry("blender.authoring_rig")["sha256"]:
         raise BlenderExportError("Authoring rig identity mismatch")
-    if sha256_file(furniture_obj) != asset_entry("furniture.armchair_high_mesh")["sha256"]:
+    if descriptor["id"] == "armchair_high" and sha256_file(furniture_obj) != asset_entry("furniture.armchair_high_mesh")["sha256"]:
         raise BlenderExportError("Furniture OBJ identity mismatch")
     if Path(descriptor.get("mesh", "")).name != furniture_obj.name:
         raise BlenderExportError("Furniture descriptor points to a different mesh")
@@ -179,6 +191,8 @@ def _expected_root(translation):
 
 
 def export_blender(run_dir, *, blender=None, timeout=600, render_extra=None):
+    from ..contracts import validate_output_path
+    validate_output_path(Path(run_dir) / "blender")
     blender = find_blender(blender)
     version = blender_version(blender)
     data = validate_inputs(run_dir)
@@ -359,7 +373,7 @@ def export_blender(run_dir, *, blender=None, timeout=600, render_extra=None):
                        "root_rotation_matrix_max_error": ROOT_ROTATION_MAX_ERROR,
                        "camera_max_px": CAMERA_MAX_ERROR_PX},
         "geometry_equivalence": geometry_rows,
-        "furniture": {"source_obj": "examples/furniture/armchair_high/furniture.obj",
+        "furniture": {"source_obj": str(data["furniture_obj"]),
                       "vertices": 144, "quad_faces": 108, "components": 18,
                       "max_error_mm": furniture_error["max_mm"], "floor_z_m": floor_z,
                       "bounds_min_m": receipt["furniture"]["bounds_min"],
@@ -388,11 +402,16 @@ def export_blender(run_dir, *, blender=None, timeout=600, render_extra=None):
 
 
 def export_run_or_demo(run_dir, *, blender=None, timeout=600):
+    from ..contracts import project_root
     run_dir = Path(run_dir).resolve()
+    if project_root() not in run_dir.parents:
+        raise BlenderExportError("Export outside project")
     if (run_dir / "result.npz").is_file():
         verification = export_blender(run_dir, blender=blender, timeout=timeout)
         return {run_dir.name: verification}
     results = {}
     for case_dir in sorted(p for p in run_dir.iterdir() if p.is_dir() and (p / "result.npz").is_file()):
         results[case_dir.name] = export_blender(case_dir, blender=blender, timeout=timeout)
+    if not results:
+        raise BlenderExportError("No course results to export")
     return results

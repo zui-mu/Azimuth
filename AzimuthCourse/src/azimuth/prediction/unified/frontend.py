@@ -87,7 +87,7 @@ class Frontend:
             },
             floor_z_m=asset["floor_z"], seat_z_m=asset["seat_contact"]["z"],
         )
-        prediction, = predict_rows([row], "local", self.constants, self.local_checkpoint)
+        prediction, = predict_rows([row], getattr(self, "calibration_mode", "local"), self.constants, self.local_checkpoint)
         self.local_invocation_count += 1
         return tensor_evidence(prediction, row), dict(observations=observations, fused=fused, calibrated=prediction)
 

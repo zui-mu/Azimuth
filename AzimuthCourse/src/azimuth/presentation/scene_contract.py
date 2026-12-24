@@ -115,7 +115,7 @@ def parse_obj(path):
 
 def validate_furniture(descriptor_path, obj_path):
     descriptor = read_json(descriptor_path)
-    if descriptor.get("id") != "armchair_high" or descriptor.get("units") != "m":
+    if not descriptor.get("id") or descriptor.get("units") != "m":
         raise ValueError("Expected registered armchair_high descriptor in metres")
     if abs(float(descriptor.get("floor_z", 0.0)) - (-0.45)) > 1e-9:
         raise ValueError("Unexpected armchair_high floor_z")
@@ -125,11 +125,22 @@ def validate_furniture(descriptor_path, obj_path):
     bounds_min, bounds_max = vertices.min(axis=0), vertices.max(axis=0)
     expected_min = np.array([-0.288, -0.220, -0.450])
     expected_max = np.array([0.288, 0.220, 0.414])
-    if not (np.allclose(bounds_min, expected_min, atol=1e-4)
+    if descriptor["id"] == "armchair_high" and not (np.allclose(bounds_min, expected_min, atol=1e-4)
             and np.allclose(bounds_max, expected_max, atol=1e-4)):
         raise ValueError("Furniture OBJ bounds differ from registered descriptor cues")
     if len(descriptor.get("collision_boxes") or []) != 18:
         raise ValueError("Expected 18 armchair_high furniture components")
+    if descriptor["id"] != "armchair_high":
+        from itertools import product
+        if not np.isfinite([descriptor["floor_z"], descriptor["seat_contact"]["z"]]).all():
+            raise ValueError("Invalid support heights")
+        for i, box in enumerate(descriptor["collision_boxes"]):
+            corners = sorted(product(*zip(box["min"], box["max"])))
+            if not np.allclose(sorted(map(tuple, vertices[i*8:i*8+8])), corners, atol=1e-6, rtol=0):
+                raise ValueError("OBJ component does not match registered CAD")
+            local = faces[i*6:i*6+6]-8*i
+            if local.min() < 0 or local.max() > 7 or len(set(map(frozenset,local))) != 6:
+                raise ValueError("Unexpected component faces")
     return descriptor, vertices, faces, {"vertex_count": int(len(vertices)),
                                          "quad_count": int(len(faces)),
                                          "component_count": len(descriptor["collision_boxes"]),

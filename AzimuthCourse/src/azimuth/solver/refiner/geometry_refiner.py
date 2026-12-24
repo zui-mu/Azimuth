@@ -582,7 +582,8 @@ class GeometryRefiner:
             }
             return _copy_prediction({**result, 'refiner_trace': trace})
         abstentions = []
-        if use_upper and not large and 0 in route:
+        search_upper = use_upper and not getattr(self, "skip_upper", False)
+        if search_upper and not large and 0 in route:
             gate = result['trace']['gate']['sides']
             if any(state == 0 and gate[side]['probabilities'][0] <= .72
                    for side, state in zip(('left', 'right'), route, strict=True)):
@@ -716,7 +717,7 @@ class GeometryRefiner:
         if policy.staged_budget and budgets and pending:
             branch_count = len(pending) + (1 if main_upper_branch else 0)
             pending_cap = max(12, max(policy.upper_exact_budgets) // max(1, branch_count))
-        for pending_label, pending_q, pending_t, pending_row in list(pending):
+        for pending_label, pending_q, pending_t, pending_row in (list(pending) if search_upper else []):
             cap = pending_cap
             qremain = quota_remaining()
             if call_quota is not None:
@@ -737,8 +738,8 @@ class GeometryRefiner:
             stage_ms['exact_review'] += finalists_ms
             consider(pending_label + '+upper_repair', repair_pose, pending_t, arm_trace=repair_trace)
         chosen_seed = None
-        if use_upper and any(s in (0, 1) for s in route):
-            if large:
+        if search_upper and any(s in (0, 1) for s in route):
+            if large and not getattr(model, "skip_decoder", False):
                 seed = measured('seed_preparation', self._large_arm_seed,
                                 result, pose, translation, asset, evidence, route)
                 consider(arm_resolve_label, seed, translation)
@@ -762,7 +763,7 @@ class GeometryRefiner:
                 consider(chosen_seed + '+upper', candidate, selected_model['translation'], arm_trace=arm_trace)
 
         tail = None
-        if 'upper' in best[1] or 'v1_arm_resolve' in best[1]:
+        if not getattr(model, "skip_lower", False) and ('upper' in best[1] or 'v1_arm_resolve' in best[1]):
             label, chosen = best[1:3]
             final_q, final_t, tail = measured('lower_search', recheck_lower, model, chosen['pose'],
                                             chosen['translation'], asset, evidence, lower_trace, max_root_mm=1.,
@@ -1225,6 +1226,8 @@ class GeometryRefiner:
         result_out['refined_joints'] = result_out['joints']
 
         trace = dict(chosen['core_trace'])
+        trace['all_attempt_counts'] = [
+            a['core_trace'].get('hand_candidate_counts', {}) for a in attempts]
         rejection_counts = Counter(trace.get('rejection_counts') or {})
         for attempt in attempts:
             rejection_counts.update(attempt['core_trace'].get('rejection_counts') or {})
