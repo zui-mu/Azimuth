@@ -1,3 +1,7 @@
+# Course-9T.4 输出契约
+
+显式 P3 保留最终分支的 v1 与 refined 展示对。独立评分按 run.candidate.stages 读取，切换才增加 pre_selected.npz。缺少独立分支证据时禁止替代。两路计算量分账，展示收据保留获选路。
+
 # 课程运行架构与验收边界
 
 ## 真实运行依赖闭包
@@ -62,3 +66,10 @@ Course-7.1 复核结论：`decoder_30.pt` 原始 A + `obstacle_v5`（A5）与 B3
 main.py 在分配任务前用 azimuth.bundle 核对外部摘要、四个角色、文件及 Decoder 独立验收，再传入已有 pipeline。Frontend 实际校准原始视觉观测，UnifiedV1 执行 Regression、Gate 和有条件的 Decoder。求解器搜索、IK 及保留原姿逻辑不变。正式预测不反向导入 training。联合开发入口位于 training.evaluation.joint，predict 仅消费原始观测、图像、标定、CAD 与视觉上下文，先写每例预测再封存。score 独立进程校验完整文件集合与摘要后才加载参考缓存。评分端需自行保管 seal.json 的可信副本或摘要。
 
 训练准备生成草案，独立授权与预算仍由 training_budget 负责。零步预检负责技术证据，短跑收据负责真实短跑完成性，独立重载验收负责候选资格。四者互不替代。课程可不加载历史研究 Python，仍需通过本地资产提供历史声明、数据和前置模型。
+
+## Course-9 开发集消融
+
+独立入口 experiments.ablation.runner 在新实例上切换 Frontend.calibration_mode、UpperPose.seed_only、UnifiedV1.skip_decoder / skip_lower 和 GeometryRefiner.skip_upper。只有实验入口设置这些属性。正式 CLI 不接收实验字典，默认模型和策略不变。实验 G0 只使用原有诊断白名单，零映射只替换临时实例。A7 保留手部保护、冻结路线，A8 保留足部意图，A10 复用首摆。评分进程 experiments.ablation.scoring 校验完整十组封存后才读取参考，按参考姿态摘要聚类。研究座面模式只描述两侧有限面窗口，不代表承重。复跑环境和命令见 experiments/ablation/README.md。
+
+## Course-9T.3 显式研究路径
+main.py 的 --candidate 仅用于单次标定三图推理，绑定 obstacle_v5 和 configs/course_candidates.json。省略时沿用 legacy 和原权重。original 显式使用打包组合，A 为 8.3.1 复现四模型，二者身份不能互换。P3 共享视觉与主干，分别精修 A 和 B 后根据身体相交、环境、手态、重投影顺序仲裁，同分取 B。result.npz 两阶段同属最终胜出分支，独立首摆选择记入 run.json。研究配置缺失或摘要不符直接失败。导出按本次记录绑定的三图与 CAD 核验，支持课程同拓扑 18 组件椅。没有新增正式物理认证或独立测试权限。

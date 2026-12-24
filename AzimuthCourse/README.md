@@ -1,5 +1,7 @@
 # Azimuth Course
 
+[Course-9 候选、真实三图与 Blender 使用说明](docs/course9_candidates.md)
+
 > [Course-8.2.1 更新授权与候选用途](docs/course821_release.md) 已生效。下文旧训练命令仅保留历史复现信息，实验权重不随 Git 发布。G0/G12 推理须额外指定 --allow-diagnostic-checkpoint。
 
 Azimuth —— 基于深度学习与约束搜索的人体家具交互姿态生成系统。
