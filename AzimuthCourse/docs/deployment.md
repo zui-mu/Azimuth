@@ -1,3 +1,13 @@
+源码包提供 fresh_rest、fresh_lap、test_high、improve 和 failure。switch 原始图像元数据带历史路径，仅保留在本机演示版。improve 同样展示分支切换。
+
+# Course-11 独立部署
+
+解压到可写目录，保留 configs/standalone.flag。使用 Python 3.12 安装 python -m pip install -r requirements.txt。完整本机布局已含本机授权文件，不得转发。仅源码部署请将有权使用的文件按 configs/assets_manifest.json 的 course_path 与 configs/deployment.json 的 location 放置。模型必须匹配指定发行摘要。缺少原始训练文件时不能仅凭公开源码运行 P3。
+
+在本地已有授权项目原件时，可在解压目录运行 python -B tools/prepare_assets.py --source-root ROOT --execute 和 python -B tools/install_profiles.py ROOT --execute。省略 --execute 先预览。ROOT 是含原件的授权源。没有该目录时按清单手工准备。分别运行 main.py --verify-profile P3、A、D300。缺失、摘要不符或错误版本应停止安装，勿替换清单摘要。第三方 ONNX、SMPL-X 和绑定人物须自行取得许可。Blender 5.2.3 可选，用 --blender-path 指定程序。
+
+自定义目录参考 examples/cases/fresh_rest，三张 PNG 在 images 下，cameras.json 依序给出三个唯一 id、image、宽高、K、R、t 与畸变信息，registration.json 声明家具和世界变换。家具目录参考 examples/furniture/armchair_high，须提供描述与相邻 OBJ。单位米。已安装附加公开案例可用 demo.py --case improve、switch、failure。仅依据独立评分收据解释严格成功。以下保留开发模式资料。
+
 # 部署、资产与首次运行
 
 ## 1. 依赖

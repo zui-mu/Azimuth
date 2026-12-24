@@ -1,3 +1,6 @@
+# Course-11 推荐入口
+运行 demo.py 默认 P3。仲裁 A 与 B，依次比较 body、environment、missing、px，同分取 B。D300 只作单候选对照。安装版按可信索引自动校验，无需设置历史目录或摘要环境变量。以下保留原开发命令。
+
 # 课程候选与复现
 
 在 AzimuthCourse 下使用 Python 3.12，按 README 准备授权人体、检测器及项目资产。默认入口不带 --candidate，沿用打包权重和 legacy。显式选择的研究比较统一使用 obstacle_v5。输入是三张标定 RGB、cameras.json、registration.json 与同坐标家具描述。只支持契约中的课程座椅。Blender 另需描述同目录的 furniture.obj（18 个有序盒组件，144 顶点、108 四边面，米、座面 z=0、地面 z=-0.45）及授权骨架。

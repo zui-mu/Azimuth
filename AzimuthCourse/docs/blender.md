@@ -2,7 +2,7 @@
 
 ## 1. 资源与版本
 
-- Blender：本机 `E:/Applications/Model/blender/blender.exe`，实测版本 **5.2.3 LTS**；通过 `--blender` 或 `AZIMUTH_BLENDER` 显式指定，不在源码中硬编码本机路径。普通本科推理不需要 Blender。
+- Blender：本机 通过 PATH 或显式参数指定，实测版本 **5.2.3 LTS**；通过 `--blender` 或 `AZIMUTH_BLENDER` 显式指定，不在源码中硬编码本机路径。普通本科推理不需要 Blender。
 - 人体模板：`SMPL-X_NEUTRAL.npz`，SHA-256 `376021446ddc86e99acacd795182bbef903e61d33b76b9d8b359c2b0865bd992`。
 - 绑定体：`assets/humans/smplx_neutral/v1/authoring_rig.blend`，SHA-256 `7858e682ecc4bba489d32401f1077d4df66c68d62447dbdb8708ec68ae032cda`；保留原始 55 骨骼、10475 顶点、20908 三角面、顶点组、Armature Modifier 与 pose corrective shape keys/drivers。
 - 家具：`examples/furniture/armchair_high/furniture.obj`，SHA-256 `04c3329e0962fda2d46dc04315f8e008d50e67adba8d74ba78d5017df81c1d74`，144 顶点、108 四边形、18 组件、地面 Z=-0.45 m、座面 Z=0 m；与 `examples/furniture/armchair_high/furniture.json` 语义一致。
