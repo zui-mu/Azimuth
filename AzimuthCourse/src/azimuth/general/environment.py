@@ -9,7 +9,7 @@ from .cad_exact import check_meshes
 from .g1 import JOINT_IDS
 from .fitting import predict
 
-def checks(body,mesh,floor,g):
+def checks(body,mesh,floor,g,*,ledger=None):
     v=g['vertices']
     z=v[:,2]-floor
     exact=check_meshes(v,body.faces,mesh,body_opening_edges=32)
@@ -19,6 +19,7 @@ def checks(body,mesh,floor,g):
     q=g['q'].copy();q[0]=0
     canon=predict(body,q,np.zeros(3,np.float32))['vertices']
     hit=crossings(canon,body.faces)
+    if ledger is not None:ledger.update(local=canon,hit=hit)
     parts=body.weights.numpy().argmax(1)
     gaps,depths={},{}
     for i in np.unique(parts):

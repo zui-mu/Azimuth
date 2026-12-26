@@ -137,8 +137,13 @@
     },
     {
       "path": "src/azimuth/general/environment.py",
-      "bytes": 5346,
-      "sha256": "e8457dc0ce0263af430b258556a8cf5d164e5829860e9aa878ca350c3c5e4efd"
+      "bytes": 5421,
+      "sha256": "8f22a87da807762621cc5f95f3c0bf22a8e7d4d3edf6b76ea323eb9e7e0fe888"
+    },
+    {
+      "path": "src/azimuth/general/evidence_selection.py",
+      "bytes": 19499,
+      "sha256": "d936b535276e76c24b55d4884059f1a811cedc98cd34c57c7468e528c12784e4"
     },
     {
       "path": "src/azimuth/general/export.py",
@@ -156,14 +161,29 @@
       "sha256": "4bcf8e334da9b6806fd7031ce47295496fda0bd07df44e7c6c165b659e9882c3"
     },
     {
+      "path": "src/azimuth/general/interfaces.py",
+      "bytes": 8182,
+      "sha256": "52d7f6ba9e035bc02a14dadd8e60a82de63aeef3f647c8da30d6e3de5ac5e6b8"
+    },
+    {
       "path": "src/azimuth/general/optics.py",
       "bytes": 6612,
       "sha256": "8be6642190ecdf77594efd2e5b9709759769c188b4d2139bd65da425a4632c82"
     },
     {
       "path": "src/azimuth/general/pipeline.py",
-      "bytes": 15093,
-      "sha256": "d99b55d9fc22c11759a4a8e5aedb03d1583e7d2b16950c4dd77bf683c2656d23"
+      "bytes": 22741,
+      "sha256": "a0f0a84dc607b42995f4ee5f117f4ebc849d5bf33ef1374309946dac797cd510"
+    },
+    {
+      "path": "src/azimuth/general/recovery.py",
+      "bytes": 6667,
+      "sha256": "7ef832db22bc045bdbb80524d7cd281bd58a066d29ab99b027b5c2e21af1c32c"
+    },
+    {
+      "path": "src/azimuth/general/selection.py",
+      "bytes": 4640,
+      "sha256": "8c9b80e11569c1ade303719f47c9055d33171988a20cc408cf52b4bf2e329e1a"
     },
     {
       "path": "src/azimuth/general/silhouette.py",

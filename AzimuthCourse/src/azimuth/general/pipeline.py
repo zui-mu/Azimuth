@@ -5,7 +5,7 @@ import cv2,igl,numpy as np,torch
 from ..core.assets import digest,course_root
 from ..prediction.unified._core.dwpose import DWPose
 from .g1 import BodyModel,ObservationContract,POINT_NAMES,JOINT_IDS,NATIVE_AXIS
-from . import cp2,optics,environment
+from . import cp2,optics,environment,selection,recovery,evidence_selection
 from .consistency import reconstruct,joint
 from .fitting import fit,predict
 from .cad_exact import OriginalMesh
@@ -119,7 +119,10 @@ def score(g,common,own,cad,floor):
         coverage_penalty=coverage*.34,limit=.15*len(environment.prior(g['q'])['violations']),
         pose=.01*np.sum(g['q'][1:22]**2),penetration=min(.5,max(0,floor-z)*3+max(0,-min(signed))*3))
 
-def run(case,root,out,*,calibrate=True,contour=True,correct=True,ablate=False):
+def run(case,root,out,*,calibrate=True,contour=True,correct=True,ablate=False,selection_policy='legacy'):
+    if selection_policy not in ('legacy',selection.GUARDED,recovery.POLICY,evidence_selection.POLICY):
+        raise ValueError('Unknown selection policy')
+    guarded=selection_policy in (selection.GUARDED,recovery.POLICY,evidence_selection.POLICY) and calibrate
     start=time.perf_counter()
     torch.set_num_threads(1);cv2.setNumThreads(1)
     def log(message):print(message,round(time.perf_counter()-start,3),flush=True)
@@ -130,6 +133,8 @@ def run(case,root,out,*,calibrate=True,contour=True,correct=True,ablate=False):
     body=BodyModel(paths['SMPLX_NEUTRAL.npz']).eval().requires_grad_(False)
     log('YOLOX / DWPose')
     raw,imgs,n=observe(job,views,cams,paths,obs)
+    for array in (raw.uv_px,raw.valid,raw.raw_confidence,raw.final_reliability):
+        array.setflags(write=False)
     td=time.perf_counter()-start
     log('Body12 / triangulation')
     def review(name,c,fix,protect=None):
@@ -139,7 +144,7 @@ def run(case,root,out,*,calibrate=True,contour=True,correct=True,ablate=False):
     plain=review('raw_triangulation',raw,False)
     base=review('corrected_triangulation',raw,True)
     save(obs/'observation_review.json',base[3])
-    cp=None
+    cp=None; calls=0; failures={}; changed=0; reweighted=0
     if calibrate:
         log('CP2')
         net=cp2.SharedCalibrator()
@@ -147,10 +152,21 @@ def run(case,root,out,*,calibrate=True,contour=True,correct=True,ablate=False):
         net.eval().requires_grad_(False)
         x,frames,_=cp2.runtime_features(raw,cad.vertices,cad.faces)
         with torch.no_grad():y=net(torch.tensor(x.reshape(-1,26),dtype=torch.float32)).numpy().reshape(3,12,3)
-        up=cp2.apply_predictions(raw,frames,y)
-        save(obs/'body12_calibrated.npz',dict(features=x,prediction=y,work_uv=up.uv_px,confidence=up.final_reliability,valid=up.valid,
-            uv_px=[up.uv_px[i]/v.H.diagonal()[:2] for i,v in enumerate(views)]))
-        cp=review('calibrated',up,True,raw)
+        calls+=1
+        try:
+            if not np.isfinite(y).all():
+                raise ValueError('nonfinite calibration')
+            up=cp2.apply_predictions(raw,frames,y)
+            delta=up.uv_px-raw.uv_px
+            changed=int((raw.valid & (np.linalg.norm(delta,axis=-1)>1e-6)).sum())
+            reweighted=int((raw.valid & (abs(up.final_reliability-raw.final_reliability)>1e-6)).sum())
+            save(obs/'body12_calibrated.npz',dict(features=x,prediction=y,work_uv=up.uv_px,
+                delta_work_px=delta,confidence=up.final_reliability,valid=up.valid,
+                uv_px=[up.uv_px[i]/v.H.diagonal()[:2] for i,v in enumerate(views)]))
+            cp=review('calibrated',up,True,raw)
+        except (ValueError,FloatingPointError,np.linalg.LinAlgError) as e:
+            if not guarded:raise
+            failures['calibration']=str(e)
     log('SMPL-X / root + full body')
     records={};hist={}
     def store(tag,g):
@@ -163,50 +179,129 @@ def run(case,root,out,*,calibrate=True,contour=True,correct=True,ablate=False):
             if kind in ('initial','translation','H0','H1','H2','H3') or kind.startswith('contour'):
                 save(rec/tag/(kind+'.npz'),predict(body,*qt))
         return store(tag,g)
+    def attempt(tag,r,*args,**kwargs):
+        try:
+            if not r[2]['valid_3d'].any():
+                raise ValueError('no triangulated points')
+            result=solve(tag,r,*args,**kwargs)
+            if not all(np.isfinite(v).all() for v in result.values()):
+                raise ValueError('nonfinite fit')
+            return result
+        except (ValueError,FloatingPointError,np.linalg.LinAlgError,RuntimeError) as e:
+            failures[tag]=str(e)
+            return None
+
     if ablate:
-        solve('T0',plain,False,False)
-        solve('T1',base,False,False)
-        solve('T2',plain,True,False)
-        solve('T3',plain,False,True)
+        for tag,r,init,metric in [('T0',plain,False,False),('T1',base,False,False),
+                                 ('T2',plain,True,False),('T3',plain,False,True)]:
+            attempt(tag,r,init,metric)
         if cp:
-            solve('C1',review('offset',cp2.apply_predictions(raw,frames,y,weight=False),True))
-            solve('C2',review('reliability',up,True))
-            solve('C3',cp)
-    a=solve('T4',base)
-    b=None;why='disabled'
-    if cp:
-        try:b=solve('C4',cp,hip=True)
-        except ValueError as e:why=str(e)
-    components={'raw':score(a,base,base,cad,floor)}
-    pick=False
-    if b:
-        components['cp2']=score(b,base,cp,cad,floor)
-        pick=sum(components['cp2'].values())+.03<sum(components['raw'].values())
-        why=None if pick else 'insufficient_common_gain'
-    store('T5',b if pick else a)
-    plain_pick=pick
-    log('contour / candidate selection')
+            attempt('C1',review('offset',cp2.apply_predictions(raw,frames,y,weight=False),True))
     fitter,quality=silhouette(job,views,raw,imgs,body,cad)
+    recover=selection_policy in (recovery.POLICY,evidence_selection.POLICY) and calibrate and fitter is None
+    weighted=None
+    if cp and (ablate or recover):
+        try:
+            weighted=review('reliability',up,True)
+            attempt('C2',weighted)
+        except (ValueError,RuntimeError,FloatingPointError,np.linalg.LinAlgError) as e:
+            failures['C2']=str(e)
+    a=attempt('T4',base)
+    c3=attempt('C3',cp) if cp and (guarded or ablate) else None
+    b=attempt('C4',cp,hip=True) if cp and (not guarded or ablate or fitter) else None
+    components={}
+    if a is not None and not recover:
+        components['raw']=score(a,base,base,cad,floor)
+        for label,candidate in [('cp2',b),('C3',c3)]:
+            if candidate is not None:
+                components[label]=score(candidate,base,cp,cad,floor)
+
+    def original(tag,key):
+        if a is None:return tag if key in components else None
+        if key not in components:return 'T4'
+        return tag if sum(components[key].values())+.03<sum(components['raw'].values()) else 'T4'
+
+    legacy=original('C4','cp2') if b is not None and not recover else None
+    fixed=original('C3','C3') if c3 is not None and not recover else None
+    if ablate:
+        for label,stage in [('legacy_T5',legacy),('legacy_T4_C3',fixed)]:
+            if stage:store(label,records[stage])
+    risks={};reasons=[];entries={};decision=None;shifted={}
+    if recover:
+        inspector=recovery.interfaces.Interfaces(body)
+        for tag,rv in [('T4',base),('C2',weighted),('C3',cp)]:
+            try:
+                if tag not in records or tag in failures:
+                    raise ValueError(failures.get(tag,failures.get('calibration','not fitted')))
+                result,item=recovery.recover(body,cad,floor,off,records[tag],rv,inspector,correct)
+                entries[tag]=item
+                shifted[tag]=store(tag+'_corrected',result)
+            except (ValueError,FloatingPointError,np.linalg.LinAlgError) as e:
+                entries[tag]=dict(original=dict(valid=False,reason=str(e)),applied=False,
+                                  attempted=False,reason=str(e),delta_world_mm=[0.,0.,0.])
+            risks[tag]=recovery.effective(entries[tag],True)
+        try:
+            if selection_policy==evidence_selection.POLICY:
+                tri={n:r[2] for n,r in [('T4',base),('C2',weighted),('C3',cp)] if r is not None}
+                decision=evidence_selection.decide(body,raw,entries,shifted,tri)
+            else:
+                decision=recovery.decide(entries)
+        except ValueError:
+            save(rec/'candidate_selection.json',dict(status='FAILED',risks=risks,failures=failures))
+            raise
+        stage=decision['stage']
+        reasons=decision['fallback']
+        why=';'.join(reasons) or None
+    elif guarded:
+        for tag,z,r in [('T4',a,base),('C3',c3,cp)]:
+            try:
+                if z is None:raise ValueError(failures.get(tag,failures.get('calibration','not fitted')))
+                risks[tag]=selection.evidence(body,cad,floor,z,r)
+            except ValueError as e:
+                risks[tag]=dict(valid=False,reason=str(e))
+        try:
+            stage,reasons=selection.choose(risks['T4'],risks['C3'])
+        except ValueError:
+            save(rec/'candidate_selection.json',dict(status='FAILED',risks=risks,failures=failures))
+            raise
+        why=reasons[0] if reasons else None
+    else:
+        stage=legacy or 'T4'
+        why=('disabled' if not calibrate else failures.get('C4','insufficient_common_gain')) if stage=='T4' else None
+    if stage not in records:raise ValueError('No usable candidate: '+str(failures))
+    store('T5',shifted[stage] if recover else records[stage])
+    plain_pick=stage!='T4'
+    branch=stage
+    policy=selection_policy if calibrate else 'raw_only'
+    log('contour / candidate selection')
     iou={}
     if fitter:
         for name,g,r in [('raw',a,base),('cp2',b,cp)]:
             if g is None:continue
-            z=solve(name+'_contour',r,hip=name=='cp2',fitter=fitter,warm=(g['q'],g['t']))
-            iou[name]=environment.lower._mean_iou(fitter,z['vertices'],640)
-        pick=iou.get('cp2',-1)>iou['raw']+1e-6
-        why=None if pick else 'raw_iou_preferred'
-        store('T6',records['cp2_contour' if pick else 'raw_contour'])
+            z=attempt(name+'_contour',r,hip=name=='cp2',fitter=fitter,warm=(g['q'],g['t']))
+            if z is not None:iou[name]=environment.lower._mean_iou(fitter,z['vertices'],640)
+        if not iou:raise ValueError('No usable contour candidate')
+        branch='C4' if iou.get('cp2',-1)>iou.get('raw',-1)+1e-6 else 'T4'
+        why=None if branch=='C4' else ('raw_iou_preferred' if 'cp2' in iou else 'raw_only')
+        store('T6',records['cp2_contour' if branch=='C4' else 'raw_contour'])
+        if calibrate:policy='legacy_contour'
+    pick=branch!='T4'
     g=records['T6' if fitter else 'T5']
-    review=cp if pick else base
-    changed=int((raw.valid&(np.linalg.norm(up.uv_px-raw.uv_px,axis=-1)>1e-6)).sum()) if cp else 0
+    review=weighted if branch=='C2' else cp if pick else base
+    save(sk/'selected.npz',review[2])
+    comparison='C3' if guarded and not fitter else 'cp2'
     receipt=dict(selected_branch='cp2' if pick else 'raw',scores_plain='cp2' if plain_pick else 'raw',
-        raw_score=sum(components['raw'].values()),calibrated_score=sum(components['cp2'].values()) if b else None,
-        score_components=components,support_count=review[2]['support_views'].sum(),coverage_penalty=components.get('cp2',{}).get('coverage_penalty'),
-        model_forward_count=int(calibrate),calibrated_joint_count=changed,accepted_corrections=changed if pick else 0,
+        requested_policy=selection_policy,actual_policy=policy,selected_stage=branch,plain_stage=stage,
+        fit_stage=branch if recover else 'T6' if fitter else 'T5',preferred_stage=stage if recover else 'C3' if guarded else legacy,
+        legacy_T5=legacy,legacy_T4_C3=fixed,risks=risks,guard_reasons=reasons,failures=failures,
+        raw_score=sum(components['raw'].values()) if 'raw' in components else None,
+        calibrated_score=sum(components[comparison].values()) if comparison in components else None,
+        score_components=components,support_count=review[2]['support_views'].sum(),
+        coverage_penalty=components.get(comparison,{}).get('coverage_penalty'),
+        model_forward_count=calls,calibrated_joint_count=changed,reweighted_count=reweighted,
+        accepted_corrections=changed if pick else 0,
         fallback_reason=why,iou=iou,quality=quality,fit=hist)
-    save(rec/'candidate_selection.json',receipt)
     from scipy.spatial.transform import Rotation
-    branch='C4' if pick else 'T4'
     with np.load(rec/branch/'initial.npz') as state:
         init=dict(state)
     scores=hist[branch]['scores']
@@ -221,11 +316,22 @@ def run(case,root,out,*,calibrate=True,contour=True,correct=True,ablate=False):
         candidate_scores=scores,selected=hist[branch]['root_selected'],
         fallback_reason='yaw_only' if len(scores)<2 else None))
     save(rec/'initial_pose.npz',init)
-    save(rec/'fitted_pose.npz',g)
-    save(rec/'fitted_mesh.npz',{k:g[k] for k in ['vertices','joints','faces']})
+    fit_source=records[branch] if recover else g
+    save(rec/'fitted_pose.npz',fit_source)
+    save(rec/'fitted_mesh.npz',{k:fit_source[k] for k in ['vertices','joints','faces']})
     log('geometry / local correction')
     ts=time.perf_counter()
-    final,before,after,trace=environment.refine(body,cad,floor,g,review,fitter,correct)
+    if recover:
+        final=g
+        before=environment.checks(body,cad,floor,records[branch])
+        after=environment.checks(body,cad,floor,g)
+        after.update(self_assessment=risks[branch]['self_check']['status'],
+                     blocking=risks[branch]['self_check']['blocking'])
+        trace=[dict(candidate=t,**v) for t,v in entries.items()]
+        receipt.update(recovery=entries,decision=decision,spatial_shift_mm=entries[branch]['delta_world_mm'],
+                       spatial_applied=entries[branch]['applied'],selection_reason=decision['reason'])
+    else:
+        final,before,after,trace=environment.refine(body,cad,floor,g,review,fitter,correct)
     store('T7',final)
     for name,data in [('before',before),('after',after),('correction_trace',trace)]:save(out/'geometry'/(name+'.json'),data)
     q,t=final['q'],(final['t']-NATIVE_AXIS.T@off).astype(np.float32)
@@ -233,13 +339,30 @@ def run(case,root,out,*,calibrate=True,contour=True,correct=True,ablate=False):
     assert np.max(np.abs(geo['vertices']-final['vertices']+off))<1e-5
     save(out/'final/pose.npz',dict(pose=q,translation=t,**geo))
     save(out/'final/mesh.npz',dict(vertices=geo['vertices'],faces=body.faces,joints=geo['joints']))
-    save(out/'final/checks.json',after)
+    receipt.update(correction_applied=not np.array_equal(final['vertices'],g['vertices']),
+        differs_from_T4=None if a is None else not np.array_equal(final['joints'],a['joints']),
+        pose_sha256=digest(out/'final/pose.npz'),mesh_sha256=digest(out/'final/mesh.npz'))
+    if recover:
+        receipt['correction_applied']=decision['shifted']
+    if policy==evidence_selection.POLICY:
+        receipt.update({k:decision[k] for k in evidence_selection.STATUSES})
+        receipt.update(certification='NOT_CERTIFIED',changed_from_corrected_raw=decision['changed'])
+    save(rec/'candidate_selection.json',receipt)
+    save(out/'final/checks.json',dict(after,branch=receipt['selected_branch'],selected_stage=branch,
+        pose_sha256=receipt['pose_sha256']))
     px,mm=environment.visual(final,review)
-    stat=dict(status='COMPLETE',certification='NOT_CERTIFIED',job_sha256=digest(case/'job.json'),input=job,asset_hash={k:digest(p) for k,p in paths.items()},
+    stat=dict(status='COMPLETE',selection_policy=policy,selected_stage=branch,pose_sha256=receipt['pose_sha256'],certification='NOT_CERTIFIED',job_sha256=digest(case/'job.json'),input=job,asset_hash={k:digest(p) for k,p in paths.items()},
         registration=off,work=[x.receipt() for x in views],branch=receipt['selected_branch'],calibrator=calibrate,correct=correct,contour=bool(fitter),detected=n,
         n2=raw.valid.sum(),n3=review[2]['valid_3d'].sum(),pixel=px,residual_mm=mm,
         changed=not np.array_equal(final['vertices'],g['vertices']),geometry_s=time.perf_counter()-ts,detect_s=td,elapsed=time.perf_counter()-start,
         iterations=sum(x['iterations'] for z in hist.values() for x in z['history']),training=0)
+    if recover:
+        stat.update(changed=decision['shifted'],spatial_shift_mm=entries[branch]['delta_world_mm'],
+                    model_forward_count=calls,selection_reason=decision['reason'],fallback_reason=why,
+                    self_assessment=after['self_assessment'],blocking=after['blocking'])
+    if policy==evidence_selection.POLICY:
+        stat.update({k:decision[k] for k in evidence_selection.STATUSES})
+        stat.update(requested_policy=selection_policy,actual_policy=policy)
     save(sk/'skeleton_quality.json',dict(recovered=stat['n3'],pixel=px,residual_mm=mm))
     save(out/'final/summary.json',stat);save(out/'run.json',stat)
     log('complete')
@@ -249,6 +372,7 @@ def main(argv):
     p=argparse.ArgumentParser()
     p.add_argument('--pipeline',choices=['general'],required=True)
     for key in ['case','output','asset-root']:p.add_argument('--'+key,type=Path,required=True)
+    p.add_argument('--selection-policy',choices=['legacy',selection.GUARDED,recovery.POLICY,evidence_selection.POLICY],default='legacy')
     p.add_argument('--calibrator',choices=['cp2','off'],default='cp2')
     for key in ['contour','geometry-correction']:p.add_argument('--'+key,choices=['auto','off'],default='auto')
     for key in ['save-stages','save-trace','ablate']:p.add_argument('--'+key,action='store_true')
@@ -266,5 +390,5 @@ def main(argv):
         export(a.export_general.resolve(),a.asset_root.resolve(),path,a.blender)
         print('Blender PASS')
         return 0
-    run(a.case.resolve(),a.asset_root.resolve(),path,calibrate=a.calibrator=='cp2',contour=a.contour=='auto',correct=a.geometry_correction=='auto',ablate=a.ablate)
+    run(a.case.resolve(),a.asset_root.resolve(),path,calibrate=a.calibrator=='cp2',contour=a.contour=='auto',correct=a.geometry_correction=='auto',ablate=a.ablate,selection_policy=a.selection_policy)
     return 0

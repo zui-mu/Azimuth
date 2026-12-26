@@ -135,6 +135,10 @@ src/azimuth/general/fitting.py
 src/azimuth/general/g1.py
 src/azimuth/general/optics.py
 src/azimuth/general/pipeline.py
+src/azimuth/general/interfaces.py
+src/azimuth/general/recovery.py
+src/azimuth/general/evidence_selection.py
+src/azimuth/general/selection.py
 src/azimuth/general/silhouette.py
 src/azimuth/history_equivalence.py
 src/azimuth/pipeline.py
