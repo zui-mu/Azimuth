@@ -1,3 +1,17 @@
+## Course-14B · 标定三图通用模式
+
+用途是从已有三张标定照片还原同一人体，包括桌上站立、俯卧、倒立和桌下仰卧。只有家具时尚不能生成动作。
+使用 Python 3.12，安装 requirements-general.txt。按 configs/general_assets.json 的文件名及摘要准备用户自己的资产根。下载源码不附许可模板、模型和 Blender 骨架。先读 [通用重建说明](docs/general.md)。
+
+在 AzimuthCourse 目录运行以下命令。案例目录下每个子文件夹含 job.json。独立源码包内附部分公开输入。目录可替换为自有案例。自定义文件名不限于编号。
+
+~~~powershell
+python -B gui.py --general-cases .\examples\general --general-assets .\runtime-assets
+python -B main.py --pipeline general --asset-root .\runtime-assets --case .\examples\general\standing --output .\results\standing01
+~~~
+
+未带 --pipeline 时保留原扶手椅专项。以下旧版说明适用于专项，通用结果没有静力证书。
+
 [本地三维工作台使用说明](docs/workbench.md) · 在已准备资产的课程目录运行 `python -B gui.py`。
 
 # Azimuth · 基于深度学习与约束搜索的人体家具交互姿态生成系统

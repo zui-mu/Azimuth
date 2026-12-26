@@ -4,6 +4,7 @@ README.md
 configs/assets_manifest.json
 configs/course_candidates.json
 configs/deployment.json
+configs/general_assets.json
 configs/local.example.json
 configs/training/contact_gate.yaml
 configs/training/decoder_finetune_course6.yaml
@@ -37,6 +38,7 @@ docs/course9_candidates.md
 docs/datasets.md
 docs/deployment.md
 docs/evaluation_boundaries.md
+docs/general.md
 docs/history.md
 docs/models.md
 docs/training.md
@@ -99,6 +101,7 @@ experiments/transfer/score.py
 experiments/transfer/train.py
 gui.py
 main.py
+requirements-general.txt
 requirements.txt
 scripts/blender_worker.py
 scripts/regenerate_course_manifest.py
@@ -116,6 +119,23 @@ src/azimuth/deployment.py
 src/azimuth/diagnostics/__init__.py
 src/azimuth/diagnostics/course61.py
 src/azimuth/export.py
+src/azimuth/general/GENERAL_SPEC.md
+src/azimuth/general/__init__.py
+src/azimuth/general/b1_physics.py
+src/azimuth/general/b1_v2_policy.json
+src/azimuth/general/b2_physics.py
+src/azimuth/general/b2_v1_policy.json
+src/azimuth/general/cad_exact.py
+src/azimuth/general/checks.py
+src/azimuth/general/consistency.py
+src/azimuth/general/cp2.py
+src/azimuth/general/environment.py
+src/azimuth/general/export.py
+src/azimuth/general/fitting.py
+src/azimuth/general/g1.py
+src/azimuth/general/optics.py
+src/azimuth/general/pipeline.py
+src/azimuth/general/silhouette.py
 src/azimuth/history_equivalence.py
 src/azimuth/pipeline.py
 src/azimuth/prediction/__init__.py
@@ -200,6 +220,7 @@ tests/test_course8_local_training.py
 tests/test_course_candidates.py
 tests/test_course_runtime.py
 tests/test_deployment.py
+tests/test_general.py
 tests/test_integrity.py
 tests/test_retention.py
 tests/test_stage_selection.py
@@ -258,10 +279,13 @@ training/train_local.py
 training/train_regression.py
 training/training_budget.py
 workbench/data.py
+workbench/general.py
 workbench/integrity.py
 workbench/server.py
 workbench/static/app.js
+workbench/static/general.js
 workbench/static/index.html
 workbench/static/styles.css
 workbench/static/viewer.js
+启动 Azimuth 通用重建.cmd
 启动 Azimuth.cmd

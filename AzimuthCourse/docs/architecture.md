@@ -84,3 +84,10 @@ main.py 在分配任务前用 azimuth.bundle 核对外部摘要、四个角色�
 
 ## Course-9T.3 显式研究路径
 main.py 的 --candidate 仅用于单次标定三图推理，绑定 obstacle_v5 和 configs/course_candidates.json。省略时沿用 legacy 和原权重。original 显式使用打包组合，A 为 8.3.1 复现四模型，二者身份不能互换。P3 共享视觉与主干，分别精修 A 和 B 后根据身体相交、环境、手态、重投影顺序仲裁，同分取 B。result.npz 两阶段同属最终胜出分支，独立首摆选择记入 run.json。研究配置缺失或摘要不符直接失败。导出按本次记录绑定的三图与 CAD 核验，支持课程同拓扑 18 组件椅。没有新增正式物理认证或独立测试权限。
+
+## 标定三图通用重建
+main.py 的 general 和工作台通用入口共用 src/azimuth/general。参见该目录 GENERAL_SPEC.md。只依赖课程内冻结推理子集、运行库与显式资产。评分和标签留在程序外。
+
+### 通用入口边界
+
+main.py 分派 general.pipeline，GUI 使用同一命令。workbench.general 负责登记案例、任务隔离、结果摘要和相机展示。通用模式复用课程 Unified 私有几何、人体层与视觉前端。独立评分器不随推理加载。g1 与 cp2 保留历史像素和投票语义，optics 处理异构相机，consistency 处理身份，fitting 求人体，environment 验证局部候选，export 调用既有 Blender 工程。详细接口见 [通用模式](general.md)。
