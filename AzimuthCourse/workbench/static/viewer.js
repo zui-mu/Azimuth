@@ -101,6 +101,7 @@ export function viewer(canvas){
    gl.uniformMatrix4fv(loc('vp'),false,matrix(camera))
    if(on('grid'))draw(grid,[.34,.45,.55,.37],gl.LINES)
    if(!on('glass'))drawChair(list,false)
+   if(input.frusta&&on('frusta'))draw(input.frusta,[.65,.78,.86,1],gl.LINES)
    for(const {stage,faces,first,ghost} of list){
     if(!cache.has(stage)){
      const parents=[-1,0,0,0,1,2,3,4,5,6,7,8,9,9,9,12,13,14,16,17,18,19,15,15,15]
@@ -109,9 +110,17 @@ export function viewer(canvas){
     }
     const [body,bones]=cache.get(stage)
     if(ghost)gl.disable(gl.DEPTH_TEST)
-    if(on('human'))draw(body,[...first?[1,.58,.26]:[.35,.79,.95],ghost?.19:1])
+    if(on('human'))draw(body,[...first?[1,.58,.26]:input.general?[.26,.79,.61]:[.35,.79,.95],ghost?.19:1])
     if(on('wire'))draw(body,[.03,.12,.16,.66],gl.LINES)
-    if(on('bones')){gl.disable(gl.DEPTH_TEST);draw(bones,[1,.83,.32,1],gl.LINES);draw(bones,[1,.94,.55,1],gl.POINTS)}
+    if(on('bones')){gl.disable(gl.DEPTH_TEST);draw(bones,input.general?[.2,.58,1,1]:[1,.83,.32,1],gl.LINES);draw(bones,input.general?[.5,.79,1,1]:[1,.94,.55,1],gl.POINTS)}
+    gl.enable(gl.DEPTH_TEST)
+   }
+   if(input.evidence&&on('observed')){
+    gl.disable(gl.DEPTH_TEST)
+    const obs=input.evidence
+    draw(obs.lines,[1,.55,.08,1],gl.LINES)
+    draw(obs.dots,[1,.69,.12,1],gl.POINTS)
+    if(obs.low.v.length)draw(obs.low,[1,.19,.22,1],gl.POINTS)
     gl.enable(gl.DEPTH_TEST)
    }
    if(on('chair')&&on('glass')){gl.depthMask(false);drawChair(list,true);gl.depthMask(true)}

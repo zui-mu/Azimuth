@@ -235,4 +235,11 @@ for(const k of ['l','r']){
  bar.onpointerdown=e=>bar.setPointerCapture(e.pointerId)
  bar.onpointermove=e=>{if(bar.hasPointerCapture(e.pointerId))size(Math.max(210,Math.min(innerWidth*.35,k==='l'?e.clientX:innerWidth-e.clientX)))}
 }
-poll()
+import {generalStudio} from './general.js'
+const isGeneral=location.hash!=='#chair'&&(location.hash==='#general'||(await api('general-list')).length>0)
+for(const [id,hash] of [['general','#general'],['specialist','#chair']]){
+ $(id).onclick=()=>{location.hash=hash;location.reload()}
+ $(id).classList.toggle('on',isGeneral===(id==='general'))
+}
+if(isGeneral)generalStudio({$,api,modal,draw,esc,error,row,n,mm,active})
+else poll()

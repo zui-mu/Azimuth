@@ -237,6 +237,9 @@ class Studio:
 
     def api(self, a):
         op=a['op']
+        if op.startswith('general-'):
+            from .general import api
+            return api(self,a)
         if op=='status':return self.status()
         if op=='input':return self.info(a['key'])
         if op=='start':return self.start(a.get('key'),a['mode'],a.get('rid'))
@@ -290,7 +293,7 @@ def serve(studio, port, auto):
             self.wfile.write(data)
 
         def do_GET(self):
-            mime={'/':'text/html','/app.js':'text/javascript','/viewer.js':'text/javascript','/styles.css':'text/css'}
+            mime={'/':'text/html','/general.js':'text/javascript','/app.js':'text/javascript','/viewer.js':'text/javascript','/styles.css':'text/css'}
             if self.headers.get('Host')!=host or self.path not in mime:return self.send_error(404)
             raw=(ROOT/'workbench/static'/ (self.path[1:] or 'index.html')).read_bytes()
             self.reply(raw.replace(b'__SESSION__',token.encode()),mime[self.path])
@@ -310,7 +313,7 @@ def serve(studio, port, auto):
                 answer=studio.api(payload)
                 self.reply(json.dumps(answer,allow_nan=False).encode())
             except Exception as e:
-                self.reply(json.dumps(dict(error='请核对输入、标定、米制扶手椅与本机资产 · '+str(e))).encode(),code=400)
+                self.reply(json.dumps(dict(error='请核对输入、标定、米制家具与本机资产 · '+str(e))).encode(),code=400)
     with ThreadingHTTPServer(('127.0.0.1',port),Handler) as server:
         host='127.0.0.1:'+str(server.server_port)
         print('http://'+host,flush=True)
