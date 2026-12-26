@@ -84,6 +84,10 @@ def build_parser():
 
 
 def main(argv=None):
+    supplied = list(sys.argv[1:] if argv is None else argv)
+    if '--pipeline' in supplied or '--pipeline=general' in supplied:
+        from azimuth.general.pipeline import main as general
+        return general(supplied)
     parser = build_parser()
     args = parser.parse_args(argv)
     if args.verify_profile:

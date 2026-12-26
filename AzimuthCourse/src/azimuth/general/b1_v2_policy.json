@@ -1,0 +1,114 @@
+{
+  "schema": "azimuth-b1-runtime/1",
+  "settings": {
+    "ground_margin_m": 0.0003,
+    "protect_foot_m": 0.004,
+    "near_window_m": [
+      0.005,
+      0.015
+    ],
+    "near_fixtures_mm": [
+      5,
+      10,
+      15
+    ],
+    "support_station_max_delta_m": 0.008,
+    "seat_capture_m": 0.018,
+    "seat_xy_coverage_fraction": 0.2,
+    "seat_surface_ids": [
+      "seat",
+      "bench_top"
+    ],
+    "seat_thigh_slope_max": 0.6,
+    "root_bound_m": 0.02,
+    "joint_bound_rad": 0.14,
+    "joint_scale_m_per_rad": 0.25,
+    "joint_axes": [
+      [
+        1,
+        0
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        2,
+        0
+      ],
+      [
+        2,
+        2
+      ],
+      [
+        4,
+        0
+      ],
+      [
+        5,
+        0
+      ],
+      [
+        7,
+        0
+      ],
+      [
+        7,
+        2
+      ],
+      [
+        8,
+        0
+      ],
+      [
+        8,
+        2
+      ],
+      [
+        10,
+        0
+      ],
+      [
+        11,
+        0
+      ]
+    ],
+    "fd_m": 0.0004,
+    "rounds": 3,
+    "proposal_fractions": [
+      1,
+      0.5
+    ],
+    "exact_final_candidates": 2,
+    "ground_samples": 96,
+    "cad_samples": 96,
+    "sole_station_samples": 6,
+    "seat_samples": 8,
+    "physical_weights": {
+      "ground": 10,
+      "cad": 9,
+      "ground_contact": 2,
+      "seat_contact": 2,
+      "joint_anchor": 1.5,
+      "root_anchor": 0.45,
+      "rotation_anchor": 0.35
+    },
+    "numeric_guard_m": 5e-06,
+    "iou_budget": 0.005,
+    "iou_width": 320,
+    "threads": 1
+  },
+  "projection": {
+    "maximum_lift_m": 0.001,
+    "minimum_post_ground_z_m": 0.0,
+    "support_max_gap_m": {
+      "ground_contact": 0.008,
+      "seat_contact": 0.005
+    },
+    "trigger": "accepted v1 candidate with min(z)<0; single vertical root translation by -min(z)+existing safety margin; respect existing total root bound",
+    "cad_guard": "no worsening/new CAD witness or sampled depth beyond unchanged numeric guard; compare to v1 and M1",
+    "support_guard": "keep v1 established supports measured on the existing observable patches. Check M1 protected feet and feet already in the 5\u201315mm window at v1 output",
+    "iou_reference": "M1",
+    "on_reject": "return exact v1 pose and record reason"
+  }
+}

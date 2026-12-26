@@ -17,8 +17,8 @@
     },
     {
       "path": "main.py",
-      "bytes": 13394,
-      "sha256": "a45935119b05ccaac4174606058469d8a19d88b26fdb35264fce99b1278e9e96"
+      "bytes": 13617,
+      "sha256": "d4e3de369e50a293df7c49fe4a4cfb3823a60c00dca815a7ceb77b31c7f90861"
     },
     {
       "path": "configs/assets_manifest.json",
@@ -99,6 +99,76 @@
       "path": "src/azimuth/export.py",
       "bytes": 2312,
       "sha256": "7773f17f439acb1a846b8dc72c7525bbd9b751622c46794850e7f4548b5bce40"
+    },
+    {
+      "path": "src/azimuth/general/__init__.py",
+      "bytes": 125,
+      "sha256": "79f7254b5588eef59a7e9574a62231916b61525d28a1d772c07fcb492f80fc6d"
+    },
+    {
+      "path": "src/azimuth/general/b1_physics.py",
+      "bytes": 16473,
+      "sha256": "1f9fa0962e9889023d4646c1f22615da5b823046a1db7b7fd7fa49ecc2b989e1"
+    },
+    {
+      "path": "src/azimuth/general/b2_physics.py",
+      "bytes": 24772,
+      "sha256": "1bb5102504c29538d87f58b85b5f0f0c0f78610748f494304be4d65ab4de2c26"
+    },
+    {
+      "path": "src/azimuth/general/cad_exact.py",
+      "bytes": 9827,
+      "sha256": "2c4959497adaab7f1c85c3bedfb90462a1212dc71d24427a6d982c09a0c1cdca"
+    },
+    {
+      "path": "src/azimuth/general/checks.py",
+      "bytes": 2928,
+      "sha256": "e25c55c8f472176783021e555525ff4b96764bc6d53676ac75719b9a45bb0c22"
+    },
+    {
+      "path": "src/azimuth/general/consistency.py",
+      "bytes": 7682,
+      "sha256": "0c430b3836b2a8ace0cb13880974b8ec56504dd15ffc94a8a2583232ba288bbb"
+    },
+    {
+      "path": "src/azimuth/general/cp2.py",
+      "bytes": 23901,
+      "sha256": "bfe9fa52d53cbb6eb5cdb00ea12e095e51f88e1fc40ffcc898eacb8b52b138bc"
+    },
+    {
+      "path": "src/azimuth/general/environment.py",
+      "bytes": 5346,
+      "sha256": "e8457dc0ce0263af430b258556a8cf5d164e5829860e9aa878ca350c3c5e4efd"
+    },
+    {
+      "path": "src/azimuth/general/export.py",
+      "bytes": 3817,
+      "sha256": "772fa6a9d19c883aa2d0a5fcd414afa296104756dada6fb8cb2ab0a73688bb3d"
+    },
+    {
+      "path": "src/azimuth/general/fitting.py",
+      "bytes": 6178,
+      "sha256": "2ad25d91c4607991b37398b6049fafacc4f00a89a5cb17bb732f75b0db981e8e"
+    },
+    {
+      "path": "src/azimuth/general/g1.py",
+      "bytes": 15907,
+      "sha256": "4bcf8e334da9b6806fd7031ce47295496fda0bd07df44e7c6c165b659e9882c3"
+    },
+    {
+      "path": "src/azimuth/general/optics.py",
+      "bytes": 6612,
+      "sha256": "8be6642190ecdf77594efd2e5b9709759769c188b4d2139bd65da425a4632c82"
+    },
+    {
+      "path": "src/azimuth/general/pipeline.py",
+      "bytes": 15093,
+      "sha256": "d99b55d9fc22c11759a4a8e5aedb03d1583e7d2b16950c4dd77bf683c2656d23"
+    },
+    {
+      "path": "src/azimuth/general/silhouette.py",
+      "bytes": 13167,
+      "sha256": "c67229a7b8d6bd56df1b340235f49d004bab00f288d77e904eccf5ec0049d166"
     },
     {
       "path": "src/azimuth/history_equivalence.py",

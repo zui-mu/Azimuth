@@ -1,0 +1,4 @@
+-r requirements.txt
+scipy>=1.13
+libigl>=2.5
+rtree>=1.3

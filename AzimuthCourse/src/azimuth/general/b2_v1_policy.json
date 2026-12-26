@@ -1,0 +1,113 @@
+{
+  "schema": "azimuth-b2-runtime/1",
+  "protocol_sha256": "adb112d85f87546adb56617484c9e84c4274b9da49b7d1d1b83ba8e3a4969d98",
+  "joint_limits_sha256": "ba099c8a158629266929a8131e91fd573d980336db0006bd4ba1bd1816c59d08",
+  "component_limits_deg": {
+    "18": {
+      "x": [
+        -25,
+        25
+      ],
+      "y": [
+        -50,
+        145
+      ],
+      "z": [
+        -25,
+        25
+      ]
+    },
+    "19": {
+      "x": [
+        -25,
+        25
+      ],
+      "y": [
+        -50,
+        145
+      ],
+      "z": [
+        -25,
+        25
+      ]
+    },
+    "20": {
+      "x": [
+        -80,
+        80
+      ],
+      "y": [
+        -35,
+        35
+      ],
+      "z": [
+        -60,
+        60
+      ]
+    },
+    "21": {
+      "x": [
+        -80,
+        80
+      ],
+      "y": [
+        -35,
+        35
+      ],
+      "z": [
+        -60,
+        60
+      ]
+    }
+  },
+  "settings": {
+    "angle_reliable_deg": 30,
+    "angle_geometry_only_deg": 10,
+    "angle_fractions": [
+      0.5,
+      1
+    ],
+    "modes": [
+      "twist",
+      "wrist_x",
+      "wrist_y",
+      "wrist_z",
+      "compensated_twist"
+    ],
+    "order_signs": [
+      -1,
+      1
+    ],
+    "proposals_per_trigger_side": 20,
+    "exact_candidates_per_pose": 2,
+    "candidate_wallclock_cutoff": false,
+    "threads": 1,
+    "iou_width": 320,
+    "iou_budget": 0.005,
+    "center_budget_m": 0.002,
+    "mesh_epsilon_m": 5e-06,
+    "self_depth_fail_mm": 2,
+    "clearance_ranking": {
+      "physical_count_m": 2e-05,
+      "observation_m_per_px": 1e-05,
+      "observation_cap_px": 25,
+      "palm_plane_m": 0.001,
+      "rotation_m_per_rad": 0.001
+    },
+    "guard": "No new CAD witnesses including both directions of containment, no CAD depth increase beyond 5 \u00b5m, no target self witness or depth worsening, B1 observable supports and foot windows preserved, whole-body floor maintained. Original evaluation additionally checks declared supports.",
+    "receipt_fields": [
+      "palm_obs_valid",
+      "angle_limit_deg",
+      "angle_limit_hit",
+      "b2_applied",
+      "b2_fallback_reason",
+      "cad_pairs",
+      "self_pairs",
+      "sampled_depth_mm",
+      "iou_m1",
+      "iou_b1",
+      "iou_b2",
+      "center_drift_mm"
+    ]
+  }
+}
