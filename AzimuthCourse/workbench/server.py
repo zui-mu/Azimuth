@@ -293,7 +293,7 @@ def serve(studio, port, auto):
             self.wfile.write(data)
 
         def do_GET(self):
-            mime={'/':'text/html','/general.js':'text/javascript','/app.js':'text/javascript','/viewer.js':'text/javascript','/styles.css':'text/css'}
+            mime={'/':'text/html','/general.js':'text/javascript','/measurement.js':'text/javascript','/app.js':'text/javascript','/viewer.js':'text/javascript','/styles.css':'text/css'}
             if self.headers.get('Host')!=host or self.path not in mime:return self.send_error(404)
             raw=(ROOT/'workbench/static'/ (self.path[1:] or 'index.html')).read_bytes()
             self.reply(raw.replace(b'__SESSION__',token.encode()),mime[self.path])

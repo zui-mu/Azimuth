@@ -52,7 +52,7 @@ export function viewer(canvas){
   if(arr){gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,m.buf[mode===gl.LINES?3:2]);gl.drawElements(mode,arr.length,gl.UNSIGNED_SHORT,0)}
   else gl.drawArrays(mode,0,m.v.length)
  }
- let input,tiles,cam,focus,yaw,pitch,d,grid,cad,drag,right,down,base
+ let input,tiles,cam,focus,yaw,pitch,d,grid,cad,drag,right,down,base,overlay
  // Color only components whose registered box corners match the actual OBJ vertices.
  function components(data){
   const pieces=[]
@@ -98,7 +98,9 @@ export function viewer(canvas){
    }
    const s=Math.min(tw/camera.width,h/camera.height),ww=s*camera.width,hh=s*camera.height
    gl.viewport(i*tw+(tw-ww)/2,(h-hh)/2,ww,hh)
-   gl.uniformMatrix4fv(loc('vp'),false,matrix(camera))
+   const vp=new Float32Array(matrix(camera))
+   gl.uniformMatrix4fv(loc('vp'),false,vp)
+   if(overlay && tiles.length===1)overlay.paint(vp,gl.getParameter(gl.VIEWPORT),w,h)
    if(on('grid'))draw(grid,[.34,.45,.55,.37],gl.LINES)
    if(!on('glass'))drawChair(list,false)
    if(input.frusta&&on('frusta'))draw(input.frusta,[.65,.78,.86,1],gl.LINES)
@@ -127,19 +129,38 @@ export function viewer(canvas){
   })
  }
  canvas.oncontextmenu=e=>e.preventDefault()
- canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);drag=e.button+1}
- canvas.onlostpointercapture=()=>drag=0
+ canvas.onpointerdown=e=>{
+  if(drag||!e.isPrimary)return
+  canvas.setPointerCapture(e.pointerId)
+  drag={id:e.pointerId,button:e.button,x:e.clientX,y:e.clientY,moved:false}
+ }
+ canvas.onpointerup=e=>{
+  if(drag?.id!==e.pointerId)return
+  const a=drag
+  drag=null
+  if(a.button===0&&!a.moved&&Math.hypot(e.clientX-a.x,e.clientY-a.y)<=4){
+   const r=canvas.getBoundingClientRect()
+   overlay?.pick(e.clientX-r.left,e.clientY-r.top)
+  }
+ }
+ canvas.onpointercancel=canvas.onlostpointercapture=e=>{if(drag?.id===e.pointerId)drag=null}
  function free(){cam=0;document.getElementById('camera').selectedIndex=0}
  canvas.onpointermove=e=>{
-  if(!drag)return
+  if(!drag){overlay?.hover(e.offsetX,e.offsetY);return}
+  if(drag.id!==e.pointerId)return
+  const dx=e.clientX-drag.x,dy=e.clientY-drag.y
+  if(overlay&&!drag.moved&&Math.hypot(dx,dy)<=4)return
+  drag.x=e.clientX;drag.y=e.clientY;drag.moved=true
   free()
-  if(drag===1){yaw+=e.movementX*.01;pitch=Math.max(-1.56,Math.min(1.56,pitch+e.movementY*.01))}
-  else focus=add(add(focus,right,-e.movementX*d/canvas.clientHeight),down,-e.movementY*d/canvas.clientHeight)
+  if(drag.button===0){yaw+=dx*.01;pitch=Math.max(-1.56,Math.min(1.56,pitch+dy*.01))}
+  else focus=add(add(focus,right,-dx*d/canvas.clientHeight),down,-dy*d/canvas.clientHeight)
   paint()
  }
- canvas.onwheel=e=>{e.preventDefault();free();d=Math.max(.18,Math.min(16,d*Math.exp(e.deltaY*.001)));paint()}
+ canvas.onwheel=e=>{e.preventDefault();if(drag)drag.moved=true;free();d=Math.max(.18,Math.min(16,d*Math.exp(e.deltaY*.001)));paint()}
  new ResizeObserver(paint).observe(canvas)
- return (data,views,index,reset)=>{
+ return (data,views,index,reset,tool=null)=>{
+  if(tool!==overlay||data!==input)drag=null
+  overlay=tool
   if(input!==data||base!==views[0][0]?.faces&&views.length===1){
    buffers.splice(0).forEach(b=>gl.deleteBuffer(b));cache.clear();input=data;base=views[0][0]?.faces
    cad=components(data)

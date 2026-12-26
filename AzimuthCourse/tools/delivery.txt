@@ -225,6 +225,7 @@ tests/test_course_candidates.py
 tests/test_course_runtime.py
 tests/test_deployment.py
 tests/test_general.py
+tests/test_measurement.py
 tests/test_integrity.py
 tests/test_retention.py
 tests/test_stage_selection.py
@@ -284,11 +285,13 @@ training/train_regression.py
 training/training_budget.py
 workbench/data.py
 workbench/general.py
+workbench/measurement.py
 workbench/integrity.py
 workbench/server.py
 workbench/static/app.js
 workbench/static/general.js
 workbench/static/index.html
+workbench/static/measurement.js
 workbench/static/styles.css
 workbench/static/viewer.js
 启动 Azimuth 通用重建.cmd

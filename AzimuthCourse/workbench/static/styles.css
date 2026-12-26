@@ -109,3 +109,41 @@ header .crumb,footer #stageText{flex-shrink:1}
  #photos{margin-top:4px}
 }
 @media(max-height:780px){section,.launch,h2{padding:7px 12px}.row{padding:2px 0}header{height:42px}#cad,#models{margin-top:6px}}
+
+/* Measurements use CSS pixels, matching the canvas hit radius on high-DPI screens. */
+#measure{font-size:12px;padding:3px 10px;white-space:nowrap}
+#measureHint{color:var(--muted);font-size:11px}
+#measureHint:empty{display:none}
+#guides{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;fill:none;stroke-linecap:round;stroke-linejoin:round}
+#guides .shadow{stroke:#192530;stroke-width:8;opacity:.8}
+#guides .segments{stroke:#ffcc65;stroke-width:4}
+#guides .extension{stroke:#fff7d7;stroke-width:2;stroke-dasharray:4 4;filter:drop-shadow(0 1px 1px #142430)}
+#guides .curve{stroke:white;stroke-width:3;filter:drop-shadow(0 0 2px #101b28)}
+#guides .end{fill:#ffcc65;stroke:#172435;stroke-width:2}
+#guides .target circle{fill:#112536;stroke:#84e8ff;stroke-width:2.5}
+#guides .target circle+circle{fill:#84e8ff;stroke:none}
+#guides .chosen circle{fill:#ffcc65;stroke:white;stroke-width:3}
+#guides .chosen circle+circle{fill:#112536}
+#guides .badge path{stroke:#96eaff;stroke-width:1.4}
+#guides .badge rect{fill:#102333;stroke:#559bb0}
+#guides .badge text{text-anchor:middle;fill:#bdedff;font-size:13px;font-weight:600}
+#guides .chosen path,#guides .chosen rect{stroke:#ffcc65}
+#guides .chosen text{fill:#ffdb90;font-size:14px}
+#pickList{position:absolute;background:#101922;border:1px solid var(--a);padding:8px;z-index:2;border-radius:6px}
+#pickList button{display:block;width:100%;margin-top:4px}
+#goniometer{background:#18212b;flex:none;border-bottom:1px solid #405162}
+.measure-head,.angle-main,.measure-support,#joints{display:flex;align-items:center;justify-content:space-between;gap:4px}
+.measure-head button{padding:1px 6px;font-size:12px}
+#joints{margin:9px 0 6px}
+#joints button{flex:1;padding:4px 0}
+.angle-main{margin:7px 0 9px;border-left:3px solid #ffcc65;background:#222e39;padding:6px 12px}
+.angle-main p,#goniometer p:last-child{margin:0}
+.angle-main strong{font:600 30px/1.3 'Segoe UI',sans-serif;color:#ffdb90;font-variant-numeric:tabular-nums}
+.measure-support{color:var(--muted);font-size:12px;flex-wrap:wrap}
+.measure-support span{color:#dfe7ee}
+.measure-support b{color:#f5f8fb;font:600 14px Consolas}
+.measure-risk,#goniometer details{font-size:12px;margin:5px 0 7px}
+#goniometer summary{cursor:pointer;color:#ffcc85}
+#goniometer .row{padding:1px 0}
+#goniometer .row b{max-width:72%}
+@container(max-width:600px){#measureHint,.viewtools:has(#measure:not([hidden])) span:not(.fill){display:none}}

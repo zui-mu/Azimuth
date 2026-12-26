@@ -19,6 +19,7 @@ def catalog(directory):
 
 def packet(case,out=None):
     import igl,cv2
+    from .measurement import LOW, checked_final, measurements, selected_evidence
     from azimuth.general.consistency import EDGES
     from azimuth.general.pipeline import prepare
     job,off,floor,views,cams,mesh=prepare(case,True)
@@ -42,25 +43,33 @@ def packet(case,out=None):
         state=read(out/'run.json')
         if state['job_sha256']!=digest(case/'job.json'):raise ValueError('案例输入已改变')
         rec=out/'reconstruction';choice=read(rec/'candidate_selection.json')
+        joints,vertices,faces=checked_final(out,state,choice)
         stats={};stages={}
-        for tag in ['initial_pose','T4','C4','T5','fitted_pose','T7']:
+        selected=selected_evidence(out,choice)
+        for tag in ['initial_pose','T4','C2','C3','C4','T5','fitted_pose']:
             f=rec/(tag+'.npz')
             if not f.exists():continue
             with np.load(f) as r:
                 stages[tag]=dict(v=(r['vertices']-off).round(6).tolist(),j=(r['joints']-off).tolist())
                 data['bodyFaces']=r['faces'].tolist()
-        for key in ('raw_triangulation','corrected_triangulation','calibrated'):
+        for key in ('raw_triangulation','corrected_triangulation','calibrated','reliability','selected'):
             f=out/'skeleton'/(key+'.npz')
             if not f.exists():continue
             with np.load(f) as r:
+                if not {'valid_3d','points_m','bone_residual'}.issubset(r.files):continue
+                rel=r.get('reliability_3d')
                 stats[key]=dict(p=np.nan_to_num(r['points_m']-off).tolist(),ok=r['valid_3d'].tolist(),
-                    low=(r['reliability_3d']<.16).tolist(),anomalies=int(np.sum(abs(r['bone_residual'][:8])>.2)),
-                    swaps=int(np.sum(r['assignment']!=np.arange(12))//2))
+                    low=(rel<LOW).tolist() if rel is not None else [False]*12,anomalies=int(np.sum(abs(r['bone_residual'][:8])>.2)),
+                    swaps=int(np.sum(r['assignment']!=np.arange(12))//2) if 'assignment' in r else None)
+        # final/ is already in furniture space. Do not subtract registration again.
+        stages['T7']=dict(v=vertices.tolist(),j=joints.tolist())
+        data.update(bodyFaces=faces.tolist(),measurements=measurements(joints,selected,choice))
         data.update(observations=stats,stages=stages,choice=choice,run=state,
             before=read(out/'geometry/before.json'),after=read(out/'geometry/after.json'))
     return data
 
-def launch(studio,key,export=False):
+def launch(studio,key,export=False,policy='legacy'):
+    if policy not in ('legacy','cp2_guarded_v1','cp2_recovery_v2','cp2_evidence_v3'):raise ValueError('未知选支策略')
     with studio.lock:
         if studio.closing or studio.job['state'] in ('validating','running','cancelling'):raise ValueError('正在执行另一任务')
         path=studio.general[key]
@@ -74,6 +83,7 @@ def launch(studio,key,export=False):
             try:
                 args=[sys.executable,'-B','-u',str(ROOT/'main.py'),'--pipeline','general','--case',str(path),
                     '--asset-root',str(studio.general_assets),'--output',str(out)]
+                if not export:args+=['--selection-policy',policy]
                 if export:
                     args+=['--export-general',str(source),'--blender',str(studio.blender)]
                 with studio.lock:
@@ -103,16 +113,24 @@ def launch(studio,key,export=False):
 
 def owned(studio,key):
     out,hashes=studio.runs[key]
-    if any(not p.resolve().is_relative_to(out) or digest(p)!=h for p,h in hashes.items()):raise ValueError('结果身份已改变')
+    if (out.resolve()!=out or not out.is_relative_to(studio.folder.resolve())
+            or {p for p in out.rglob('*') if p.is_file()}!=set(hashes)
+            or any(not p.resolve().is_relative_to(out) or digest(p)!=h for p,h in hashes.items())):
+        raise ValueError('结果身份已改变，已停止测量')
     return out
 
 def api(studio,a):
     op=a['op'];key=a.get('key')
     if op=='general-list':return list(studio.general)
-    if op=='general-start':return launch(studio,key)
+    if op=='general-start':return launch(studio,key,policy=a.get('selection_policy','legacy'))
     if op=='general-export':return launch(studio,key,True)
     if op=='general-scene':
-        return packet(studio.general[key],owned(studio,key) if key in studio.runs else None)
+        result=owned(studio,key) if key in studio.runs else None
+        if a.get('expected') and (result is None or result.name!=a['expected']):
+            raise ValueError('结果不属于当前任务，已停止测量')
+        scene=packet(studio.general[key],result)
+        if result:scene['run_id']=result.name
+        return scene
     if op=='general-open':
         target=owned(studio,key)
         if a.get('blend'):
